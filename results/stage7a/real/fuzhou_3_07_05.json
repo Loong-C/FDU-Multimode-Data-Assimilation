@@ -1,0 +1,1490 @@
+{
+  "rally": "fuzhou_3_07_05",
+  "camera": {
+    "image_size": [
+      1280,
+      720
+    ],
+    "focal_px": 3033.6048716286155,
+    "k1": 0.0,
+    "R": [
+      [
+        -0.0032432230637031434,
+        -0.9999912257389777,
+        -0.002651405139879659
+      ],
+      [
+        -0.2652930604687579,
+        0.003416818023261131,
+        -0.9641617693217854
+      ],
+      [
+        0.9641623688836227,
+        -0.0024235923033039675,
+        -0.26530181422121546
+      ]
+    ],
+    "t": [
+      -0.017187200619215325,
+      1.0772640312731205,
+      34.490768808480674
+    ],
+    "K": [
+      [
+        3033.6048716286155,
+        0.0,
+        639.5
+      ],
+      [
+        0.0,
+        3033.6048716286155,
+        359.5
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "P": [
+      [
+        606.7431776152486,
+        -3035.1281412655962,
+        -177.70382574346738,
+        22004.70747749528
+      ],
+      [
+        -458.1779490336265,
+        9.493994367795647,
+        -3020.2618426651607,
+        15667.424799949222
+      ],
+      [
+        0.9641623688836227,
+        -0.0024235923033039675,
+        -0.26530181422121546,
+        34.490768808480674
+      ]
+    ],
+    "center_world_m": [
+      -32.968966429138185,
+      0.06272369684717452,
+      10.189074762961383
+    ]
+  },
+  "camera_audit": {
+    "source_video": "data/raw/tracknetv3/Professional/match4/video/3_07_05.mp4",
+    "decoded_frames": 167,
+    "stable_frame_range_half_open": [
+      0,
+      167
+    ],
+    "median_reference_frames": [
+      0,
+      11,
+      23,
+      35,
+      47,
+      59,
+      71,
+      83,
+      94,
+      106,
+      118,
+      130,
+      142,
+      154,
+      166
+    ],
+    "method": "Independent pinhole fit per rally. Floor paint intersections were remeasured on a median image and net attachments checked against the manually picked stage-three frame. A 27x27 pixel patch localizes the post or seam. The lower net edge uses nominal elevation 0.79 m.",
+    "landmarks": [
+      {
+        "id": "far_baseline_outer_left",
+        "world_m": [
+          6.7,
+          3.05,
+          0.0
+        ],
+        "split": "train",
+        "pixel": [
+          409.23,
+          308.45
+        ],
+        "method": "local_paint_centrelines"
+      },
+      {
+        "id": "far_baseline_inner_left",
+        "world_m": [
+          6.7,
+          2.59,
+          0.0
+        ],
+        "split": "holdout",
+        "pixel": [
+          443.86,
+          308.34
+        ],
+        "method": "local_paint_centrelines"
+      },
+      {
+        "id": "far_baseline_inner_right",
+        "world_m": [
+          6.7,
+          -2.59,
+          0.0
+        ],
+        "split": "holdout",
+        "pixel": [
+          829.56,
+          307.19
+        ],
+        "method": "local_paint_centrelines"
+      },
+      {
+        "id": "far_baseline_outer_right",
+        "world_m": [
+          6.7,
+          -3.05,
+          0.0
+        ],
+        "split": "train",
+        "pixel": [
+          863.84,
+          307.03
+        ],
+        "method": "local_paint_centrelines"
+      },
+      {
+        "id": "far_short_service_outer_left",
+        "world_m": [
+          1.98,
+          3.05,
+          0.0
+        ],
+        "split": "holdout",
+        "pixel": [
+          382.78,
+          406.46
+        ],
+        "method": "local_paint_centrelines"
+      },
+      {
+        "id": "far_short_service_inner_left",
+        "world_m": [
+          1.98,
+          2.59,
+          0.0
+        ],
+        "split": "train",
+        "pixel": [
+          422.0,
+          406.21
+        ],
+        "method": "local_paint_centrelines"
+      },
+      {
+        "id": "far_short_service_middle",
+        "world_m": [
+          1.98,
+          0,
+          0.0
+        ],
+        "split": "train",
+        "pixel": [
+          637.66,
+          405.25
+        ],
+        "method": "local_paint_centrelines"
+      },
+      {
+        "id": "far_short_service_inner_right",
+        "world_m": [
+          1.98,
+          -2.59,
+          0.0
+        ],
+        "split": "train",
+        "pixel": [
+          853.6,
+          404.71
+        ],
+        "method": "local_paint_centrelines"
+      },
+      {
+        "id": "far_short_service_outer_right",
+        "world_m": [
+          1.98,
+          -3.05,
+          0.0
+        ],
+        "split": "holdout",
+        "pixel": [
+          892.63,
+          404.61
+        ],
+        "method": "local_paint_centrelines"
+      },
+      {
+        "id": "near_short_service_outer_left",
+        "world_m": [
+          -1.98,
+          3.05,
+          0.0
+        ],
+        "split": "train",
+        "pixel": [
+          354.21,
+          510.63
+        ],
+        "method": "local_paint_centrelines"
+      },
+      {
+        "id": "near_short_service_inner_left",
+        "world_m": [
+          -1.98,
+          2.59,
+          0.0
+        ],
+        "split": "holdout",
+        "pixel": [
+          397.81,
+          510.26
+        ],
+        "method": "local_paint_centrelines"
+      },
+      {
+        "id": "near_short_service_middle",
+        "world_m": [
+          -1.98,
+          0,
+          0.0
+        ],
+        "split": "train",
+        "pixel": [
+          637.89,
+          508.81
+        ],
+        "method": "local_paint_centrelines"
+      },
+      {
+        "id": "near_short_service_outer_right",
+        "world_m": [
+          -1.98,
+          -3.05,
+          0.0
+        ],
+        "split": "holdout",
+        "pixel": [
+          923.1,
+          508.79
+        ],
+        "method": "local_paint_centrelines"
+      },
+      {
+        "id": "near_long_service_inner_left",
+        "world_m": [
+          -5.94,
+          2.59,
+          0.0
+        ],
+        "split": "train",
+        "pixel": [
+          367.5,
+          639.64
+        ],
+        "method": "local_paint_centrelines"
+      },
+      {
+        "id": "near_long_service_middle",
+        "world_m": [
+          -5.94,
+          0,
+          0.0
+        ],
+        "split": "holdout",
+        "pixel": [
+          640.17,
+          637.27
+        ],
+        "method": "local_paint_centrelines"
+      },
+      {
+        "id": "near_long_service_inner_right",
+        "world_m": [
+          -5.94,
+          -2.59,
+          0.0
+        ],
+        "split": "train",
+        "pixel": [
+          911.75,
+          637.81
+        ],
+        "method": "local_paint_centrelines"
+      },
+      {
+        "id": "near_baseline_outer_left",
+        "world_m": [
+          -6.7,
+          3.05,
+          0.0
+        ],
+        "split": "train",
+        "pixel": [
+          308.68,
+          670.15
+        ],
+        "method": "local_paint_centrelines"
+      },
+      {
+        "id": "near_baseline_middle",
+        "world_m": [
+          -6.7,
+          0,
+          0.0
+        ],
+        "split": "holdout",
+        "pixel": [
+          640.59,
+          666.16
+        ],
+        "method": "local_paint_centrelines"
+      },
+      {
+        "id": "near_baseline_inner_right",
+        "world_m": [
+          -6.7,
+          -2.59,
+          0.0
+        ],
+        "split": "holdout",
+        "pixel": [
+          919.62,
+          667.14
+        ],
+        "method": "local_paint_centrelines"
+      },
+      {
+        "id": "near_baseline_outer_right",
+        "world_m": [
+          -6.7,
+          -3.05,
+          0.0
+        ],
+        "split": "train",
+        "pixel": [
+          971.52,
+          667.69
+        ],
+        "method": "local_paint_centrelines"
+      },
+      {
+        "id": "net_post_top_left",
+        "world_m": [
+          0.0,
+          3.05,
+          1.55
+        ],
+        "split": "train",
+        "pixel": [
+          368.01,
+          322.53
+        ],
+        "patch_correlation": 0.9888,
+        "method": "registered_visually_checked_net_patch"
+      },
+      {
+        "id": "net_bottom_left",
+        "world_m": [
+          0.0,
+          3.05,
+          0.79
+        ],
+        "split": "holdout",
+        "pixel": [
+          368.01,
+          385.19
+        ],
+        "patch_correlation": 0.9938,
+        "method": "registered_visually_checked_net_patch"
+      },
+      {
+        "id": "net_post_top_right",
+        "world_m": [
+          0.0,
+          -3.05,
+          1.55
+        ],
+        "split": "train",
+        "pixel": [
+          906.96,
+          321.52
+        ],
+        "patch_correlation": 0.9823,
+        "method": "registered_visually_checked_net_patch"
+      },
+      {
+        "id": "net_bottom_right",
+        "world_m": [
+          0.0,
+          -3.05,
+          0.79
+        ],
+        "split": "holdout",
+        "pixel": [
+          906.99,
+          383.32
+        ],
+        "patch_correlation": 0.9945,
+        "method": "registered_visually_checked_net_patch"
+      }
+    ],
+    "train": {
+      "n": 13,
+      "rmse_px": 1.2711,
+      "max_px": 2.0996
+    },
+    "holdout": {
+      "n": 11,
+      "rmse_px": 1.8238,
+      "max_px": 3.2424
+    },
+    "original_stage3_camera_on_holdout": {
+      "n": 11,
+      "rmse_px": 1.8404,
+      "max_px": 3.3043
+    },
+    "motion_anchor_ids": [
+      "far_baseline_outer_left",
+      "far_baseline_outer_right",
+      "near_baseline_outer_left",
+      "near_baseline_outer_right",
+      "near_short_service_outer_left",
+      "near_short_service_outer_right",
+      "far_short_service_outer_left",
+      "far_short_service_outer_right"
+    ],
+    "min_matched_anchors": 8,
+    "max_median_anchor_displacement_px": 0.0278,
+    "max_centre_translation_px": 0.0146,
+    "max_abs_scale_change": 3.7e-05,
+    "other_view_frames": [],
+    "main_view_frames_verified": 167
+  },
+  "variants": {
+    "independent_65": {
+      "segments": [
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "continuous_join_gaps_m": [
+        0.6953344254334101,
+        0.30888388380114357,
+        0.903489985117974,
+        1.3997940084990819,
+        9.213429817441623
+      ],
+      "timing_errors_frames": [
+        -1.0,
+        -1.0,
+        0.0,
+        -2.0,
+        2.0
+      ],
+      "contact_times_s": [
+        0.0,
+        0.72,
+        1.96,
+        2.64,
+        3.6,
+        4.68
+      ],
+      "launches": [
+        [
+          2.679701881154142,
+          -1.3417490632469882,
+          2.391692121993604,
+          -34.88503122371361,
+          -1.891812154062864,
+          7.748954792581369
+        ],
+        [
+          -6.453102796552625,
+          -1.8798902728191227,
+          2.4001572144432037,
+          64.94324401410039,
+          19.89145830155396,
+          19.361161484465875
+        ],
+        [
+          6.096282448975908,
+          2.221341933926473,
+          2.02571687821721,
+          -56.406588722259414,
+          -12.512227568705663,
+          4.399500483573868
+        ],
+        [
+          -3.137607728453751,
+          0.08719063905375618,
+          1.3221622773478032,
+          10.15878164690233,
+          4.041651781046813,
+          4.248150440873711
+        ],
+        [
+          3.2033801931652635,
+          2.14087581639804,
+          1.4139678103926369e-12,
+          -4.61762210955695,
+          -0.31467315704622134,
+          6.6505789233492845
+        ],
+        [
+          -8.9898372259372,
+          0.7121301992769428,
+          7.212075851433486e-07,
+          2.6118266996232693,
+          -1.5986684654257044,
+          16.644876625511927
+        ]
+      ],
+      "drag": [
+        0.217,
+        0.217,
+        0.217,
+        0.217,
+        0.217,
+        0.217
+      ],
+      "strict_complete_success": false,
+      "all_segments_supported": true,
+      "seconds": 7.732822700054385,
+      "scores": {
+        "whole_clip": {
+          "expected": 35,
+          "predicted": 35,
+          "sse_px2": 295723.2736234567,
+          "available_rmse_px": 91.91972796544613,
+          "full_rmse_px": 91.91972796544613
+        },
+        "all_flight": {
+          "expected": 26,
+          "predicted": 26,
+          "sse_px2": 123945.8297876745,
+          "available_rmse_px": 69.04453127892131,
+          "full_rmse_px": 69.04453127892131
+        },
+        "before_service": {
+          "expected": 0,
+          "predicted": 0,
+          "sse_px2": 0.0,
+          "available_rmse_px": null,
+          "full_rmse_px": null
+        },
+        "between_hits": {
+          "expected": 24,
+          "predicted": 24,
+          "sse_px2": 735.3850711954573,
+          "available_rmse_px": 5.535435360759265,
+          "full_rmse_px": 5.535435360759265
+        },
+        "last_flight": {
+          "expected": 2,
+          "predicted": 2,
+          "sse_px2": 123210.44471647905,
+          "available_rmse_px": 248.20399343733277,
+          "full_rmse_px": 248.20399343733277
+        },
+        "after_first_collision": {
+          "expected": 9,
+          "predicted": 9,
+          "sse_px2": 171777.44383578224,
+          "available_rmse_px": 138.15347497772268,
+          "full_rmse_px": 138.15347497772268
+        }
+      }
+    },
+    "joint_fixed_time": {
+      "segments": [
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "infeasible"
+      ],
+      "continuous_join_gaps_m": [
+        7.717129817194476e-13,
+        3.21261636073747e-13,
+        2.3776146967618394e-12,
+        1.0226061301412979e-12
+      ],
+      "timing_errors_frames": [
+        -1.0,
+        -1.0,
+        0.0,
+        -2.0
+      ],
+      "contact_times_s": [
+        0.0,
+        0.72,
+        1.96,
+        2.64,
+        3.6,
+        4.68
+      ],
+      "launches": [
+        [
+          2.9230197963233713,
+          -1.4147870563905267,
+          2.4153721722281722,
+          -34.94925813023208,
+          -1.4513797350025017,
+          7.197837891183317
+        ],
+        [
+          -5.609338336908065,
+          -1.7691205200712228,
+          2.598956962815631,
+          49.59592274005159,
+          16.327106004014816,
+          15.838236361589638
+        ],
+        [
+          5.948253569003347,
+          2.0356686193104068,
+          2.202538359348388,
+          -52.717324829603086,
+          -10.714125314217632,
+          3.085322815663289
+        ],
+        [
+          -3.9169928457669396,
+          0.030682844991835267,
+          1.4464617644271047,
+          10.091454844556418,
+          4.130259274037749,
+          4.462729233389638
+        ],
+        [
+          1.021484069229973,
+          2.0519166900593486,
+          0.4917825550646021,
+          -44.831380630149155,
+          -3.0469474102282628,
+          21.944218538273194
+        ],
+        [
+          -9.700145464917092,
+          1.323225293914239,
+          2.467203733469945,
+          2.5332712093314345,
+          -2.1933835066300023,
+          10.604703021556466
+        ]
+      ],
+      "drag": [
+        0.217,
+        0.217,
+        0.217,
+        0.217,
+        0.217,
+        0.217
+      ],
+      "strict_complete_success": false,
+      "all_segments_supported": false,
+      "seconds": 12.747226999956183,
+      "scores": {
+        "whole_clip": {
+          "expected": 35,
+          "predicted": 24,
+          "sse_px2": 5700.732232731715,
+          "available_rmse_px": 15.412024840920637,
+          "full_rmse_px": null
+        },
+        "all_flight": {
+          "expected": 26,
+          "predicted": 24,
+          "sse_px2": 5700.732232731715,
+          "available_rmse_px": 15.412024840920637,
+          "full_rmse_px": null
+        },
+        "before_service": {
+          "expected": 0,
+          "predicted": 0,
+          "sse_px2": 0.0,
+          "available_rmse_px": null,
+          "full_rmse_px": null
+        },
+        "between_hits": {
+          "expected": 24,
+          "predicted": 24,
+          "sse_px2": 5700.732232731715,
+          "available_rmse_px": 15.412024840920637,
+          "full_rmse_px": 15.412024840920637
+        },
+        "last_flight": {
+          "expected": 2,
+          "predicted": 0,
+          "sse_px2": 0.0,
+          "available_rmse_px": null,
+          "full_rmse_px": null
+        },
+        "after_first_collision": {
+          "expected": 9,
+          "predicted": 0,
+          "sse_px2": 0.0,
+          "available_rmse_px": null,
+          "full_rmse_px": null
+        }
+      },
+      "nfev": 104,
+      "end_kind": "unmodeled",
+      "end_time_s": null,
+      "optimiser_message": "`ftol` termination condition is satisfied.",
+      "time_sd_s": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_xyz_sd_m": [
+        [
+          0.910351309280823,
+          0.03752971199519972,
+          0.17219816445683864
+        ],
+        [
+          0.27525119448018004,
+          0.027027786816474924,
+          0.07091058133373558
+        ],
+        [
+          0.3226367611491331,
+          0.01871765754281373,
+          0.056063628914380104
+        ],
+        [
+          0.29635773071198507,
+          0.01389543983608256,
+          0.0853802480272766
+        ],
+        [
+          0.34270118312048486,
+          0.020745328172736825,
+          0.09401347211379688
+        ],
+        [
+          0.004999523807977411,
+          0.009355873018164823,
+          0.013135585176061232
+        ]
+      ]
+    },
+    "joint_time": {
+      "segments": [
+        "optimizer_failed",
+        "optimizer_failed",
+        "optimizer_failed",
+        "optimizer_failed",
+        "optimizer_failed",
+        "optimizer_failed"
+      ],
+      "continuous_join_gaps_m": [],
+      "timing_errors_frames": [],
+      "contact_times_s": [
+        -0.024578565351762505,
+        0.7238404641182241,
+        1.9929907352526328,
+        2.631776949544322,
+        3.6227452567766507,
+        4.75284643175468
+      ],
+      "launches": [
+        [
+          2.3747665300487335,
+          -1.358247893659806,
+          2.462195749645698,
+          -25.87632060949924,
+          -1.5758171525595273,
+          6.078065386235109
+        ],
+        [
+          -5.154163013956987,
+          -1.8167449301937022,
+          2.467384741711989,
+          56.39989649617575,
+          18.049802534679884,
+          16.682963222336447
+        ],
+        [
+          7.04277595280589,
+          2.0866725147751906,
+          1.8633690656321242,
+          -68.94886984002116,
+          -13.280594755866726,
+          4.626575550053941
+        ],
+        [
+          -3.6765155997270433,
+          0.02197489885365922,
+          1.4303614482201514,
+          9.035475510582,
+          3.9820757819657997,
+          4.5212044413541
+        ],
+        [
+          0.9957584137016955,
+          2.081119342750724,
+          0.3994452855823314,
+          -43.103275541925335,
+          -3.219555706647023,
+          22.110628031280672
+        ],
+        [
+          -9.700209156948778,
+          1.2821948295381727,
+          2.312257747342004,
+          3.2216409076045376,
+          -2.2080585293227193,
+          10.104941953066497
+        ]
+      ],
+      "drag": [
+        0.217,
+        0.217,
+        0.217,
+        0.217,
+        0.217,
+        0.217
+      ],
+      "strict_complete_success": false,
+      "all_segments_supported": false,
+      "seconds": 4.237841699970886,
+      "scores": {
+        "whole_clip": {
+          "expected": 35,
+          "predicted": 0,
+          "sse_px2": 0.0,
+          "available_rmse_px": null,
+          "full_rmse_px": null
+        },
+        "all_flight": {
+          "expected": 26,
+          "predicted": 0,
+          "sse_px2": 0.0,
+          "available_rmse_px": null,
+          "full_rmse_px": null
+        },
+        "before_service": {
+          "expected": 0,
+          "predicted": 0,
+          "sse_px2": 0.0,
+          "available_rmse_px": null,
+          "full_rmse_px": null
+        },
+        "between_hits": {
+          "expected": 24,
+          "predicted": 0,
+          "sse_px2": 0.0,
+          "available_rmse_px": null,
+          "full_rmse_px": null
+        },
+        "last_flight": {
+          "expected": 2,
+          "predicted": 0,
+          "sse_px2": 0.0,
+          "available_rmse_px": null,
+          "full_rmse_px": null
+        },
+        "after_first_collision": {
+          "expected": 9,
+          "predicted": 0,
+          "sse_px2": 0.0,
+          "available_rmse_px": null,
+          "full_rmse_px": null
+        }
+      },
+      "nfev": 180,
+      "end_kind": "unmodeled",
+      "end_time_s": null,
+      "optimiser_message": "The maximum number of function evaluations is exceeded.",
+      "time_sd_s": [
+        0.04325510621343053,
+        0.0015815553136160566,
+        0.005176517718083446,
+        0.004168960059871856,
+        0.003727634657104226,
+        0.002614439970432691
+      ],
+      "contact_xyz_sd_m": [
+        [
+          0.9436103045515435,
+          0.0939758576669691,
+          0.19531633357322706
+        ],
+        [
+          0.28694557153636774,
+          0.028925967222245573,
+          0.07507520571617472
+        ],
+        [
+          0.34943615558015945,
+          0.01975604084025824,
+          0.07295042743801303
+        ],
+        [
+          0.48712483902918885,
+          0.014807790047275251,
+          0.1372309523596818
+        ],
+        [
+          0.48248211245073036,
+          0.030285697681604325,
+          0.1377739338656715
+        ],
+        [
+          0.004999622930593071,
+          0.011380998462183187,
+          0.01705443951808989
+        ]
+      ]
+    },
+    "joint_shared_drag": {
+      "segments": [
+        "optimizer_failed",
+        "optimizer_failed",
+        "optimizer_failed",
+        "optimizer_failed",
+        "optimizer_failed",
+        "optimizer_failed"
+      ],
+      "continuous_join_gaps_m": [],
+      "timing_errors_frames": [],
+      "contact_times_s": [
+        -0.03436611607559832,
+        0.7515658486665683,
+        2.0280292421190964,
+        2.6930497092302774,
+        3.617910612123103,
+        4.759999107464794
+      ],
+      "launches": [
+        [
+          1.9785282671064746,
+          -0.8022213116259842,
+          2.853970100599746,
+          -47.164614410019084,
+          -14.821057031137673,
+          4.840222830663402
+        ],
+        [
+          -1.7908310808842058,
+          -1.986708677127571,
+          1.789831163037085,
+          19.93334507661496,
+          91.81231982575865,
+          129.30663438269602
+        ],
+        [
+          -1.0214560702151037,
+          1.5570068545103197,
+          3.2936056816847286,
+          -5.885612767115032,
+          -8.100105616804365,
+          -5.900602870965673
+        ],
+        [
+          -2.096233993617746,
+          0.07783806807341587,
+          1.076051676846034,
+          -0.8736208450991769,
+          7.793948551997558,
+          12.158479881256644
+        ],
+        [
+          -2.2904793163246677,
+          1.8107844144624403,
+          1.3948027651585175,
+          -4.679233568740405,
+          -0.33103751169640183,
+          10.589918869114646
+        ],
+        [
+          -3.611318603177276,
+          1.7173401902220506,
+          1.0063167623657971,
+          -35.69012069865622,
+          -29.373902260157028,
+          64.78712735801946
+        ]
+      ],
+      "drag": [
+        0.8715610080243451,
+        0.8715610080243451,
+        0.8715610080243451,
+        0.8715610080243451,
+        0.8715610080243451,
+        0.8715610080243451
+      ],
+      "strict_complete_success": false,
+      "all_segments_supported": false,
+      "seconds": 8.965475699980743,
+      "scores": {
+        "whole_clip": {
+          "expected": 35,
+          "predicted": 0,
+          "sse_px2": 0.0,
+          "available_rmse_px": null,
+          "full_rmse_px": null
+        },
+        "all_flight": {
+          "expected": 26,
+          "predicted": 0,
+          "sse_px2": 0.0,
+          "available_rmse_px": null,
+          "full_rmse_px": null
+        },
+        "before_service": {
+          "expected": 0,
+          "predicted": 0,
+          "sse_px2": 0.0,
+          "available_rmse_px": null,
+          "full_rmse_px": null
+        },
+        "between_hits": {
+          "expected": 24,
+          "predicted": 0,
+          "sse_px2": 0.0,
+          "available_rmse_px": null,
+          "full_rmse_px": null
+        },
+        "last_flight": {
+          "expected": 2,
+          "predicted": 0,
+          "sse_px2": 0.0,
+          "available_rmse_px": null,
+          "full_rmse_px": null
+        },
+        "after_first_collision": {
+          "expected": 9,
+          "predicted": 0,
+          "sse_px2": 0.0,
+          "available_rmse_px": null,
+          "full_rmse_px": null
+        }
+      },
+      "nfev": 180,
+      "end_kind": "unmodeled",
+      "end_time_s": null,
+      "optimiser_message": "The maximum number of function evaluations is exceeded.",
+      "time_sd_s": [
+        0.04035444577381426,
+        0.000847203467073114,
+        0.0043335562078637615,
+        0.0059095378824129755,
+        0.005991803743593732,
+        0.004127924114778804
+      ],
+      "contact_xyz_sd_m": [
+        [
+          0.7923740435146186,
+          0.2787293658545298,
+          0.12898601654518096
+        ],
+        [
+          0.6544071051731466,
+          0.0474750354200153,
+          0.16645944774706453
+        ],
+        [
+          0.38345758120547235,
+          0.02157840921639619,
+          0.07246517249063664
+        ],
+        [
+          0.6811366783744738,
+          0.016041639600979367,
+          0.20349574571144216
+        ],
+        [
+          0.4408005920803679,
+          0.027143796756907,
+          0.1291242567364459
+        ],
+        [
+          0.21190116077709012,
+          0.015464815295026592,
+          0.07147545810511995
+        ]
+      ]
+    },
+    "joint_per_stroke_drag": {
+      "segments": [
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "infeasible"
+      ],
+      "continuous_join_gaps_m": [
+        2.7166365408670133e-12,
+        9.252322392897654e-13,
+        4.445836499799122e-13,
+        2.193999583873997e-13
+      ],
+      "timing_errors_frames": [
+        -0.9830460187863252,
+        0.09112934405970208,
+        0.0006399188754500074,
+        -1.56944203588111
+      ],
+      "contact_times_s": [
+        -0.024606631930934035,
+        0.7206781592485471,
+        2.003645173762388,
+        2.640025596755018,
+        3.6172223185647554,
+        4.76
+      ],
+      "launches": [
+        [
+          2.672153018758838,
+          -1.4372891510065886,
+          2.3375221856812307,
+          -23.571946555159567,
+          -0.9160884564040028,
+          5.976924499376141
+        ],
+        [
+          -6.069418683832874,
+          -1.7770172642038966,
+          2.650962795266034,
+          57.3431330951023,
+          16.73777507929449,
+          14.973034638513068
+        ],
+        [
+          7.224479203954388,
+          2.103312615990532,
+          1.7795080889671975,
+          -78.06013102404559,
+          -15.643148491377652,
+          4.8238141278641775
+        ],
+        [
+          -3.1469221729460397,
+          0.02489730110263677,
+          1.305439330146989,
+          12.442841237192253,
+          4.524669370400632,
+          3.990340490103285
+        ],
+        [
+          2.599566171490898,
+          2.114529347658042,
+          -0.0002231387550648556,
+          -20.14038054822644,
+          -1.2374504914063866,
+          13.29548294281019
+        ],
+        [
+          -5.425990733315186,
+          1.6214289659705294,
+          1.2671546265719011,
+          18.29095921307353,
+          -88.05388176534832,
+          129.99999593692064
+        ]
+      ],
+      "drag": [
+        0.14223210061527738,
+        0.19606822101176738,
+        0.24489199074692697,
+        0.21130660005493887,
+        0.20386644082064498,
+        1.7720588710271792
+      ],
+      "strict_complete_success": false,
+      "all_segments_supported": false,
+      "seconds": 1.8996873999712989,
+      "scores": {
+        "whole_clip": {
+          "expected": 35,
+          "predicted": 25,
+          "sse_px2": 10060.804557419386,
+          "available_rmse_px": 20.06071240750875,
+          "full_rmse_px": null
+        },
+        "all_flight": {
+          "expected": 26,
+          "predicted": 25,
+          "sse_px2": 10060.804557419386,
+          "available_rmse_px": 20.06071240750875,
+          "full_rmse_px": null
+        },
+        "before_service": {
+          "expected": 0,
+          "predicted": 0,
+          "sse_px2": 0.0,
+          "available_rmse_px": null,
+          "full_rmse_px": null
+        },
+        "between_hits": {
+          "expected": 24,
+          "predicted": 24,
+          "sse_px2": 864.3253138555899,
+          "available_rmse_px": 6.0011294556927295,
+          "full_rmse_px": 6.0011294556927295
+        },
+        "last_flight": {
+          "expected": 2,
+          "predicted": 1,
+          "sse_px2": 9196.479243563796,
+          "available_rmse_px": 95.89827549838316,
+          "full_rmse_px": null
+        },
+        "after_first_collision": {
+          "expected": 9,
+          "predicted": 0,
+          "sse_px2": 0.0,
+          "available_rmse_px": null,
+          "full_rmse_px": null
+        }
+      },
+      "nfev": 47,
+      "end_kind": "unmodeled",
+      "end_time_s": null,
+      "optimiser_message": "`ftol` termination condition is satisfied.",
+      "time_sd_s": [
+        0.04515065014398313,
+        0.00229513065950488,
+        0.0045439021451853115,
+        0.004076991897423895,
+        0.006450695247679298,
+        0.004153663613142949
+      ],
+      "contact_xyz_sd_m": [
+        [
+          0.9713993594225347,
+          0.1002607639378594,
+          0.21467393322573264
+        ],
+        [
+          0.8209244316874259,
+          0.06428879289370701,
+          0.22867679537260616
+        ],
+        [
+          0.5382507555884468,
+          0.027798272520056472,
+          0.10952565518423348
+        ],
+        [
+          0.7555984558846117,
+          0.016062085296261082,
+          0.2142918785576111
+        ],
+        [
+          0.09554449981842644,
+          0.011907437003155712,
+          0.004998598610333756
+        ],
+        [
+          0.5011925468756877,
+          0.029684496319423537,
+          0.15074225949532302
+        ]
+      ]
+    },
+    "joint_terminal": {
+      "segments": [
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "continuous_join_gaps_m": [
+        2.3117253956052872e-12,
+        2.7408796048044225e-14,
+        3.57277221334082e-13,
+        5.091382685886539e-13,
+        1.5359681761133815e-13
+      ],
+      "timing_errors_frames": [
+        -0.8428573853183039,
+        0.02122549910919247,
+        0.010281395029082319,
+        -2.050113372177634,
+        0.523316876746577
+      ],
+      "contact_times_s": [
+        -0.04434848877176582,
+        0.7262857045872678,
+        2.0008490199643676,
+        2.640411255801163,
+        3.597995465112895,
+        4.620932675069863
+      ],
+      "launches": [
+        [
+          2.175050992721843,
+          -1.3103827194966058,
+          2.510475008077456,
+          -19.18073642203778,
+          -1.9071434161053686,
+          4.764726697230913
+        ],
+        [
+          -3.7900611690125983,
+          -1.903494690552682,
+          2.1114556146544365,
+          53.8719405650553,
+          20.743343302498076,
+          20.883011998066547
+        ],
+        [
+          6.5181071822578724,
+          2.065656461003386,
+          1.9446896321905704,
+          -59.88775446731434,
+          -13.635256248512723,
+          2.0104576900430375
+        ],
+        [
+          -2.478010408178771,
+          0.01741855864048336,
+          1.1024295896956908,
+          10.910333548958551,
+          4.777751032540928,
+          4.751983918496272
+        ],
+        [
+          2.231260471935676,
+          2.079658334263977,
+          0.18104862887069295,
+          -7.9459154112657755,
+          -0.4892744160467478,
+          8.555734572608552
+        ],
+        [
+          -1.7317731495463757,
+          1.8356322075605496,
+          0.8305803834450851,
+          7.1387326711763315,
+          -5.422797201212701,
+          4.832175510914561
+        ]
+      ],
+      "drag": [
+        0.26197121762497244,
+        0.26197121762497244,
+        0.26197121762497244,
+        0.26197121762497244,
+        0.26197121762497244,
+        0.26197121762497244
+      ],
+      "strict_complete_success": true,
+      "all_segments_supported": true,
+      "seconds": 4.890476599917747,
+      "scores": {
+        "whole_clip": {
+          "expected": 35,
+          "predicted": 26,
+          "sse_px2": 826.8569555463544,
+          "available_rmse_px": 5.639343099859833,
+          "full_rmse_px": null
+        },
+        "all_flight": {
+          "expected": 26,
+          "predicted": 26,
+          "sse_px2": 826.8569555463544,
+          "available_rmse_px": 5.639343099859833,
+          "full_rmse_px": 5.639343099859833
+        },
+        "before_service": {
+          "expected": 0,
+          "predicted": 0,
+          "sse_px2": 0.0,
+          "available_rmse_px": null,
+          "full_rmse_px": null
+        },
+        "between_hits": {
+          "expected": 24,
+          "predicted": 24,
+          "sse_px2": 657.192687959757,
+          "available_rmse_px": 5.232879576771271,
+          "full_rmse_px": 5.232879576771271
+        },
+        "last_flight": {
+          "expected": 2,
+          "predicted": 2,
+          "sse_px2": 169.66426758659736,
+          "available_rmse_px": 9.210436134803752,
+          "full_rmse_px": 9.210436134803752
+        },
+        "after_first_collision": {
+          "expected": 9,
+          "predicted": 0,
+          "sse_px2": 0.0,
+          "available_rmse_px": null,
+          "full_rmse_px": null
+        }
+      },
+      "nfev": 23,
+      "end_kind": "net",
+      "end_time_s": 5.0,
+      "optimiser_message": "`ftol` termination condition is satisfied.",
+      "time_sd_s": [
+        0.04411931841720883,
+        0.0017073161750093722,
+        0.004597463883051689,
+        0.004206349078876599,
+        0.004415587502635476,
+        0.003092587125517601
+      ],
+      "contact_xyz_sd_m": [
+        [
+          0.9347618723483343,
+          0.097328964798728,
+          0.190059582803782
+        ],
+        [
+          0.44572290620230703,
+          0.03509894013593885,
+          0.11622079624349216
+        ],
+        [
+          0.4628690092367324,
+          0.02387601075558992,
+          0.09325257557749543
+        ],
+        [
+          0.5772355338533388,
+          0.01579544078905779,
+          0.15931983569571803
+        ],
+        [
+          0.4590687521928987,
+          0.02744956044218185,
+          0.12970482011148504
+        ],
+        [
+          0.5042739062019193,
+          0.02999590599516163,
+          0.1403020883024662
+        ]
+      ]
+    }
+  }
+}

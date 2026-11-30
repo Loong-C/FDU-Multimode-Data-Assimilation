@@ -96,6 +96,35 @@ def landing_event(theta, k=DEFAULT_DRAG):
     return _landing(theta, k, _EVENT_GRID, _integrate(theta[3:], _EVENT_GRID, k))
 
 
+def pixel_whitener(uv, valid, *, sigma_px, R):
+    """Inverse lower Cholesky factors for selected observations in (u,v) order."""
+    if R is None:
+        sig = np.asarray(sigma_px, dtype=float)
+        if sig.shape == (len(uv),):
+            sig = sig[:, None]
+        sig = np.broadcast_to(sig, uv.shape)[valid]
+        if np.any(sig <= 0) or not np.isfinite(sig).all():
+            raise ValueError("Pixel standard deviations must be finite and positive")
+        return np.eye(2)[None, :, :] / sig[:, :, None]
+    cov = np.broadcast_to(np.asarray(R, dtype=float), (len(uv), 2, 2))[valid]
+    if not np.isfinite(cov).all() or not np.allclose(cov, cov.transpose(0, 2, 1), atol=1e-12, rtol=1e-12):
+        raise ValueError("Pixel covariance must be finite and symmetric")
+    try:
+        return np.linalg.inv(np.linalg.cholesky(cov))
+    except np.linalg.LinAlgError as exc:
+        raise ValueError("Pixel covariance must be positive definite") from exc
+
+
+def soft_l1_residual(pixel, scale, *, derivative=False):
+    """Signed sqrt(2*rho) of whitened coordinates, optionally with its coordinate derivative."""
+    a = np.hypot(1., pixel / scale)
+    factor = np.sqrt(2. / (1. + a))
+    result = pixel * factor
+    if derivative:
+        return result, factor * (.5 + .5/a)
+    return result
+
+
 class PosteriorModel:
     """Truncated Gaussian launch and log-k priors with Gaussian or soft-L1 pixels.
 
@@ -116,22 +145,7 @@ class PosteriorModel:
         valid = np.isfinite(uv).all(axis=1)
         if valid.sum() < 3 or np.any(~valid & ~np.isnan(uv).all(axis=1)):
             raise ValueError("At least three complete detections are required; mark gaps with paired NaNs")
-        if R is None:
-            sig = np.asarray(sigma_px, dtype=float)
-            if sig.shape == times.shape:
-                sig = sig[:, None]
-            sig = np.broadcast_to(sig, uv.shape)[valid]
-            if np.any(sig <= 0) or not np.isfinite(sig).all():
-                raise ValueError("Pixel standard deviations must be finite and positive")
-            self.whitener = np.eye(2)[None, :, :] / sig[:, :, None]
-        else:
-            cov = np.broadcast_to(np.asarray(R, dtype=float), (len(times), 2, 2))[valid]
-            if not np.isfinite(cov).all() or not np.allclose(cov, cov.transpose(0, 2, 1), atol=1e-12, rtol=1e-12):
-                raise ValueError("Pixel covariance must be finite and symmetric")
-            try:
-                self.whitener = np.linalg.inv(np.linalg.cholesky(cov))
-            except np.linalg.LinAlgError as exc:
-                raise ValueError("Pixel covariance must be positive definite") from exc
+        self.whitener = pixel_whitener(uv, valid, sigma_px=sigma_px, R=R)
         if fixed_k is not None and (not np.isfinite(fixed_k) or fixed_k < 0):
             raise ValueError("Fixed drag must be finite and nonnegative")
         if robust_scale is not None and not (np.isfinite(robust_scale) and robust_scale > 0):
@@ -193,7 +207,7 @@ class PosteriorModel:
         pixel = np.einsum("nij,nj->ni", self.whitener, d).ravel()
         if self.robust_scale is not None:
             # Signed sqrt(2 * negative log likelihood); stable near zero.
-            pixel *= np.sqrt(2. / (1. + np.hypot(1., pixel / self.robust_scale)))
+            pixel = soft_l1_residual(pixel, self.robust_scale)
         parts = [pixel, (x-self.mean)/self.std]
         predicted = {"player_xy": theta[:2], "height": theta[2]}
         if self.has_landing:

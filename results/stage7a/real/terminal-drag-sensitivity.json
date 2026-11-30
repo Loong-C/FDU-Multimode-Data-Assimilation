@@ -1,0 +1,949 @@
+{
+  "design": "Post-unblinding diagnostic. Same terminal event, training masks, optimizer and held-out endpoints across methods.",
+  "cases": {
+    "fuzhou_3_02_00": {
+      "shared": {
+        "segments": [
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "infeasible"
+        ],
+        "drag": [
+          0.2379618470353799,
+          0.2379618470353799,
+          0.2379618470353799,
+          0.2379618470353799,
+          0.2379618470353799,
+          0.2379618470353799,
+          0.2379618470353799,
+          0.2379618470353799,
+          0.2379618470353799,
+          0.2379618470353799,
+          0.2379618470353799,
+          0.2379618470353799,
+          0.2379618470353799,
+          0.2379618470353799
+        ],
+        "scores": {
+          "whole_clip": {
+            "expected": 64,
+            "predicted": 52,
+            "sse_px2": 544.6070996481822,
+            "available_rmse_px": 3.2362344560882383,
+            "full_rmse_px": null
+          },
+          "all_flight": {
+            "expected": 56,
+            "predicted": 52,
+            "sse_px2": 544.6070996481822,
+            "available_rmse_px": 3.2362344560882383,
+            "full_rmse_px": null
+          },
+          "before_service": {
+            "expected": 0,
+            "predicted": 0,
+            "sse_px2": 0.0,
+            "available_rmse_px": null,
+            "full_rmse_px": null
+          },
+          "between_hits": {
+            "expected": 52,
+            "predicted": 52,
+            "sse_px2": 544.6070996481822,
+            "available_rmse_px": 3.2362344560882383,
+            "full_rmse_px": 3.2362344560882383
+          },
+          "last_flight": {
+            "expected": 4,
+            "predicted": 0,
+            "sse_px2": 0.0,
+            "available_rmse_px": null,
+            "full_rmse_px": null
+          },
+          "after_first_collision": {
+            "expected": 8,
+            "predicted": 0,
+            "sse_px2": 0.0,
+            "available_rmse_px": null,
+            "full_rmse_px": null
+          }
+        },
+        "nfev": 24
+      },
+      "fixed": {
+        "segments": [
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "drag": [
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217
+        ],
+        "scores": {
+          "whole_clip": {
+            "expected": 64,
+            "predicted": 56,
+            "sse_px2": 626.6386197577808,
+            "available_rmse_px": 3.345142052711292,
+            "full_rmse_px": null
+          },
+          "all_flight": {
+            "expected": 56,
+            "predicted": 56,
+            "sse_px2": 626.6386197577808,
+            "available_rmse_px": 3.345142052711292,
+            "full_rmse_px": 3.345142052711292
+          },
+          "before_service": {
+            "expected": 0,
+            "predicted": 0,
+            "sse_px2": 0.0,
+            "available_rmse_px": null,
+            "full_rmse_px": null
+          },
+          "between_hits": {
+            "expected": 52,
+            "predicted": 52,
+            "sse_px2": 567.294528621296,
+            "available_rmse_px": 3.3029547629045957,
+            "full_rmse_px": 3.3029547629045957
+          },
+          "last_flight": {
+            "expected": 4,
+            "predicted": 4,
+            "sse_px2": 59.34409113648497,
+            "available_rmse_px": 3.851755805359582,
+            "full_rmse_px": 3.851755805359582
+          },
+          "after_first_collision": {
+            "expected": 8,
+            "predicted": 0,
+            "sse_px2": 0.0,
+            "available_rmse_px": null,
+            "full_rmse_px": null
+          }
+        },
+        "nfev": 20
+      },
+      "per_stroke": {
+        "segments": [
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "drag": [
+          0.21266241635082733,
+          0.18009686374560963,
+          0.1650761648695663,
+          0.1446660145643002,
+          0.22118158042906427,
+          0.1797830404331203,
+          0.15281363356158267,
+          0.2964240957682471,
+          0.24207650143820905,
+          0.20436057061967458,
+          0.17228931492380276,
+          0.183355994877715,
+          0.20951106417649967,
+          0.24494849626786483
+        ],
+        "scores": {
+          "whole_clip": {
+            "expected": 64,
+            "predicted": 56,
+            "sse_px2": 579.2771183552145,
+            "available_rmse_px": 3.2162453663150634,
+            "full_rmse_px": null
+          },
+          "all_flight": {
+            "expected": 56,
+            "predicted": 56,
+            "sse_px2": 579.2771183552145,
+            "available_rmse_px": 3.2162453663150634,
+            "full_rmse_px": 3.2162453663150634
+          },
+          "before_service": {
+            "expected": 0,
+            "predicted": 0,
+            "sse_px2": 0.0,
+            "available_rmse_px": null,
+            "full_rmse_px": null
+          },
+          "between_hits": {
+            "expected": 52,
+            "predicted": 52,
+            "sse_px2": 563.371253669382,
+            "available_rmse_px": 3.291513720245601,
+            "full_rmse_px": 3.291513720245601
+          },
+          "last_flight": {
+            "expected": 4,
+            "predicted": 4,
+            "sse_px2": 15.90586468583243,
+            "available_rmse_px": 1.9941078635465304,
+            "full_rmse_px": 1.9941078635465304
+          },
+          "after_first_collision": {
+            "expected": 8,
+            "predicted": 0,
+            "sse_px2": 0.0,
+            "available_rmse_px": null,
+            "full_rmse_px": null
+          }
+        },
+        "nfev": 51
+      }
+    },
+    "fuzhou_3_07_05": {
+      "shared": {
+        "segments": [
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "drag": [
+          0.26197121762497244,
+          0.26197121762497244,
+          0.26197121762497244,
+          0.26197121762497244,
+          0.26197121762497244,
+          0.26197121762497244
+        ],
+        "scores": {
+          "whole_clip": {
+            "expected": 35,
+            "predicted": 26,
+            "sse_px2": 826.8569555463544,
+            "available_rmse_px": 5.639343099859833,
+            "full_rmse_px": null
+          },
+          "all_flight": {
+            "expected": 26,
+            "predicted": 26,
+            "sse_px2": 826.8569555463544,
+            "available_rmse_px": 5.639343099859833,
+            "full_rmse_px": 5.639343099859833
+          },
+          "before_service": {
+            "expected": 0,
+            "predicted": 0,
+            "sse_px2": 0.0,
+            "available_rmse_px": null,
+            "full_rmse_px": null
+          },
+          "between_hits": {
+            "expected": 24,
+            "predicted": 24,
+            "sse_px2": 657.192687959757,
+            "available_rmse_px": 5.232879576771271,
+            "full_rmse_px": 5.232879576771271
+          },
+          "last_flight": {
+            "expected": 2,
+            "predicted": 2,
+            "sse_px2": 169.66426758659736,
+            "available_rmse_px": 9.210436134803752,
+            "full_rmse_px": 9.210436134803752
+          },
+          "after_first_collision": {
+            "expected": 9,
+            "predicted": 0,
+            "sse_px2": 0.0,
+            "available_rmse_px": null,
+            "full_rmse_px": null
+          }
+        },
+        "nfev": 23
+      },
+      "fixed": {
+        "segments": [
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "drag": [
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217
+        ],
+        "scores": {
+          "whole_clip": {
+            "expected": 35,
+            "predicted": 26,
+            "sse_px2": 812.8949924341539,
+            "available_rmse_px": 5.59152859392655,
+            "full_rmse_px": null
+          },
+          "all_flight": {
+            "expected": 26,
+            "predicted": 26,
+            "sse_px2": 812.8949924341539,
+            "available_rmse_px": 5.59152859392655,
+            "full_rmse_px": 5.59152859392655
+          },
+          "before_service": {
+            "expected": 0,
+            "predicted": 0,
+            "sse_px2": 0.0,
+            "available_rmse_px": null,
+            "full_rmse_px": null
+          },
+          "between_hits": {
+            "expected": 24,
+            "predicted": 24,
+            "sse_px2": 646.5311413549889,
+            "available_rmse_px": 5.190259873692056,
+            "full_rmse_px": 5.190259873692056
+          },
+          "last_flight": {
+            "expected": 2,
+            "predicted": 2,
+            "sse_px2": 166.36385107916504,
+            "available_rmse_px": 9.120412575074798,
+            "full_rmse_px": 9.120412575074798
+          },
+          "after_first_collision": {
+            "expected": 9,
+            "predicted": 0,
+            "sse_px2": 0.0,
+            "available_rmse_px": null,
+            "full_rmse_px": null
+          }
+        },
+        "nfev": 18
+      },
+      "per_stroke": {
+        "segments": [
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "drag": [
+          0.1550885106450104,
+          0.1957298703720274,
+          0.24171965487169733,
+          0.21812763293947499,
+          0.7007625501358008,
+          0.6504573137526576
+        ],
+        "scores": {
+          "whole_clip": {
+            "expected": 35,
+            "predicted": 26,
+            "sse_px2": 860.6964278122538,
+            "available_rmse_px": 5.753582254735719,
+            "full_rmse_px": null
+          },
+          "all_flight": {
+            "expected": 26,
+            "predicted": 26,
+            "sse_px2": 860.6964278122538,
+            "available_rmse_px": 5.753582254735719,
+            "full_rmse_px": 5.753582254735719
+          },
+          "before_service": {
+            "expected": 0,
+            "predicted": 0,
+            "sse_px2": 0.0,
+            "available_rmse_px": null,
+            "full_rmse_px": null
+          },
+          "between_hits": {
+            "expected": 24,
+            "predicted": 24,
+            "sse_px2": 275.6938880921586,
+            "available_rmse_px": 3.389283897399755,
+            "full_rmse_px": 3.389283897399755
+          },
+          "last_flight": {
+            "expected": 2,
+            "predicted": 2,
+            "sse_px2": 585.0025397200951,
+            "available_rmse_px": 17.102668501144713,
+            "full_rmse_px": 17.102668501144713
+          },
+          "after_first_collision": {
+            "expected": 9,
+            "predicted": 0,
+            "sse_px2": 0.0,
+            "available_rmse_px": null,
+            "full_rmse_px": null
+          }
+        },
+        "nfev": 66
+      }
+    },
+    "bangkok_1_02_00": {
+      "shared": {
+        "segments": [
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "drag": [
+          0.22951211408874814,
+          0.22951211408874814,
+          0.22951211408874814,
+          0.22951211408874814,
+          0.22951211408874814,
+          0.22951211408874814,
+          0.22951211408874814,
+          0.22951211408874814,
+          0.22951211408874814,
+          0.22951211408874814,
+          0.22951211408874814,
+          0.22951211408874814,
+          0.22951211408874814,
+          0.22951211408874814,
+          0.22951211408874814,
+          0.22951211408874814,
+          0.22951211408874814,
+          0.22951211408874814,
+          0.22951211408874814,
+          0.22951211408874814,
+          0.22951211408874814,
+          0.22951211408874814
+        ],
+        "scores": {
+          "whole_clip": {
+            "expected": 158,
+            "predicted": 152,
+            "sse_px2": 13007.477743034955,
+            "available_rmse_px": 9.250703295822174,
+            "full_rmse_px": null
+          },
+          "all_flight": {
+            "expected": 151,
+            "predicted": 151,
+            "sse_px2": 10988.459494501236,
+            "available_rmse_px": 8.53060694971183,
+            "full_rmse_px": 8.53060694971183
+          },
+          "before_service": {
+            "expected": 1,
+            "predicted": 1,
+            "sse_px2": 2019.0182485337175,
+            "available_rmse_px": 44.93348693940542,
+            "full_rmse_px": 44.93348693940542
+          },
+          "between_hits": {
+            "expected": 140,
+            "predicted": 140,
+            "sse_px2": 10532.016326938186,
+            "available_rmse_px": 8.673447299059266,
+            "full_rmse_px": 8.673447299059266
+          },
+          "last_flight": {
+            "expected": 11,
+            "predicted": 11,
+            "sse_px2": 456.44316756305045,
+            "available_rmse_px": 6.441648346100769,
+            "full_rmse_px": 6.441648346100769
+          },
+          "after_first_collision": {
+            "expected": 6,
+            "predicted": 0,
+            "sse_px2": 0.0,
+            "available_rmse_px": null,
+            "full_rmse_px": null
+          }
+        },
+        "nfev": 56
+      },
+      "fixed": {
+        "segments": [
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "drag": [
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217
+        ],
+        "scores": {
+          "whole_clip": {
+            "expected": 158,
+            "predicted": 151,
+            "sse_px2": 11472.8932305823,
+            "available_rmse_px": 8.716617771136617,
+            "full_rmse_px": null
+          },
+          "all_flight": {
+            "expected": 151,
+            "predicted": 151,
+            "sse_px2": 11472.8932305823,
+            "available_rmse_px": 8.716617771136617,
+            "full_rmse_px": 8.716617771136617
+          },
+          "before_service": {
+            "expected": 1,
+            "predicted": 0,
+            "sse_px2": 0.0,
+            "available_rmse_px": null,
+            "full_rmse_px": null
+          },
+          "between_hits": {
+            "expected": 140,
+            "predicted": 140,
+            "sse_px2": 11013.11005504007,
+            "available_rmse_px": 8.869333223062194,
+            "full_rmse_px": 8.869333223062194
+          },
+          "last_flight": {
+            "expected": 11,
+            "predicted": 11,
+            "sse_px2": 459.7831755422299,
+            "available_rmse_px": 6.4651736638576915,
+            "full_rmse_px": 6.4651736638576915
+          },
+          "after_first_collision": {
+            "expected": 6,
+            "predicted": 0,
+            "sse_px2": 0.0,
+            "available_rmse_px": null,
+            "full_rmse_px": null
+          }
+        },
+        "nfev": 35
+      },
+      "per_stroke": {
+        "segments": [
+          "optimizer_failed",
+          "optimizer_failed",
+          "optimizer_failed",
+          "optimizer_failed",
+          "optimizer_failed",
+          "optimizer_failed",
+          "optimizer_failed",
+          "optimizer_failed",
+          "optimizer_failed",
+          "optimizer_failed",
+          "optimizer_failed",
+          "optimizer_failed",
+          "optimizer_failed",
+          "optimizer_failed",
+          "optimizer_failed",
+          "optimizer_failed",
+          "optimizer_failed",
+          "optimizer_failed",
+          "optimizer_failed",
+          "optimizer_failed",
+          "optimizer_failed",
+          "optimizer_failed"
+        ],
+        "drag": [
+          0.194589719574223,
+          0.3587812871749974,
+          0.22101167156646154,
+          0.22761574444606597,
+          0.2563022738753272,
+          0.17796111611342919,
+          0.23246908038188968,
+          0.1889787484414446,
+          0.21820294222320682,
+          0.2346492506521721,
+          0.17563651069252692,
+          0.23663064152083835,
+          0.2569568156287758,
+          0.15293239786560148,
+          0.22847802203884207,
+          0.23520996379305345,
+          0.20013751025583956,
+          0.20879801832362863,
+          0.25487090378106086,
+          0.2599057123443236,
+          0.35234570116079195,
+          0.2430220338927192
+        ],
+        "scores": {
+          "whole_clip": {
+            "expected": 158,
+            "predicted": 0,
+            "sse_px2": 0.0,
+            "available_rmse_px": null,
+            "full_rmse_px": null
+          },
+          "all_flight": {
+            "expected": 151,
+            "predicted": 0,
+            "sse_px2": 0.0,
+            "available_rmse_px": null,
+            "full_rmse_px": null
+          },
+          "before_service": {
+            "expected": 1,
+            "predicted": 0,
+            "sse_px2": 0.0,
+            "available_rmse_px": null,
+            "full_rmse_px": null
+          },
+          "between_hits": {
+            "expected": 140,
+            "predicted": 0,
+            "sse_px2": 0.0,
+            "available_rmse_px": null,
+            "full_rmse_px": null
+          },
+          "last_flight": {
+            "expected": 11,
+            "predicted": 0,
+            "sse_px2": 0.0,
+            "available_rmse_px": null,
+            "full_rmse_px": null
+          },
+          "after_first_collision": {
+            "expected": 6,
+            "predicted": 0,
+            "sse_px2": 0.0,
+            "available_rmse_px": null,
+            "full_rmse_px": null
+          }
+        },
+        "nfev": 180
+      }
+    },
+    "bangkok_1_03_02": {
+      "shared": {
+        "segments": [
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "drag": [
+          0.2457650044888551,
+          0.2457650044888551,
+          0.2457650044888551,
+          0.2457650044888551,
+          0.2457650044888551,
+          0.2457650044888551,
+          0.2457650044888551,
+          0.2457650044888551,
+          0.2457650044888551,
+          0.2457650044888551,
+          0.2457650044888551,
+          0.2457650044888551
+        ],
+        "scores": {
+          "whole_clip": {
+            "expected": 109,
+            "predicted": 88,
+            "sse_px2": 7794.238130445365,
+            "available_rmse_px": 9.411210753456222,
+            "full_rmse_px": null
+          },
+          "all_flight": {
+            "expected": 87,
+            "predicted": 87,
+            "sse_px2": 7001.394040696797,
+            "available_rmse_px": 8.970830149502751,
+            "full_rmse_px": 8.970830149502751
+          },
+          "before_service": {
+            "expected": 10,
+            "predicted": 1,
+            "sse_px2": 792.8440897485681,
+            "available_rmse_px": 28.15748727689614,
+            "full_rmse_px": null
+          },
+          "between_hits": {
+            "expected": 75,
+            "predicted": 75,
+            "sse_px2": 6721.223573522257,
+            "available_rmse_px": 9.4665893707095,
+            "full_rmse_px": 9.4665893707095
+          },
+          "last_flight": {
+            "expected": 12,
+            "predicted": 12,
+            "sse_px2": 280.1704671745404,
+            "available_rmse_px": 4.831929110739488,
+            "full_rmse_px": 4.831929110739488
+          },
+          "after_first_collision": {
+            "expected": 12,
+            "predicted": 0,
+            "sse_px2": 0.0,
+            "available_rmse_px": null,
+            "full_rmse_px": null
+          }
+        },
+        "nfev": 31
+      },
+      "fixed": {
+        "segments": [
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "drag": [
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217,
+          0.217
+        ],
+        "scores": {
+          "whole_clip": {
+            "expected": 109,
+            "predicted": 88,
+            "sse_px2": 8294.283192548606,
+            "available_rmse_px": 9.708409658494189,
+            "full_rmse_px": null
+          },
+          "all_flight": {
+            "expected": 87,
+            "predicted": 87,
+            "sse_px2": 7588.413701361997,
+            "available_rmse_px": 9.339333273455157,
+            "full_rmse_px": 9.339333273455157
+          },
+          "before_service": {
+            "expected": 10,
+            "predicted": 1,
+            "sse_px2": 705.8694911866095,
+            "available_rmse_px": 26.568204515672665,
+            "full_rmse_px": null
+          },
+          "between_hits": {
+            "expected": 75,
+            "predicted": 75,
+            "sse_px2": 7156.433942993987,
+            "available_rmse_px": 9.76827104660389,
+            "full_rmse_px": 9.76827104660389
+          },
+          "last_flight": {
+            "expected": 12,
+            "predicted": 12,
+            "sse_px2": 431.979758368009,
+            "available_rmse_px": 5.9998594314645475,
+            "full_rmse_px": 5.9998594314645475
+          },
+          "after_first_collision": {
+            "expected": 12,
+            "predicted": 0,
+            "sse_px2": 0.0,
+            "available_rmse_px": null,
+            "full_rmse_px": null
+          }
+        },
+        "nfev": 27
+      },
+      "per_stroke": {
+        "segments": [
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "drag": [
+          0.1760079474417701,
+          0.33579974155947934,
+          0.16188904178164015,
+          0.3103262802995412,
+          0.2361950361127568,
+          0.1658252598354446,
+          0.14293607396614277,
+          0.32774090238509646,
+          0.18681084243261645,
+          0.21732107721171945,
+          0.249729959993503,
+          0.24379679646717062
+        ],
+        "scores": {
+          "whole_clip": {
+            "expected": 109,
+            "predicted": 87,
+            "sse_px2": 5152.157867019674,
+            "available_rmse_px": 7.69546654648321,
+            "full_rmse_px": null
+          },
+          "all_flight": {
+            "expected": 87,
+            "predicted": 87,
+            "sse_px2": 5152.157867019674,
+            "available_rmse_px": 7.69546654648321,
+            "full_rmse_px": 7.69546654648321
+          },
+          "before_service": {
+            "expected": 10,
+            "predicted": 0,
+            "sse_px2": 0.0,
+            "available_rmse_px": null,
+            "full_rmse_px": null
+          },
+          "between_hits": {
+            "expected": 75,
+            "predicted": 75,
+            "sse_px2": 4863.464385643851,
+            "available_rmse_px": 8.052713319657212,
+            "full_rmse_px": 8.052713319657212
+          },
+          "last_flight": {
+            "expected": 12,
+            "predicted": 12,
+            "sse_px2": 288.6934813758222,
+            "available_rmse_px": 4.904874118124934,
+            "full_rmse_px": 4.904874118124934
+          },
+          "after_first_collision": {
+            "expected": 12,
+            "predicted": 0,
+            "sse_px2": 0.0,
+            "available_rmse_px": null,
+            "full_rmse_px": null
+          }
+        },
+        "nfev": 47
+      }
+    }
+  }
+}
