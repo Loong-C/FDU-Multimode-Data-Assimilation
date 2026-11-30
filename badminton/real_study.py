@@ -14,51 +14,13 @@ from scipy.optimize import brentq
 from .camera import Camera, fit_camera
 from .court import DOUBLES_HALF_WIDTH, net_height
 from .flight import DEFAULT_DRAG, GRAVITY
-from .posterior import PosteriorModel, fit_map, flight_states
+from .observations import FOOT_SD, PIXEL_SD, StrokeModel
+from .posterior import fit_map, flight_states
 from .posterior_sampling import sample_posterior
 from .reconstruct import ROOT, write_json
 
-PIXEL_SD = 2.5  # coordinate localization scale (px), set before testing
-FOOT_SD = 1.0  # includes foot placement, arm reach and contact-frame error (m)
 DRAG = {"fixed_drag": DEFAULT_DRAG, "joint_drag": None, "vacuum": 0.0}
 STATE = ("x_m", "y_m", "z_m", "vx_m_s", "vy_m_s", "vz_m_s")
-
-
-class StrokeModel(PosteriorModel):
-    """The observed segment ends at another racket contact, with unknown positive height."""
-
-    def __init__(self, camera, times, pixels, *, horizon, player, receiver, fixed_k, sigma_px=PIXEL_SD):
-        constraints = {} if player is None else {"player_xy": (player, FOOT_SD)}
-        super().__init__(
-            camera, times, pixels, sigma_px=sigma_px, fixed_k=fixed_k, constraints=constraints
-        )
-        if not np.isfinite(horizon) or horizon < self.times[-1]:
-            raise ValueError("The next contact must be at or after the last trusted detection")
-        if receiver is not None and (np.shape(receiver) != (2,) or not np.isfinite(receiver).all()):
-            raise ValueError("Expected a finite receiver foot proxy in court coordinates")
-        self.receiver = receiver
-        self.airborne_until = horizon
-        self.grid = np.unique(np.r_[self.grid, horizon])
-        self.indices = np.searchsorted(self.grid, self.times)
-        self.end_index = np.searchsorted(self.grid, horizon)
-
-    def end_position(self, x):
-        theta, k = self.unpack(x)
-        return theta[:3] + self._states(*theta[3:], k)[self.end_index, :3]
-
-    def final_height(self, x):
-        return self.end_position(x)[2]
-
-    def _evaluate(self, x, strict):
-        r = super()._evaluate(x, strict)
-        if r is None:
-            return None
-        end = self.end_position(x)
-        if strict and end[2] < -1e-8:
-            return None
-        if self.receiver is not None:
-            r = np.r_[r, (end[:2] - self.receiver) / FOOT_SD]
-        return r
 
 
 @dataclass

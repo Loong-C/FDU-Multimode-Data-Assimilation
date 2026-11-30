@@ -1,0 +1,476 @@
+{
+  "2_14_17": {
+    "camera": {
+      "image_size": [
+        1280,
+        720
+      ],
+      "focal_px": 3079.6589539131282,
+      "k1": 0.0,
+      "R": [
+        [
+          -0.0032725978656942545,
+          -0.9999914335593115,
+          -0.002534346306765023
+        ],
+        [
+          -0.26598755439642574,
+          0.00331353444351154,
+          -0.9639707679155527
+        ],
+        [
+          0.9639709077609231,
+          -0.002480584101542005,
+          -0.2659961196955649
+        ]
+      ],
+      "t": [
+        -0.01718500441412733,
+        1.0791025780690928,
+        34.999964550017346
+      ],
+      "K": [
+        [
+          3079.6589539131282,
+          0.0,
+          639.5
+        ],
+        [
+          0.0,
+          3079.6589539131282,
+          359.5
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "P": [
+        [
+          606.380910193468,
+          -3081.218905730295,
+          -177.90944084125934,
+          22329.55337701909
+        ],
+        [
+          -472.6034121863559,
+          9.312786033555518,
+          -3064.3268117522016,
+          15905.755172472458
+        ],
+        [
+          0.9639709077609231,
+          -0.002480584101542005,
+          -0.2659961196955649,
+          34.999964550017346
+        ]
+      ],
+      "center_world_m": [
+        -33.45197598280564,
+        0.06605985485698648,
+        10.35003454787539
+      ]
+    },
+    "audit": {
+      "source_video": "data/raw/tracknetv3/Professional/match4/video/2_14_17.mp4",
+      "decoded_frames": 197,
+      "stable_frame_range_half_open": [
+        0,
+        197
+      ],
+      "median_reference_frames": [
+        0,
+        14,
+        28,
+        42,
+        56,
+        70,
+        84,
+        98,
+        112,
+        126,
+        140,
+        154,
+        168,
+        182,
+        196
+      ],
+      "method": "Independent pinhole fit per rally. Floor paint intersections were remeasured on a median image and net attachments checked against the manually picked stage-three frame. A 27x27 pixel patch localizes the post or seam. The lower net edge uses nominal elevation 0.79 m.",
+      "landmarks": [
+        {
+          "id": "far_baseline_outer_left",
+          "world_m": [
+            6.7,
+            3.05,
+            0.0
+          ],
+          "split": "train",
+          "pixel": [
+            408.3,
+            308.39
+          ],
+          "method": "local_paint_centrelines"
+        },
+        {
+          "id": "far_baseline_inner_left",
+          "world_m": [
+            6.7,
+            2.59,
+            0.0
+          ],
+          "split": "holdout",
+          "pixel": [
+            444.17,
+            308.32
+          ],
+          "method": "local_paint_centrelines"
+        },
+        {
+          "id": "far_baseline_inner_right",
+          "world_m": [
+            6.7,
+            -2.59,
+            0.0
+          ],
+          "split": "holdout",
+          "pixel": [
+            829.97,
+            307.15
+          ],
+          "method": "local_paint_centrelines"
+        },
+        {
+          "id": "far_baseline_outer_right",
+          "world_m": [
+            6.7,
+            -3.05,
+            0.0
+          ],
+          "split": "train",
+          "pixel": [
+            864.61,
+            306.99
+          ],
+          "method": "local_paint_centrelines"
+        },
+        {
+          "id": "far_short_service_outer_left",
+          "world_m": [
+            1.98,
+            3.05,
+            0.0
+          ],
+          "split": "holdout",
+          "pixel": [
+            382.76,
+            406.52
+          ],
+          "method": "local_paint_centrelines"
+        },
+        {
+          "id": "far_short_service_inner_left",
+          "world_m": [
+            1.98,
+            2.59,
+            0.0
+          ],
+          "split": "train",
+          "pixel": [
+            421.99,
+            406.21
+          ],
+          "method": "local_paint_centrelines"
+        },
+        {
+          "id": "far_short_service_middle",
+          "world_m": [
+            1.98,
+            0,
+            0.0
+          ],
+          "split": "train",
+          "pixel": [
+            637.59,
+            405.26
+          ],
+          "method": "local_paint_centrelines"
+        },
+        {
+          "id": "far_short_service_inner_right",
+          "world_m": [
+            1.98,
+            -2.59,
+            0.0
+          ],
+          "split": "train",
+          "pixel": [
+            853.65,
+            404.67
+          ],
+          "method": "local_paint_centrelines"
+        },
+        {
+          "id": "far_short_service_outer_right",
+          "world_m": [
+            1.98,
+            -3.05,
+            0.0
+          ],
+          "split": "holdout",
+          "pixel": [
+            892.55,
+            404.58
+          ],
+          "method": "local_paint_centrelines"
+        },
+        {
+          "id": "near_short_service_outer_left",
+          "world_m": [
+            -1.98,
+            3.05,
+            0.0
+          ],
+          "split": "train",
+          "pixel": [
+            354.37,
+            510.63
+          ],
+          "method": "local_paint_centrelines"
+        },
+        {
+          "id": "near_short_service_inner_left",
+          "world_m": [
+            -1.98,
+            2.59,
+            0.0
+          ],
+          "split": "holdout",
+          "pixel": [
+            397.94,
+            510.27
+          ],
+          "method": "local_paint_centrelines"
+        },
+        {
+          "id": "near_short_service_middle",
+          "world_m": [
+            -1.98,
+            0,
+            0.0
+          ],
+          "split": "train",
+          "pixel": [
+            638.2,
+            508.81
+          ],
+          "method": "local_paint_centrelines"
+        },
+        {
+          "id": "near_short_service_outer_right",
+          "world_m": [
+            -1.98,
+            -3.05,
+            0.0
+          ],
+          "split": "holdout",
+          "pixel": [
+            923.15,
+            508.76
+          ],
+          "method": "local_paint_centrelines"
+        },
+        {
+          "id": "near_long_service_inner_left",
+          "world_m": [
+            -5.94,
+            2.59,
+            0.0
+          ],
+          "split": "train",
+          "pixel": [
+            367.17,
+            639.67
+          ],
+          "method": "local_paint_centrelines"
+        },
+        {
+          "id": "near_long_service_middle",
+          "world_m": [
+            -5.94,
+            0,
+            0.0
+          ],
+          "split": "holdout",
+          "pixel": [
+            640.15,
+            637.3
+          ],
+          "method": "local_paint_centrelines"
+        },
+        {
+          "id": "near_long_service_inner_right",
+          "world_m": [
+            -5.94,
+            -2.59,
+            0.0
+          ],
+          "split": "train",
+          "pixel": [
+            912.08,
+            637.82
+          ],
+          "method": "local_paint_centrelines"
+        },
+        {
+          "id": "near_baseline_outer_left",
+          "world_m": [
+            -6.7,
+            3.05,
+            0.0
+          ],
+          "split": "train",
+          "pixel": [
+            310.48,
+            670.04
+          ],
+          "method": "local_paint_centrelines"
+        },
+        {
+          "id": "near_baseline_middle",
+          "world_m": [
+            -6.7,
+            0,
+            0.0
+          ],
+          "split": "holdout",
+          "pixel": [
+            640.7,
+            666.16
+          ],
+          "method": "local_paint_centrelines"
+        },
+        {
+          "id": "near_baseline_inner_right",
+          "world_m": [
+            -6.7,
+            -2.59,
+            0.0
+          ],
+          "split": "holdout",
+          "pixel": [
+            919.61,
+            667.15
+          ],
+          "method": "local_paint_centrelines"
+        },
+        {
+          "id": "near_baseline_outer_right",
+          "world_m": [
+            -6.7,
+            -3.05,
+            0.0
+          ],
+          "split": "train",
+          "pixel": [
+            969.62,
+            667.67
+          ],
+          "method": "local_paint_centrelines"
+        },
+        {
+          "id": "net_post_top_left",
+          "world_m": [
+            0.0,
+            3.05,
+            1.55
+          ],
+          "split": "train",
+          "pixel": [
+            368.0,
+            322.53
+          ],
+          "patch_correlation": 0.9859,
+          "method": "registered_visually_checked_net_patch"
+        },
+        {
+          "id": "net_bottom_left",
+          "world_m": [
+            0.0,
+            3.05,
+            0.79
+          ],
+          "split": "holdout",
+          "pixel": [
+            368.01,
+            385.19
+          ],
+          "patch_correlation": 0.9933,
+          "method": "registered_visually_checked_net_patch"
+        },
+        {
+          "id": "net_post_top_right",
+          "world_m": [
+            0.0,
+            -3.05,
+            1.55
+          ],
+          "split": "train",
+          "pixel": [
+            906.97,
+            321.52
+          ],
+          "patch_correlation": 0.9822,
+          "method": "registered_visually_checked_net_patch"
+        },
+        {
+          "id": "net_bottom_right",
+          "world_m": [
+            0.0,
+            -3.05,
+            0.79
+          ],
+          "split": "holdout",
+          "pixel": [
+            907.0,
+            383.37
+          ],
+          "patch_correlation": 0.994,
+          "method": "registered_visually_checked_net_patch"
+        }
+      ],
+      "train": {
+        "n": 13,
+        "rmse_px": 1.1746,
+        "max_px": 2.202
+      },
+      "holdout": {
+        "n": 11,
+        "rmse_px": 1.7915,
+        "max_px": 3.4203
+      },
+      "original_stage3_camera_on_holdout": {
+        "n": 11,
+        "rmse_px": 1.852,
+        "max_px": 3.2676
+      },
+      "motion_anchor_ids": [
+        "far_baseline_outer_left",
+        "far_baseline_outer_right",
+        "near_baseline_outer_left",
+        "near_baseline_outer_right",
+        "near_short_service_outer_left",
+        "near_short_service_outer_right",
+        "far_short_service_outer_left",
+        "far_short_service_outer_right"
+      ],
+      "min_matched_anchors": 8,
+      "max_median_anchor_displacement_px": 0.0374,
+      "max_centre_translation_px": 0.0223,
+      "max_abs_scale_change": 2.89e-05,
+      "other_view_frames": [],
+      "main_view_frames_verified": 197
+    },
+    "shuttleset_sha256": "e41592803d405a79757f1d620a5f715fc070114bcf15a1b890b57cc3fce2cd5e"
+  }
+}

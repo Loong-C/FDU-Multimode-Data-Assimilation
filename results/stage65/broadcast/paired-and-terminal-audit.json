@@ -1,0 +1,378 @@
+{
+  "common_success": {
+    "development": {
+      "intended_shots": 2,
+      "paired_shots": 2,
+      "paired_holdout": 9,
+      "failed_or_unpaired_shots": [],
+      "rmse_px": {
+        "baseline": 2.1417574469076355,
+        "boundary": 2.6816304094482337,
+        "robust": 2.1482946206634614,
+        "combined": 2.692496736856533,
+        "combined_crossing": 2.692512038089846
+      },
+      "holdout_by_event_window": {
+        "baseline": {
+          "ambiguous": {
+            "count": 2,
+            "rmse_px": 3.6172355435435892
+          },
+          "free_flight": {
+            "count": 7,
+            "rmse_px": 1.4694672843054695
+          }
+        },
+        "boundary": {
+          "ambiguous": {
+            "count": 2,
+            "rmse_px": 3.390864790126553
+          },
+          "free_flight": {
+            "count": 7,
+            "rmse_px": 2.4414383005005624
+          }
+        },
+        "robust": {
+          "ambiguous": {
+            "count": 2,
+            "rmse_px": 3.6107926476154026
+          },
+          "free_flight": {
+            "count": 7,
+            "rmse_px": 1.4861686554164895
+          }
+        },
+        "combined": {
+          "ambiguous": {
+            "count": 2,
+            "rmse_px": 3.408834583675172
+          },
+          "free_flight": {
+            "count": 7,
+            "rmse_px": 2.4496513356606466
+          }
+        },
+        "combined_crossing": {
+          "ambiguous": {
+            "count": 2,
+            "rmse_px": 3.4087609114568256
+          },
+          "free_flight": {
+            "count": 7,
+            "rmse_px": 2.4497022493815948
+          }
+        }
+      }
+    },
+    "diagnostic": {
+      "intended_shots": 7,
+      "paired_shots": 7,
+      "paired_holdout": 36,
+      "failed_or_unpaired_shots": [],
+      "rmse_px": {
+        "baseline": 4.538264817764981,
+        "boundary": 2.817330732214702,
+        "robust": 2.9587768310838602,
+        "combined": 2.7460187562302214,
+        "combined_crossing": 2.746112451530745
+      },
+      "holdout_by_event_window": {
+        "baseline": {
+          "ambiguous": {
+            "count": 1,
+            "rmse_px": 1.6866436578849613
+          },
+          "free_flight": {
+            "count": 35,
+            "rmse_px": 4.593802487181428
+          }
+        },
+        "boundary": {
+          "ambiguous": {
+            "count": 1,
+            "rmse_px": 1.411475713639902
+          },
+          "free_flight": {
+            "count": 35,
+            "rmse_px": 2.8473166549695077
+          }
+        },
+        "robust": {
+          "ambiguous": {
+            "count": 1,
+            "rmse_px": 1.5673914294646858
+          },
+          "free_flight": {
+            "count": 35,
+            "rmse_px": 2.9890287778022584
+          }
+        },
+        "combined": {
+          "ambiguous": {
+            "count": 1,
+            "rmse_px": 1.558901859945171
+          },
+          "free_flight": {
+            "count": 35,
+            "rmse_px": 2.7724775373842787
+          }
+        },
+        "combined_crossing": {
+          "ambiguous": {
+            "count": 1,
+            "rmse_px": 1.559036696958115
+          },
+          "free_flight": {
+            "count": 35,
+            "rmse_px": 2.772570823775637
+          }
+        }
+      }
+    },
+    "independent_between_contacts": {
+      "intended_shots": 30,
+      "paired_shots": 29,
+      "paired_holdout": 131,
+      "failed_or_unpaired_shots": [
+        "1_15_10_10"
+      ],
+      "rmse_px": {
+        "baseline": 12.517160107386212,
+        "boundary": 12.129877553029807,
+        "robust": 12.290893083344336,
+        "combined": 12.138878471308573,
+        "combined_crossing": 12.1389008856707
+      },
+      "holdout_by_event_window": {
+        "baseline": {
+          "ambiguous": {
+            "count": 32,
+            "rmse_px": 24.820379460495552
+          },
+          "free_flight": {
+            "count": 99,
+            "rmse_px": 2.86276753352695
+          }
+        },
+        "boundary": {
+          "ambiguous": {
+            "count": 32,
+            "rmse_px": 24.308848054767285
+          },
+          "free_flight": {
+            "count": 99,
+            "rmse_px": 1.9203896862371763
+          }
+        },
+        "robust": {
+          "ambiguous": {
+            "count": 32,
+            "rmse_px": 24.58148466681223
+          },
+          "free_flight": {
+            "count": 99,
+            "rmse_px": 2.1406892248965406
+          }
+        },
+        "combined": {
+          "ambiguous": {
+            "count": 32,
+            "rmse_px": 24.328710537896338
+          },
+          "free_flight": {
+            "count": 99,
+            "rmse_px": 1.9143359608282047
+          }
+        },
+        "combined_crossing": {
+          "ambiguous": {
+            "count": 32,
+            "rmse_px": 24.328746822270517
+          },
+          "free_flight": {
+            "count": 99,
+            "rmse_px": 1.9143749807929855
+          }
+        }
+      }
+    },
+    "independent_terminal": {
+      "intended_shots": 2,
+      "paired_shots": 2,
+      "paired_holdout": 21,
+      "failed_or_unpaired_shots": [],
+      "rmse_px": {
+        "baseline": 173.44832719095666,
+        "boundary": 174.98006637681462,
+        "robust": 202.91449349424852,
+        "combined": 202.6071362627836,
+        "combined_crossing": 202.6071362627836
+      },
+      "holdout_by_event_window": {
+        "baseline": {
+          "ambiguous": {
+            "count": 2,
+            "rmse_px": 184.82717153403271
+          },
+          "free_flight": {
+            "count": 19,
+            "rmse_px": 172.20682174237965
+          }
+        },
+        "boundary": {
+          "ambiguous": {
+            "count": 2,
+            "rmse_px": 273.7718092080031
+          },
+          "free_flight": {
+            "count": 19,
+            "rmse_px": 161.09436417007873
+          }
+        },
+        "robust": {
+          "ambiguous": {
+            "count": 2,
+            "rmse_px": 178.93442208464856
+          },
+          "free_flight": {
+            "count": 19,
+            "rmse_px": 205.27581833347023
+          }
+        },
+        "combined": {
+          "ambiguous": {
+            "count": 2,
+            "rmse_px": 245.1031461107077
+          },
+          "free_flight": {
+            "count": 19,
+            "rmse_px": 197.6029485836361
+          }
+        },
+        "combined_crossing": {
+          "ambiguous": {
+            "count": 2,
+            "rmse_px": 245.1031461107077
+          },
+          "free_flight": {
+            "count": 19,
+            "rmse_px": 197.6029485836361
+          }
+        }
+      }
+    }
+  },
+  "terminal": [
+    {
+      "shot_id": "1_15_10_17",
+      "variant": "baseline",
+      "status": "ok",
+      "first_frame": 346,
+      "stop_frame_exclusive": 402,
+      "last_visible": 401,
+      "below_ground_frames": 0,
+      "first_below_ground_frame": null,
+      "below_ground_holdouts": 0
+    },
+    {
+      "shot_id": "1_15_10_17",
+      "variant": "boundary",
+      "status": "ok",
+      "first_frame": 346,
+      "stop_frame_exclusive": 402,
+      "last_visible": 401,
+      "below_ground_frames": 0,
+      "first_below_ground_frame": null,
+      "below_ground_holdouts": 0
+    },
+    {
+      "shot_id": "1_15_10_17",
+      "variant": "robust",
+      "status": "ok",
+      "first_frame": 346,
+      "stop_frame_exclusive": 402,
+      "last_visible": 401,
+      "below_ground_frames": 0,
+      "first_below_ground_frame": null,
+      "below_ground_holdouts": 0
+    },
+    {
+      "shot_id": "1_15_10_17",
+      "variant": "combined",
+      "status": "ok",
+      "first_frame": 346,
+      "stop_frame_exclusive": 402,
+      "last_visible": 401,
+      "below_ground_frames": 0,
+      "first_below_ground_frame": null,
+      "below_ground_holdouts": 0
+    },
+    {
+      "shot_id": "1_15_10_17",
+      "variant": "combined_crossing",
+      "status": "ok",
+      "first_frame": 346,
+      "stop_frame_exclusive": 402,
+      "last_visible": 401,
+      "below_ground_frames": 0,
+      "first_below_ground_frame": null,
+      "below_ground_holdouts": 0
+    },
+    {
+      "shot_id": "2_05_07_15",
+      "variant": "baseline",
+      "status": "ok",
+      "first_frame": 365,
+      "stop_frame_exclusive": 405,
+      "last_visible": 404,
+      "below_ground_frames": 0,
+      "first_below_ground_frame": null,
+      "below_ground_holdouts": 0
+    },
+    {
+      "shot_id": "2_05_07_15",
+      "variant": "boundary",
+      "status": "ok",
+      "first_frame": 365,
+      "stop_frame_exclusive": 405,
+      "last_visible": 404,
+      "below_ground_frames": 0,
+      "first_below_ground_frame": null,
+      "below_ground_holdouts": 0
+    },
+    {
+      "shot_id": "2_05_07_15",
+      "variant": "robust",
+      "status": "ok",
+      "first_frame": 365,
+      "stop_frame_exclusive": 405,
+      "last_visible": 404,
+      "below_ground_frames": 0,
+      "first_below_ground_frame": null,
+      "below_ground_holdouts": 0
+    },
+    {
+      "shot_id": "2_05_07_15",
+      "variant": "combined",
+      "status": "ok",
+      "first_frame": 365,
+      "stop_frame_exclusive": 405,
+      "last_visible": 404,
+      "below_ground_frames": 0,
+      "first_below_ground_frame": null,
+      "below_ground_holdouts": 0
+    },
+    {
+      "shot_id": "2_05_07_15",
+      "variant": "combined_crossing",
+      "status": "ok",
+      "first_frame": 365,
+      "stop_frame_exclusive": 405,
+      "last_visible": 404,
+      "below_ground_frames": 0,
+      "first_below_ground_frame": null,
+      "below_ground_holdouts": 0
+    }
+  ]
+}

@@ -97,15 +97,18 @@ def landing_event(theta, k=DEFAULT_DRAG):
 
 
 class PosteriorModel:
-    """Truncated Gaussian launch prior and Gaussian log-k prior with Gaussian measurements.
+    """Truncated Gaussian launch and log-k priors with Gaussian or soft-L1 pixels.
 
     R may be one 2x2 covariance or one 2x2 covariance per observation. Otherwise
     sigma_px supplies standard deviations (scalar, per-frame or per-coordinate).
-    Each external measurement in constraints is a (value, standard deviation) pair.
+    With robust_scale=c, each Cholesky-whitened coordinate has log-density
+    -c²(sqrt(1+(r/c)²)-1) plus a constant. R then describes the local Gaussian
+    core scale. External measurements and priors retain their Gaussian density.
     """
 
     def __init__(self, camera, times, uv, *, sigma_px=1., R=None, fixed_k=None,
-                 constraints=None, k_prior_median=DEFAULT_DRAG, log_k_sd=.35):
+                 constraints=None, k_prior_median=DEFAULT_DRAG, log_k_sd=.35,
+                 robust_scale=None):
         times, uv = np.asarray(times, dtype=float), np.asarray(uv, dtype=float)
         if (times.ndim != 1 or uv.shape != (len(times), 2) or not np.isfinite(times).all()
                 or np.any(times < 0) or np.any(np.diff(times) <= 0)):
@@ -131,6 +134,9 @@ class PosteriorModel:
                 raise ValueError("Pixel covariance must be positive definite") from exc
         if fixed_k is not None and (not np.isfinite(fixed_k) or fixed_k < 0):
             raise ValueError("Fixed drag must be finite and nonnegative")
+        if robust_scale is not None and not (np.isfinite(robust_scale) and robust_scale > 0):
+            raise ValueError("Soft-L1 transition scale must be finite and positive")
+        self.robust_scale = robust_scale
         if not (np.isfinite(k_prior_median) and k_prior_median > 0 and np.isfinite(log_k_sd) and log_k_sd > 0):
             raise ValueError("Positive finite median k and log-k prior deviation are required")
         self.camera, self.times, self.uv, self.fixed_k = camera, times[valid], uv[valid], fixed_k
@@ -184,7 +190,11 @@ class PosteriorModel:
                 return None
             xy *= 1+kr2
         d = self.camera.focal_px*xy+self._principal-self.uv
-        parts = [np.einsum("nij,nj->ni", self.whitener, d).ravel(), (x-self.mean)/self.std]
+        pixel = np.einsum("nij,nj->ni", self.whitener, d).ravel()
+        if self.robust_scale is not None:
+            # Signed sqrt(2 * negative log likelihood); stable near zero.
+            pixel *= np.sqrt(2. / (1. + np.hypot(1., pixel / self.robust_scale)))
+        parts = [pixel, (x-self.mean)/self.std]
         predicted = {"player_xy": theta[:2], "height": theta[2]}
         if self.has_landing:
             predicted["landing_time"], predicted["landing_xy"] = _landing(theta, k, self.grid, states)

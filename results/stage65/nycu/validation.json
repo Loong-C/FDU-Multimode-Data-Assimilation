@@ -1,0 +1,39 @@
+{
+  "passed": true,
+  "decoded_native_video_frames": 5842,
+  "training_trials": 3,
+  "test_trials": 30,
+  "training_mean_k_m_inv": 0.1414586235817384,
+  "all_left_and_right_cfg_identical_across_all_trials": true,
+  "independently_recomputed": {
+    "fixed_gaussian": {
+      "right_scored": 2651,
+      "stereo_scored": 2651,
+      "right_rmse_px": 19.389661217422162,
+      "stereo_midpoint_rmse_m": 0.1653760899821573,
+      "stereo_homogeneous_dlt_rmse_m": 0.1652513153480207
+    },
+    "fixed_robust": {
+      "right_scored": 2651,
+      "stereo_scored": 2651,
+      "right_rmse_px": 19.407979290876895,
+      "stereo_midpoint_rmse_m": 0.165873745301978,
+      "stereo_homogeneous_dlt_rmse_m": 0.16572770762040423
+    },
+    "transfer_robust": {
+      "right_scored": 2651,
+      "stereo_scored": 2651,
+      "right_rmse_px": 7.574338469565836,
+      "stereo_midpoint_rmse_m": 0.09459667557140786,
+      "stereo_homogeneous_dlt_rmse_m": 0.09496998701661961
+    },
+    "oracle_robust": {
+      "right_scored": 2651,
+      "stereo_scored": 2651,
+      "right_rmse_px": 6.952693848234579,
+      "stereo_midpoint_rmse_m": 0.08938499220338038,
+      "stereo_homogeneous_dlt_rmse_m": 0.08975044139410153
+    }
+  },
+  "method": "Original native L/R videos and human labels; DOP853; solve published projection matrices for extrinsics; OpenCV distorted projection; independently intersect rays and compare with homogeneous DLT."
+}
