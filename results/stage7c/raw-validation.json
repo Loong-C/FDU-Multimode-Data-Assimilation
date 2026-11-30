@@ -1,0 +1,435 @@
+{
+  "passed": true,
+  "compared_to_scoring": true,
+  "rallies": {
+    "kapal/fit": {
+      "source_frames": 638,
+      "heldout_frame_count": 159,
+      "fit_schedule": 468,
+      "fit_mask_count": 441,
+      "status_counts": {
+        "outside_stable_view": 15,
+        "before_first_contact": 19,
+        "ok": 531,
+        "infeasible": 73
+      },
+      "visual_contact_candidates": 19,
+      "fitted_contact_times": 19,
+      "available_frames": 531,
+      "max_independent_ode_delta_m": 1.98218175618375e-08,
+      "reference_status": "ok",
+      "whole": {
+        "expected": 158,
+        "predicted": 133,
+        "sse": 212499.91946532932,
+        "available_rmse_px": 39.97178699255784,
+        "full_rmse_px": null
+      },
+      "flight": {
+        "expected": 153,
+        "predicted": 129,
+        "sse": 197827.88633782792,
+        "available_rmse_px": 39.16056059985339,
+        "full_rmse_px": null
+      },
+      "last_flight": {
+        "expected": 3,
+        "predicted": 3,
+        "sse": 41243.65928968722,
+        "available_rmse_px": 117.25138135602386,
+        "full_rmse_px": 117.25138135602386
+      },
+      "raw_events": {
+        "tp": 17,
+        "fn": 8,
+        "fp": 2,
+        "mae_ms": 41.17647058823546
+      },
+      "supported_events": {
+        "tp": 15,
+        "fn": 10,
+        "fp": 1,
+        "mae_ms": 44.40084832614339
+      },
+      "replay": {
+        "file": "artifacts/stage7/pure-kapal-fit-sync.mp4",
+        "frames": 638,
+        "max_mean_native_rgb_difference": 3.457763671875,
+        "checked_source_frames": 23,
+        "original_audio_packet_hash": "SHA256=7474daf1ca5e9685918f7689e1be3d3d58624ff6cca82b32e5d29663fc7396ff"
+      }
+    },
+    "kapal/fusion-joint": {
+      "source_frames": 638,
+      "heldout_frame_count": 159,
+      "fit_schedule": 468,
+      "fit_mask_count": 441,
+      "status_counts": {
+        "outside_stable_view": 15,
+        "before_first_contact": 19,
+        "ok": 531,
+        "infeasible": 73
+      },
+      "visual_contact_candidates": 19,
+      "fitted_contact_times": 19,
+      "available_frames": 531,
+      "max_independent_ode_delta_m": 2.052087971280276e-08,
+      "reference_status": "ok",
+      "whole": {
+        "expected": 158,
+        "predicted": 133,
+        "sse": 212522.7597037521,
+        "available_rmse_px": 39.973935088934844,
+        "full_rmse_px": null
+      },
+      "flight": {
+        "expected": 153,
+        "predicted": 129,
+        "sse": 197852.4938576382,
+        "available_rmse_px": 39.162996086386336,
+        "full_rmse_px": null
+      },
+      "last_flight": {
+        "expected": 3,
+        "predicted": 3,
+        "sse": 41238.29853527596,
+        "available_rmse_px": 117.24376107818553,
+        "full_rmse_px": 117.24376107818553
+      },
+      "raw_events": {
+        "tp": 17,
+        "fn": 8,
+        "fp": 2,
+        "mae_ms": 41.17647058823546
+      },
+      "supported_events": {
+        "tp": 15,
+        "fn": 10,
+        "fp": 1,
+        "mae_ms": 44.424294392964484
+      },
+      "replay": {
+        "file": "artifacts/stage7/pure-kapal-fusion-joint-sync.mp4",
+        "frames": 638,
+        "max_mean_native_rgb_difference": 3.461789480452675,
+        "checked_source_frames": 23,
+        "original_audio_packet_hash": "SHA256=7474daf1ca5e9685918f7689e1be3d3d58624ff6cca82b32e5d29663fc7396ff"
+      }
+    },
+    "yonex/fit": {
+      "source_frames": 256,
+      "heldout_frame_count": 64,
+      "fit_schedule": 192,
+      "fit_mask_count": 192,
+      "status_counts": {
+        "camera_rejected": 256
+      },
+      "visual_contact_candidates": 8,
+      "fitted_contact_times": 0,
+      "available_frames": 0,
+      "max_independent_ode_delta_m": 0.0,
+      "reference_status": "ok",
+      "whole": {
+        "expected": 62,
+        "predicted": 0,
+        "sse": 0.0,
+        "available_rmse_px": null,
+        "full_rmse_px": null
+      },
+      "flight": {
+        "expected": 60,
+        "predicted": 0,
+        "sse": 0.0,
+        "available_rmse_px": null,
+        "full_rmse_px": null
+      },
+      "last_flight": {
+        "expected": 4,
+        "predicted": 0,
+        "sse": 0.0,
+        "available_rmse_px": null,
+        "full_rmse_px": null
+      },
+      "raw_events": {
+        "tp": 8,
+        "fn": 3,
+        "fp": 0,
+        "mae_ms": 45.833333333333364
+      },
+      "supported_events": {
+        "tp": 0,
+        "fn": 11,
+        "fp": 0,
+        "mae_ms": null
+      },
+      "replay": {
+        "file": "artifacts/stage7/pure-yonex-fit-sync.mp4",
+        "frames": 256,
+        "max_mean_native_rgb_difference": 3.1356125819830245,
+        "checked_source_frames": 10,
+        "original_audio_packet_hash": "SHA256=e2a1b39b216d7237223c1f305244bcc09f7da77114d30593edbc717d3b842306"
+      }
+    },
+    "yonex/fusion-joint": {
+      "source_frames": 256,
+      "heldout_frame_count": 64,
+      "fit_schedule": 192,
+      "fit_mask_count": 192,
+      "status_counts": {
+        "camera_rejected": 256
+      },
+      "visual_contact_candidates": 8,
+      "fitted_contact_times": 0,
+      "available_frames": 0,
+      "max_independent_ode_delta_m": 0.0,
+      "reference_status": "ok",
+      "whole": {
+        "expected": 62,
+        "predicted": 0,
+        "sse": 0.0,
+        "available_rmse_px": null,
+        "full_rmse_px": null
+      },
+      "flight": {
+        "expected": 60,
+        "predicted": 0,
+        "sse": 0.0,
+        "available_rmse_px": null,
+        "full_rmse_px": null
+      },
+      "last_flight": {
+        "expected": 4,
+        "predicted": 0,
+        "sse": 0.0,
+        "available_rmse_px": null,
+        "full_rmse_px": null
+      },
+      "raw_events": {
+        "tp": 8,
+        "fn": 3,
+        "fp": 0,
+        "mae_ms": 45.833333333333364
+      },
+      "supported_events": {
+        "tp": 0,
+        "fn": 11,
+        "fp": 0,
+        "mae_ms": null
+      },
+      "replay": {
+        "file": "artifacts/stage7/pure-yonex-fusion-joint-sync.mp4",
+        "frames": 256,
+        "max_mean_native_rgb_difference": 3.1356125819830245,
+        "checked_source_frames": 10,
+        "original_audio_packet_hash": "SHA256=e2a1b39b216d7237223c1f305244bcc09f7da77114d30593edbc717d3b842306"
+      }
+    },
+    "victor/fit": {
+      "source_frames": 96,
+      "heldout_frame_count": 24,
+      "fit_schedule": 72,
+      "fit_mask_count": 43,
+      "status_counts": {
+        "before_first_contact": 35,
+        "ok": 61
+      },
+      "visual_contact_candidates": 4,
+      "fitted_contact_times": 4,
+      "available_frames": 61,
+      "max_independent_ode_delta_m": 1.5514509106093604e-09,
+      "reference_status": "ok",
+      "whole": {
+        "expected": 22,
+        "predicted": 15,
+        "sse": 1227.2564713888887,
+        "available_rmse_px": 9.045280431948619,
+        "full_rmse_px": null
+      },
+      "flight": {
+        "expected": 18,
+        "predicted": 13,
+        "sse": 1047.7472203911984,
+        "available_rmse_px": 8.977524159259733,
+        "full_rmse_px": null
+      },
+      "last_flight": {
+        "expected": 8,
+        "predicted": 8,
+        "sse": 437.2769106883121,
+        "available_rmse_px": 7.393214039647372,
+        "full_rmse_px": 7.393214039647372
+      },
+      "raw_events": {
+        "tp": 2,
+        "fn": 1,
+        "fp": 2,
+        "mae_ms": 66.66666666666666
+      },
+      "supported_events": {
+        "tp": 2,
+        "fn": 1,
+        "fp": 2,
+        "mae_ms": 56.4193517745879
+      },
+      "replay": {
+        "file": "artifacts/stage7/pure-victor-fit-sync.mp4",
+        "frames": 96,
+        "max_mean_native_rgb_difference": 3.8316826212062756,
+        "checked_source_frames": 5,
+        "original_audio_packet_hash": "SHA256=9e7aeb14508a4fa3264fad3e84f49a11b9c1921146e1cd00d900922a3ea3a651"
+      }
+    },
+    "victor/fusion-joint": {
+      "source_frames": 96,
+      "heldout_frame_count": 24,
+      "fit_schedule": 72,
+      "fit_mask_count": 43,
+      "status_counts": {
+        "before_first_contact": 35,
+        "ok": 61
+      },
+      "visual_contact_candidates": 4,
+      "fitted_contact_times": 4,
+      "available_frames": 61,
+      "max_independent_ode_delta_m": 1.2034706946340825e-09,
+      "reference_status": "ok",
+      "whole": {
+        "expected": 22,
+        "predicted": 15,
+        "sse": 1228.1378940738184,
+        "available_rmse_px": 9.048528035261937,
+        "full_rmse_px": null
+      },
+      "flight": {
+        "expected": 18,
+        "predicted": 13,
+        "sse": 1048.4750366320561,
+        "available_rmse_px": 8.980641730676798,
+        "full_rmse_px": null
+      },
+      "last_flight": {
+        "expected": 8,
+        "predicted": 8,
+        "sse": 437.58718010782695,
+        "available_rmse_px": 7.395836498563119,
+        "full_rmse_px": 7.395836498563119
+      },
+      "raw_events": {
+        "tp": 2,
+        "fn": 1,
+        "fp": 2,
+        "mae_ms": 66.66666666666666
+      },
+      "supported_events": {
+        "tp": 2,
+        "fn": 1,
+        "fp": 2,
+        "mae_ms": 56.39811124799965
+      },
+      "replay": {
+        "file": "artifacts/stage7/pure-victor-fusion-joint-sync.mp4",
+        "frames": 96,
+        "max_mean_native_rgb_difference": 3.8297686792695473,
+        "checked_source_frames": 5,
+        "original_audio_packet_hash": "SHA256=9e7aeb14508a4fa3264fad3e84f49a11b9c1921146e1cd00d900922a3ea3a651"
+      }
+    }
+  },
+  "independent_heatmap_checks": {
+    "kapal": {
+      "frames": 638,
+      "sha256": {
+        "shuttle.csv": "3018995257fa90d5b024445dca9cfd58df9322b148390dc32a5abd9cdf670936",
+        "shuttle-heatmaps.npz": "74f77543e5f1e868f1ed9a513127c8b9928f8862808c6abefafa76fd0175a1f1"
+      },
+      "video_sha256": "1f784dd3ea1442b86cb619a9fddb88fa68d06713e8b59a43e10bc65f1e2c3f7d",
+      "contour_ties": 0
+    },
+    "yonex": {
+      "frames": 256,
+      "sha256": {
+        "shuttle.csv": "7886f025b17e5553a00d21b139a5e71cf0f2fb19d21c19cb5b4b1c8c9eb5a875",
+        "shuttle-heatmaps.npz": "9979da7298927f667fd47eaf024ddce24e2a72106b97426b155454cf4f488a1a"
+      },
+      "video_sha256": "65ab1f1d772bafffd81d5b45831538beebb49376370bea72a7557ea6625c7f53",
+      "contour_ties": 1
+    },
+    "victor": {
+      "frames": 96,
+      "sha256": {
+        "shuttle.csv": "42a858557c4cfb3fc61b468b4c7c7175815cc090bb8cae84e290c57d5409e2f1",
+        "shuttle-heatmaps.npz": "974270acebd4195d93b0a285ee6a7a87db1dac350d6639214aef97b8cd76e7a6"
+      },
+      "video_sha256": "7f3d0d3521e08125971bfd52532cc52a17bdc2ab8823e47fc5fd0f3a9eaaf23c",
+      "contour_ties": 0
+    }
+  },
+  "four_way_scores": {
+    "kapal": {
+      "spatial_models": [
+        "vision_joint",
+        "fusion_joint",
+        "vision_windows",
+        "fusion_windows"
+      ],
+      "native_and_manual_strata": 5,
+      "common_support_scopes": 2,
+      "event_streams": [
+        "vision_candidates",
+        "audio_only",
+        "time_fusion",
+        "vision_joint",
+        "fusion_joint"
+      ],
+      "tolerances_ms": [
+        50,
+        100
+      ],
+      "manual_reference_rows": 12
+    },
+    "yonex": {
+      "spatial_models": [
+        "vision_joint",
+        "fusion_joint",
+        "vision_windows",
+        "fusion_windows"
+      ],
+      "native_and_manual_strata": 5,
+      "common_support_scopes": 2,
+      "event_streams": [
+        "vision_candidates",
+        "audio_only",
+        "time_fusion",
+        "vision_joint",
+        "fusion_joint"
+      ],
+      "tolerances_ms": [
+        50,
+        100
+      ],
+      "manual_reference_rows": 12
+    },
+    "victor": {
+      "spatial_models": [
+        "vision_joint",
+        "fusion_joint",
+        "vision_windows",
+        "fusion_windows"
+      ],
+      "native_and_manual_strata": 5,
+      "common_support_scopes": 2,
+      "event_streams": [
+        "vision_candidates",
+        "audio_only",
+        "time_fusion",
+        "vision_joint",
+        "fusion_joint"
+      ],
+      "tolerances_ms": [
+        50,
+        100
+      ],
+      "manual_reference_rows": 12
+    }
+  }
+}

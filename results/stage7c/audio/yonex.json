@@ -1,0 +1,295 @@
+{
+  "source": "full original audio, spectral flux",
+  "version": 1,
+  "parameters": {
+    "window_s": 0.024,
+    "hop_s": 0.005,
+    "difference_hops": 2,
+    "band_hz": [
+      900,
+      9000
+    ],
+    "median_background_s": 0.235,
+    "quantile": 0.4,
+    "amplitude_floor": 0.0001,
+    "flux_floor": 0.035,
+    "min_score": 1.75,
+    "min_prominence": 1.0,
+    "refractory_s": 0.085,
+    "strong_score": 6.5,
+    "delay_s": 0.158,
+    "sigma_s": 0.06666666666666667,
+    "weak_confidence": 0.09,
+    "strong_confidence": 0.7
+  },
+  "video_sha256": "65ab1f1d772bafffd81d5b45831538beebb49376370bea72a7557ea6625c7f53",
+  "calibration": {
+    "development": "BFMD Malaysia, five manually marked hits",
+    "delay_s": 0.158,
+    "sigma_s": 0.06666666666666667,
+    "drift_correction_s_per_s": 0.0,
+    "delay_scope": "development broadcast chain; target latency unmeasured",
+    "timing_model": "raw_time_s - delay_s; container offsets applied before empirical correction. Codec edit/priming accounted for by decoded timestamps; microphone distance, production and human label errors are confounded."
+  },
+  "status": "ok",
+  "stream_clock": {
+    "video_first_pts_s": 0.0,
+    "video_last_pts_s": 8.5,
+    "video_end_pts_s": 8.533333333333333,
+    "video_frames": 256,
+    "audio_first_pts_s": 0.0,
+    "audio_end_pts_s": 8.544943310657596,
+    "audio_minus_video_start_s": 0.0,
+    "audio_minus_video_end_s": 0.01160997732426227,
+    "sample_rate_hz": 44100,
+    "decoded_samples": 376832,
+    "audio_blocks": 368,
+    "audio_gap_count": 0,
+    "total_audio_gaps_s": 0.0,
+    "packet_chain_minus_pcm_duration_s": 0.0,
+    "typical_video_frame_s": 0.033333333333333215,
+    "fps_clock_method": "FFmpeg -copyts ashowinfo native-rate PCM block PTS and showinfo video integer PTS/time base; first decoded video frame = 0"
+  },
+  "candidates": [
+    {
+      "time_s": 0.2381224489795918,
+      "raw_time_s": 0.3961224489795918,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 2.103855202448898,
+      "flux": 0.17161914706230164
+    },
+    {
+      "time_s": 0.5673741496598639,
+      "raw_time_s": 0.7253741496598639,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 5.687891589080819,
+      "flux": 0.35733261704444885
+    },
+    {
+      "time_s": 0.9963990929705214,
+      "raw_time_s": 1.1543990929705215,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 2.968316628324801,
+      "flux": 0.21834127604961395
+    },
+    {
+      "time_s": 1.2009342403628118,
+      "raw_time_s": 1.3589342403628117,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 5.517429759101023,
+      "flux": 0.4851413667201996
+    },
+    {
+      "time_s": 1.5950385487528345,
+      "raw_time_s": 1.7530385487528344,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 3.9104492814688507,
+      "flux": 0.8135008811950684
+    },
+    {
+      "time_s": 2.1637460317460318,
+      "raw_time_s": 2.3217460317460317,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 1.8567869532664767,
+      "flux": 0.24973928928375244
+    },
+    {
+      "time_s": 2.273496598639456,
+      "raw_time_s": 2.431496598639456,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 1.932141288370636,
+      "flux": 0.42158573865890503
+    },
+    {
+      "time_s": 2.463065759637188,
+      "raw_time_s": 2.621065759637188,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.7,
+      "flux_z": 6.584278245086087,
+      "flux": 0.8066945672035217
+    },
+    {
+      "time_s": 2.8671473922902497,
+      "raw_time_s": 3.0251473922902496,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 4.638640267578901,
+      "flux": 0.628113865852356
+    },
+    {
+      "time_s": 3.6852879818594104,
+      "raw_time_s": 3.8432879818594103,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.7,
+      "flux_z": 7.294260540013011,
+      "flux": 1.5863773822784424
+    },
+    {
+      "time_s": 3.9796190476190474,
+      "raw_time_s": 4.137619047619047,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 2.6951955923586617,
+      "flux": 0.6553874611854553
+    },
+    {
+      "time_s": 4.0993469387755095,
+      "raw_time_s": 4.25734693877551,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 2.8030059059352945,
+      "flux": 0.45259323716163635
+    },
+    {
+      "time_s": 4.747873015873015,
+      "raw_time_s": 4.9058730158730155,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.7,
+      "flux_z": 9.079942380518588,
+      "flux": 0.595878541469574
+    },
+    {
+      "time_s": 4.872589569160997,
+      "raw_time_s": 5.030589569160997,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.7,
+      "flux_z": 26.56871122558749,
+      "flux": 1.7567574977874756
+    },
+    {
+      "time_s": 5.141977324263038,
+      "raw_time_s": 5.299977324263039,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.7,
+      "flux_z": 11.206884759986908,
+      "flux": 0.9164881110191345
+    },
+    {
+      "time_s": 5.4313197278911565,
+      "raw_time_s": 5.589319727891157,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 2.7812681706468605,
+      "flux": 0.49681058526039124
+    },
+    {
+      "time_s": 5.935174603174603,
+      "raw_time_s": 6.093174603174603,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.7,
+      "flux_z": 11.133599514401764,
+      "flux": 1.6387399435043335
+    },
+    {
+      "time_s": 6.039936507936508,
+      "raw_time_s": 6.197936507936508,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 2.5988519079721275,
+      "flux": 0.45660877227783203
+    },
+    {
+      "time_s": 6.369188208616779,
+      "raw_time_s": 6.52718820861678,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.7,
+      "flux_z": 8.166114551202565,
+      "flux": 0.6581852436065674
+    },
+    {
+      "time_s": 6.538802721088435,
+      "raw_time_s": 6.696802721088435,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.7,
+      "flux_z": 12.583725289582631,
+      "flux": 1.3653385639190674
+    },
+    {
+      "time_s": 6.628598639455782,
+      "raw_time_s": 6.786598639455782,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 3.7244311450933423,
+      "flux": 0.6121906638145447
+    },
+    {
+      "time_s": 6.818167800453514,
+      "raw_time_s": 6.976167800453514,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 4.789359222802366,
+      "flux": 0.596549928188324
+    },
+    {
+      "time_s": 6.972816326530612,
+      "raw_time_s": 7.130816326530613,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 2.570759728504633,
+      "flux": 0.5909106731414795
+    },
+    {
+      "time_s": 7.087555555555555,
+      "raw_time_s": 7.245555555555556,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.7,
+      "flux_z": 8.894846204150932,
+      "flux": 1.408798098564148
+    },
+    {
+      "time_s": 7.486648526077097,
+      "raw_time_s": 7.6446485260770976,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 4.415890223801824,
+      "flux": 0.7104612588882446
+    },
+    {
+      "time_s": 7.6412970521541945,
+      "raw_time_s": 7.799297052154195,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 2.607191680919397,
+      "flux": 0.5393168330192566
+    },
+    {
+      "time_s": 7.775990929705215,
+      "raw_time_s": 7.933990929705216,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.7,
+      "flux_z": 12.566979406290809,
+      "flux": 1.3195935487747192
+    },
+    {
+      "time_s": 8.09526530612245,
+      "raw_time_s": 8.253265306122449,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.7,
+      "flux_z": 8.002430847807585,
+      "flux": 0.9466978311538696
+    },
+    {
+      "time_s": 8.239936507936509,
+      "raw_time_s": 8.397936507936508,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 2.5418612641530443,
+      "flux": 0.48969244956970215
+    },
+    {
+      "time_s": 8.344698412698413,
+      "raw_time_s": 8.502698412698413,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 4.120665388445704,
+      "flux": 0.45375728607177734
+    }
+  ]
+}

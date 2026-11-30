@@ -1,0 +1,297 @@
+{
+  "source": "full original audio, spectral flux",
+  "version": 1,
+  "parameters": {
+    "window_s": 0.024,
+    "hop_s": 0.005,
+    "difference_hops": 2,
+    "band_hz": [
+      900,
+      9000
+    ],
+    "median_background_s": 0.235,
+    "quantile": 0.4,
+    "amplitude_floor": 0.0001,
+    "flux_floor": 0.035,
+    "min_score": 1.75,
+    "min_prominence": 1.0,
+    "refractory_s": 0.085,
+    "strong_score": 6.5,
+    "delay_s": 0.158,
+    "sigma_s": 0.06666666666666667,
+    "weak_confidence": 0.09,
+    "strong_confidence": 0.7
+  },
+  "video_sha256": "4d9a6c589776490e9e9245bf6bf1c55ab479125d2eac31fff0d58e28aaf463e0",
+  "calibration": {
+    "development": "BFMD Malaysia, five manually marked hits",
+    "delay_s": 0.158,
+    "sigma_s": 0.06666666666666667,
+    "drift_correction_s_per_s": 0.0,
+    "delay_scope": "development broadcast chain; target latency unmeasured",
+    "timing_model": "raw_time_s - delay_s; container offsets applied before empirical correction. Codec edit/priming accounted for by decoded timestamps; microphone distance, production and human label errors are confounded."
+  },
+  "status": "ok",
+  "stream_clock": {
+    "video_first_pts_s": 0.0,
+    "video_last_pts_s": 5.3,
+    "video_end_pts_s": 5.333333333333333,
+    "video_frames": 160,
+    "audio_first_pts_s": 0.0,
+    "audio_end_pts_s": 5.340589569160998,
+    "audio_minus_video_start_s": 0.0,
+    "audio_minus_video_end_s": 0.007256235827664763,
+    "sample_rate_hz": 44100,
+    "decoded_samples": 235520,
+    "audio_blocks": 230,
+    "audio_gap_count": 0,
+    "total_audio_gaps_s": 0.0,
+    "packet_chain_minus_pcm_duration_s": 0.0,
+    "typical_video_frame_s": 0.033333333333333215,
+    "fps_clock_method": "FFmpeg -copyts ashowinfo native-rate PCM block PTS and showinfo video integer PTS/time base; first decoded video frame = 0"
+  },
+  "candidates": [
+    {
+      "time_s": -0.13602721088435374,
+      "raw_time_s": 0.02197278911564626,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 5.163108893458533,
+      "flux": 0.2488216906785965
+    },
+    {
+      "time_s": 0.12338321995464854,
+      "raw_time_s": 0.28138321995464854,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 1.821133458123259,
+      "flux": 0.1870795339345932
+    },
+    {
+      "time_s": 0.49753287981859406,
+      "raw_time_s": 0.6555328798185941,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 2.78214691227592,
+      "flux": 0.2564733028411865
+    },
+    {
+      "time_s": 0.7619319727891156,
+      "raw_time_s": 0.9199319727891156,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 1.9013913549443175,
+      "flux": 0.20137496292591095
+    },
+    {
+      "time_s": 0.9365351473922902,
+      "raw_time_s": 1.0945351473922902,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 1.9572501039478192,
+      "flux": 0.3437252938747406
+    },
+    {
+      "time_s": 1.3605714285714285,
+      "raw_time_s": 1.5185714285714285,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 3.9131587957805887,
+      "flux": 0.2787204682826996
+    },
+    {
+      "time_s": 1.5700952380952382,
+      "raw_time_s": 1.7280952380952381,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.7,
+      "flux_z": 9.00851959190818,
+      "flux": 0.56674724817276
+    },
+    {
+      "time_s": 2.273496598639456,
+      "raw_time_s": 2.431496598639456,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 6.071745342009941,
+      "flux": 0.42705804109573364
+    },
+    {
+      "time_s": 2.4331337868480727,
+      "raw_time_s": 2.5911337868480726,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.7,
+      "flux_z": 28.956823120456868,
+      "flux": 2.014164447784424
+    },
+    {
+      "time_s": 2.6127256235827665,
+      "raw_time_s": 2.7707256235827664,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 3.0252140473180265,
+      "flux": 0.2734937071800232
+    },
+    {
+      "time_s": 2.8671473922902497,
+      "raw_time_s": 3.0251473922902496,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 3.7591312971716784,
+      "flux": 0.33060014247894287
+    },
+    {
+      "time_s": 3.0367619047619048,
+      "raw_time_s": 3.1947619047619047,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 2.074288752928446,
+      "flux": 0.2621890604496002
+    },
+    {
+      "time_s": 3.1215691609977325,
+      "raw_time_s": 3.2795691609977324,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 2.2477078458054893,
+      "flux": 0.2799656391143799
+    },
+    {
+      "time_s": 3.4508208616780047,
+      "raw_time_s": 3.6088208616780046,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 6.275995716824854,
+      "flux": 0.4339424967765808
+    },
+    {
+      "time_s": 3.640390022675737,
+      "raw_time_s": 3.7983900226757368,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.7,
+      "flux_z": 14.62134525883597,
+      "flux": 0.9577620029449463
+    },
+    {
+      "time_s": 3.8948117913832196,
+      "raw_time_s": 4.05281179138322,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 2.007593140392849,
+      "flux": 0.21952566504478455
+    },
+    {
+      "time_s": 4.23404081632653,
+      "raw_time_s": 4.3920408163265305,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 3.2377572461734037,
+      "flux": 0.3185531198978424
+    },
+    {
+      "time_s": 4.318848072562358,
+      "raw_time_s": 4.476848072562358,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 1.9004726899975293,
+      "flux": 0.28317731618881226
+    },
+    {
+      "time_s": 4.433587301587301,
+      "raw_time_s": 4.591587301587301,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.7,
+      "flux_z": 6.748671268151705,
+      "flux": 0.6311650276184082
+    }
+  ],
+  "development": {
+    "reference_contact_frames": [
+      7,
+      30,
+      73,
+      109,
+      133
+    ],
+    "fps": 30,
+    "n_matched_at_100ms": 4,
+    "matched_contact_frames": [
+      30,
+      73,
+      109,
+      133
+    ],
+    "detected_minus_truth_s": [
+      -0.06346485260770984,
+      -0.00019954648526043783,
+      0.007056689342403555,
+      0.000253968253967507
+    ],
+    "consensus_strong_hit_frames": [
+      73,
+      109,
+      133
+    ],
+    "consensus_raw_delays_s": [
+      0.15780045351473948,
+      0.16505668934240347,
+      0.15825396825396787
+    ],
+    "median_raw_delay_s": 0.15825396825396787,
+    "strong_pairwise_drift_s_per_s": [
+      0.006046863189719993,
+      0.0002267573696141944,
+      -0.008503401360544501
+    ],
+    "drift_interpretation": "Three strong matches over 2 s cannot establish transport drift; fit a constant time correction only.",
+    "confidence_bins": {
+      "strong": {
+        "candidates": 4,
+        "matches": 3,
+        "smoothed_hit_fraction": 0.7
+      },
+      "weak": {
+        "candidates": 15,
+        "matches": 1,
+        "smoothed_hit_fraction": 0.09375
+      }
+    },
+    "sigma_basis": "Two 30-fps development frames; conservative floor covers visual marking, microphone and production latency. Transfer calibration is unknown; no target offset fitting.",
+    "synthetic": {
+      "audio_first_offset_s": 0.2,
+      "measured_clock": {
+        "video_first_pts_s": 0.0,
+        "video_last_pts_s": 2.466666666666667,
+        "video_end_pts_s": 2.5,
+        "video_frames": 75,
+        "audio_first_pts_s": 0.2,
+        "audio_end_pts_s": 2.2,
+        "audio_minus_video_start_s": 0.2,
+        "audio_minus_video_end_s": -0.29999999999999993,
+        "sample_rate_hz": 24000,
+        "decoded_samples": 48000,
+        "audio_blocks": 47,
+        "audio_gap_count": 0,
+        "total_audio_gaps_s": 0.0,
+        "packet_chain_minus_pcm_duration_s": 0.0,
+        "typical_video_frame_s": 0.033333333333333326,
+        "fps_clock_method": "FFmpeg -copyts ashowinfo native-rate PCM block PTS and showinfo video integer PTS/time base; first decoded video frame = 0"
+      },
+      "known_impulses_video_pts_s": [
+        0.56,
+        0.96,
+        1.32,
+        1.73
+      ],
+      "detected_raw_s": [
+        0.5569999999999999,
+        0.9570000000000001,
+        1.317,
+        1.7269999999999999
+      ],
+      "max_raw_timing_error_s": 0.0030000000000001137,
+      "false_clap_video_pts_s": 1.32,
+      "missed_silent_hit_video_pts_s": 1.05,
+      "missing_stream_verified": true
+    }
+  }
+}

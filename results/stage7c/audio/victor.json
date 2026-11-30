@@ -1,0 +1,135 @@
+{
+  "source": "full original audio, spectral flux",
+  "version": 1,
+  "parameters": {
+    "window_s": 0.024,
+    "hop_s": 0.005,
+    "difference_hops": 2,
+    "band_hz": [
+      900,
+      9000
+    ],
+    "median_background_s": 0.235,
+    "quantile": 0.4,
+    "amplitude_floor": 0.0001,
+    "flux_floor": 0.035,
+    "min_score": 1.75,
+    "min_prominence": 1.0,
+    "refractory_s": 0.085,
+    "strong_score": 6.5,
+    "delay_s": 0.158,
+    "sigma_s": 0.06666666666666667,
+    "weak_confidence": 0.09,
+    "strong_confidence": 0.7
+  },
+  "video_sha256": "7f3d0d3521e08125971bfd52532cc52a17bdc2ab8823e47fc5fd0f3a9eaaf23c",
+  "calibration": {
+    "development": "BFMD Malaysia, five manually marked hits",
+    "delay_s": 0.158,
+    "sigma_s": 0.06666666666666667,
+    "drift_correction_s_per_s": 0.0,
+    "delay_scope": "development broadcast chain; target latency unmeasured",
+    "timing_model": "raw_time_s - delay_s; container offsets applied before empirical correction. Codec edit/priming accounted for by decoded timestamps; microphone distance, production and human label errors are confounded."
+  },
+  "status": "ok",
+  "stream_clock": {
+    "video_first_pts_s": 0.0,
+    "video_last_pts_s": 3.1666666666666665,
+    "video_end_pts_s": 3.1999999999999997,
+    "video_frames": 96,
+    "audio_first_pts_s": 0.0,
+    "audio_end_pts_s": 3.2043537414965986,
+    "audio_minus_video_start_s": 0.0,
+    "audio_minus_video_end_s": 0.004353741496598722,
+    "sample_rate_hz": 44100,
+    "decoded_samples": 141312,
+    "audio_blocks": 138,
+    "audio_gap_count": 0,
+    "total_audio_gaps_s": 0.0,
+    "packet_chain_minus_pcm_duration_s": 0.0,
+    "typical_video_frame_s": 0.033333333333333326,
+    "fps_clock_method": "FFmpeg -copyts ashowinfo native-rate PCM block PTS and showinfo video integer PTS/time base; first decoded video frame = 0"
+  },
+  "candidates": [
+    {
+      "time_s": 0.46261224489795916,
+      "raw_time_s": 0.6206122448979592,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 4.933716181813636,
+      "flux": 0.3243480324745178
+    },
+    {
+      "time_s": 1.0961723356009072,
+      "raw_time_s": 1.2541723356009071,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.7,
+      "flux_z": 10.459908535631941,
+      "flux": 0.7038103938102722
+    },
+    {
+      "time_s": 1.1959455782312927,
+      "raw_time_s": 1.3539455782312926,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 2.1341051867696503,
+      "flux": 0.24921871721744537
+    },
+    {
+      "time_s": 1.2907301587301587,
+      "raw_time_s": 1.4487301587301586,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 1.8095412725040612,
+      "flux": 0.1966678947210312
+    },
+    {
+      "time_s": 1.4403900226757371,
+      "raw_time_s": 1.598390022675737,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 6.13636879122175,
+      "flux": 0.4595210552215576
+    },
+    {
+      "time_s": 1.7097777777777778,
+      "raw_time_s": 1.8677777777777778,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 3.98075757336673,
+      "flux": 0.48856931924819946
+    },
+    {
+      "time_s": 2.034040816326531,
+      "raw_time_s": 2.192040816326531,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.7,
+      "flux_z": 9.034265456021288,
+      "flux": 0.8834608197212219
+    },
+    {
+      "time_s": 2.2136326530612247,
+      "raw_time_s": 2.3716326530612246,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.7,
+      "flux_z": 7.247526573254029,
+      "flux": 0.6154118776321411
+    },
+    {
+      "time_s": 2.3533151927437643,
+      "raw_time_s": 2.5113151927437642,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.09,
+      "flux_z": 5.041177228655743,
+      "flux": 0.3926053047180176
+    },
+    {
+      "time_s": 2.782340136054422,
+      "raw_time_s": 2.940340136054422,
+      "sigma_s": 0.06666666666666667,
+      "confidence": 0.7,
+      "flux_z": 7.690635860238598,
+      "flux": 0.5257245302200317
+    }
+  ]
+}

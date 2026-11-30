@@ -1,0 +1,478 @@
+{
+  "clip_clock": "0-based decoded local frames; source frame = local frame + verified offset",
+  "method": "25-frame median background; sample all decoded frames excluding eight frames at edges. At each official model centre, average the five largest increments above background in a 9x9 patch; aggregate with the median. Compare all metadata rallies lasting at least 40% of the demo, each shifted by -2..+2 frames. Require match length within two frames, shift up to one, score >12, >1.15x neighbouring offsets, >1.4x best different rally, and agreement in both halves. Audio and automatic system predictions are never opened.",
+  "clips": {
+    "petronas": {
+      "status": "ok",
+      "n_frames": 160,
+      "fps": 30.0,
+      "width": 1280,
+      "height": 720,
+      "source_start_frame": 10317,
+      "winning": {
+        "game": "game1",
+        "rally_index": 0,
+        "metadata_interval": [
+          10317,
+          10477
+        ],
+        "offset_from_rally_start_frames": 0,
+        "samples": 143,
+        "brightness_score": 76.4
+      },
+      "same_rally_offsets": [
+        {
+          "game": "game1",
+          "rally_index": 0,
+          "metadata_interval": [
+            10317,
+            10477
+          ],
+          "offset_from_rally_start_frames": -2,
+          "samples": 142,
+          "brightness_score": 3.6
+        },
+        {
+          "game": "game1",
+          "rally_index": 0,
+          "metadata_interval": [
+            10317,
+            10477
+          ],
+          "offset_from_rally_start_frames": -1,
+          "samples": 143,
+          "brightness_score": 24.6
+        },
+        {
+          "game": "game1",
+          "rally_index": 0,
+          "metadata_interval": [
+            10317,
+            10477
+          ],
+          "offset_from_rally_start_frames": 0,
+          "samples": 143,
+          "brightness_score": 76.4
+        },
+        {
+          "game": "game1",
+          "rally_index": 0,
+          "metadata_interval": [
+            10317,
+            10477
+          ],
+          "offset_from_rally_start_frames": 1,
+          "samples": 142,
+          "brightness_score": 5.0
+        },
+        {
+          "game": "game1",
+          "rally_index": 0,
+          "metadata_interval": [
+            10317,
+            10477
+          ],
+          "offset_from_rally_start_frames": 2,
+          "samples": 141,
+          "brightness_score": 3.0
+        }
+      ],
+      "other_rally": {
+        "game": "game2",
+        "rally_index": 7,
+        "metadata_interval": [
+          69895,
+          70933
+        ],
+        "offset_from_rally_start_frames": 2,
+        "samples": 144,
+        "brightness_score": 2.7
+      },
+      "tested_rallies": 70,
+      "first_last_half": [
+        {
+          "winning_shift": 0,
+          "scores": [
+            2.8,
+            9.6,
+            108.4,
+            6.699999999999999,
+            4.0
+          ]
+        },
+        {
+          "winning_shift": 0,
+          "scores": [
+            5.1,
+            49.0,
+            56.0,
+            2.4000000000000004,
+            1.8
+          ]
+        }
+      ],
+      "sha256": "4d9a6c589776490e9e9245bf6bf1c55ab479125d2eac31fff0d58e28aaf463e0",
+      "manual_hits": 5,
+      "enabled_centres": 143,
+      "first_hit_frame": 7,
+      "last_hit_frame": 133,
+      "terminal_kind": "net",
+      "terminal_frame": 136,
+      "derived_hit_file_agrees": true
+    },
+    "kapal": {
+      "status": "ok",
+      "n_frames": 638,
+      "fps": 30.0,
+      "width": 1280,
+      "height": 720,
+      "source_start_frame": 16192,
+      "winning": {
+        "game": "game1",
+        "rally_index": 0,
+        "metadata_interval": [
+          16192,
+          16830
+        ],
+        "offset_from_rally_start_frames": 0,
+        "samples": 622,
+        "brightness_score": 50.599999999999994
+      },
+      "same_rally_offsets": [
+        {
+          "game": "game1",
+          "rally_index": 0,
+          "metadata_interval": [
+            16192,
+            16830
+          ],
+          "offset_from_rally_start_frames": -2,
+          "samples": 622,
+          "brightness_score": 9.2
+        },
+        {
+          "game": "game1",
+          "rally_index": 0,
+          "metadata_interval": [
+            16192,
+            16830
+          ],
+          "offset_from_rally_start_frames": -1,
+          "samples": 622,
+          "brightness_score": 26.700000000000003
+        },
+        {
+          "game": "game1",
+          "rally_index": 0,
+          "metadata_interval": [
+            16192,
+            16830
+          ],
+          "offset_from_rally_start_frames": 0,
+          "samples": 622,
+          "brightness_score": 50.599999999999994
+        },
+        {
+          "game": "game1",
+          "rally_index": 0,
+          "metadata_interval": [
+            16192,
+            16830
+          ],
+          "offset_from_rally_start_frames": 1,
+          "samples": 622,
+          "brightness_score": 9.7
+        },
+        {
+          "game": "game1",
+          "rally_index": 0,
+          "metadata_interval": [
+            16192,
+            16830
+          ],
+          "offset_from_rally_start_frames": 2,
+          "samples": 622,
+          "brightness_score": 6.8
+        }
+      ],
+      "other_rally": {
+        "game": "game1",
+        "rally_index": 4,
+        "metadata_interval": [
+          20726,
+          21186
+        ],
+        "offset_from_rally_start_frames": 1,
+        "samples": 437,
+        "brightness_score": 6.8
+      },
+      "tested_rallies": 37,
+      "first_last_half": [
+        {
+          "winning_shift": 0,
+          "scores": [
+            9.0,
+            29.6,
+            51.4,
+            9.2,
+            6.6
+          ]
+        },
+        {
+          "winning_shift": 0,
+          "scores": [
+            9.8,
+            24.6,
+            49.4,
+            10.2,
+            6.8
+          ]
+        }
+      ],
+      "sha256": "1f784dd3ea1442b86cb619a9fddb88fa68d06713e8b59a43e10bc65f1e2c3f7d",
+      "manual_hits": 25,
+      "enabled_centres": 634,
+      "first_hit_frame": 9,
+      "last_hit_frame": 610,
+      "terminal_kind": "ground",
+      "terminal_frame": 619,
+      "derived_hit_file_agrees": true
+    },
+    "victor": {
+      "status": "ok",
+      "n_frames": 96,
+      "fps": 30.0,
+      "width": 1280,
+      "height": 720,
+      "source_start_frame": 11937,
+      "winning": {
+        "game": "game1",
+        "rally_index": 0,
+        "metadata_interval": [
+          11937,
+          12033
+        ],
+        "offset_from_rally_start_frames": 0,
+        "samples": 78,
+        "brightness_score": 49.4
+      },
+      "same_rally_offsets": [
+        {
+          "game": "game1",
+          "rally_index": 0,
+          "metadata_interval": [
+            11937,
+            12033
+          ],
+          "offset_from_rally_start_frames": -2,
+          "samples": 76,
+          "brightness_score": 6.8
+        },
+        {
+          "game": "game1",
+          "rally_index": 0,
+          "metadata_interval": [
+            11937,
+            12033
+          ],
+          "offset_from_rally_start_frames": -1,
+          "samples": 77,
+          "brightness_score": 20.6
+        },
+        {
+          "game": "game1",
+          "rally_index": 0,
+          "metadata_interval": [
+            11937,
+            12033
+          ],
+          "offset_from_rally_start_frames": 0,
+          "samples": 78,
+          "brightness_score": 49.4
+        },
+        {
+          "game": "game1",
+          "rally_index": 0,
+          "metadata_interval": [
+            11937,
+            12033
+          ],
+          "offset_from_rally_start_frames": 1,
+          "samples": 79,
+          "brightness_score": 6.2
+        },
+        {
+          "game": "game1",
+          "rally_index": 0,
+          "metadata_interval": [
+            11937,
+            12033
+          ],
+          "offset_from_rally_start_frames": 2,
+          "samples": 80,
+          "brightness_score": 3.8
+        }
+      ],
+      "other_rally": {
+        "game": "game2",
+        "rally_index": 40,
+        "metadata_interval": [
+          90729,
+          90891
+        ],
+        "offset_from_rally_start_frames": 0,
+        "samples": 80,
+        "brightness_score": 6.0
+      },
+      "tested_rallies": 75,
+      "first_last_half": [
+        {
+          "winning_shift": 0,
+          "scores": [
+            15.0,
+            19.6,
+            56.3,
+            14.6,
+            5.0
+          ]
+        },
+        {
+          "winning_shift": 0,
+          "scores": [
+            6.8,
+            21.6,
+            44.8,
+            3.9000000000000004,
+            2.1
+          ]
+        }
+      ],
+      "sha256": "7f3d0d3521e08125971bfd52532cc52a17bdc2ab8823e47fc5fd0f3a9eaaf23c",
+      "manual_hits": 3,
+      "enabled_centres": 85,
+      "first_hit_frame": 18,
+      "last_hit_frame": 55,
+      "terminal_kind": "ground",
+      "terminal_frame": 87,
+      "derived_hit_file_agrees": true
+    },
+    "yonex": {
+      "status": "ok",
+      "n_frames": 256,
+      "fps": 30.0,
+      "width": 1280,
+      "height": 720,
+      "source_start_frame": 11193,
+      "winning": {
+        "game": "game1",
+        "rally_index": 0,
+        "metadata_interval": [
+          11193,
+          11449
+        ],
+        "offset_from_rally_start_frames": 0,
+        "samples": 238,
+        "brightness_score": 71.4
+      },
+      "same_rally_offsets": [
+        {
+          "game": "game1",
+          "rally_index": 0,
+          "metadata_interval": [
+            11193,
+            11449
+          ],
+          "offset_from_rally_start_frames": -2,
+          "samples": 236,
+          "brightness_score": 7.7
+        },
+        {
+          "game": "game1",
+          "rally_index": 0,
+          "metadata_interval": [
+            11193,
+            11449
+          ],
+          "offset_from_rally_start_frames": -1,
+          "samples": 237,
+          "brightness_score": 29.8
+        },
+        {
+          "game": "game1",
+          "rally_index": 0,
+          "metadata_interval": [
+            11193,
+            11449
+          ],
+          "offset_from_rally_start_frames": 0,
+          "samples": 238,
+          "brightness_score": 71.4
+        },
+        {
+          "game": "game1",
+          "rally_index": 0,
+          "metadata_interval": [
+            11193,
+            11449
+          ],
+          "offset_from_rally_start_frames": 1,
+          "samples": 239,
+          "brightness_score": 6.4
+        },
+        {
+          "game": "game1",
+          "rally_index": 0,
+          "metadata_interval": [
+            11193,
+            11449
+          ],
+          "offset_from_rally_start_frames": 2,
+          "samples": 240,
+          "brightness_score": 3.9
+        }
+      ],
+      "other_rally": {
+        "game": "game1",
+        "rally_index": 10,
+        "metadata_interval": [
+          18817,
+          18976
+        ],
+        "offset_from_rally_start_frames": 2,
+        "samples": 135,
+        "brightness_score": 4.2
+      },
+      "tested_rallies": 93,
+      "first_last_half": [
+        {
+          "winning_shift": 0,
+          "scores": [
+            5.4,
+            36.0,
+            71.6,
+            5.2,
+            4.0
+          ]
+        },
+        {
+          "winning_shift": 0,
+          "scores": [
+            10.0,
+            20.700000000000003,
+            67.3,
+            12.8,
+            3.5
+          ]
+        }
+      ],
+      "sha256": "65ab1f1d772bafffd81d5b45831538beebb49376370bea72a7557ea6625c7f53",
+      "manual_hits": 11,
+      "enabled_centres": 245,
+      "first_hit_frame": 10,
+      "last_hit_frame": 232,
+      "terminal_kind": "ground",
+      "terminal_frame": 248,
+      "derived_hit_file_agrees": true
+    }
+  }
+}

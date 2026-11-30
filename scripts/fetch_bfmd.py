@@ -1,5 +1,6 @@
 """Download the BFMD study sample and build a four-tournament contact sheet."""
 import argparse
+import json
 from pathlib import Path
 
 import cv2
@@ -66,6 +67,8 @@ def make_preview():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--preview-only", action="store_true", help="skip the Malaysia match annotations")
+    parser.add_argument("--stage7-references", action="store_true",
+                        help="also fetch the pinned Kapal, Victor and Yonex whole-match evaluation annotations")
     args = parser.parse_args()
     make_preview()
     if not args.preview_only:
@@ -73,3 +76,9 @@ if __name__ == "__main__":
             url = f"https://drive.usercontent.google.com/download?id={file_id}&export=download&confirm=t"
             fetch(RAW / filename, url, expected_hash)
         print(f"Verified {len(DRIVE_FILES)} BFMD annotation and index files in {RAW}.")
+    if args.stage7_references:
+        records = json.loads((ROOT / "configs/stage7/bfmd-files.json").read_text(encoding="utf-8"))
+        for filename, file_id, expected_hash in records:
+            url = f"https://drive.usercontent.google.com/download?id={file_id}&export=download&confirm=t"
+            fetch(RAW / filename, url, expected_hash)
+        print(f"Verified {len(records)} additional Stage 7 reference files.")
