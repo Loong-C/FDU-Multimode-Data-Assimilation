@@ -1,0 +1,13 @@
+{
+  "stage":"7A",
+  "condition":"Human-assisted calibrated monocular video. No test shot type, human shuttle contact position, human height or landing coordinates are inputs.",
+  "test_rallies":["fuzhou_3_02_00","fuzhou_3_07_05","bangkok_1_02_00","bangkok_1_03_02"],
+  "selection":"The two remaining unfit Fuzhou releases and the first two lexicographic local Bangkok TrackNetV2 Test match3 clips. Raw opening/closing imagery reviewed for coverage; no test trajectory fits viewed.",
+  "groups":{"clipped_service":["fuzhou_3_02_00","fuzhou_3_07_05"],"complete_other_match":["bangkok_1_02_00","bangkok_1_03_02"]},
+  "holdout":"All visible native centres with zero-based clip frame modulo four equal to two. Independent of contact assignment. All original clips scored including post-termination centres; active-flight and post-event strata shown with counts, omissions and full-score nulls.",
+  "reference":"Original ShuttleSet times registered to each clip start for Fuzhou. Bangkok has no published contact/feet labels locally: use a review of the source video, with the training split only allowed to propose events. Native held-out coordinates must not be read to make candidates. Record timing provenance and source-derived uncertainty; report manual clock comparison separately where reference and input depend on the same video.",
+  "scale":{"k_fixed":0.217,"noise_px":2.5,"soft_l1":2,"foot_sd_m":1,"contact_radius_frames":2},
+  "variants":["independent_65","joint_fixed_time","joint_time","joint_shared_drag","joint_per_stroke_drag","joint_terminal"],
+  "terminal":"joint_terminal uses shared drag and manually reviewed event type/time without supplying landing XY. Ground event imposes floor z=0. Net event stops free flight. All other variants carry free flight across the full recorded tail. Never drop difficult frames from a denominator; report terminal treatment and rejected intervals.",
+  "full_success":"Report complete-source coverage separately from clipped-source coverage. Require all nominal shots supported, every held-out active-flight point predicted, and a resolved end for complete-rally status. Terminal/hit clock references are human estimates with frame tolerances."
+}
