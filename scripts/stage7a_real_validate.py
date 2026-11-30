@@ -11,6 +11,29 @@ from badminton.reconstruct import write_json
 from scripts.stage7a_real import CONFIG, MOVIES, OUT, read_json_preserving_bom
 
 
+def bangkok_cross_clip_check():
+    """Compare background paint in the two videos sharing the manually measured controls."""
+    from scripts.inspect_stage3_view import camera_change
+    geometry=read_json_preserving_bom(CONFIG/"real_bangkok_camera.json")
+    anchors=np.array([uv for _,uv in geometry["train"]+geometry["holdout"]],int)
+    medians=[]
+    for name in ("1_03_02","1_02_00"):
+        movie=Path("data/raw/monotrack/TrackNetV2/Test/match3/video")/(name+".mp4")
+        cap=cv2.VideoCapture(str(movie))
+        samples=[]
+        try:
+            n=int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+            for i in np.linspace(0,n-1,9).round().astype(int):
+                cap.set(cv2.CAP_PROP_POS_FRAMES,int(i))
+                ok,frame=cap.read()
+                assert ok
+                samples.append(cv2.cvtColor(frame,cv2.COLOR_BGR2GRAY))
+        finally:
+            cap.release()
+        medians.append(np.median(samples,axis=0).astype(np.uint8))
+    return camera_change(medians[1],medians[0],anchors)
+
+
 def audit(rally,info):
     source,slug=rally.split("_",1)
     data=Path("data/raw")/("tracknetv3/Professional/match4" if source=="fuzhou" else "monotrack/TrackNetV2/Test/match3")
@@ -79,4 +102,5 @@ def audit(rally,info):
 if __name__=="__main__":
     config=read_json_preserving_bom(CONFIG/"real_events.json")
     report={k:audit(k,v) for k,v in config.items()}
-    write_json(OUT/"validation.json",dict(passed=True,rallies=report))
+    write_json(OUT/"validation.json",dict(passed=True,rallies=report,
+               bangkok_cross_clip_background=bangkok_cross_clip_check()))
