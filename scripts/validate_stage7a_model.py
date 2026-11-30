@@ -48,6 +48,28 @@ def fixture():
 
 
 class JointFlightChecks(unittest.TestCase):
+    def test_conditional_net_gradient_and_isolation(self):
+        cam, obs, mask = fixture()
+        obs = replace(obs, audio=())
+        for mode in ("fixed", "shared", "per_stroke"):
+            args = cam, obs, mask, True, mode, DEFAULT_DRAG, False, True, None
+            unconditioned = _RallyProblem(*args)
+            confirmed = _RallyProblem(*args, confirmed_crossings=(1,))
+            x = confirmed.x0.copy()
+            x[:9] = [-2., .2, 1.05, 15., .3, 2., -15., .1, -1.]
+            baseline = unconditioned.evaluate(x, False)[0]
+            residual, jac, *_ = confirmed.evaluate(x, True)
+            np.testing.assert_array_equal(residual[:-4], baseline)
+            self.assertLess(residual[-1], -1.)
+            for direction in np.random.default_rng(713).normal(size=(2, len(x))):
+                h = 2e-6
+                plus = confirmed.evaluate(x+h*direction, False)[0][-4:]
+                minus = confirmed.evaluate(x-h*direction, False)[0][-4:]
+                np.testing.assert_allclose(jac[-4:] @ direction, (plus-minus)/(2*h),
+                                           rtol=2e-3, atol=2e-3)
+            with self.assertRaises(ValueError):
+                _RallyProblem(*args, confirmed_crossings=(len(obs.contacts)-1,))
+
     def test_joint_jacobian(self):
         cam, obs, mask = fixture()
         for mode in ("shared","per_stroke"):

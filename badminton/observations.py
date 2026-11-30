@@ -11,7 +11,7 @@ from typing import Optional
 
 import numpy as np
 
-from .court import DOUBLES_HALF_WIDTH, net_height
+from .crossing import passage_residual
 from .flight import DEFAULT_DRAG
 from .posterior import PosteriorModel
 
@@ -75,17 +75,7 @@ class StrokeModel(PosteriorModel):
         if self.confirmed_crossing:
             theta, k = self.unpack(x)
             path = self._states(*theta[3:], k)[:, :3] + theta[:3]
-            if path[0, 0] > path[-1, 0]:
-                path = path[::-1]
-            # If the path misses the net plane, score its nearest endpoint.
-            # The conditional measurement then remains continuous at first crossing.
-            nearest_x = np.clip(0., path[0, 0], path[-1, 0])
-            y = np.interp(nearest_x, path[:, 0], path[:, 1])
-            z = np.interp(nearest_x, path[:, 0], path[:, 2])
-            post_y = np.clip(y, -DOUBLES_HALF_WIDTH, DOUBLES_HALF_WIDTH)
-            side = self.hitter_side or (1. if theta[0] >= end[0] else -1.)
-            r = np.r_[r, min(side*theta[0]-.10, 0.)/.15, min(-side*end[0]-.10, 0.)/.15,
-                      (y-post_y)/.15, min(z-net_height(post_y), 0.)/.08]
+            r = np.r_[r, passage_residual(path, self.hitter_side)]
         return r
 
 

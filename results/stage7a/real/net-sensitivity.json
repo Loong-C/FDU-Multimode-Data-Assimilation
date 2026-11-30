@@ -1,0 +1,564 @@
+{
+  "design": "Post-hoc, selected after seeing the two largest negative clearances. Source-frame-only visual review confirms ordinary returns between the posts on these intervals. No measured net heights. Both fits use the same manual inputs, terminal, shared-k prior, training pixels, initialisation and budget. Per-flight holdouts are grouped by fixed nominal candidate frames [start, stop).",
+  "evidence": {
+    "8": "Far player in black reaches forward near frame 256. The shuttle arcs inside the right post, descends toward the near forecourt and the player in white lunges to lift it near frame 285.",
+    "9": "The near player's lift from the right forecourt travels high toward the far backcourt. The player in black retreats and returns it overhead near frame 329; play continues."
+  },
+  "local_review": "artifacts/stage7/net-sensitivity-review.jpg",
+  "condition": "Stage 6.5 one-sided half-court 0.10 m margin at 0.15 m, lateral excess at 0.15 m and top shortfall at 0.08 m, evaluated on a 240 Hz or finer grid.",
+  "scope": "Single case diagnostic. No independent 3D truth. Figured clearance is imposed evidence for the two selected flights. No changes to the frozen 7A/B/C inference settings.",
+  "baseline": {
+    "scores": {
+      "whole_clip": {
+        "expected": 109,
+        "predicted": 88,
+        "sse_px2": 7794.238130445365,
+        "available_rmse_px": 9.411210753456222,
+        "full_rmse_px": null
+      },
+      "all_flight": {
+        "expected": 87,
+        "predicted": 87,
+        "sse_px2": 7001.394040696797,
+        "available_rmse_px": 8.970830149502751,
+        "full_rmse_px": 8.970830149502751
+      },
+      "before_service": {
+        "expected": 10,
+        "predicted": 1,
+        "sse_px2": 792.8440897485681,
+        "available_rmse_px": 28.15748727689614,
+        "full_rmse_px": null
+      },
+      "between_hits": {
+        "expected": 75,
+        "predicted": 75,
+        "sse_px2": 6721.223573522257,
+        "available_rmse_px": 9.4665893707095,
+        "full_rmse_px": 9.4665893707095
+      },
+      "last_flight": {
+        "expected": 12,
+        "predicted": 12,
+        "sse_px2": 280.1704671745404,
+        "available_rmse_px": 4.831929110739488,
+        "full_rmse_px": 4.831929110739488
+      },
+      "after_first_collision": {
+        "expected": 12,
+        "predicted": 0,
+        "sse_px2": 0.0,
+        "available_rmse_px": null,
+        "full_rmse_px": null
+      }
+    },
+    "strokes": [
+      {
+        "flight": 1,
+        "nominal_frame_interval": [
+          55,
+          76
+        ],
+        "segment_status": "ok",
+        "expected": 5,
+        "predicted": 5,
+        "available_rmse_px": 6.543563381458256,
+        "net": {
+          "status": "at_or_under_net",
+          "clearance_m": -0.4557172012153534,
+          "local_top_m": 1.524792686833508,
+          "time_from_launch_s": 0.13427227593510674,
+          "lateral_m": -0.532554412846818,
+          "height_m": 1.0690754856181546
+        }
+      },
+      {
+        "flight": 2,
+        "nominal_frame_interval": [
+          76,
+          99
+        ],
+        "segment_status": "ok",
+        "expected": 6,
+        "predicted": 6,
+        "available_rmse_px": 4.880608391171642,
+        "net": {
+          "status": "at_or_under_net",
+          "clearance_m": -0.05274169903729575,
+          "local_top_m": 1.5337176362116836,
+          "time_from_launch_s": 0.4623803729037491,
+          "lateral_m": -1.864633505536332,
+          "height_m": 1.4809759371743878
+        }
+      },
+      {
+        "flight": 3,
+        "nominal_frame_interval": [
+          99,
+          140
+        ],
+        "segment_status": "ok",
+        "expected": 10,
+        "predicted": 10,
+        "available_rmse_px": 12.216008054614699,
+        "net": {
+          "status": "above_net",
+          "clearance_m": 0.40950776775814,
+          "local_top_m": 1.5363446969406915,
+          "time_from_launch_s": 0.07393367260102272,
+          "lateral_m": -2.1016160749691024,
+          "height_m": 1.9458524646988316
+        }
+      },
+      {
+        "flight": 4,
+        "nominal_frame_interval": [
+          140,
+          173
+        ],
+        "segment_status": "ok",
+        "expected": 8,
+        "predicted": 8,
+        "available_rmse_px": 7.735260163742131,
+        "net": {
+          "status": "above_net",
+          "clearance_m": 2.5508060605199327,
+          "local_top_m": 1.5334587173036567,
+          "time_from_launch_s": 0.18261989595832812,
+          "lateral_m": -1.8396249379160161,
+          "height_m": 4.08426477782359
+        }
+      },
+      {
+        "flight": 5,
+        "nominal_frame_interval": [
+          173,
+          199
+        ],
+        "segment_status": "ok",
+        "expected": 7,
+        "predicted": 7,
+        "available_rmse_px": 20.802480128807733,
+        "net": {
+          "status": "above_net",
+          "clearance_m": 1.697443228189556,
+          "local_top_m": 1.534478325338152,
+          "time_from_launch_s": 0.17512354863327007,
+          "lateral_m": -1.9362396293426325,
+          "height_m": 3.231921553527708
+        }
+      },
+      {
+        "flight": 6,
+        "nominal_frame_interval": [
+          199,
+          225
+        ],
+        "segment_status": "ok",
+        "expected": 6,
+        "predicted": 6,
+        "available_rmse_px": 5.66110032699783,
+        "net": {
+          "status": "no_plane_crossing"
+        }
+      },
+      {
+        "flight": 7,
+        "nominal_frame_interval": [
+          225,
+          256
+        ],
+        "segment_status": "ok",
+        "expected": 8,
+        "predicted": 8,
+        "available_rmse_px": 3.7766861439700943,
+        "net": {
+          "status": "no_plane_crossing"
+        }
+      },
+      {
+        "flight": 8,
+        "nominal_frame_interval": [
+          256,
+          285
+        ],
+        "segment_status": "ok",
+        "expected": 7,
+        "predicted": 7,
+        "available_rmse_px": 5.108533478007678,
+        "net": {
+          "status": "at_or_under_net",
+          "clearance_m": -1.1327053783249368,
+          "local_top_m": 1.5394009196403446,
+          "time_from_launch_s": 0.9098785930177617,
+          "lateral_m": -2.3473967164491816,
+          "height_m": 0.40669554131540775
+        }
+      },
+      {
+        "flight": 9,
+        "nominal_frame_interval": [
+          285,
+          329
+        ],
+        "segment_status": "ok",
+        "expected": 8,
+        "predicted": 8,
+        "available_rmse_px": 8.906548064841513,
+        "net": {
+          "status": "at_or_under_net",
+          "clearance_m": -1.4259923281683562,
+          "local_top_m": 1.539300646179817,
+          "time_from_launch_s": 0.003711490833348795,
+          "lateral_m": -2.3397424339488926,
+          "height_m": 0.11330831801146099
+        }
+      },
+      {
+        "flight": 10,
+        "nominal_frame_interval": [
+          329,
+          348
+        ],
+        "segment_status": "ok",
+        "expected": 5,
+        "predicted": 5,
+        "available_rmse_px": 5.817757529745906,
+        "net": {
+          "status": "above_net",
+          "clearance_m": 0.4131863586619178,
+          "local_top_m": 1.5241979566744,
+          "time_from_launch_s": 0.3253909504145882,
+          "lateral_m": -0.2661326999540238,
+          "height_m": 1.9373843153363177
+        }
+      },
+      {
+        "flight": 11,
+        "nominal_frame_interval": [
+          348,
+          368
+        ],
+        "segment_status": "ok",
+        "expected": 5,
+        "predicted": 5,
+        "available_rmse_px": 3.7711097621530656,
+        "net": {
+          "status": "at_or_under_net",
+          "clearance_m": -0.059041329931185604,
+          "local_top_m": 1.5240054669871017,
+          "time_from_launch_s": 0.12644811602221132,
+          "lateral_m": -0.04422697032808254,
+          "height_m": 1.464964137055916
+        }
+      },
+      {
+        "flight": 12,
+        "nominal_frame_interval": [
+          368,
+          415
+        ],
+        "segment_status": "ok",
+        "expected": 12,
+        "predicted": 12,
+        "available_rmse_px": 4.831929110739488
+      }
+    ],
+    "nfev": 31,
+    "shared_k_m_inv": 0.2457650044888551,
+    "contacts_s": [
+      1.7802562369131558,
+      2.5105581585058285,
+      3.3235572618250893,
+      4.675393485387945,
+      5.814447156147915,
+      6.639418717877468,
+      7.500988293725665,
+      8.515554233222,
+      9.514441011963068,
+      10.953660538125375,
+      11.625785610569533,
+      12.278991708906558
+    ],
+    "terminal_kind": "ground",
+    "terminal_time_s": 13.83972319761917,
+    "all_segments_supported": true
+  },
+  "conditional": {
+    "scores": {
+      "whole_clip": {
+        "expected": 109,
+        "predicted": 88,
+        "sse_px2": 7760.451427949679,
+        "available_rmse_px": 9.390790597435485,
+        "full_rmse_px": null
+      },
+      "all_flight": {
+        "expected": 87,
+        "predicted": 87,
+        "sse_px2": 6971.403657256206,
+        "available_rmse_px": 8.951596311283607,
+        "full_rmse_px": 8.951596311283607
+      },
+      "before_service": {
+        "expected": 10,
+        "predicted": 1,
+        "sse_px2": 789.0477706934715,
+        "available_rmse_px": 28.089994138366627,
+        "full_rmse_px": null
+      },
+      "between_hits": {
+        "expected": 75,
+        "predicted": 75,
+        "sse_px2": 6684.632853979936,
+        "available_rmse_px": 9.440785881115291,
+        "full_rmse_px": 9.440785881115291
+      },
+      "last_flight": {
+        "expected": 12,
+        "predicted": 12,
+        "sse_px2": 286.77080327626976,
+        "available_rmse_px": 4.888513776158265,
+        "full_rmse_px": 4.888513776158265
+      },
+      "after_first_collision": {
+        "expected": 12,
+        "predicted": 0,
+        "sse_px2": 0.0,
+        "available_rmse_px": null,
+        "full_rmse_px": null
+      }
+    },
+    "strokes": [
+      {
+        "flight": 1,
+        "nominal_frame_interval": [
+          55,
+          76
+        ],
+        "segment_status": "ok",
+        "expected": 5,
+        "predicted": 5,
+        "available_rmse_px": 6.543285337990971,
+        "net": {
+          "status": "at_or_under_net",
+          "clearance_m": -0.45430983635933253,
+          "local_top_m": 1.5247932162623614,
+          "time_from_launch_s": 0.13431946964738806,
+          "lateral_m": -0.5327322274629244,
+          "height_m": 1.0704833799030289
+        }
+      },
+      {
+        "flight": 2,
+        "nominal_frame_interval": [
+          76,
+          99
+        ],
+        "segment_status": "ok",
+        "expected": 6,
+        "predicted": 6,
+        "available_rmse_px": 4.8808032756706075,
+        "net": {
+          "status": "at_or_under_net",
+          "clearance_m": -0.04850127473040167,
+          "local_top_m": 1.5336902179278191,
+          "time_from_launch_s": 0.46062779828607986,
+          "lateral_m": -1.8620011182506935,
+          "height_m": 1.4851889431974175
+        }
+      },
+      {
+        "flight": 3,
+        "nominal_frame_interval": [
+          99,
+          140
+        ],
+        "segment_status": "ok",
+        "expected": 10,
+        "predicted": 10,
+        "available_rmse_px": 12.210891538908157,
+        "net": {
+          "status": "above_net",
+          "clearance_m": 0.420257003030589,
+          "local_top_m": 1.5363311596615228,
+          "time_from_launch_s": 0.07462875182103237,
+          "lateral_m": -2.10046343559734,
+          "height_m": 1.9565881626921118
+        }
+      },
+      {
+        "flight": 4,
+        "nominal_frame_interval": [
+          140,
+          173
+        ],
+        "segment_status": "ok",
+        "expected": 8,
+        "predicted": 8,
+        "available_rmse_px": 7.767918247627282,
+        "net": {
+          "status": "above_net",
+          "clearance_m": 2.5517432122513606,
+          "local_top_m": 1.5334677247779245,
+          "time_from_launch_s": 0.18394683604828913,
+          "lateral_m": -1.8405006608429064,
+          "height_m": 4.085210937029285
+        }
+      },
+      {
+        "flight": 5,
+        "nominal_frame_interval": [
+          173,
+          199
+        ],
+        "segment_status": "ok",
+        "expected": 7,
+        "predicted": 7,
+        "available_rmse_px": 20.840682966376754,
+        "net": {
+          "status": "above_net",
+          "clearance_m": 1.6922031901131833,
+          "local_top_m": 1.534492229065853,
+          "time_from_launch_s": 0.1739909623809581,
+          "lateral_m": -1.937523805164893,
+          "height_m": 3.2266954191790362
+        }
+      },
+      {
+        "flight": 6,
+        "nominal_frame_interval": [
+          199,
+          225
+        ],
+        "segment_status": "ok",
+        "expected": 6,
+        "predicted": 6,
+        "available_rmse_px": 5.663640591439377,
+        "net": {
+          "status": "no_plane_crossing"
+        }
+      },
+      {
+        "flight": 7,
+        "nominal_frame_interval": [
+          225,
+          256
+        ],
+        "segment_status": "ok",
+        "expected": 8,
+        "predicted": 8,
+        "available_rmse_px": 3.780654995939337,
+        "net": {
+          "status": "no_plane_crossing"
+        }
+      },
+      {
+        "flight": 8,
+        "nominal_frame_interval": [
+          256,
+          285
+        ],
+        "segment_status": "ok",
+        "expected": 7,
+        "predicted": 7,
+        "available_rmse_px": 5.094875186995371,
+        "net": {
+          "status": "above_net",
+          "clearance_m": 0.1466496704170197,
+          "local_top_m": 1.536804322542535,
+          "time_from_launch_s": 0.48740097618678097,
+          "lateral_m": -2.1403828777898184,
+          "height_m": 1.6834539929595547
+        }
+      },
+      {
+        "flight": 9,
+        "nominal_frame_interval": [
+          285,
+          329
+        ],
+        "segment_status": "ok",
+        "expected": 8,
+        "predicted": 8,
+        "available_rmse_px": 8.423400062282969,
+        "net": {
+          "status": "at_or_under_net",
+          "clearance_m": -0.0725340446076983,
+          "local_top_m": 1.533553900121203,
+          "time_from_launch_s": 0.05689925587231499,
+          "lateral_m": -1.8488578166147291,
+          "height_m": 1.4610198555135048
+        }
+      },
+      {
+        "flight": 10,
+        "nominal_frame_interval": [
+          329,
+          348
+        ],
+        "segment_status": "ok",
+        "expected": 5,
+        "predicted": 5,
+        "available_rmse_px": 6.148170185137945,
+        "net": {
+          "status": "above_net",
+          "clearance_m": 0.5179885124290211,
+          "local_top_m": 1.5241508471285041,
+          "time_from_launch_s": 0.2996030615911808,
+          "lateral_m": -0.23231737351082923,
+          "height_m": 2.0421393595575252
+        }
+      },
+      {
+        "flight": 11,
+        "nominal_frame_interval": [
+          348,
+          368
+        ],
+        "segment_status": "ok",
+        "expected": 5,
+        "predicted": 5,
+        "available_rmse_px": 3.697661597132372,
+        "net": {
+          "status": "at_or_under_net",
+          "clearance_m": -0.012937408763516123,
+          "local_top_m": 1.524001293263231,
+          "time_from_launch_s": 0.13485947346153895,
+          "lateral_m": -0.021510803374056767,
+          "height_m": 1.5110638844997148
+        }
+      },
+      {
+        "flight": 12,
+        "nominal_frame_interval": [
+          368,
+          415
+        ],
+        "segment_status": "ok",
+        "expected": 12,
+        "predicted": 12,
+        "available_rmse_px": 4.888513776158265
+      }
+    ],
+    "nfev": 31,
+    "shared_k_m_inv": 0.24462719659812018,
+    "contacts_s": [
+      1.780423688387008,
+      2.5106005104476528,
+      3.3234798055351256,
+      4.6753154644601835,
+      5.814406017487696,
+      6.6395448855844625,
+      7.50085666920675,
+      8.519768636469387,
+      9.518817990863504,
+      10.95582455924635,
+      11.62523996144437,
+      12.278258050134877
+    ],
+    "terminal_kind": "ground",
+    "terminal_time_s": 13.839144238545794,
+    "all_segments_supported": true
+  }
+}

@@ -13,6 +13,7 @@ import numpy as np
 from scipy.optimize import least_squares
 
 from .court import DOUBLES_HALF_WIDTH, NET_DEPTH, net_height
+from .crossing import rally_passage
 from .flight import DEFAULT_DRAG, GRAVITY
 from .inverse import LOWER, PRIOR_MEAN, PRIOR_STD, UPPER
 from .observations import ContactWindow, FOOT_SD, PIXEL_SD, StrokeObservations
@@ -174,7 +175,8 @@ def _initial_states(camera, obs, used, end, k):
 
 
 class _RallyProblem:
-    def __init__(self, camera, obs, mask, estimate_times, drag, fixed_k, use_terminal, robust, warm_start):
+    def __init__(self, camera, obs, mask, estimate_times, drag, fixed_k, use_terminal, robust, warm_start,
+                 confirmed_crossings=()):
         self.camera, self.obs, self.robust, self.fixed_k = camera, obs, robust, fixed_k
         self.n = len(obs.contacts)
         self.nominal = np.array([w.time_s for w in obs.contacts], dtype=float)
@@ -229,6 +231,17 @@ class _RallyProblem:
                            np.full(width,.35)]
         self.tau_jac = np.zeros((self.n,self.d))
         self.tau_jac[self.vary, self.tv+np.arange(len(self.vary))] = 1.
+        self.passages = {}
+        for j in confirmed_crossings:
+            if (isinstance(j, (bool, np.bool_)) or not isinstance(j, (int, np.integer))
+                    or not 0 <= j < self.n-1 or j in self.passages):
+                raise ValueError("Each confirmed crossing needs a distinct zero-based stroke with a next contact")
+            foot = obs.feet_xy_m[[j, j+1], 0]
+            side = np.sign(foot[0]-foot[1]) if np.isfinite(foot).all() else 0.
+            # A fixed number of subdivisions keeps the evidence differentiable
+            # in the contact clock, at most 1/240 s apart throughout its support.
+            subdivisions = max(1, int(np.ceil(240*(right[j+1]-left[j]))))
+            self.passages[j] = (np.linspace(0., 1., subdivisions+1), side)
 
     def unpack(self, x):
         tau = self.nominal.copy()
@@ -344,6 +357,18 @@ class _RallyProblem:
             self.tau_jac[self.vary]/self.time_sd[self.vary,None] if derivative else None)
         if self.drag != "fixed":
             add((x[self.kv:]-np.log(self.fixed_k))/.35, np.eye(self.d)[self.kv:]/.35 if derivative else None)
+        for j, (fractions, side) in self.passages.items():
+            state = np.r_[contacts[j], velocity[j], np.log(drag[j]), tau[j+1]-tau[j]]
+            residual, local_jac = rally_passage(state, fractions, side, derivative)
+            grad = None
+            if derivative:
+                grad = local_jac[:, :3] @ jc[j]
+                grad[:, 3+3*j:6+3*j] += local_jac[:, 3:6]
+                grad += local_jac[:, 7, None]*(self.tau_jac[j+1]-self.tau_jac[j])
+                if self.drag != "fixed":
+                    col = self.kv + (j if self.drag == "per_stroke" else 0)
+                    grad[:, col] += local_jac[:, 6]
+            add(residual, grad)
         for audio in self.obs.audio:
             j = audio.contact_index
             e = (tau[j]-audio.time_s)/audio.sigma_s
@@ -362,18 +387,22 @@ class _RallyProblem:
 
 
 def fit_rally(camera, obs, fit_mask, *, estimate_times=True, drag="fixed", fixed_k=DEFAULT_DRAG,
-              use_terminal=True, robust=True, max_nfev=180, warm_start=None):
+              use_terminal=True, robust=True, max_nfev=180, warm_start=None, confirmed_crossings=()):
     """Fit all flights jointly. Nonconverged/underobserved segments carry explicit statuses.
 
     Local SDs use Gauss–Newton curvature conditional on event identities, camera
     and the chosen terminal hypothesis. A fixed event time has conditional SD 0.
+    confirmed_crossings contains zero-based nonterminal stroke indices with
+    independently established ordinary passages between the posts. Empty by
+    default. These soft conditions are evidence only for the designated strokes.
     """
     mask = np.asarray(fit_mask)
     if mask.shape != obs.times_s.shape or mask.dtype != bool:
         raise ValueError("Schedule one boolean fit decision for each input timestamp")
     if drag not in {"fixed", "shared", "per_stroke"} or not np.isfinite(fixed_k) or fixed_k <= 0:
         raise ValueError("Expected positive baseline drag and fixed/shared/per_stroke mode")
-    problem = _RallyProblem(camera,obs,mask,estimate_times,drag,fixed_k,use_terminal,robust,warm_start)
+    problem = _RallyProblem(camera,obs,mask,estimate_times,drag,fixed_k,use_terminal,robust,warm_start,
+                            confirmed_crossings)
     result = least_squares(lambda x: problem.evaluate(x,False)[0], problem.x0,
                            jac=lambda x: problem.evaluate(x,True)[1], bounds=(problem.low,problem.high),
                            x_scale=problem.scale, ftol=1e-7, xtol=1e-7, gtol=1e-6, max_nfev=max_nfev)
