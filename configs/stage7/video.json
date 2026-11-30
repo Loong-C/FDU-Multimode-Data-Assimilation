@@ -1,0 +1,16 @@
+{
+  "stage": "7B",
+  "development": "historical Fuzhou 2_14_17; no fitting thresholds on test rallies",
+  "test": {
+    "fuzhou_3_02_00": "data/raw/tracknetv3/Professional/match4/video/3_02_00.mp4",
+    "fuzhou_3_07_05": "data/raw/tracknetv3/Professional/match4/video/3_07_05.mp4",
+    "bangkok_1_02_00": "data/raw/monotrack/TrackNetV2/Test/match3/video/1_02_00.mp4",
+    "bangkok_1_03_02": "data/raw/monotrack/TrackNetV2/Test/match3/video/1_03_02.mp4",
+    "bangkok_1_05_02": "data/raw/monotrack/TrackNetV2/Test/match3/video/1_05_02.mp4"
+  },
+  "selection": "Two service-truncated Fuzhou sources, two complete Bangkok rallies frozen for 7A, plus the third local Bangkok Test/match3 clip, previously unused by 7A and visual development. Keep every output or rejection.",
+  "prediction": "Raw original MP4 only. Standard court, pretrained detector, uncertain automatic events and feet, no test-side control points, calibration, reference centers, hits, feet, end or landing labels. Fixed k=0.217, soft-L1 scale 2, conditional end proposals, 180 evaluations. Output original frame clock and status even if camera, events or optimizer fail.",
+  "scores": "Pixel holdout source frame mod 4 == 2. Exclude these automatic centers from hit, end and dynamics stages, maintain same test labels for all conditions. A temporal detector may read adjacent raw RGB including these frames; this is native-label holdout, not blinded raw-frame interpolation. Report detector localization/availability and confidence bins; event one-to-one tolerance 0.10 s, camera projection differences at z=0 and 1.55m vs evaluation-only assisted camera, foot errors where side reference exists, trajectory holdout RMSE/coverage and complete success. One-component assisted substitutions on the original four are diagnostic only. Require all expected hits, active heldouts, a resolved terminal and complete source for complete success.",
+  "confidence_bins": [0, 0.5, 0.8, 0.95, 1.000001],
+  "component_controls": ["assisted", "replace_centres", "replace_camera", "replace_events", "replace_feet", "pure_video"]
+}
