@@ -1,0 +1,9 @@
+{
+  "development": "BFMD demo_petronas only, official clip-to-match alignment; detection threshold and common latency calibration are fitted before unseen audio is scored",
+  "test": ["kapal","victor","yonex"],
+  "vision": "Unchanged stage 7B raw vision detector, camera, player observations and uncertain visual change points; fixed drag 0.217 and original source frame modulo 4 equal 2 withheld from state, event and terminal input",
+  "association": "Order-preserving one-to-one max-cardinality/minimum-time-error pairing within 150 ms, discard if farther than two audio sigmas outside the visual interval. Candidates without visual support remain in audio-only results. No count prior derived from test annotations.",
+  "methods": ["vision_candidates","audio_only","time_fusion","vision_joint","fusion_joint"],
+  "secondary": "Because global fit failed on the three complete 7B clips, compare additional three-hit windows with stride two in both modalities. Retain all time denominators, split curves at window boundaries and exclude local estimates from complete-rally success.",
+  "evaluation": "100 ms primary one-to-one event tolerance, 50 ms sensitivity, signed error and matched MAE. Native held-out BFMD published shuttle centres are model-derived. Separate sparse raw-only manually reviewed centres. Include before serve, after first surface interaction, misses and rejected fits. Report paired common-support errors together with coverage. Fit-free scores for event-only arms, per-frame global and window estimates for trajectories. Full completion requires every reviewed hit matched with no extra hits, all active visible heldouts predicted, resolved physical end with same type and time within 100 ms."
+}
