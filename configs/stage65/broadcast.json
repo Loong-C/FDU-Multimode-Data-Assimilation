@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "source_condition": "Human-assisted: public TrackNet centres, ShuttleSet player feet and stroke timestamps, and court geometry from the broadcast view.",
+  "selection": "Take the lexicographically first two locally archived Fuzhou match4 rallies outside the three old development/diagnostic rallies. Include every annotated stroke in these recordings, including both terminal strokes. Fixed before evaluation.",
+  "independent_rallies": {
+    "1_15_10": {"frames":402, "source_frame_at_local_zero":34896, "contact_radius_frames":2, "end_review":"Terminal flight has no next racket contact; includes badminton-net interaction."},
+    "2_05_07": {"frames":405, "source_frame_at_local_zero":56790, "contact_radius_frames":2, "end_review":"Terminal flight has no next racket contact; near player lunges into a net shot."}
+  },
+  "time_alignment":"Original video begins around the first service. Register the ShuttleSet first contact to clip frame zero (25 fps), keep all relative event times and a symmetric two-frame reading tolerance in these unreviewed events. The racket actions in the opening exchanges and final strokes were checked on raw video without TrackNet centres. This mapping is approximate.",
+  "old_rallies":"Keep Stage 6 start, end and per-end contact_uncertainty_frames in the existing 2 development and 7 diagnostic shots.",
+  "holdout":"For each stroke reserve all visible native centres at frame offsets 2 modulo 4, including boundary and terminal samples. Score all methods on the same unfiltered pixels.",
+  "terminal_policy":"No next-hit timestamp or reliable collision labels. For a conservative full-record stress test supply every released visible centre through the clip end; no receiver, no crossing term, no assumption of airborne flight to the clip end. Report terminal results separately and disclose possible non-flight contamination. The primary between-contact endpoint is also reported separately.",
+  "camera":"Remeasure Stage 3 line intersections/net controls on each clip's median image using the Stage 6 camera protocol. Fit on training landmarks only.",
+  "pixel_sd":2.5,
+  "soft_l1_scale":2.0,
+  "crossing_scales":"Conditional only: a 0.10 m opposite-half margin with 0.15 m scale on either side, clearance deficit scale 0.08 m, and post-width excess scale 0.15 m. Use the nearest net-plane position on the trajectory, interpolated on a 240 Hz integration grid.",
+  "k_m_inv":0.217,
+  "foot_proxy_sd_m":1.0,
+  "max_nfev":1500,
+  "variants":["baseline","boundary","robust","combined","combined_crossing"],
+  "confirmed_crossing":"For a continuous exchange, apply the optional soft net penalty only between consecutive different hitters whose annotated feet are in opposite halves. Never apply it to an open terminal trajectory. No shot type, human shuttle contact/landing position, height, winner or reason is used in a fit.",
+  "aggregation":"Report per-frame pooled Euclidean RMSE, sample counts, within-shot median, physics flags and solver failures per attempted stroke. Unconditional aggregate is null if any intended labelled prediction failed. Also show explicitly conditional available-prediction scores and coverage.",
+  "replay":"Render baseline and combined 3D states as consecutive independent strokes of the first independent rally, without joining their estimated endpoints."
+}

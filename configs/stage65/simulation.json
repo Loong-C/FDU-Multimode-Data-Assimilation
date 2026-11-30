@@ -1,0 +1,12 @@
+{
+  "fps": 25,
+  "shots": {"clear": 1.20, "drop": 0.64},
+  "replicates": [6511, 6512, 6513, 6514, 6515, 6516],
+  "scenarios": ["nominal", "gap", "outliers", "timing_early", "timing_late", "drag_mismatch", "quality", "mixed"],
+  "reference": "Stage 2 launch, RK4 dt=0.001 s, synchronized virtual views. Uniformly timed photographs including both endpoints. Pre-contact and post-contact truth on a short constant-velocity neighbouring segment, continuous in position.",
+  "models": ["baseline", "boundary", "robust", "combined"],
+  "quality_comparison": "An additional combined model with fitted class-specific R is compared to combined with common 2.5 px in quality and mixed. Fit R to 1500 independent synthetic labelled localization residuals per class, centre each class, use held-out seeds for performance. Classes and elongation orientation are simulated detector metadata.",
+  "error_generator": {"clear_sd_px": [1.2, 1.2], "trail_sd_parallel_perp_px": [6.0, 1.4], "partial_sd_px": [4.0, 3.5], "calibration_seed": 65001},
+  "protocol": "Fixed k=0.217, mismatch truth k=0.145. Player and receiver foot measurements have independent 1 m noise. Both contact windows have radius one frame. True start/stop shifted +/-0.8 frame from reported times for timing scenarios. A fit holdout uses frame offset equal to replicate index modulo 4, all B and 3D evaluated on original full grid including missing and ambiguous frames. Only A training rows can be made missing. Simulated outliers contaminate observed A including holdouts. Record attempted cases, counts and squared-error sums; aggregate on a common successful cohort and disclose failures.",
+  "mcmc": {"cases": ["fuzhou_development_1_03_02_07", "sim_clear_nominal_6511", "sim_clear_mixed_6511"], "model": "combined", "chains": 4, "warmup": 500, "draws": 1600, "retry_draws_on_failure": 4800, "rhat_max_exclusive": 1.01, "ess_min": 400, "interval": 0.9, "seed": 65070}
+}
