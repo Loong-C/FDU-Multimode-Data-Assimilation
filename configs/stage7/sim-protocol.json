@@ -1,0 +1,14 @@
+{
+  "name": "three-stroke monocular rally with an unseen second camera",
+  "fps": 25,
+  "seeds": [7311, 7312, 7313, 7314],
+  "scenarios": ["clean", "middle_damage", "drag_mismatch", "net_collision"],
+  "methods": ["single_65", "joint_fixed_time", "joint_time", "joint_shared", "fixed_terminal", "shared_terminal", "per_stroke_terminal", "gaussian_terminal"],
+  "reference": "Four slightly varied three-flight geometries. Solve launch velocities to reach successive metric contact positions with an independent DOP853 integrator; never pass true positions, velocities, durations or drag to the fitter. Generate synchronized camera pixels from a separate random stream in each view. Nominal contacts have offsets 0.012, 0.029, -0.024 s with signs alternating by seed, enclosed in 0.06 s half windows. First image time is 0.04 s after physical launch.",
+  "truth": {"contact_times_s": [0.0, 0.92, 1.59], "ground_time_s": 2.45, "net_time_s": 2.08, "tail_s": 0.32, "matched_k": 0.217, "mismatched_k": 0.145},
+  "sensors": {"image_size": [1280, 720], "a_pixel_sd": 2.5, "b_pixel_sd": 1.0, "foot_proxy_sd_m": 1.0, "event_radius_s": 0.06, "terminal_nominal_error_s": 0.018, "terminal_sigma_s": 0.04},
+  "damage": "Use identical physical rally, A noise, B labels, player proxies, time errors and pixel split as clean. Remove the middle half of stroke 2 A training detections; displace two remaining training detections by opposite 45-pixel vectors. No test observation or neighbouring training observation changes.",
+  "protocol": "One-in-four source frames reserved by original frame ID modulo four; offset rotates across replicates. Full finite visible A holdout, full B and 3D reference grids retained before/after terminal. Report available counts and conditional errors alongside complete-grid (null if incomplete) and common-predicted-support comparisons. Post-impact positions are ground rest or falling after the net collision; a correct free-flight termination may deliberately withhold these positions. Score stopping error and incorrect continuation/truncation on the original clock.",
+  "ablations": "Single Stage 6.5 fixed k, nominal independent fitting with excluded contact windows, open final segment. Joint fixed contact times vs estimated times at k=.217; shared k with estimated times without terminal. With a noisy terminal event compare fixed/shared/per-stroke k; Gaussian vs pixel soft-L1 with fixed k tests contamination. Same foot proxies, weak priors and fit/test schedule for all. No calibration/test outcome used to choose a k.",
+  "uncertainty": "Delta-method contact-position and timing SD, calibration by pointwise marginal 90% coverage on the two interior hits only. Four seeds are a small correlated sample. Record numerical degeneracies. Compare single vs joint neighbour errors on clean/damaged paired inputs. Continuity gaps are structural consistency metrics, not proof of metric accuracy."
+}

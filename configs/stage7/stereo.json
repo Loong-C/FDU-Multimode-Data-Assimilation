@@ -1,0 +1,14 @@
+{
+  "purpose": "Repeat-use diagnostic on the 30 NYCU flights previously scored at Stage 6.5. Real batch transfer, not a continuous rally or a new blind test.",
+  "trials": [4, 33],
+  "consecutive_batch_size": 6,
+  "training_view": "left, all visible centres",
+  "metrics": "All right-view human centres and valid stereo ray midpoints, reference rule inherited unchanged from Stage 6.5. Compare native pixel/3D RMSE and failure counts.",
+  "fit": ["fixed", "shared", "per_stroke", "calibrated_fixed"],
+  "k": 0.217,
+  "calibrated_fixed": "Previously sealed 001-003 mean coefficient",
+  "log_k_prior_sd": 0.35,
+  "pixel_scale": 2.5,
+  "robust_transition": 2,
+  "shared_model": "One log-k prior per six left-only independent flights, same independent six-dimensional launch priors as the per-flight fits. No synthetic connection between clips."
+}
