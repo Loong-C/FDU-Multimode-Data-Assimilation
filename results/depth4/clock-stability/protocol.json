@@ -1,0 +1,34 @@
+{
+  "seeds": [
+    87001,
+    87012,
+    87018
+  ],
+  "radii_ms": [
+    25,
+    10,
+    5,
+    1,
+    0
+  ],
+  "acquisition": "Same uniform relative clock-error draw at each precision; exact times are a timing oracle control.",
+  "input": "Original ball pixels, feet, camera and training mask remain unchanged. Only manual clock observations change.",
+  "perturbation": "The two directions originally selected at 25 ms are held fixed and each is applied at plus/minus 3 px.",
+  "limitation": "Not an independent test, not a demonstrated audio detector, not a new globally strongest direction for each clock.",
+  "directions_sha": "067abb4324c51a87af026ac8d9c556c72e29d90a2492ee88470fee976973b9cb",
+  "before": {
+    "scripts/depth4_clock_stability.py": "a008fda2bf9a516b207fce231d989bd67744b4c250451cd4a59ca48f913dd375",
+    "scripts/depth4_pixel_audit.py": "90091a9733d01bbf7ba20f777b6916fe3c60ffa1a19715dcc2bd280b947e3c0b",
+    "badminton/depth2_cases.py": "f046fe511ed30780828892bad2c14c9345e4dc4fb2786f002cbbe20b0df32868",
+    "badminton/depth2_rally.py": "005fdfeac743d70195a3f9d685d9c4e9621edf58c676668f4ae7c04bc8bf7e27",
+    "badminton/rally.py": "103a7e926780288dc847a9d23e9875cc3e1f78e50be4233cf13045ecb3c3ea86"
+  },
+  "after": {
+    "scripts/depth4_clock_stability.py": "a008fda2bf9a516b207fce231d989bd67744b4c250451cd4a59ca48f913dd375",
+    "scripts/depth4_pixel_audit.py": "90091a9733d01bbf7ba20f777b6916fe3c60ffa1a19715dcc2bd280b947e3c0b",
+    "badminton/depth2_cases.py": "f046fe511ed30780828892bad2c14c9345e4dc4fb2786f002cbbe20b0df32868",
+    "badminton/depth2_rally.py": "005fdfeac743d70195a3f9d685d9c4e9621edf58c676668f4ae7c04bc8bf7e27",
+    "badminton/rally.py": "103a7e926780288dc847a9d23e9875cc3e1f78e50be4233cf13045ecb3c3ea86"
+  },
+  "unchanged_during_run": true
+}

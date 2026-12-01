@@ -1,0 +1,20 @@
+{
+  "development_only": [87001,87024],
+  "scenarios": ["manual_clean","combined"],
+  "fps": 25,
+  "manual_half_width_s": 0.025,
+  "exact_clock_likelihood_sd_s": 0.001,
+  "continuation_common_noise_fraction": 0.60,
+  "resting_frames_first_delay_s": 0.12,
+  "resting_frame_count": 6,
+  "resting_centroid_common_sd_px": 2.0,
+  "resting_position_displacement_max_m": 0.22,
+  "resting_endpoint_model_sd_m": 0.15,
+  "resting_packet_occlusion_probability": 0.15,
+  "experiments": ["crop_open","crop_manual","crop_manual_resting_pixels","crop_exact","long_open","long_open_trimmed",
+    "long_manual","long_true_clock_matched_sd","long_exact","long_manual_resting_pixels"],
+  "truth": "Keep all original launches and hit windows. Continue the third flight undisturbed through the previously censored receive point to first downward z=0. No additional hit.",
+  "manual_likelihood": "Reported center = true impact + Uniform[-25,25] ms; stock terminal likelihood uses the same variance as this error law.",
+  "resting_proxy": "A separate post-impact packet is used only if the shuttle remains observable, after a forward settling displacement. Every fifth native frame remains held out.",
+  "weak": "87001 manual_clean whole-estimator block-disc finite-difference directions from the independent depth4 pixel audit; both signs 3 px. Extend last training-frame vector to all new airborne and post-impact centers."
+}

@@ -1,0 +1,30 @@
+{
+  "seeds": [
+    87001,
+    87012,
+    87018
+  ],
+  "methods": [
+    "baseline",
+    "feet_posture_white"
+  ],
+  "step_px": 0.1,
+  "before": {
+    "scripts/depth4_pixel_audit.py": "90091a9733d01bbf7ba20f777b6916fe3c60ffa1a19715dcc2bd280b947e3c0b",
+    "scripts/depth2_evaluate.py": "e709e87ee014340a5e596f569983d848ffafeccedb4b966ce1f9f297fad65a4b",
+    "badminton/depth2_cases.py": "f046fe511ed30780828892bad2c14c9345e4dc4fb2786f002cbbe20b0df32868",
+    "badminton/depth2_rally.py": "005fdfeac743d70195a3f9d685d9c4e9621edf58c676668f4ae7c04bc8bf7e27",
+    "badminton/rally.py": "103a7e926780288dc847a9d23e9875cc3e1f78e50be4233cf13045ecb3c3ea86"
+  },
+  "after": {
+    "scripts/depth4_pixel_audit.py": "90091a9733d01bbf7ba20f777b6916fe3c60ffa1a19715dcc2bd280b947e3c0b",
+    "scripts/depth2_evaluate.py": "e709e87ee014340a5e596f569983d848ffafeccedb4b966ce1f9f297fad65a4b",
+    "badminton/depth2_cases.py": "f046fe511ed30780828892bad2c14c9345e4dc4fb2786f002cbbe20b0df32868",
+    "badminton/depth2_rally.py": "005fdfeac743d70195a3f9d685d9c4e9621edf58c676668f4ae7c04bc8bf7e27",
+    "badminton/rally.py": "103a7e926780288dc847a9d23e9875cc3e1f78e50be4233cf13045ecb3c3ea86"
+  },
+  "unchanged_during_run": true,
+  "selection": "Whole-estimator central differences and 12-start block power iteration; observed inputs only.",
+  "scoring": "Paired native score times; missing points counted. No test data or new hyperparameters.",
+  "scope": "Development diagnostic. Bounds apply only to the local linearized estimator, not finite nonlinear refits."
+}

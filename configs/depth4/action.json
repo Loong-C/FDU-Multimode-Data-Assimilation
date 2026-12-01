@@ -1,0 +1,19 @@
+{
+  "revision":"45517f7d4cb936b03f3eabf939cc7959d39226fe",
+  "training_match_ids":[2,3,4,5,6],
+  "held_out_match_id":1,
+  "groups":{
+    "serve":["發短球","發長球"],"clear":["長球"],"drop":["切球","過度切球"],
+    "smash":["殺球","點扣"],"net_shot":["放小球","勾球"],"lift":["挑球","防守回挑"],
+    "push":["推球"],"drive":["平球","後場抽平球","防守回抽"],"block":["擋小球"],"net_kill":["撲球"]
+  },
+  "unmapped":["press","未知球種"],
+  "prior_count":4.0,
+  "contamination":0.2,
+  "transition_m":0.25,
+  "net_threshold_m":1.54,
+  "rallies":["fuzhou_3_02_00","fuzhou_3_07_05","petronas","yonex","victor","kapal"],
+  "challenges":["whole_vertical","short_horizontal"],
+  "amplitudes_px":[1,2,3],
+  "design":"Use the next five match IDs in the authors' release as independent training. External categorical probability check on all three sets of Fuzhou (previously inspected), real trajectory refits on two registered Fuzhou and all four BFMD clips. Freeze the two positive perturbation directions before fitting. Left-censored, unmapped or ambiguous action yields zero new information. Never feed target hit_height, contact XY, synthetic classes or prior output heights to fitted trajectory. Repeated historical clips provide an exploratory mechanism test, not a fresh blind physical-accuracy test."
+}

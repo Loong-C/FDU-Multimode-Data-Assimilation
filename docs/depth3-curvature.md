@@ -12,8 +12,10 @@
 
 本次仍为局部二次近似，不是对全局非线性后验的精确积分；结果只支持在这些开发回合中，该曲率修正几乎没有作用。接球标量残差引起的求解困难是另一项单独记录的数值失败。
 
+首次曲率运行后，共用模块另加入了时钟分区入口，因此其全文件摘要发生变化。保留首次运行与原摘要，并用提交时的完整源码在独立目录重算六个回合；预测逐坐标最大差为0，汇总数值相同。复现可使用下面的独立输出路径，避免覆盖原记录。[当前源码重复结果与对照](../results/depth3/curvature/current-source-replication/comparison.json)
+
 ```powershell
-python -m scripts.depth3_curvature
+python -m scripts.depth3_curvature --out results/depth3/curvature/current-source-replication
 ```
 
 [实现与非正定处理](../badminton/depth3_curvature.py) · [运行入口](../scripts/depth3_curvature.py) · [参数尺度与全部谱](../results/depth3/curvature/runs.json)

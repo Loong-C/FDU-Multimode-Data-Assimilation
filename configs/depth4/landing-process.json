@@ -1,0 +1,11 @@
+{
+  "seeds": [87001,87002,87007,87012,87018,87023],
+  "scenarios": ["manual_clean","combined"],
+  "arms": ["long_manual","long_manual_resting_pixels"],
+  "methods": ["feet_posture_white","gp07","gp15"],
+  "source": "Reuse both predetermined scales from the unanchored development ablation. No new width selection.",
+  "amplitudes_px": [0,0.7,1.5],
+  "decay_s": 0.12,
+  "kernel": "a^2 * (0.5 + exp(-abs(t_i-t_j)/0.12)); independent between flights and image axes",
+  "challenge": "87001 manual: both archived cropped full-estimator shapes, plus a new tail/static sensor subspace search using the selected model prefix for both GP widths. Every raw 2D input limited to 3 px."
+}

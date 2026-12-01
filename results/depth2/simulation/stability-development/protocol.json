@@ -1,0 +1,144 @@
+{
+  "acceptance": {
+    "version": "depth2-v1",
+    "frozen_baseline_commit": "bd63e6eefae4d924409606ef7f22dd64f80ac5f1",
+    "allowed_manual_input": [
+      "hit_count_and_time_windows",
+      "confirmed_terminal_type_and_time",
+      "confirmed_ordinary_return"
+    ],
+    "simulated_oracle_information_counts_for_acceptance": false,
+    "finite_pixel_stability": {
+      "priority": "primary",
+      "amplitude_euclidean_px": [
+        1,
+        2,
+        3
+      ],
+      "patterns": [
+        "whole_translation",
+        "short_translation",
+        "short_block",
+        "independent_jitter"
+      ],
+      "scenarios": [
+        "manual_clean",
+        "occlusion"
+      ],
+      "paired_nominal_input": "All other input remains identical. Rerun the estimator from its normal initialization on the perturbed centers.",
+      "p90_rally_path_change_at_2px_max_m": 0.5,
+      "p90_rally_path_change_at_3px_max_m": 0.75,
+      "mean_squared_change_ratio_max": 0.5,
+      "small_p90_exception_m": 0.2,
+      "available_fraction_min": 0.99,
+      "nondecreasing_coverage": true,
+      "reported": [
+        "radial_and_transverse_rms",
+        "p90_rally_rms",
+        "maximum_pointwise_change",
+        "contact_change",
+        "unchanged_neighbour_shift",
+        "truth_error_after_perturbation",
+        "missing_predictions"
+      ],
+      "decision": "Require absolute bounds in every perturbation pattern and scenario, and either at least halved squared sensitivity or P90 path change below 0.20 m. The accuracy, coverage and uncertainty gates also remain required."
+    },
+    "simulation": {
+      "development_seed_first": 87001,
+      "development_count": 24,
+      "interval_calibration_seed_first": 93001,
+      "interval_calibration_count": 40,
+      "test_seed_first": 97001,
+      "test_count": 64,
+      "later_validation_seed_stride": 1000,
+      "target_rally_rmse_ratio": 0.8,
+      "target_short_flight_radial_rmse_ratio": 0.8,
+      "maximum_clean_rmse_ratio": 1.1,
+      "maximum_any_stressor_rmse_ratio": 1.1,
+      "maximum_90th_percentile_rmse_ratio": 0.9,
+      "minimum_available_fraction": 0.99,
+      "minimum_coverage_relative_to_baseline": 1.0,
+      "maximum_seam_m": 1e-05,
+      "minimum_pointwise_90_interval_coverage": 0.85,
+      "maximum_calibrated_interval_width_ratio": 1.0,
+      "bootstrap_unit": "complete_rally",
+      "improvement_bootstrap_upper_bound_m": 0.0
+    },
+    "nycu": {
+      "train_develop": [
+        "001",
+        "002",
+        "003",
+        "004",
+        "005",
+        "006",
+        "007",
+        "008",
+        "009",
+        "010",
+        "011",
+        "012"
+      ],
+      "interval_calibration": [
+        "013",
+        "014",
+        "015",
+        "016",
+        "017",
+        "018",
+        "019",
+        "020",
+        "021"
+      ],
+      "test": [
+        "022",
+        "023",
+        "024",
+        "025",
+        "026",
+        "027",
+        "028",
+        "029",
+        "030",
+        "031",
+        "032",
+        "033"
+      ],
+      "baseline": "independent_calibrated_fixed_drag",
+      "target_xyz_rmse_ratio": 0.85,
+      "target_right_image_rmse_ratio": 0.85,
+      "minimum_available_fraction": 1.0,
+      "minimum_pointwise_90_interval_coverage": 0.85,
+      "improvement_bootstrap_upper_bound_m": 0.0,
+      "bootstrap_unit": "complete_flight",
+      "historical_test_previously_reported": true,
+      "test_opening": "Only after candidate code and selected configuration are sealed. If a candidate fails, record failure. Subsequent changes require new external synchronized flights for final confirmation."
+    },
+    "broadcast": {
+      "development": [
+        "fuzhou_3_02_00",
+        "fuzhou_3_07_05"
+      ],
+      "historical_replication": [
+        "bangkok_1_02_00",
+        "bangkok_1_03_02"
+      ],
+      "minimum_additional_rallies": 2,
+      "minimum_new_matches": 1,
+      "minimum_coverage_relative_to_baseline": 1.0,
+      "maximum_common_pixel_rmse_ratio": 1.1,
+      "require_verified_passage_for_confirmed_normal_returns": true,
+      "three_dimensional_accuracy_claim_requires_independent_reference": true,
+      "replay_required": true
+    },
+    "decision": "All three sections must pass to declare the complete improvement goal achieved. Report a failed gate explicitly and keep researching. No changes to thresholds or population after seeing final results. Information-deficient cases retain competing solutions and calibrated intervals."
+  },
+  "selection": null,
+  "code_sha": "61677cc28212370509dcd0a6600369e8ae18fd48a32d4e03bf7715de88bfeef9",
+  "phase": "development",
+  "count": 4,
+  "methods": [
+    "baseline",
+    "feet_mean"
+  ]
+}

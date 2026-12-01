@@ -1,0 +1,78 @@
+{
+  "seeds": [
+    87001,
+    87002,
+    87003,
+    87004,
+    87005,
+    87006,
+    87007,
+    87008,
+    87009,
+    87010,
+    87011,
+    87012,
+    87013,
+    87014,
+    87015,
+    87016,
+    87017,
+    87018,
+    87019,
+    87020,
+    87021,
+    87022,
+    87023,
+    87024
+  ],
+  "scenarios": [
+    "manual_clean",
+    "drag_mismatch",
+    "combined",
+    "shared_shift",
+    "shared_and_local"
+  ],
+  "methods": [
+    "baseline",
+    "fixed",
+    "independent_external",
+    "independent_within",
+    "shared_wide",
+    "hierarchical_dates",
+    "hierarchical_transfer"
+  ],
+  "prior": {
+    "development_seed_first": 87001,
+    "development_seed_last": 87024,
+    "center": "Stage 2 DEFAULT_DRAG, held constant across every arm",
+    "external_training": "results/depth2/nycu/external-training.json",
+    "external_n": 27,
+    "external_groups": 3,
+    "independent_log_sd": 0.036481360420881584,
+    "within_log_sd": 0.042941022878993915,
+    "within_source": "1.4826 * MAD of log k after subtracting each date's median (9 trajectories per date)",
+    "between_log_sd": 0.007627201375653061,
+    "between_source": "Sample SD of three date-specific median log k; observational uncertainty included",
+    "transfer_log_sd": 0.35,
+    "transfer_source": "Existing Stage 7 shared log-drag prior SD, used only for the uncertain cross-domain center",
+    "positive_control_log_shared_shift": 0.1823215567939546,
+    "positive_control": "Within each seed apply k multiplier 1.2 or 1/1.2; preserve endpoints, camera, time and pixel noise. This extra acquisition-free scenario contains a truly common shift.",
+    "methods": [
+      "baseline",
+      "fixed",
+      "independent_external",
+      "independent_within",
+      "shared_wide",
+      "hierarchical_dates",
+      "hierarchical_transfer"
+    ],
+    "scenarios": [
+      "manual_clean",
+      "drag_mismatch",
+      "combined",
+      "shared_shift",
+      "shared_and_local"
+    ],
+    "weak_reference": "Same original baseline manual_clean weak direction and its two signs, input Euclidean shifts capped at 3 px; development seeds 87001,87012,87018"
+  }
+}
