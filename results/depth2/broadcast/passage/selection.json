@@ -1,0 +1,66 @@
+{
+  "hashes": {
+    "configs/depth2/broadcast.json": "a10b5f7b921719725cfe233461357a31ee9892b6f2c1ff90569d7085300b3eaa",
+    "scripts/depth2_broadcast.py": "210fd8325d5952e7d75b7f0feaea91df2c19601250d550dc67fb4a1ae9ef17a0",
+    "scripts/depth2_broadcast_features.py": "347a0cfb19bb80fc259d8d7bedd96d77d4c24e8fae04cf4acce3d19a65e7dd8c",
+    "badminton/depth2_broadcast_pose.py": "43b76ac8e54c8db6101b69d8b8eb03e823944d01be3fe5737baef18337d6d8d3",
+    "badminton/rally.py": "103a7e926780288dc847a9d23e9875cc3e1f78e50be4233cf13045ecb3c3ea86",
+    "badminton/depth_broadcast.py": "031bccf1ac59394bedcb4a66564ae19044b4cae708c671b6062987ab0978bdd4",
+    "scripts/depth_broadcast_features.py": "030aa95b0813b5ac7d691cb8da19c37542a21ae14bf49a6c0092d3f4a7d74901",
+    "scripts/depth_broadcast_score.py": "b367bde4402fbbb1a501fab24b209dd55c581ee40abb6c9fa42d95e3be4245ec",
+    "configs/depth2/broadcast-recovery.json": "6bf4818430cfa8a5beda7aa2354fe049705147ef0669baa2161c6c335adf5e56",
+    "scripts/depth2_broadcast_recovery.py": "0d826c8bfe44c716b3f3210e76e1fab714f099e0843c3e118d8c2709e5ca1420",
+    "scripts/depth2_broadcast_recovery_data.py": "b7cc25566754824927b8d578fab8280643ec378b6bc1cb87534ea87cd6eac478",
+    "badminton/depth2_broadcast_camera.py": "11efb4c7528a7cf057a4f37a2b7badd1a60b0f843d4d31d4f9724fd6d42095c6",
+    "badminton/depth_broadcast_passage.py": "7d0d6c230081c486a5e04431635070e41bbf58ddf73b11d072226681d412031e",
+    "configs/depth2/broadcast-oblique.json": "f23d9d1af3e45ae0571cf710aeb924ea67c55763383a52c3132830aa121a5037",
+    "badminton/depth2_broadcast_oblique.py": "b3cf11dbcd1b71915cdc0f5ad47f8aedd50da7cd7ce02827cfa06c91f53deec9",
+    "scripts/depth2_broadcast_oblique.py": "2035679ea21a45400baa59da314a324dce9a0ed47aab07388d5c18332c02940d",
+    "configs/depth2/broadcast-passage.json": "ca51da3d4411032937558ff02619b01d1c33356d9886fcde7c167626ca032362",
+    "scripts/depth2_broadcast_passage.py": "bb2678ed4b8bcd44e0a949391e569ba010dec092b23c38ff11ecbdbed06728e1",
+    "badminton/video_court.py": "f7d1cf489d5c5601b653c7c7b4c7fe8525c1f24f78dad4d3b10a8f737fc937b0",
+    "badminton/video_players.py": "91eaf29c05655d28c69c95860770b53ee280736b4203663a7a89f89043f71b64",
+    "badminton/video_rally.py": "8f11096758ae290c46fb47c44cdf76b0022f7aeb53cd8c5e470e241e4d5bac88",
+    "scripts/stage7a_real_net.py": "19cb2fc60a8fd7057b7b2caa8507d63351f1820b6fd93cff5a69b9d41430e654",
+    "scripts/depth2_broadcast_recovery_score.py": "dea4afee273da256c6beec37d97fbe7cf30c6a1f042d469306830c1c472639e1",
+    "scripts/stage75_real_review.py": "b73b85ef60526828192082c304b07fcab227a068d4e5583717529bf92976fce2",
+    "configs/depth-study/broadcast.json": "f5ca20e2f051d79c4926f09364985723a7a7a8b90bf2ce48fca9c4aac52c3254",
+    "configs/depth2/acceptance.json": "a47ae4fe0d472e8cc1fc08e9e4c9ba9600d6b35043cf2d87b888590a41ca5a1a",
+    "badminton/observations.py": "0cba09213c725a4920dc0398cd4d139b1be4c5c0979e44f031866fd34e4d217c",
+    "badminton/inverse.py": "dc515f4ae4b989e26c7531f909662d18871bdebd21540fbc727a1f061c1278b3",
+    "badminton/posterior.py": "fc7c07b56703d4d1f771a5fbc2976c9207d9839f42364ca21a679376d64c759e",
+    "badminton/reconstruct_rally.py": "db2d9768096148baf6d3432c7f0896da3f4ac42b724aa848257ba883eadb3a76",
+    "badminton/flight.py": "370d88c7ea71ddea66d2a474862e9fc40062650cf0447f96afe8ae5523a117c6",
+    "badminton/court.py": "75f074154321fa8bfae88eca94bf09321eb77cfb540c542c79d711ba7faf4556",
+    "badminton/camera.py": "7f770ae513df722b918d822e0418d295b6f37ee79c7ed2a35d6cfb0b75462884",
+    "pose_weights": "9d89c599319a18fb7d2e28451a883476164543182bafca5f09eb2cf767ed2f3f"
+  },
+  "development": [
+    "test_match1_1_05_02",
+    "test_match1_1_05_03"
+  ],
+  "scores_sha": "d32f81ace51661ce72c25d90462841b37be7db126faa8de9d148a14e4e90fd6c",
+  "spec": {
+    "protocol": "full-rally-ordinary-returns-v4",
+    "development": [
+      "test_match1_1_05_02",
+      "test_match1_1_05_03"
+    ],
+    "hard_margin_m": 0.003,
+    "slsqp_budgets": [
+      180,
+      540,
+      1080
+    ],
+    "fixed_drag_m_inv": 0.217,
+    "support_before_cost": true,
+    "masked_panel": "Hold out indices 4j+2 before any ball-dependent association or trajectory fit. Evaluate original clock between nominal first contact and reviewed terminal. Compare native human ball centres only after immutable predictions.",
+    "rules": "Start with V3's same-input automatic camera, shuttle, feet, arm proxy and reviewed hit and terminal windows. Keep that fit if already admissible. Otherwise enforce only the explicitly documented between-player return indices with SLSQP. Continue from the preceding constrained state, with 180 then 540 iterations; if neither restores the original support and satisfies all specified inequalities, try 1080 from an independently generated foot/nominal-clock seed. Rank by certified crossings, physically supported original timestamps, then training cost; abstentions remain visible.",
+    "gates": {
+      "minimum_source_and_panel_coverage_ratio": 1.0,
+      "maximum_common_pixel_ratio": 1.1,
+      "require_all_known_normal_returns": true
+    },
+    "chronology": "Select budgets using two past Test/match1 developments. Lock the implementation before fitting new rallies. Seal new source panel identities, review provenance, and observation input digests before either method is fitted. First-fit comparison and failure counts remain archived."
+  }
+}

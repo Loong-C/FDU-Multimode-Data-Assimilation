@@ -185,3 +185,5 @@ python -m scripts.depth2_broadcast_followup_report
 ```
 
 回放数据核验覆盖 15 条带新增模型的原片、59 个新版本、16,044 个原始坐标。实际 Chrome 检查覆盖恢复的 Yonex、新的职业长回合、RGB 和双初值、漏拍敏感性及第 330 帧竞争解警示。运行 `python -m badminton.replay` 后使用 `node scripts/depth2_broadcast_replay_validate.cjs`，环境与 Stage 9A 的浏览器回归相同。[源数组核验](../results/depth2/broadcast/replay-validation.json)
+
+后续将正常回球硬约束、迭代预算与失败回退固定，并在此前未用于整轨反演的常州比赛两条完整回合上一次验证。V3 至 V4 的共同留出球心维持 120/120，像素 RMSE 从 6.726 变为 6.700 px，满足已确认普通过网条件的航段从 15/19 增至 19/19。有一帧在两法均早于估计起拍，地面终止仍有时间偏差。事件窗口来自独立 AI 辅助原片复核。[常州逐回合确认、事后原冻结对照与回放](depth2-broadcast-passage.md)

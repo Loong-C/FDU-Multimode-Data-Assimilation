@@ -18,6 +18,8 @@ async function main() {
       ["fuzhou_3_07_05","depth2-rgb-multi"],
       ["bangkok_1_03_02","depth2-rgb-challenge-selected"],
       ["match1_1_01_00","depth2-repair-revised-body"],
+      ["professional_match3_1_01_00","depth2-passage-known_returns"],
+      ["professional_match3_1_12_17","depth2-passage-known_returns"],
     ]) {
       const response = await page.request.get(origin+"/api/replay/"+tag);
       assert.equal(response.status(),200);

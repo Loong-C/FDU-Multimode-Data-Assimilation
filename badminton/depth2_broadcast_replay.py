@@ -1,5 +1,6 @@
 """Replay adapters for frozen body estimates and the separate terminal/camera repair studies."""
 from pathlib import Path
+from hashlib import sha256
 import json
 
 from .replay_broadcast_tracks import check_clock,make_variant
@@ -33,6 +34,18 @@ def variants(sample):
         candidates.append((path,"oblique-"+arm,label,arm=="known_returns"))
     candidates.append((DATA/"oblique"/"continuation"/f"{tag}.json","net-continued","延长求解 · 已知过网",True))
     candidates.append((DATA/"ground-pixel"/"fits"/f"{tag}-ground.json","ground-pixel","自动落地窗球心 + 前臂",False))
+    prediction_seal=DATA/"passage"/"predictions.json"
+    if prediction_seal.is_file():
+        predictions=read(prediction_seal)["files"]
+        for arm,label in (("baseline","同输入基线"),("known_returns","已确认普通回球 · 固定求解预算")):
+            path=DATA/"passage"/"fits"/f"{tag}-{arm}.json"
+            if path.name in predictions:
+                if sha256(path.read_bytes().replace(b"\r\n",b"\n")).hexdigest()!=predictions[path.name]:
+                    raise ValueError("回放轨迹与原片确认实验的预测摘要不一致")
+                candidates.append((path,"passage-"+arm,label,arm=="known_returns"))
+        supplement=DATA/"passage"/"supplement"/f"{tag}-original.json"
+        if supplement.is_file():
+            candidates.append((supplement,"passage-original","原冻结脚点模型 · 事后对照",False))
     for path,identifier,label,conditioned in candidates:
         if not path.is_file():
             continue
@@ -65,6 +78,10 @@ def variants(sample):
             inputs+="此版本在看到迭代预算耗尽之后，从同一约束问题的上次迭代点继续求解。"
         if identifier=="ground-pixel":
             inputs+="用终止小窗内的自动训练球心估计首次落地位置和误差。该小窗从常规像素拟合中移除。"
+        if identifier=="passage-known_returns":
+            inputs+="仅在有相邻对手触球证据的拍间强制球路穿过网柱内、网顶上方。末拍单独处理。"
+        if identifier=="passage-original":
+            inputs=note+"。原有固定阻力、自动脚点与鲁棒球心模型，使用原始训练掩码和 180 次预算。在确认评分后补算。"
         if "revised" in identifier:
             inputs+="在看到九拍失败后，AI 复核原片补入远端第 569 帧附近的挥拍。"
         if not fit["camera"]:
@@ -95,3 +112,15 @@ def extra_samples():
         sample["variants"]=list(variants(sample))
         if sample["variants"]:
             yield sample,movie
+    archive=DATA/"passage"
+    if (archive/"predictions.json").is_file():
+        for row in read(ROOT/"configs/depth2/broadcast-passage-sources.json")["clips"]:
+            tag=row["id"]
+            meta=read(archive/"inputs"/(tag+".json"))
+            sample=dict(id=tag,space="court",match=row.get("match_name","常州 · 职业比赛 3"),
+                        label=Path(row["video"]).stem.replace("_","–")+" · 完整回合",
+                        description="在相同击球与终止时间窗下比较基本动力学与条件过网解。",
+                        times=meta["times_s"],videoSha256=meta["video_sha256"])
+            sample["variants"]=list(variants(sample))
+            if sample["variants"]:
+                yield sample,ROOT/row["video"]

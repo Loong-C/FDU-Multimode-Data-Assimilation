@@ -1,0 +1,312 @@
+{
+  "archive": "NYCU Shuttlecock Trajectory Dataset / TrackNetV2",
+  "archive_prefix": "TrackNetV2/Professional/match3",
+  "selection": "First two complete rallies with visible service preparation, full shot chain and resolvable termination in lexicographic order of the fresh Professional/match3 archive members. The selection and timing review consulted no automatic shuttle output, camera, 3D fit, training cost or evaluation.",
+  "scanned_in_order": [
+    "1_01_00",
+    "1_08_10",
+    "1_12_17"
+  ],
+  "excluded": [
+    {
+      "key": "1_08_10",
+      "reason": "Left-censored. At frame zero the far-court player is already moving into an incoming rally shuttle. No preparation-to-service sequence is present.",
+      "video_sha256": "9c0a2790a0092a4dbf4e7c40ca5c28d25700f8f222e730f8ffebeaad0f0fb30e",
+      "ball_csv_sha256": "32c796b5d1eee1e8e3ee1dc6628d9d4cedd2d9aed50c78ebca0dc6c022ee7b9e"
+    }
+  ],
+  "timing_method": "Zero-based native decode frame. Review the full ordered source-frame sheets, the publisher 2D trail, then adjacent original frames around every contact and first terminal. Only frame/range, terminal kind and confirmed ordinary-return identities enter reconstruction. Source frame ball labels were used to assist review and for later scoring; they are not reconstruction observations. One review, no interrater adjudication.",
+  "clips": [
+    {
+      "id": "professional_match3_1_01_00",
+      "key": "1_01_00",
+      "match": "NYCU TrackNetV2 Professional/match3, 2019 VICTOR China Open, Changzhou, Carolina Marin vs Tai Tzu Ying",
+      "past_use": "Previously unseen raw match in this repository and in the present broadcast 3D selection. Released Professional partition belongs to the historical TrackNet training corpus.",
+      "source_type": "AI-assisted contact and terminal review of original frames with publisher human 2D centers. No publisher hit or termination labels.",
+      "video": "data/raw/tracknetv3/Professional/match3/video/1_01_00.mp4",
+      "video_sha256": "17a1591e900dd31e3513b832f79e3a05e826a47bc1cf715d064d677820072bd5",
+      "ball_csv": "data/raw/tracknetv3/Professional/match3/csv/1_01_00_ball.csv",
+      "ball_csv_sha256": "5fd68c8deb20fb62dc9cff7fe8f9b1e4903dffb26bd9687b06160e0822ffbe41",
+      "track_cache": "data/work/depth2/passage-source/professional_match3_1_01_00",
+      "track_csv_sha256": "e53ad2a28fbfb85f022c2fb6b508c8c57790fc85916ee899639af8ebd943971d",
+      "fps": 29.97,
+      "decoded_frames": 453,
+      "camera_cuts": [],
+      "contacts": [
+        {
+          "frame": 28,
+          "range_inclusive": [
+            27,
+            30
+          ],
+          "source": "Independent single AI-assisted visual timing review",
+          "side": "far",
+          "evidence": "Far player holds the shuttle before striking a short serve. The slow hand-held displacement changes to rightward flight at 28–30."
+        },
+        {
+          "frame": 51,
+          "range_inclusive": [
+            50,
+            52
+          ],
+          "source": "Independent single AI-assisted visual timing review",
+          "side": "near",
+          "evidence": "Near player receives to the right. The shuttle reverses sharply to upper left at 51–52."
+        },
+        {
+          "frame": 82,
+          "range_inclusive": [
+            81,
+            83
+          ],
+          "source": "Independent single AI-assisted visual timing review",
+          "side": "far",
+          "evidence": "Far player reaches overhead on the left. The incoming clear changes to a fast downward flight."
+        },
+        {
+          "frame": 99,
+          "range_inclusive": [
+            98,
+            100
+          ],
+          "source": "Independent single AI-assisted visual timing review",
+          "side": "near",
+          "evidence": "Near player lunges to the left. A low descending shuttle rises off the extended racket."
+        },
+        {
+          "frame": 126,
+          "range_inclusive": [
+            125,
+            127
+          ],
+          "source": "Independent single AI-assisted visual timing review",
+          "side": "far",
+          "evidence": "Far player makes a low forecourt return. The shuttle reaches the racket face and leaves it upward."
+        },
+        {
+          "frame": 153,
+          "range_inclusive": [
+            152,
+            154
+          ],
+          "source": "Independent single AI-assisted visual timing review",
+          "side": "near",
+          "evidence": "Near player reaches under the shuttle in the left forecourt and lifts it out of the upper frame."
+        },
+        {
+          "frame": 204,
+          "range_inclusive": [
+            203,
+            205
+          ],
+          "source": "Independent single AI-assisted visual timing review",
+          "side": "far",
+          "evidence": "Far rear-court overhead. The descending shuttle turns rapidly left just after 204."
+        },
+        {
+          "frame": 234,
+          "range_inclusive": [
+            233,
+            235
+          ],
+          "source": "Independent single AI-assisted visual timing review",
+          "side": "near",
+          "evidence": "Near player stretches to the left with the racket low. The shuttle reverses its vertical direction."
+        },
+        {
+          "frame": 263,
+          "range_inclusive": [
+            262,
+            264
+          ],
+          "source": "Independent single AI-assisted visual timing review",
+          "side": "far",
+          "evidence": "Far player reaches in front of the body. The incoming shuttle reverses to the left."
+        },
+        {
+          "frame": 292,
+          "range_inclusive": [
+            291,
+            293
+          ],
+          "source": "Independent single AI-assisted visual timing review",
+          "side": "near",
+          "evidence": "Near player lifts the ball steeply upward immediately after reaching low in the left forecourt."
+        },
+        {
+          "frame": 357,
+          "range_inclusive": [
+            356,
+            358
+          ],
+          "source": "Independent single AI-assisted visual timing review",
+          "side": "far",
+          "evidence": "Far overhead swing, racket extended above the head. The published center is missing at 357 and resumes on the fast outgoing flight."
+        },
+        {
+          "frame": 368,
+          "range_inclusive": [
+            367,
+            369
+          ],
+          "source": "Independent single AI-assisted visual timing review",
+          "side": "near",
+          "evidence": "Near player blocks the fast downward shuttle. Its flight reverses sharply upward."
+        },
+        {
+          "frame": 404,
+          "range_inclusive": [
+            403,
+            405
+          ],
+          "source": "Independent single AI-assisted visual timing review",
+          "side": "far",
+          "evidence": "Far overhead sends the shuttle diagonally towards the near right sideline."
+        }
+      ],
+      "terminal": {
+        "kind": "ground",
+        "frame": 427,
+        "range_inclusive": [
+          426,
+          429
+        ],
+        "source": "Independent single AI-assisted visual event review",
+        "evidence": "The final diagonal lands at the near right sideline. Downward motion stops, a small rebound/slide follows and both players stop."
+      },
+      "normal_return_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "normal_return_evidence": "Each pair of consecutive contacts on the uncut original alternates between opposing players. No intervening pause, bounce or terminal is visible. Final shot excluded regardless of its apparent path."
+    },
+    {
+      "id": "professional_match3_1_12_17",
+      "key": "1_12_17",
+      "match": "NYCU TrackNetV2 Professional/match3, 2019 VICTOR China Open, Changzhou, Carolina Marin vs Tai Tzu Ying",
+      "past_use": "Previously unseen raw match in this repository and in the present broadcast 3D selection. Released Professional partition belongs to the historical TrackNet training corpus.",
+      "source_type": "AI-assisted contact and terminal review of original frames with publisher human 2D centers. No publisher hit or termination labels.",
+      "video": "data/raw/tracknetv3/Professional/match3/video/1_12_17.mp4",
+      "video_sha256": "72580530a3add59831636b3da68f612502b9862770a5d8ffa0b8814d401398a3",
+      "ball_csv": "data/raw/tracknetv3/Professional/match3/csv/1_12_17_ball.csv",
+      "ball_csv_sha256": "a169412991fda76b1caaecdc5332c0cce725dd9456412575c3929292622e88b4",
+      "track_cache": "data/work/depth2/passage-source/professional_match3_1_12_17",
+      "track_csv_sha256": "85255e0965f60b75960a3c10abd5fcc4be756750b8fd0c0787137ae00c24b439",
+      "fps": 29.97,
+      "decoded_frames": 348,
+      "camera_cuts": [],
+      "contacts": [
+        {
+          "frame": 83,
+          "range_inclusive": [
+            82,
+            84
+          ],
+          "source": "Independent single AI-assisted visual timing review",
+          "side": "far",
+          "evidence": "Far player begins from sustained service preparation. Hitting arm moves and the shuttle leaves the hand/racket around 83."
+        },
+        {
+          "frame": 102,
+          "range_inclusive": [
+            101,
+            104
+          ],
+          "source": "Independent single AI-assisted visual timing review",
+          "side": "near",
+          "evidence": "Near player plays the serve back upward. A missing published center at 103 lies between incoming and outgoing observations."
+        },
+        {
+          "frame": 137,
+          "range_inclusive": [
+            136,
+            138
+          ],
+          "source": "Independent single AI-assisted visual timing review",
+          "side": "far",
+          "evidence": "Far player returns the descending shuttle overhead from the left rear court. The horizontal direction reverses."
+        },
+        {
+          "frame": 152,
+          "range_inclusive": [
+            151,
+            153
+          ],
+          "source": "Independent single AI-assisted visual timing review",
+          "side": "near",
+          "evidence": "Near player taps in front of the body, redirecting the ball fast rightward."
+        },
+        {
+          "frame": 178,
+          "range_inclusive": [
+            177,
+            180
+          ],
+          "source": "Independent single AI-assisted visual timing review",
+          "side": "far",
+          "evidence": "Far player lunges right into the front court. The published center is missing at 179 between the incoming and outgoing observations."
+        },
+        {
+          "frame": 204,
+          "range_inclusive": [
+            203,
+            205
+          ],
+          "source": "Independent single AI-assisted visual timing review",
+          "side": "near",
+          "evidence": "Near forecourt player extends the racket below the incoming shuttle and redirects it upward."
+        },
+        {
+          "frame": 228,
+          "range_inclusive": [
+            227,
+            229
+          ],
+          "source": "Independent single AI-assisted visual timing review",
+          "side": "far",
+          "evidence": "Far player leans forward, tracks and lifts an incoming net shot steeply. Two publisher centers are missing around contact. The players wait while the high lift is out of frame."
+        },
+        {
+          "frame": 302,
+          "range_inclusive": [
+            301,
+            303
+          ],
+          "source": "Independent single AI-assisted visual timing review",
+          "side": "near",
+          "evidence": "Near player strikes the descending high lift overhead and the shuttle deflects down-left into the net."
+        }
+      ],
+      "terminal": {
+        "kind": "net",
+        "frame": 305,
+        "range_inclusive": [
+          304,
+          307
+        ],
+        "source": "Independent single AI-assisted visual event review",
+        "evidence": "The final near-side overhead enters the net. Its lateral motion stops within the mesh and it drops vertically beside the net. The later ground impact around 325 is a separate event."
+      },
+      "normal_return_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "normal_return_evidence": "Each pair of consecutive contacts on the uncut original alternates between opposing players. No intervening pause, bounce or terminal is visible. Final shot excluded regardless of its apparent path."
+    }
+  ]
+}

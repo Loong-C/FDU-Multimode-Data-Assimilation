@@ -1,0 +1,12 @@
+{
+  "protocol": "full-rally-ordinary-returns-v4",
+  "development": ["test_match1_1_05_02","test_match1_1_05_03"],
+  "hard_margin_m": 0.003,
+  "slsqp_budgets": [180,540,1080],
+  "fixed_drag_m_inv": 0.217,
+  "support_before_cost": true,
+  "masked_panel": "Hold out indices 4j+2 before any ball-dependent association or trajectory fit. Evaluate original clock between nominal first contact and reviewed terminal. Compare native human ball centres only after immutable predictions.",
+  "rules": "Start with V3's same-input automatic camera, shuttle, feet, arm proxy and reviewed hit and terminal windows. Keep that fit if already admissible. Otherwise enforce only the explicitly documented between-player return indices with SLSQP. Continue from the preceding constrained state, with 180 then 540 iterations; if neither restores the original support and satisfies all specified inequalities, try 1080 from an independently generated foot/nominal-clock seed. Rank by certified crossings, physically supported original timestamps, then training cost; abstentions remain visible.",
+  "gates": {"minimum_source_and_panel_coverage_ratio":1.0,"maximum_common_pixel_ratio":1.1,"require_all_known_normal_returns":true},
+  "chronology": "Select budgets using two past Test/match1 developments. Lock the implementation before fitting new rallies. Seal new source panel identities, review provenance, and observation input digests before either method is fitted. First-fit comparison and failure counts remain archived."
+}
