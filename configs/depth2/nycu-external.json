@@ -1,0 +1,8 @@
+{
+  "archive": "official NYCU shuttlecock dataset pinned by scripts/stage65_nycu_fetch.py",
+  "namespace": "trajectories_dataset",
+  "sampling": "Six evenly spaced interior IDs in each of the three contiguous blocks implied by the published session totals. Session-ID mapping is an assumption until corroborated by camera metadata.",
+  "blocks": [[9,26,44,61,79,96],[112,124,136,148,160,172],[183,195,207,218,230,242]],
+  "role": "Reserved external synchronized flights. Do not use external right CSV, stereo positions or test scores to tune the methods selected on Vicon development flights.",
+  "exclude_if_identical": "Any left or right video or label stream identical by uncompressed length and pinned archive CRC to a Vicon trial; report exclusion instead of replacing after scoring."
+}

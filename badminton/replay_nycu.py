@@ -175,6 +175,10 @@ def _depth_trial(trial, times, camera):
     variants.append(_variant("stereo-reference", "双目三角参考", DEPTH_REFERENCES,
                              "封存左图解后才读取的同步双目参考，共用左侧球心。",
                              times, xyz, camera, reference=True))
+    from .depth2_nycu_replay import variants as depth2_variants
+    variants.extend(depth2_variants(trial,times,camera,
+                    {"CameraReaderL.avi":LEFT_SOURCE[trial]["video"],
+                     "CameraReaderL_ball.csv":LEFT_SOURCE[trial]["labels"],"CameraReaderL.cfg":LEFT_CFG},_variant))
     return variants
 
 

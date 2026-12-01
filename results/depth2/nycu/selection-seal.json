@@ -1,0 +1,488 @@
+{
+  "protocol": {
+    "protocol": "nycu-depth2-heldout-v1",
+    "development": [
+      "001",
+      "002",
+      "003",
+      "004",
+      "005",
+      "006",
+      "007",
+      "008",
+      "009",
+      "010",
+      "011",
+      "012"
+    ],
+    "interval_calibration": [
+      "013",
+      "014",
+      "015",
+      "016",
+      "017",
+      "018",
+      "019",
+      "020",
+      "021"
+    ],
+    "test": [
+      "022",
+      "023",
+      "024",
+      "025",
+      "026",
+      "027",
+      "028",
+      "029",
+      "030",
+      "031",
+      "032",
+      "033"
+    ],
+    "primary": "raw_landmark_field",
+    "methods": {
+      "frozen": {
+        "kind": "baseline"
+      },
+      "calibrated_field": {
+        "kind": "field"
+      },
+      "raw_landmark_field": {
+        "kind": "field",
+        "landmark": {
+          "phase": false,
+          "blend": 0.25
+        }
+      },
+      "terminal_assisted": {
+        "kind": "field",
+        "landmark": {
+          "phase": false,
+          "blend": 0.25
+        },
+        "end": true
+      }
+    },
+    "selection": "The primary method uses the 12-fold development image landmark with only size/shape/left-image velocity descriptors, 25% blend, and one shared horizontal effective acceleration calibrated on training stereo. No release, trajectory phase, or final-height factor in primary. All rows were explored in development, including less successful variants. Training extent centroids for held-out fits are extracted anew from their left video. Terminal-assisted is a secondary same-cropping-protocol hypothesis, not a confirmed floor event.",
+    "coverage_target": 0.9,
+    "interval_rule": "For each method take maximum standardized absolute camera-range error per calibration flight. Use order ceil((n+1)*.9) of the nine flights, then apply this multiplier to local Gauss-Newton delta-method SD at each time. Missing fit/reference counts as infinite nonconformity.",
+    "stress": {
+      "patterns": [
+        "whole_translation",
+        "short_translation",
+        "short_block",
+        "independent_jitter"
+      ],
+      "amplitudes_px": [
+        1,
+        2,
+        3
+      ],
+      "scenarios": [
+        "native",
+        "occlusion"
+      ],
+      "occlusion_fraction_native_clock": [
+        0.7,
+        0.9
+      ],
+      "methods": [
+        "frozen",
+        "raw_landmark_field"
+      ],
+      "direction_seed_base": 730011,
+      "definition": "Separate identical nominal-input refit for each scenario. Unit Euclidean direction from a fixed trial/pattern seed, reused at amplitudes 1–3. Short translation moves first .12 s, short block moves 14 frames from midpoint; whole translation and independent unit jitter affect every available frame. Re-extract foreground in the moving ROI from the original AVI for every perturbation. Score all original frame IDs, including hidden-observation intervals. No matching racket contacts or adjacent strokes exist in these pre-cut laboratory sequences."
+    },
+    "bootstrap_trials": 10000,
+    "bootstrap_seed": 41603
+  },
+  "config": {
+    "development_ids": [
+      "001",
+      "002",
+      "003",
+      "004",
+      "005",
+      "006",
+      "007",
+      "008",
+      "009",
+      "010",
+      "011",
+      "012"
+    ],
+    "holdout_unit": "one complete flight",
+    "gravity_m_s2": 9.81,
+    "speed_pivot_m_s": 5.0,
+    "power_exponent_bounds": [
+      -0.8,
+      0.8
+    ],
+    "pixel_sigma": 2.5,
+    "robust_transition": 2.0,
+    "ar_rho_bounds": [
+      0.0,
+      0.95
+    ],
+    "size_exponents": {
+      "area_px": 0.5,
+      "small_px": 1.0,
+      "large_px": 1.0
+    },
+    "window_fraction": 0.85,
+    "size_blocks": 3,
+    "candidates": [
+      "constant",
+      "speed_power",
+      "ar",
+      "window_medoid",
+      "extent",
+      "phase_control",
+      "end_height",
+      "end_shrink",
+      "extent_end",
+      "ar_end",
+      "power_end"
+    ],
+    "test_right_open": false
+  },
+  "acceptance": {
+    "train_develop": [
+      "001",
+      "002",
+      "003",
+      "004",
+      "005",
+      "006",
+      "007",
+      "008",
+      "009",
+      "010",
+      "011",
+      "012"
+    ],
+    "interval_calibration": [
+      "013",
+      "014",
+      "015",
+      "016",
+      "017",
+      "018",
+      "019",
+      "020",
+      "021"
+    ],
+    "test": [
+      "022",
+      "023",
+      "024",
+      "025",
+      "026",
+      "027",
+      "028",
+      "029",
+      "030",
+      "031",
+      "032",
+      "033"
+    ],
+    "baseline": "independent_calibrated_fixed_drag",
+    "target_xyz_rmse_ratio": 0.85,
+    "target_right_image_rmse_ratio": 0.85,
+    "minimum_available_fraction": 1.0,
+    "minimum_pointwise_90_interval_coverage": 0.85,
+    "improvement_bootstrap_upper_bound_m": 0.0,
+    "bootstrap_unit": "complete_flight",
+    "historical_test_previously_reported": true,
+    "test_opening": "Only after candidate code and selected configuration are sealed. If a candidate fails, record failure. Subsequent changes require new external synchronized flights for final confirmation."
+  },
+  "stability_acceptance": {
+    "priority": "primary",
+    "amplitude_euclidean_px": [
+      1,
+      2,
+      3
+    ],
+    "patterns": [
+      "whole_translation",
+      "short_translation",
+      "short_block",
+      "independent_jitter"
+    ],
+    "scenarios": [
+      "manual_clean",
+      "occlusion"
+    ],
+    "paired_nominal_input": "All other input remains identical. Rerun the estimator from its normal initialization on the perturbed centers.",
+    "p90_rally_path_change_at_2px_max_m": 0.5,
+    "p90_rally_path_change_at_3px_max_m": 0.75,
+    "mean_squared_change_ratio_max": 0.5,
+    "small_p90_exception_m": 0.2,
+    "available_fraction_min": 0.99,
+    "nondecreasing_coverage": true,
+    "reported": [
+      "radial_and_transverse_rms",
+      "p90_rally_rms",
+      "maximum_pointwise_change",
+      "contact_change",
+      "unchanged_neighbour_shift",
+      "truth_error_after_perturbation",
+      "missing_predictions"
+    ],
+    "decision": "Require absolute bounds in every perturbation pattern and scenario, and either at least halved squared sensitivity or P90 path change below 0.20 m. The accuracy, coverage and uncertainty gates also remain required."
+  },
+  "trained": {
+    "baseline_k": 0.14145868593116698,
+    "field": {
+      "k": 0.13942432592896623,
+      "wind_xy": [
+        0.0,
+        0.0
+      ],
+      "accel_xy": [
+        -0.07470722895733238,
+        0.3189108456107806
+      ],
+      "gamma": 0.0,
+      "scaled_singular": [
+        10.306970916256194,
+        46.037723852896704,
+        59.81997574370936
+      ]
+    },
+    "landmark": {
+      "False": [
+        [
+          0.7638507155528362,
+          1.2627275599129006
+        ],
+        [
+          4.290595168858066,
+          -5.232731523993934
+        ],
+        [
+          0.7897672652358432,
+          3.005083488648225
+        ],
+        [
+          7.031308934279225,
+          0.5047745506991697
+        ],
+        [
+          -1.1723230411660144,
+          2.550518976812456
+        ],
+        [
+          -1.1714132381756532,
+          -1.3062248753967083
+        ],
+        [
+          1.504788182714806,
+          -0.6150859541358227
+        ],
+        [
+          -0.036632100676349914,
+          3.2849422979450407
+        ],
+        [
+          -0.12719398067624538,
+          -0.04861400042362272
+        ],
+        [
+          -0.2625468820313748,
+          1.003752977143697
+        ],
+        [
+          -7.733700270976997,
+          -0.6716801497906864
+        ],
+        [
+          0.39388405771709223,
+          -3.4125685221697397
+        ]
+      ],
+      "True": [
+        [
+          -0.011594349341741606,
+          3.6598504920453405
+        ],
+        [
+          4.2541284152553285,
+          -6.624597388307125
+        ],
+        [
+          1.053056103768935,
+          0.026150006564219678
+        ],
+        [
+          4.819730773694142,
+          2.1164289336082627
+        ],
+        [
+          -0.987585797939166,
+          3.3089578923809575
+        ],
+        [
+          -0.9314835262939665,
+          -1.5202024679948438
+        ],
+        [
+          0.4499869013336682,
+          0.7808654277617813
+        ],
+        [
+          0.5028274583502865,
+          3.9046790948128285
+        ],
+        [
+          0.5256827835132286,
+          0.9847794839940295
+        ],
+        [
+          0.045144837586964366,
+          0.5726159491010768
+        ],
+        [
+          -5.3530203739327575,
+          -2.8563818360385573
+        ],
+        [
+          0.7348918410939064,
+          -4.677385622326489
+        ],
+        [
+          -1.6826207097593915,
+          6.16867941976658
+        ],
+        [
+          0.9736954279741339,
+          0.907872458634288
+        ],
+        [
+          0.5554928182550145,
+          -0.12403440546189921
+        ]
+      ]
+    },
+    "end_mean": 0.02690808115265832,
+    "end_sd": 0.015
+  },
+  "training_hashes": {
+    "001": {
+      "CameraReaderL.avi": "cf05db843baeeeb09ed4fb0cf391c767e43bd928e997719db2b165c5cdf6319e",
+      "CameraReaderL.cfg": "1c555fd47e4ee376602265c9e0fefbe0dc8de71c661b3a0e9fb82bb3bc0fdeb7",
+      "CameraReaderL_ball.csv": "38720bf22c4ca354e8649473adf61693cec610f0f7076bea97905f7083a5ec27",
+      "CameraReaderR.avi": "cb2e8549ed36057f57d24f3ed72d8a1a6254dc0f0ad2cf062d875092c4459dc2",
+      "CameraReaderR.cfg": "bcd875be793a1542229e802d64d2cf724def0a028798dca86b8fffe137db8590",
+      "CameraReaderR_ball.csv": "c1eac8424f3ff564766ac676e9a47140eb6c6446757c6f442af348a4eeb2e53a"
+    },
+    "002": {
+      "CameraReaderL.avi": "a32a7264ad4753dbea7fb2ca6b4372ad347e3d74135e5332f05372af0fc38bed",
+      "CameraReaderL.cfg": "1c555fd47e4ee376602265c9e0fefbe0dc8de71c661b3a0e9fb82bb3bc0fdeb7",
+      "CameraReaderL_ball.csv": "b22936c13398e60bd64e08337f05ed62ee899e9b0e887f8f8d923a72bddec8be",
+      "CameraReaderR.avi": "6672d9b87794b203c7ba71219e924b9a203b1fa25fcf15121bc1da401385c198",
+      "CameraReaderR.cfg": "bcd875be793a1542229e802d64d2cf724def0a028798dca86b8fffe137db8590",
+      "CameraReaderR_ball.csv": "2ffed4acffff2b9f7a71fafb6541f856a286e1db6dc053e7aaa7fcde68b5f54f"
+    },
+    "003": {
+      "CameraReaderL.avi": "79bce24cbeb5ae024d99ebb02149fbd63d47c3826ff3a981d87f8e73ba8e95db",
+      "CameraReaderL.cfg": "1c555fd47e4ee376602265c9e0fefbe0dc8de71c661b3a0e9fb82bb3bc0fdeb7",
+      "CameraReaderL_ball.csv": "3626d0e3bc3dfbdcd91a6c72f6b439eaa9ad7857299050e8034d2dce748b885b",
+      "CameraReaderR.avi": "89f1f7d0fa2c43bbb3971fecde2e96e66bf3bf80dea1c8c875714d156f3ca0c0",
+      "CameraReaderR.cfg": "bcd875be793a1542229e802d64d2cf724def0a028798dca86b8fffe137db8590",
+      "CameraReaderR_ball.csv": "944127d974feadbb9b5693e1f44eb216e57a26edbaa0c5ce6956a8a476ad8f23"
+    },
+    "004": {
+      "CameraReaderL.avi": "518e6411ae793d023a074b1b90f63baab4c80a0464778cbafae763c4d5689c2c",
+      "CameraReaderL.cfg": "1c555fd47e4ee376602265c9e0fefbe0dc8de71c661b3a0e9fb82bb3bc0fdeb7",
+      "CameraReaderL_ball.csv": "1215be01c478b1c411cc10d4125464fbe53948b9e28ef99a623f2fd0b5e1215e",
+      "CameraReaderR.avi": "d808a8959a5419d434476bffd719a028437cc25a2495bff78a94a5e67567a21d",
+      "CameraReaderR.cfg": "bcd875be793a1542229e802d64d2cf724def0a028798dca86b8fffe137db8590",
+      "CameraReaderR_ball.csv": "1d66b383d49520e910dfccbb0e72110ee970a005a65293011f4e583cb12a0676"
+    },
+    "005": {
+      "CameraReaderL.avi": "b2704d0abb02d196f24045f114a11326e60342fc2ef6addc59a3ea6fc40c86ea",
+      "CameraReaderL.cfg": "1c555fd47e4ee376602265c9e0fefbe0dc8de71c661b3a0e9fb82bb3bc0fdeb7",
+      "CameraReaderL_ball.csv": "dffbcd93128eabbb5deb3cd3fac1485e855654da27eace7bb4048c005017f54f",
+      "CameraReaderR.avi": "bf52cc7e444f98859c0c1ee38f0a77da719f88444d1bd72f0e4e8523acef16ad",
+      "CameraReaderR.cfg": "bcd875be793a1542229e802d64d2cf724def0a028798dca86b8fffe137db8590",
+      "CameraReaderR_ball.csv": "295cc94b4db544f51d23078c6506d57f2ef25e94fe0a80687d77fe1c6a34ac5c"
+    },
+    "006": {
+      "CameraReaderL.avi": "3783cc0f8d240d51c12fcb1db7071d88e523a471c0eda9966a872fc90e1bd843",
+      "CameraReaderL.cfg": "1c555fd47e4ee376602265c9e0fefbe0dc8de71c661b3a0e9fb82bb3bc0fdeb7",
+      "CameraReaderL_ball.csv": "ef9d98768169e15489de527a5c34b13f24511a4f5399a7dac879d63b24c94bc9",
+      "CameraReaderR.avi": "3fcccd8978673ce122b19874a98222c64aa8ba3b14d48f16d9ab1291f4bc5792",
+      "CameraReaderR.cfg": "bcd875be793a1542229e802d64d2cf724def0a028798dca86b8fffe137db8590",
+      "CameraReaderR_ball.csv": "68d0a27c7b4443f9b495577a4aa417708e355431d0a333434870382d2095a411"
+    },
+    "007": {
+      "CameraReaderL.avi": "544d35e380aa2f8dba5f31f696348960ab5a7bdc6f89e2f60eea5bc9ce087d50",
+      "CameraReaderL.cfg": "1c555fd47e4ee376602265c9e0fefbe0dc8de71c661b3a0e9fb82bb3bc0fdeb7",
+      "CameraReaderL_ball.csv": "9b623b647281af5fd7838f74156549328f5388d396e8bc18cee62b654edf0649",
+      "CameraReaderR.avi": "c7e4ea184c6df7f365bfade3959fab5bc3bcef347192cd982b3b3f9ddd15e36f",
+      "CameraReaderR.cfg": "bcd875be793a1542229e802d64d2cf724def0a028798dca86b8fffe137db8590",
+      "CameraReaderR_ball.csv": "5bf0540bc7abbaee1c976255d13b76c1817f0b3f4f6baa805a1a0d8d574c1d22"
+    },
+    "008": {
+      "CameraReaderL.avi": "eff108eda5b2c6281820ad694776a07633994211edbd9c8771de1345069eb856",
+      "CameraReaderL.cfg": "1c555fd47e4ee376602265c9e0fefbe0dc8de71c661b3a0e9fb82bb3bc0fdeb7",
+      "CameraReaderL_ball.csv": "2df95f0f69f6630cfb0948c99fbb0c11698d9045b2dae748c4abd108e597d178",
+      "CameraReaderR.avi": "4f4435737b033573fd3d4535245d634b956eba6d723b1cdfddaed65c9a258d0f",
+      "CameraReaderR.cfg": "bcd875be793a1542229e802d64d2cf724def0a028798dca86b8fffe137db8590",
+      "CameraReaderR_ball.csv": "905743a02f664b942f7a4e676604bfccd07c93bd18ff275d0de62600d7aab032"
+    },
+    "009": {
+      "CameraReaderL.avi": "b20bc30ddff9351b66a74f0d3f4a0e2ef204c76853bc30c06aadd3a4af928a10",
+      "CameraReaderL.cfg": "1c555fd47e4ee376602265c9e0fefbe0dc8de71c661b3a0e9fb82bb3bc0fdeb7",
+      "CameraReaderL_ball.csv": "d5386016e2233a8b0099d23f131deaf62db182ef9a8172cf54a725b024382141",
+      "CameraReaderR.avi": "81a92b79a9ea62a31185fd0c199b1d664266e67371922b59b030dc18cf638668",
+      "CameraReaderR.cfg": "bcd875be793a1542229e802d64d2cf724def0a028798dca86b8fffe137db8590",
+      "CameraReaderR_ball.csv": "001e17c66958372ba0bfb84d7dc02039b4d2cba08bc18a2783a63c2537830c34"
+    },
+    "010": {
+      "CameraReaderL.avi": "85c96cc54e8e3065e43d51474733b2062d8664a99485c97ad0a4841c87d4e1fb",
+      "CameraReaderL.cfg": "1c555fd47e4ee376602265c9e0fefbe0dc8de71c661b3a0e9fb82bb3bc0fdeb7",
+      "CameraReaderL_ball.csv": "e7836d5361b152abe6bb345d588d10339981a0778178e70cdda341719fc7cecb",
+      "CameraReaderR.avi": "e7b6948f02e518d69e6ae31cdc76b1d5587902dbfde6177120b478afda00fbfb",
+      "CameraReaderR.cfg": "bcd875be793a1542229e802d64d2cf724def0a028798dca86b8fffe137db8590",
+      "CameraReaderR_ball.csv": "d3082e489de52840a75cc06f39dd6539d6c36b99cbb05ed3e52d091af9e0a8e0"
+    },
+    "011": {
+      "CameraReaderL.avi": "b70ce1b6f445e4bfdd50b1445e527892ad7fbb793497bb8b6d718bc5c0b1b276",
+      "CameraReaderL.cfg": "1c555fd47e4ee376602265c9e0fefbe0dc8de71c661b3a0e9fb82bb3bc0fdeb7",
+      "CameraReaderL_ball.csv": "5bef85efeac24e68b7fc822aa26c82c4dd4868d583f8dc417a492d7ce80916df",
+      "CameraReaderR.avi": "d78ad00aea73c4b8eb503112e83e5e55b4a9c4f9cd3f6408056f35d59445a871",
+      "CameraReaderR.cfg": "bcd875be793a1542229e802d64d2cf724def0a028798dca86b8fffe137db8590",
+      "CameraReaderR_ball.csv": "55f3c1747a29945311aeb0c0f2bb88e9702aff940fbc8f8961c66adebd56539c"
+    },
+    "012": {
+      "CameraReaderL.avi": "14f1019d2cef2f09421b0b8c000c5ccadcec84f87a04ddfab2057b833771646b",
+      "CameraReaderL.cfg": "1c555fd47e4ee376602265c9e0fefbe0dc8de71c661b3a0e9fb82bb3bc0fdeb7",
+      "CameraReaderL_ball.csv": "e8e0e82054589cd4449ea1f828d1ac78b3630c4c4ddf181302b2c916d7e031d9",
+      "CameraReaderR.avi": "4f257411ad4636bb8a0a64ad01cd8466856c0b0266fbe80af2518e22f40c6bd1",
+      "CameraReaderR.cfg": "bcd875be793a1542229e802d64d2cf724def0a028798dca86b8fffe137db8590",
+      "CameraReaderR_ball.csv": "cdce0c2dcfb35106ec6e0dec6e5dcfad02a76f9f95909cb3f8b114331792d05a"
+    }
+  },
+  "source_hashes": {
+    "scripts/depth2_nycu_appearance.py": "693aac711f09fff604599fa3ce936416148a1ec9816d002bcc38b5a73975ef57",
+    "scripts/depth2_nycu_develop.py": "6aa863e9f07449a14cbf9f74a5b511e72cdfe18e964509225e2e1062b8eff860",
+    "scripts/depth2_nycu_field.py": "da98585c2b88f756dac715ab671a34184cbf075253dc1ba2718f15fd0cb92bab",
+    "scripts/depth2_nycu_landmark.py": "44aa398ee73ddf7fe11c63bb6caaeb759eb7906fe9078cc1bc07007639f59645",
+    "scripts/depth2_nycu_skirt.py": "52406c8706a3926d8914fa92692fb2f1790454cfb7173ec4382bd31f79a363df",
+    "scripts/depth2_nycu_deployment.py": "5c7b22556d95ffaec8931407740ae3f55e3204f12a4bc9cb3d69b2d5ada528e7",
+    "scripts/depth2_nycu_holdout.py": "566669915e9a8f0eace190c917279ab6315df23e6584a876db3e374f0670db1c",
+    "scripts/depth_nycu_fit.py": "dc5c99b3c33784a3f9f2fdb4151b1bde05fa2f4a6fef45c73529b80f340b7007",
+    "scripts/stage65_nycu.py": "1ed75d4d84fd3a7eae51f2b3b7b45bf6bb79f1cc98d5cbfc9c2823e45985c3a6",
+    "scripts/nycu_stereo6.py": "5f78d9e9263a190c869b66ff45586ceb1bae585285c1a1cd5963bdf435d0062f",
+    "badminton/depth2_nycu_model.py": "f7c608f11eae526cb22898c31e642f2a911ae9d635d67a11aff83e2a70110a5c",
+    "badminton/posterior.py": "fc7c07b56703d4d1f771a5fbc2976c9207d9839f42364ca21a679376d64c759e",
+    "badminton/flight.py": "370d88c7ea71ddea66d2a474862e9fc40062650cf0447f96afe8ae5523a117c6",
+    "badminton/inverse.py": "dc515f4ae4b989e26c7531f909662d18871bdebd21540fbc727a1f061c1278b3",
+    "badminton/camera.py": "7f770ae513df722b918d822e0418d295b6f37ee79c7ed2a35d6cfb0b75462884",
+    "badminton/stereo.py": "4cf1bc0d44d3db7691dbb374a2ae09c5316029c1ac246fa5c0489ae5e404af04"
+  },
+  "seal_sha": "351d61a2f3a2c5c3629cacb6045cfb2431a46b689b0dd27fb48b1fb0f9c575b9"
+}

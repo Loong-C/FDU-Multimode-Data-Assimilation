@@ -1,0 +1,27 @@
+{
+  "protocol": "nycu-depth2-heldout-v1",
+  "development": ["001","002","003","004","005","006","007","008","009","010","011","012"],
+  "interval_calibration": ["013","014","015","016","017","018","019","020","021"],
+  "test": ["022","023","024","025","026","027","028","029","030","031","032","033"],
+  "primary": "raw_landmark_field",
+  "methods": {
+    "frozen": {"kind": "baseline"},
+    "calibrated_field": {"kind": "field"},
+    "raw_landmark_field": {"kind":"field","landmark":{"phase":false,"blend":0.25}},
+    "terminal_assisted": {"kind":"field","landmark":{"phase":false,"blend":0.25},"end":true}
+  },
+  "selection": "The primary method uses the 12-fold development image landmark with only size/shape/left-image velocity descriptors, 25% blend, and one shared horizontal effective acceleration calibrated on training stereo. No release, trajectory phase, or final-height factor in primary. All rows were explored in development, including less successful variants. Training extent centroids for held-out fits are extracted anew from their left video. Terminal-assisted is a secondary same-cropping-protocol hypothesis, not a confirmed floor event.",
+  "coverage_target": 0.90,
+  "interval_rule": "For each method take maximum standardized absolute camera-range error per calibration flight. Use order ceil((n+1)*.9) of the nine flights, then apply this multiplier to local Gauss-Newton delta-method SD at each time. Missing fit/reference counts as infinite nonconformity.",
+  "stress": {
+    "patterns": ["whole_translation","short_translation","short_block","independent_jitter"],
+    "amplitudes_px": [1,2,3],
+    "scenarios": ["native","occlusion"],
+    "occlusion_fraction_native_clock": [0.70,0.90],
+    "methods": ["frozen","raw_landmark_field"],
+    "direction_seed_base": 730011,
+    "definition": "Separate identical nominal-input refit for each scenario. Unit Euclidean direction from a fixed trial/pattern seed, reused at amplitudes 1–3. Short translation moves first .12 s, short block moves 14 frames from midpoint; whole translation and independent unit jitter affect every available frame. Re-extract foreground in the moving ROI from the original AVI for every perturbation. Score all original frame IDs, including hidden-observation intervals. No matching racket contacts or adjacent strokes exist in these pre-cut laboratory sequences."
+  },
+  "bootstrap_trials": 10000,
+  "bootstrap_seed": 41603
+}

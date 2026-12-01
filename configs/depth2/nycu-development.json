@@ -1,0 +1,15 @@
+{
+  "development_ids": ["001","002","003","004","005","006","007","008","009","010","011","012"],
+  "holdout_unit": "one complete flight",
+  "gravity_m_s2": 9.81,
+  "speed_pivot_m_s": 5.0,
+  "power_exponent_bounds": [-0.8,0.8],
+  "pixel_sigma": 2.5,
+  "robust_transition": 2.0,
+  "ar_rho_bounds": [0.0,0.95],
+  "size_exponents": {"area_px": 0.5,"small_px": 1.0,"large_px": 1.0},
+  "window_fraction": 0.85,
+  "size_blocks": 3,
+  "candidates": ["constant","speed_power","ar","window_medoid","extent","phase_control","end_height","end_shrink","extent_end","ar_end","power_end"],
+  "test_right_open": false
+}
