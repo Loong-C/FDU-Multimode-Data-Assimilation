@@ -1,0 +1,152 @@
+{
+  "seed": 7613,
+  "stress_seed": 90671,
+  "device": "cuda",
+  "torch_version": "2.11.0+cu128",
+  "train_matches": [
+    "china_shi_wang",
+    "indonesia_chen_vitidsarn",
+    "indonesia_shi_antonsen",
+    "malaysia",
+    "malaysia_shi_li"
+  ],
+  "train_rallies": 461,
+  "validation_matches": [
+    "china_wang_antonsen",
+    "malaysia_shi_antonsen"
+  ],
+  "validation_rallies": 140,
+  "selection": "Checkpoints at epochs 6, 12, 18. Maximize the average native/stress per-match 100 ms F1, then native macro F1, then higher cutoff, as for the tree model.",
+  "checkpoints": {
+    "6": {
+      "separation_s": 0.2,
+      "score_cutoff": 0.56,
+      "tp": 1223,
+      "fp": 112,
+      "fn": 175,
+      "f1": 0.8949871935601903,
+      "macro_match_f1": 0.8935168009470034,
+      "stress_macro_match_f1": 0.8661126722868995,
+      "stress_f1": 0.8672760511882999,
+      "mean_macro_f1": 0.8798147366169514
+    },
+    "12": {
+      "separation_s": 0.27,
+      "score_cutoff": 0.56,
+      "tp": 1276,
+      "fp": 136,
+      "fn": 122,
+      "f1": 0.9081850533807829,
+      "macro_match_f1": 0.9073894176853663,
+      "stress_macro_match_f1": 0.8822171780262636,
+      "stress_f1": 0.8827930174563591,
+      "mean_macro_f1": 0.8948032978558149
+    },
+    "18": {
+      "separation_s": 0.27,
+      "score_cutoff": 0.56,
+      "tp": 1264,
+      "fp": 111,
+      "fn": 134,
+      "f1": 0.9116480346195456,
+      "macro_match_f1": 0.9104274038211255,
+      "stress_macro_match_f1": 0.8893658424908425,
+      "stress_f1": 0.8902571532053604,
+      "mean_macro_f1": 0.899896623155984
+    }
+  },
+  "selected_epoch": 18,
+  "per_match": [
+    {
+      "match": "china_wang_antonsen",
+      "tolerance_s": 0.05,
+      "tp": 525,
+      "fp": 143,
+      "fn": 155,
+      "precision": 0.7859281437125748,
+      "recall": 0.7720588235294118,
+      "f1": 0.7789317507418397,
+      "mae_ms": 13.777777777777777
+    },
+    {
+      "match": "china_wang_antonsen",
+      "tolerance_s": 0.1,
+      "tp": 584,
+      "fp": 84,
+      "fn": 96,
+      "precision": 0.874251497005988,
+      "recall": 0.8588235294117647,
+      "f1": 0.8664688427299704,
+      "mae_ms": 20.03424657534246
+    },
+    {
+      "match": "malaysia_shi_antonsen",
+      "tolerance_s": 0.05,
+      "tp": 644,
+      "fp": 63,
+      "fn": 74,
+      "precision": 0.9108910891089109,
+      "recall": 0.8969359331476323,
+      "f1": 0.903859649122807,
+      "mae_ms": 12.888198757763977
+    },
+    {
+      "match": "malaysia_shi_antonsen",
+      "tolerance_s": 0.1,
+      "tp": 680,
+      "fp": 27,
+      "fn": 38,
+      "precision": 0.9618104667609618,
+      "recall": 0.947075208913649,
+      "f1": 0.9543859649122807,
+      "mae_ms": 16.274509803921568
+    }
+  ],
+  "per_match_stress": [
+    {
+      "match": "china_wang_antonsen",
+      "tolerance_s": 0.05,
+      "tp": 511,
+      "fp": 153,
+      "fn": 169,
+      "precision": 0.7695783132530121,
+      "recall": 0.7514705882352941,
+      "f1": 0.7604166666666666,
+      "mae_ms": 14.74233529028049
+    },
+    {
+      "match": "china_wang_antonsen",
+      "tolerance_s": 0.1,
+      "tp": 575,
+      "fp": 89,
+      "fn": 105,
+      "precision": 0.8659638554216867,
+      "recall": 0.8455882352941176,
+      "f1": 0.8556547619047619,
+      "mae_ms": 21.79710144927535
+    },
+    {
+      "match": "malaysia_shi_antonsen",
+      "tolerance_s": 0.05,
+      "tp": 612,
+      "fp": 87,
+      "fn": 106,
+      "precision": 0.8755364806866953,
+      "recall": 0.8523676880222841,
+      "f1": 0.8637967537050106,
+      "mae_ms": 13.616557734204811
+    },
+    {
+      "match": "malaysia_shi_antonsen",
+      "tolerance_s": 0.1,
+      "tp": 654,
+      "fp": 45,
+      "fn": 64,
+      "precision": 0.9356223175965666,
+      "recall": 0.9108635097493036,
+      "f1": 0.9230769230769231,
+      "mae_ms": 17.991845056065255
+    }
+  ],
+  "model_sha256": "530fd6b506ec2b833f07c60f3d03949e70c496689053e72bfc16eedee1582845"
+}
