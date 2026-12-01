@@ -93,11 +93,17 @@ class MediaCache:
                     if abs(times[0]) > .00051:
                         raise ValueError("无法将首帧对齐到短片时间零点")
                     check_clock(times, _frame_clock(movie))
-                    metadata = dict(times=times, sourceFirstPts=first)
+                    metadata = dict(times=times, sourceFirstPts=first, preparedVideoSha256=sha256(movie))
                     info = Path(temp) / "clock.json"
                     info.write_text(json.dumps(metadata, allow_nan=False), encoding="utf-8")
                     movie.replace(path)
                     info.replace(manifest)
             else:
                 metadata = json.loads(manifest.read_text(encoding="utf-8"))
+                if "preparedVideoSha256" not in metadata:
+                    metadata["preparedVideoSha256"] = sha256(path)
+                    with TemporaryDirectory(dir=self.directory) as temp:
+                        info = Path(temp) / "clock.json"
+                        info.write_text(json.dumps(metadata, allow_nan=False), encoding="utf-8")
+                        info.replace(manifest)
         return dict(video=f"/media/{digest}.mp4", videoSha256=digest, **metadata)

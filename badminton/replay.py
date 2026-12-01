@@ -88,6 +88,7 @@ class Library:
             media = self.cache.prepare(path, sample.get("videoSha256"))
             check_clock(sample["times"], media["times"])
             return dict(sample, video=media["video"], videoSha256=media["videoSha256"],
+                        preparedVideoSha256=media["preparedVideoSha256"],
                         sourceFirstPts=media["sourceFirstPts"])
         except (OSError, ValueError) as error:
             return dict(sample, video=None, videoError=str(error))

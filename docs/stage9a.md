@@ -8,6 +8,14 @@ python -m badminton.replay
 
 默认地址是 [http://127.0.0.1:8765/](http://127.0.0.1:8765/)。换端口可加 `--port 8766`。按 Ctrl+C 停止服务。前端使用本地 JavaScript 和 Canvas，三维投影、回放控件和字体均可离线运行。播放预计算结果无需 GPU、模型权重、Node.js 或前端构建。
 
+## Sites 网页版
+
+[打开羽毛球三维回放 Site](https://shuttle-replay-lab.linkukai.chatgpt.site/)。站点初始为仅所有者可见。首页打开印尼公开赛 Kapal 回合，点击播放即可观察视频和球路。在“叠加对比”里选择同条件的 Stage 7，可以在同一时刻查看两种算法的输出。
+
+网页版收录与本地版相同的 11 段演示和 40 组重建结果。Kapal、Victor、Yonex 的录像由浏览器从 BFMD 官方示例页的媒体地址加载，并核对原始 SHA-256。其余样本可以直接按源帧时间浏览三维轨迹。选择“关联本地录像”可配对原片或已核验的 H.264 播放副本。浏览器仅读取所选文件，录像和导入的 JSON 都留在当前设备。遇到原片编码不兼容时，可以从本地工作台的“样本与算法来源”下载播放副本和相应的回放 JSON。
+
+从新 MP4 开始的自动重建仍在本机 Python 环境执行，完成后将导出的回放 JSON 带到 Site 即可逐拍查看。网页素材可用 `python -m scripts.build_replay_site --with-prepared-hashes` 从当前实验目录重新生成，输出为 `sites/shuttle-replay-lab/dist/`。导出范围只包含前端和演示数值数据。个人重建任务保存在本机。
+
 ## 先看三个回合
 
 1. 选 **曼谷 → 第一局 2–0 → Stage 7A · 人工辅助**。按播放可从发球准备看到落地。选第 11 或 12 拍、切到正侧视角，可看到这两拍虽有连续位置，其网面交点仍比网顶低约 0.41 m 和 0.54 m。换到俯视角可检查纵深，叠加 Stage 6.5 可在同一帧比较逐拍独立拟合。[逐拍过网审计](../results/stage7a/real/net-clearance.json)

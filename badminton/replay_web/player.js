@@ -1,12 +1,16 @@
 import { ReplayScene } from "./scene.js";
 import { eventLabels, formatTime, inspectFrame, qualityLabels, strokeList, validateReplay, verifyMedia, videoFrame } from "./playback.js";
+import { SourceClock, localVideo, publisherVideo } from "./site-playback.js";
 
 const $ = id => document.getElementById(id);
+const hosted = document.documentElement.dataset.site === "true";
 const localSamples = new Map();
 const linkedMedia = new Map();
 let catalog = [], court, replay, primary, comparison, strokes = [], media = $("video");
 let loadSerial = 0, mediaReady = false, frame = -1, requestedFrame = null, jobRunning = false;
 let pendingDuration = null;
+let sourceClock = null;
+let publisherRequest = null;
 const scene = new ReplayScene($("scene"), () => { $("view").value = "free"; });
 const defaultEvents = ["hit", "terminal", "added"];
 const modeLabels = { assisted: "人工辅助", automatic: "完全自动", auto: "完全自动", reference: "双机位参考" };
@@ -31,7 +35,7 @@ async function json(url, init) {
 }
 
 async function refreshCatalog() {
-  const data = await json("/api/catalog");
+  const data = await json(hosted ? "./data/catalog.json" : "/api/catalog");
   catalog = [...data.samples, ...[...localSamples.values()].filter(s => !data.samples.some(d => d.id === s.id))];
   const matches = [...new Set(catalog.map(s => s.match))];
   $("match").replaceChildren(...matches.map(m => option(m, m)));
@@ -53,6 +57,7 @@ function setTransport(enabled) {
   for (const id of ["play", "seek", "previous-frame", "next-frame", "rate", "shot", "previous-shot", "next-shot", "sound"]) {
     $(id).disabled = !enabled;
   }
+  if (sourceClock) $("sound").disabled = true;
   if (enabled) updateNavigation();
 }
 
@@ -74,6 +79,7 @@ function describe(value) {
 
 function updateSources() {
   const sources = [$("rally").selectedOptions[0]?.text, replay.description].filter(Boolean);
+  if (replay.mediaSource) sources.push(replay.mediaSource);
   for (const v of [primary, comparison].filter(Boolean)) {
     const mode = modeLabels[v.mode] || describe(v.mode);
     sources.push([v.label, mode, describe(v.input), describe(v.source)].filter(Boolean).join("　·　"));
@@ -86,6 +92,27 @@ function updateSources() {
   $("source-info").replaceChildren(...sources.map(s => {
     const p = document.createElement("p"); p.textContent = s; return p;
   }));
+  if (!hosted) {
+    const button = document.createElement("button");
+    button.className = "plain-button";
+    button.textContent = "下载回放 JSON";
+    button.onclick = () => {
+      const { video, videoError, ...data } = replay;
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
+      link.download = data.id + ".json";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+    };
+    $("source-info").append(button);
+    if (replay.video && replay.preparedVideoSha256) {
+      const link = document.createElement("a");
+      link.href = replay.video;
+      link.download = replay.id + ".mp4";
+      link.textContent = "下载已对齐的 MP4 播放副本";
+      $("source-info").append("　", link);
+    }
+  }
 }
 
 function inClip(time) {
@@ -214,16 +241,45 @@ function loadVariants(reset = false) {
 
 // Keep one callback chain on the active element. The browser supplies the
 // decoded presentation timestamp, including when frames drop in slow decode.
+function setPlaying(playing) {
+  $("play").classList.toggle("playing", playing);
+  $("play").setAttribute("aria-label", playing ? "暂停" : "播放");
+}
+
+function useSourceClock(message) {
+  if (!sourceClock) {
+    sourceClock = new SourceClock(replay.times, i => {
+      if (i !== frame) drawFrame(i);
+    }, setPlaying);
+    sourceClock.setRate(Number($("rate").value));
+    sourceClock.seek(Math.max(0, frame));
+    setPlaying(false);
+  }
+  pendingDuration = null;
+  mediaReady = true;
+  setTransport(true);
+  updateScale();
+  $("media-info").textContent = "仅三维回放";
+  mediaMessage(message, true);
+}
+
 function connectVideo(url) {
   const v = media;
   let seekLock = null;
-  if (!url) { mediaMessage(replay.videoError || "本地未找到对应的原始录像。", true); return; }
+  if (hosted) {
+    useSourceClock(url ? "正在读取录像，三维轨迹可先行播放。" :
+      "按原始帧时刻回放三维轨迹。关联对应录像后可同步观看。");
+    if (!url) return;
+  } else if (!url) {
+    mediaMessage(replay.videoError || "本地未找到对应的原始录像。", true);
+    return;
+  }
   const capture = () => {
     if (v !== media) return;
     if (v.requestVideoFrameCallback) {
       v.requestVideoFrameCallback((_, metadata) => {
         if (v !== media) return;
-        if (mediaReady && !v.seeking) {
+        if (mediaReady && !sourceClock && !v.seeking) {
           const presented = videoFrame(replay.times, metadata.mediaTime);
           // pause() can precede the callback for the last composited frame.
           // Honour it unless a newer paused seek has already selected a frame.
@@ -234,7 +290,7 @@ function connectVideo(url) {
     } else {
       requestAnimationFrame(() => {
         if (v !== media) return;
-        if (mediaReady && !v.seeking && !v.paused) {
+        if (mediaReady && !sourceClock && !v.seeking && !v.paused) {
           const next = videoFrame(replay.times, v.currentTime);
           if (next !== frame) drawFrame(next);
         }
@@ -246,31 +302,43 @@ function connectVideo(url) {
   v.addEventListener("loadeddata", active(() => {
     const last = replay.times.at(-1);
     if (!Number.isFinite(v.duration) || v.duration < last - .00051) {
-      mediaMessage("录像时长不能覆盖结果的源时间戳，无法同步。", true); return;
+      const message = "录像时长不能覆盖结果的源时间戳，无法同步。";
+      if (hosted) useSourceClock(message);
+      else mediaMessage(message, true);
+      return;
     }
+    const resume = sourceClock?.playing;
+    sourceClock?.pause();
+    sourceClock = null;
+    const initialFrame = Math.max(0, frame);
     pendingDuration = v.duration;
     mediaReady = true; v.playbackRate = Number($("rate").value);
     $("media-info").textContent = v.videoWidth + " × " + v.videoHeight;
     mediaMessage();
     updateScale();
     setTransport(true);
-    if (replay.times[0] > .00051) seekTime(replay.times[0]);
+    if (initialFrame > 0 || replay.times[0] > .00051) seekTime(replay.times[initialFrame], initialFrame);
     else drawFrame(videoFrame(replay.times, v.currentTime));
+    if (resume && initialFrame < replay.times.length - 1) v.play().catch(() => setPlaying(false));
   }), { once: true });
   v.addEventListener("error", active(() => {
+    if (hosted) {
+      useSourceClock("录像暂时无法读取或浏览器不支持其编码。可继续三维回放，或关联已核验的 H.264 播放副本。");
+      return;
+    }
     mediaReady = false; setTransport(false); drawFrame(-1); drawEvents();
     mediaMessage("无法解码或读取原始录像" + (v.error?.message ? " · " + v.error.message : "") + "。", true);
   }));
   v.addEventListener("seeked", active(() => {
-    if (!mediaReady || v.seeking) return;
+    if (!mediaReady || sourceClock || v.seeking) return;
     seekLock = videoFrame(replay.times, v.currentTime);
     requestedFrame = null;
     drawFrame(seekLock);
   }));
   for (const event of ["play", "pause", "ended"]) v.addEventListener(event, active(() => {
+    if (sourceClock) return;
     if (event === "play") seekLock = null;
-    $("play").classList.toggle("playing", !v.paused);
-    $("play").setAttribute("aria-label", v.paused ? "播放" : "暂停");
+    setPlaying(!v.paused);
     if (event === "ended" && mediaReady) drawFrame(replay.times.length - 1);
   }));
   v.addEventListener("volumechange", active(() => {
@@ -281,6 +349,10 @@ function connectVideo(url) {
 }
 
 function replaceVideo() {
+  publisherRequest?.abort();
+  publisherRequest = null;
+  sourceClock?.pause();
+  sourceClock = null;
   // Events from a delayed seek or a previous source cannot mutate a new replay.
   const old = media, fresh = document.createElement("video");
   fresh.id = "video"; fresh.playsInline = true; fresh.preload = "auto"; fresh.muted = old.muted;
@@ -297,9 +369,10 @@ async function openSample(id) {
   replaceVideo(); replay = null; primary = comparison = null;
   $("scene").style.visibility = "hidden"; mediaMessage("正在载入录像…"); inform();
   try {
-    const sample = localSamples.get(id) || await json("/api/replay/" + encodeURIComponent(id));
+    const sample = localSamples.get(id) || await json(hosted ?
+      "./data/replay/" + encodeURIComponent(id) + ".json" : "/api/replay/" + encodeURIComponent(id));
     if (serial !== loadSerial) return;
-    replay = validateReplay(sample);
+    replay = validateReplay({ ...sample, ...linkedMedia.get(id) });
     shownEvents = new Set(defaultEvents);
     $("scene-title").textContent = replay.space === "lab" ? "三维实验空间" : "三维球场";
     $("space-label").textContent = replay.space === "lab" ? "实验室坐标 · 米" : "球场坐标 · 米";
@@ -308,7 +381,21 @@ async function openSample(id) {
     $("view").value = "camera";
     scene.load(replay, court); $("scene").style.visibility = "";
     loadVariants(true); scene.setView("camera");
-    connectVideo(linkedMedia.get(id) || replay.video);
+    if (hosted && replay.video?.startsWith("https://")) {
+      useSourceClock("正在从发布方读取录像并核对 SHA-256，三维轨迹可先行播放。");
+      const request = new AbortController();
+      publisherRequest = request;
+      try {
+        const url = await publisherVideo(replay, request.signal);
+        if (serial === loadSerial && !request.signal.aborted) connectVideo(url);
+      } catch (error) {
+        if (serial === loadSerial && !request.signal.aborted) {
+          useSourceClock("发布方录像暂不可用。可继续三维回放或关联本地原片。" + error.message);
+        }
+      }
+    } else {
+      connectVideo(replay.video);
+    }
   } catch (error) {
     if (serial !== loadSerial) return;
     inform(error.message); mediaMessage("此回放未能载入。");
@@ -320,8 +407,12 @@ async function openSample(id) {
 
 function seekTime(time, frameIndex) {
   if (!mediaReady || !Number.isFinite(time)) return;
-  media.pause();
   const index = frameIndex ?? videoFrame(replay.times, time);
+  if (sourceClock) {
+    sourceClock.seek(index);
+    return;
+  }
+  media.pause();
   requestedFrame = index;
   // Seek into the target source frame, avoiding container timestamp rounding.
   const start = replay.times[index], next = replay.times[index + 1] ?? clipEnd();
@@ -335,6 +426,11 @@ function seekTime(time, frameIndex) {
 
 async function togglePlay() {
   if (!mediaReady) return;
+  if (sourceClock) {
+    if (sourceClock.playing) sourceClock.pause();
+    else sourceClock.play();
+    return;
+  }
   if (!media.paused) { media.pause(); return; }
   if (media.ended || frame === replay.times.length - 1) media.currentTime = replay.times[0];
   try { await media.play(); }
@@ -371,7 +467,11 @@ $("shot").onchange = () => {
   const s = strokes.find(s => String(s.stroke) === $("shot").value);
   if (s) seekTime(replay.times[s.frame], s.frame);
 };
-$("rate").onchange = () => { media.playbackRate = Number($("rate").value); };
+$("rate").onchange = () => {
+  const rate = Number($("rate").value);
+  media.playbackRate = rate;
+  sourceClock?.setRate(rate);
+};
 $("seek").oninput = () => seekTime(Number($("seek").value));
 document.addEventListener("keydown", event => {
   if ($("import-dialog").open || event.target.closest("button,select,input,textarea,summary,[contenteditable]") ||
@@ -389,11 +489,26 @@ async function uploadMedia(file) {
 $("relink").onchange = async () => {
   const file = $("relink").files[0], current = replay, serial = loadSerial;
   if (!file || !current) return;
-  mediaMessage("正在读取并核对原片时间戳…");
+  mediaMessage(hosted ? "正在核对本地录像 SHA-256…" : "正在读取并核对原片时间戳…");
   try {
+    if (hosted) {
+      const url = await localVideo(current, file);
+      if (serial !== loadSerial) { URL.revokeObjectURL(url); return; }
+      const previous = linkedMedia.get(current.id);
+      linkedMedia.set(current.id, { video: url });
+      const index = Math.max(0, frame), playing = sourceClock?.playing;
+      replaceVideo();
+      connectVideo(url);
+      sourceClock.seek(index);
+      if (playing) sourceClock.play();
+      if (previous) URL.revokeObjectURL(previous.video);
+      return;
+    }
     const result = await uploadMedia(file);
     if (serial !== loadSerial) return;
-    verifyMedia(current, result); linkedMedia.set(current.id, result.video);
+    verifyMedia(current, result);
+    linkedMedia.set(current.id, { video: result.video, videoSha256: result.videoSha256,
+      preparedVideoSha256: result.preparedVideoSha256, sourceFirstPts: result.sourceFirstPts });
     await openSample(current.id);
   } catch (error) { if (serial === loadSerial) mediaMessage(error.message, true); }
   finally { $("relink").value = ""; }
@@ -404,8 +519,17 @@ function setImportMode(raw) {
   rawMode = raw; $("json-label").hidden = raw; $("import-json").required = !raw;
   $("tab-result").classList.toggle("selected", !raw); $("tab-raw").classList.toggle("selected", raw);
   $("tab-result").setAttribute("aria-pressed", String(!raw)); $("tab-raw").setAttribute("aria-pressed", String(raw));
-  $("import-hint").textContent = raw ? "选取单个稳定机位的比赛短片。服务将在本机运行 Stage 7.5 自动重建，耗时取决于视频和设备。" :
-    "选择原始 MP4 及对应的回放 JSON，或 joint_video 输出的 rally.json。";
+  if (hosted) {
+    $("import-video").parentElement.hidden = raw;
+    $("import-video").required = false;
+    $("import-submit").hidden = raw;
+    $("import-hint").textContent = raw ?
+      "在实验仓库运行 python -m badminton.replay，打开本地工作台，选择「从视频自动重建」。完成后可在「样本与算法来源」下载回放 JSON，再到本站打开。" :
+      "选择从本地工作台导出的回放 JSON。可同时关联原片或已核验的播放副本，文件只在本页读取。";
+  } else {
+    $("import-hint").textContent = raw ? "选取单个稳定机位的比赛短片。服务将在本机运行 Stage 7.5 自动重建，耗时取决于视频和设备。" :
+      "选择原始 MP4 及对应的回放 JSON，或 joint_video 输出的 rally.json。";
+  }
   $("import-submit").textContent = raw ? "开始重建" : "载入回放";
   $("job-status").textContent = "";
 }
@@ -416,7 +540,7 @@ function busyImport(busy) {
   $("open-import").textContent = busy ? "查看处理进度" : "导入视频与结果";
 }
 
-$("open-import").onclick = () => { media.pause(); $("import-dialog").showModal(); };
+$("open-import").onclick = () => { media.pause(); sourceClock?.pause(); $("import-dialog").showModal(); };
 $("close-import").onclick = () => $("import-dialog").close();
 $("tab-raw").onclick = () => setImportMode(true); $("tab-result").onclick = () => setImportMode(false);
 
@@ -426,15 +550,28 @@ async function importResult(file, inputJson) {
   try { result = JSON.parse(await inputJson.text()); }
   catch { throw Error("无法解析 JSON 文件。"); }
   if (result?.observations && result.fit) {
+    if (hosted) throw Error("请选择统一回放 JSON。可在本地工作台载入 rally.json 后从「样本与算法来源」下载。");
     result = await json("/api/convert", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(result) });
     result.label = file.name;
   }
   validateReplay(result);
-  $("job-status").textContent = "正在读取原片并核验逐帧时间戳…";
-  const uploaded = await uploadMedia(file);
-  verifyMedia(result, uploaded);
+  let video = null;
+  if (hosted) {
+    if (file) {
+      $("job-status").textContent = "正在核对本地视频 SHA-256…";
+      video = await localVideo(result, file);
+    }
+  } else {
+    $("job-status").textContent = "正在读取原片并核验逐帧时间戳…";
+    const uploaded = await uploadMedia(file);
+    verifyMedia(result, uploaded);
+    video = uploaded.video;
+    result.videoSha256 = uploaded.videoSha256;
+    result.preparedVideoSha256 = uploaded.preparedVideoSha256;
+    result.sourceFirstPts = uploaded.sourceFirstPts;
+  }
   const id = "local-" + crypto.randomUUID();
-  const sample = { ...result, id, match: "本地导入", label: result.label || file.name, video: uploaded.video };
+  const sample = { ...result, id, match: "本地导入", label: result.label || file?.name || inputJson.name, video };
   localSamples.set(id, sample);
   return id;
 }
@@ -456,7 +593,7 @@ async function reconstruct(file) {
 
 $("import-form").onsubmit = async event => {
   event.preventDefault();
-  if (jobRunning) return;
+  if (jobRunning || (hosted && rawMode)) return;
   const file = $("import-video").files[0], inputJson = $("import-json").files[0];
   busyImport(true);
   try {
@@ -477,8 +614,16 @@ $("import-form").onsubmit = async event => {
 
 async function start() {
   setTransport(false);
+  if (hosted) {
+    $("tab-raw").textContent = "本机自动重建";
+    $("import-title").textContent = "打开本地回放";
+    $("import-video").parentElement.firstChild.textContent = "关联视频（可选）";
+    $("relink-label").firstChild.textContent = "关联本地录像";
+    $("relink").accept = $("import-video").accept = "video/*,.avi,.mp4";
+    setImportMode(false);
+  }
   try {
-    [court] = await Promise.all([json("/api/court"), refreshCatalog()]);
+    [court] = await Promise.all([json(hosted ? "./data/court.json" : "/api/court"), refreshCatalog()]);
     if (!catalog.length) { mediaMessage("未找到演示录像，可从右上角导入本地结果。"); return; }
     const sample = catalog.find(s => s.mediaAvailable !== false) || catalog[0];
     $("match").value = sample.match;
