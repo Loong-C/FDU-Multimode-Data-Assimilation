@@ -1,0 +1,121 @@
+{
+  "method": "depth3 local Laplace conditional mean under LINEARIZED passage inequalities",
+  "audit": "Evaluate the final nonlinear path independently with DOP853, bracketing the true net-plane passage",
+  "examples": [
+    {
+      "seed": 87001,
+      "source": "nominal",
+      "sign": 0,
+      "common": 64,
+      "path_change_rms_m": 0.0,
+      "crossings": [
+        {
+          "stroke": 1,
+          "sides_correct": true,
+          "inside_posts": true,
+          "clearance_m": 2.4575385716048226,
+          "confirmed_passage_satisfied": true
+        },
+        {
+          "stroke": 2,
+          "sides_correct": true,
+          "inside_posts": true,
+          "clearance_m": 0.3940583341773787,
+          "confirmed_passage_satisfied": true
+        }
+      ]
+    },
+    {
+      "seed": 87001,
+      "source": "baseline",
+      "sign": -1,
+      "common": 64,
+      "path_change_rms_m": 2.710835875232419,
+      "crossings": [
+        {
+          "stroke": 1,
+          "sides_correct": true,
+          "inside_posts": true,
+          "clearance_m": 3.0487350780900258,
+          "confirmed_passage_satisfied": true
+        },
+        {
+          "stroke": 2,
+          "sides_correct": true,
+          "inside_posts": true,
+          "clearance_m": 1.1371717132972246,
+          "confirmed_passage_satisfied": true
+        }
+      ]
+    },
+    {
+      "seed": 87001,
+      "source": "baseline",
+      "sign": 1,
+      "common": 64,
+      "path_change_rms_m": 1.818338700957113,
+      "crossings": [
+        {
+          "stroke": 1,
+          "sides_correct": true,
+          "inside_posts": true,
+          "clearance_m": 1.697001537012779,
+          "confirmed_passage_satisfied": true
+        },
+        {
+          "stroke": 2,
+          "sides_correct": true,
+          "inside_posts": true,
+          "clearance_m": -0.11334531514592228,
+          "confirmed_passage_satisfied": false
+        }
+      ]
+    },
+    {
+      "seed": 87001,
+      "source": "feet_posture_white",
+      "sign": -1,
+      "common": 64,
+      "path_change_rms_m": 1.8450072517421134,
+      "crossings": [
+        {
+          "stroke": 1,
+          "sides_correct": true,
+          "inside_posts": true,
+          "clearance_m": 1.7246531022205687,
+          "confirmed_passage_satisfied": true
+        },
+        {
+          "stroke": 2,
+          "sides_correct": true,
+          "inside_posts": true,
+          "clearance_m": -0.09670922097483237,
+          "confirmed_passage_satisfied": false
+        }
+      ]
+    },
+    {
+      "seed": 87001,
+      "source": "feet_posture_white",
+      "sign": 1,
+      "common": 64,
+      "path_change_rms_m": 2.76060550310864,
+      "crossings": [
+        {
+          "stroke": 1,
+          "sides_correct": true,
+          "inside_posts": true,
+          "clearance_m": 3.045707762061486,
+          "confirmed_passage_satisfied": true
+        },
+        {
+          "stroke": 2,
+          "sides_correct": true,
+          "inside_posts": true,
+          "clearance_m": 1.1146463395718644,
+          "confirmed_passage_satisfied": true
+        }
+      ]
+    }
+  ]
+}

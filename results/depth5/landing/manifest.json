@@ -1,0 +1,35 @@
+{
+  "seeds": [
+    87001,
+    87024
+  ],
+  "diagnostic_seeds": [
+    87007,
+    87016
+  ],
+  "scenarios": [
+    "manual_clean",
+    "combined"
+  ],
+  "methods": [
+    "soft",
+    "manual_bound",
+    "manual_and_airborne"
+  ],
+  "manual_half_width_s": 0.025,
+  "maximum_least_squares_evaluations_per_branch": 180,
+  "boundary_root_max_iterations": 48,
+  "boundary_root_velocity_xtol_m_s": 1e-10,
+  "method": "Preserve the native unconstrained posterior-mean decision in the feasible region. If outside, fix preceding flights, all contact clocks and final horizontal velocity; solve only final vz for the nearest permitted first downward impact time. This is a constrained output decision, not a refit of a truncated posterior.",
+  "airborne_evidence": "Only the last training center actually accepted by the original native flight likelihood. Exclude holdout, static packets, and centers trimmed after the nominal terminal time. Input associations in the declared airborne sample are an acquisition assumption.",
+  "source_hashes": {
+    "configs/depth5/landing-boundary.json": "e97bd7248f0be092ccf8cd8d4896a634cca62928dd7e14c37ebad1f86aac0f42",
+    "badminton/depth5_landing_bound.py": "fbfaa4c5a9077a113663045358923f98bc1089df46ac27cd356380e1195ab4fc",
+    "scripts/depth5_landing_boundary.py": "acb5f3f351e2a2ab2757c3bc20fb238f024076e4da90d873b32bf658e2347a2a",
+    "scripts/depth5_landing_diagnose.py": "a8971f9de10459911047e6abe79ee99ce895909466ab467c1e4207b7c3179500",
+    "badminton/depth4_landing.py": "a04320a8ecf67804e496c283968e8392934a4718da7521ad07684870d261d377",
+    "scripts/depth4_landing.py": "01a275edcedcd690ee35ac7156ec4099464ac5db204ac59cac54a29a99105db7",
+    "badminton/depth2_rally.py": "005fdfeac743d70195a3f9d685d9c4e9621edf58c676668f4ae7c04bc8bf7e27",
+    "badminton/rally.py": "103a7e926780288dc847a9d23e9875cc3e1f78e50be4233cf13045ecb3c3ea86"
+  }
+}

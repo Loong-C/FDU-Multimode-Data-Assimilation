@@ -1,0 +1,12 @@
+{
+  "seeds": [87001,87024],
+  "diagnostic_seeds": [87007,87016],
+  "scenarios": ["manual_clean","combined"],
+  "methods": ["soft","manual_bound","manual_and_airborne"],
+  "manual_half_width_s": 0.025,
+  "maximum_least_squares_evaluations_per_branch": 180,
+  "boundary_root_max_iterations": 48,
+  "boundary_root_velocity_xtol_m_s": 1e-10,
+  "method": "Preserve the native unconstrained posterior-mean decision in the feasible region. If outside, fix preceding flights, all contact clocks and final horizontal velocity; solve only final vz for the nearest permitted first downward impact time. This is a constrained output decision, not a refit of a truncated posterior.",
+  "airborne_evidence": "Only the last training center actually accepted by the original native flight likelihood. Exclude holdout, static packets, and centers trimmed after the nominal terminal time. Input associations in the declared airborne sample are an acquisition assumption."
+}

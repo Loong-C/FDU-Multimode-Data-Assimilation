@@ -1,0 +1,20 @@
+{
+  "study": "Binary foot-ground contact simulation oracle, development only",
+  "development_start": 87001,
+  "pilot_count": 8,
+  "full_count": 24,
+  "scenarios": ["manual_clean", "combined"],
+  "strong_direction_seeds": [87001, 87012, 87018],
+  "direction_sources": ["baseline", "feet_posture_white"],
+  "directions_directory": "results/depth4/pixel-audit",
+  "maximum_displacement_px": 3,
+  "label_rng_salt": 548697,
+  "conditions": {
+    "selected": {"reliability": 0.5, "missing": 1.0},
+    "perfect": {"reliability": 1.0, "missing": 0.0},
+    "perfect_missing": {"reliability": 1.0, "missing": 0.25},
+    "noisy_complete": {"reliability": 0.9, "missing": 0.0},
+    "noisy_missing": {"reliability": 0.9, "missing": 0.25}
+  },
+  "gate": "If the complete error-free binary oracle shows a useful improvement in nominal errors or strong challenges, finish all 24 development cases and examine cheap real evidence. New-label directions are not certified by transferred challenges."
+}
