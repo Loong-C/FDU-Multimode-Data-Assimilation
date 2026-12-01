@@ -36,10 +36,7 @@ def fetch(cache, archive_path=None, *, development=False):
         entries = {i.filename: i for i in z.infolist()}
         ordered = sorted(entries.values(), key=lambda i: i.header_offset)
         ends = {
-            i.filename: end
-            for i, end in zip(
-                ordered, [i.header_offset for i in ordered[1:]] + [z.start_dir]
-            )
+            i.filename: end for i, end in zip(ordered, [i.header_offset for i in ordered[1:]] + [z.start_dir])
         }
 
     def fingerprint(name):
@@ -57,9 +54,7 @@ def fetch(cache, archive_path=None, *, development=False):
         prefix = cfg["namespace"] + "/" + key + "/"
         names = [prefix + n for n in FILES]
         if any(fingerprint(n) in recorded for n in names if not n.endswith(".cfg")):
-            return key, dict(
-                status="excluded", reason="identical Vicon video or label CRC and size"
-            )
+            return key, dict(status="excluded", reason="identical Vicon video or label CRC and size")
         first = min(entries[n].header_offset for n in names)
         last = max(ends[n] for n in names)
         hashes = {}
@@ -99,8 +94,7 @@ def fetch(cache, archive_path=None, *, development=False):
             official_main_trials=sum(
                 1
                 for n in entries
-                if n.startswith("trajectories_dataset/")
-                and n.endswith("CameraReaderL.avi")
+                if n.startswith("trajectories_dataset/") and n.endswith("CameraReaderL.avi")
             ),
             selected=rows,
         ),

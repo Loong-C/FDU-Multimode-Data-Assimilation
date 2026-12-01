@@ -1,0 +1,10 @@
+{
+  "namespace": "trajectories_dataset",
+  "blocks": [
+    [3,15,33,48,57,68,85,93,102,5,20,37,51,63,75,88,97,104],
+    [106,117,127,134,141,151,157,167,176,109,116,129,138,145,153,165,170,177],
+    [178,189,199,204,214,222,234,239,246,181,191,201,211,216,224,233,238,247]
+  ],
+  "split": "In each acquisition block, first 9 are development, last 9 are uncertainty calibration only. All 54 IDs are disjoint from the existing 18 external holdouts. Fit candidates for a held-out date only on development flights from the other two dates, and evaluate development transfer by leaving out each date in turn. Same-date calibration may only compute uncertainty multipliers once candidates are frozen.",
+  "duplicate_check": "Exclude a candidate dev/calibration flight if published video/label streams duplicate Vicon or the reserved external test, or if any decoded left frame is identical across data partitions; report all exclusions before accessing any external test right labels."
+}

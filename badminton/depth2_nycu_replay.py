@@ -62,3 +62,22 @@ def variants(trial,times,camera,source_hashes,maker):
                             "深度 II · "+label,path.relative_to(ROOT).as_posix(),detail,
                             times,xyz,camera,supported_quality="uncertain" if scenario=="occlusion" else "normal"))
     return result
+
+
+def external_samples(raw):
+    """Load already exported court-recording comparisons in original NYCU coordinates."""
+    directory=OUT/"external-confirmation/replay"
+    catalog=directory/"catalog.json"
+    if not catalog.is_file():
+        return
+    upstream=read(OUT/"external-manifest.json")["selected"]
+    for entry in read(catalog):
+        sample=read(directory/(entry["id"]+".json"))
+        key=entry["id"].removeprefix("nycu-main-")
+        expected=upstream[key]["sha256"]
+        if sample["id"]!=entry["id"] or sample["space"]!="lab" or sample["videoSha256"]!=expected["CameraReaderL.avi"]:
+            raise ValueError("External replay metadata differs from its original NYCU recording")
+        if len(sample["times"])==0 or np.any(np.diff(sample["times"])<=0):
+            raise ValueError("External replay has invalid source timestamps")
+        movie=Path(raw)/"nycu-depth2/trajectories_dataset"/key/"CameraReaderL.avi"
+        yield sample,movie

@@ -1,0 +1,20 @@
+{
+  "protocol": "NYCU-main-external-date-isolated-v1",
+  "primary": "robust_wrist_lag_safe_event",
+  "unassisted_comparison": "robust_wrist_lag_safe",
+  "methods": ["frozen","fixed","robust","event","robust_event","robust_wrist_lag_safe","robust_wrist_lag_safe_event"],
+  "coverage_target": 0.90,
+  "bootstrap_seed": 785330,
+  "baseline": "Frozen stage-6.5 robust constant-drag estimator, original camera/world axes and original prior and rectangular bounds. Constant drag is independently calibrated as the arithmetic mean of effective k on the 18 development flights from the other two recording dates. The fixed ablation additionally maps the long court axis correctly.",
+  "candidate": "First-frame players detected independently of the ball by fixed SSDLite tiles, lifted foot and wrist landmarks, with an explicit 20% uninformative association component. A robust independent log-drag distribution is trained across the other two dates. The named primary additionally knows the release-to-landing trim documented by the publisher, using an interval of one 120 Hz frame at the end. Its ablation does not use ground contact information. Neither model transfers a shared transverse acceleration across dates.",
+  "calibration": "Nine separate trials of each recording date calibrate only its prediction interval. Take order ceil((n+1)*0.90) of the flightwise maximum standardized camera-range errors. Infinite width for an unavailable quantile. These trials cannot alter any trajectory parameters, including drag.",
+  "stress": {
+    "scenarios":["native","occlusion"],
+    "patterns":["whole_translation","short_translation","short_block","independent_jitter"],
+    "amplitudes_px":[1,2,3],
+    "seed":683004,
+    "methods":["frozen","robust_wrist_lag_safe","robust_wrist_lag_safe_event"],
+    "occlusion":"Mask 70–90% of each clip's duration. Refit from original starts, re-evaluate landmark association using displaced centers on every run. Fixed full-image person tiles are independent of the shuttle coordinates."
+  },
+  "selection_evidence": "On 27 complete developments held out by date the primary scored 0.2790 m and 18.14 px against 0.4800 m and 36.98 px with the original frozen coordinate bounds. A physical window without robust drag or trusted player association was less accurate. The unassisted comparison gave 0.3205 m and 21.09 px. The independent test has 6 new preselected IDs per date from an archive namespace distinct from Vicon."
+}

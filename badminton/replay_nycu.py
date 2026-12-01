@@ -219,3 +219,6 @@ def nycu_samples(raw=None, *, include_depth=False):
                     description="同步 120 Hz 左机位原片；实验室米制坐标，测量窗起止未标注触球或落地。",
                     space="lab", times=times, variants=variants,
                     videoSha256=LEFT_SOURCE[trial]["video"]), movie)
+    if include_depth:
+        from .depth2_nycu_replay import external_samples
+        yield from external_samples(raw)
