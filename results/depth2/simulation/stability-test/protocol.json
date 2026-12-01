@@ -1,0 +1,201 @@
+{
+  "acceptance": {
+    "version": "depth2-v1",
+    "frozen_baseline_commit": "bd63e6eefae4d924409606ef7f22dd64f80ac5f1",
+    "allowed_manual_input": [
+      "hit_count_and_time_windows",
+      "confirmed_terminal_type_and_time",
+      "confirmed_ordinary_return"
+    ],
+    "simulated_oracle_information_counts_for_acceptance": false,
+    "finite_pixel_stability": {
+      "priority": "primary",
+      "amplitude_euclidean_px": [
+        1,
+        2,
+        3
+      ],
+      "patterns": [
+        "whole_translation",
+        "short_translation",
+        "short_block",
+        "independent_jitter"
+      ],
+      "scenarios": [
+        "manual_clean",
+        "occlusion"
+      ],
+      "paired_nominal_input": "All other input remains identical. Rerun the estimator from its normal initialization on the perturbed centers.",
+      "p90_rally_path_change_at_2px_max_m": 0.5,
+      "p90_rally_path_change_at_3px_max_m": 0.75,
+      "mean_squared_change_ratio_max": 0.5,
+      "small_p90_exception_m": 0.2,
+      "available_fraction_min": 0.99,
+      "nondecreasing_coverage": true,
+      "reported": [
+        "radial_and_transverse_rms",
+        "p90_rally_rms",
+        "maximum_pointwise_change",
+        "contact_change",
+        "unchanged_neighbour_shift",
+        "truth_error_after_perturbation",
+        "missing_predictions"
+      ],
+      "decision": "Require absolute bounds in every perturbation pattern and scenario, and either at least halved squared sensitivity or P90 path change below 0.20 m. The accuracy, coverage and uncertainty gates also remain required."
+    },
+    "simulation": {
+      "development_seed_first": 87001,
+      "development_count": 24,
+      "interval_calibration_seed_first": 93001,
+      "interval_calibration_count": 40,
+      "test_seed_first": 97001,
+      "test_count": 64,
+      "later_validation_seed_stride": 1000,
+      "target_rally_rmse_ratio": 0.8,
+      "target_short_flight_radial_rmse_ratio": 0.8,
+      "maximum_clean_rmse_ratio": 1.1,
+      "maximum_any_stressor_rmse_ratio": 1.1,
+      "maximum_90th_percentile_rmse_ratio": 0.9,
+      "minimum_available_fraction": 0.99,
+      "minimum_coverage_relative_to_baseline": 1.0,
+      "maximum_seam_m": 1e-05,
+      "minimum_pointwise_90_interval_coverage": 0.85,
+      "maximum_calibrated_interval_width_ratio": 1.0,
+      "bootstrap_unit": "complete_rally",
+      "improvement_bootstrap_upper_bound_m": 0.0
+    },
+    "nycu": {
+      "train_develop": [
+        "001",
+        "002",
+        "003",
+        "004",
+        "005",
+        "006",
+        "007",
+        "008",
+        "009",
+        "010",
+        "011",
+        "012"
+      ],
+      "interval_calibration": [
+        "013",
+        "014",
+        "015",
+        "016",
+        "017",
+        "018",
+        "019",
+        "020",
+        "021"
+      ],
+      "test": [
+        "022",
+        "023",
+        "024",
+        "025",
+        "026",
+        "027",
+        "028",
+        "029",
+        "030",
+        "031",
+        "032",
+        "033"
+      ],
+      "baseline": "independent_calibrated_fixed_drag",
+      "target_xyz_rmse_ratio": 0.85,
+      "target_right_image_rmse_ratio": 0.85,
+      "minimum_available_fraction": 1.0,
+      "minimum_pointwise_90_interval_coverage": 0.85,
+      "improvement_bootstrap_upper_bound_m": 0.0,
+      "bootstrap_unit": "complete_flight",
+      "historical_test_previously_reported": true,
+      "test_opening": "Only after candidate code and selected configuration are sealed. If a candidate fails, record failure. Subsequent changes require new external synchronized flights for final confirmation."
+    },
+    "broadcast": {
+      "development": [
+        "fuzhou_3_02_00",
+        "fuzhou_3_07_05"
+      ],
+      "historical_replication": [
+        "bangkok_1_02_00",
+        "bangkok_1_03_02"
+      ],
+      "minimum_additional_rallies": 2,
+      "minimum_new_matches": 1,
+      "minimum_coverage_relative_to_baseline": 1.0,
+      "maximum_common_pixel_rmse_ratio": 1.1,
+      "require_verified_passage_for_confirmed_normal_returns": true,
+      "three_dimensional_accuracy_claim_requires_independent_reference": true,
+      "replay_required": true
+    },
+    "decision": "All three sections must pass to declare the complete improvement goal achieved. Report a failed gate explicitly and keep researching. No changes to thresholds or population after seeing final results. Information-deficient cases retain competing solutions and calibrated intervals."
+  },
+  "selection": {
+    "method": "feet_posture_white",
+    "version": "depth2-simulation-seal-v1",
+    "utc": "2026-12-01T15:07:29.860686+00:00",
+    "baseline_commit": "bd63e6eefae4d924409606ef7f22dd64f80ac5f1",
+    "parent_commit": "b060ab28ded6843dbbeca5b9146380153b680713",
+    "sources": {
+      "badminton/depth2_rally.py": "005fdfeac743d70195a3f9d685d9c4e9621edf58c676668f4ae7c04bc8bf7e27",
+      "badminton/depth2_cases.py": "f046fe511ed30780828892bad2c14c9345e4dc4fb2786f002cbbe20b0df32868",
+      "badminton/rally.py": "103a7e926780288dc847a9d23e9875cc3e1f78e50be4233cf13045ecb3c3ea86",
+      "badminton/posterior.py": "fc7c07b56703d4d1f771a5fbc2976c9207d9839f42364ca21a679376d64c759e",
+      "badminton/flight.py": "370d88c7ea71ddea66d2a474862e9fc40062650cf0447f96afe8ae5523a117c6",
+      "badminton/observations.py": "0cba09213c725a4920dc0398cd4d139b1be4c5c0979e44f031866fd34e4d217c",
+      "badminton/camera.py": "7f770ae513df722b918d822e0418d295b6f37ee79c7ed2a35d6cfb0b75462884",
+      "badminton/court.py": "75f074154321fa8bfae88eca94bf09321eb77cfb540c542c79d711ba7faf4556",
+      "badminton/crossing.py": "1ca8c7ff7df07b42c5573da091ecbd5ea2d0e62521328bab5cffd5df271a396b",
+      "badminton/inverse.py": "dc515f4ae4b989e26c7531f909662d18871bdebd21540fbc727a1f061c1278b3",
+      "configs/depth2/acceptance.json": "a47ae4fe0d472e8cc1fc08e9e4c9ba9600d6b35043cf2d87b888590a41ca5a1a",
+      "configs/depth2/simulation.json": "1da8f5083f23d6ab98f658523addf27300cf927cea92024d1068ef75d9c2a967",
+      "configs/depth2/rally.json": "43a41b246b0657dd6d28f9515d325cb4d5dc26ad21ab67ad19efd9c906a46444",
+      "configs/stage2-shots.json": "e5675a2c2846f4c6f77127d7c0d0ae3f8906c6f4a85de1823f7ccf5b53f36a76",
+      "results/stage3/camera.json": "b9051047062e08fad1f22a2cb83508995b8acb6a57203ea2f784b3afc1f0c447",
+      "scripts/depth2_evaluate.py": "e709e87ee014340a5e596f569983d848ffafeccedb4b966ce1f9f297fad65a4b",
+      "scripts/depth2_stability.py": "19f31f9e4335320a883aae4b610e2e5d7fc5968f30753c6048f2c49e8b0cdd20",
+      "scripts/depth2_decide.py": "16eb402612898da958be079b9f95874d5321dc80be7ac00d8ff7594c3c23df19",
+      "scripts/depth2_seal.py": "e412b4399cd8ebefd2bf8925204e9acab3be3f0b2e0493c29ca1366414c915dc"
+    },
+    "development_manifest": {
+      "selected": "feet_posture_white",
+      "phase": "development only",
+      "normalized_sha256": {
+        "badminton/depth2_rally.py": "005fdfeac743d70195a3f9d685d9c4e9621edf58c676668f4ae7c04bc8bf7e27",
+        "configs/depth2/rally.json": "43a41b246b0657dd6d28f9515d325cb4d5dc26ad21ab67ad19efd9c906a46444",
+        "configs/stage2-shots.json": "e5675a2c2846f4c6f77127d7c0d0ae3f8906c6f4a85de1823f7ccf5b53f36a76",
+        "badminton/rally.py": "103a7e926780288dc847a9d23e9875cc3e1f78e50be4233cf13045ecb3c3ea86",
+        "badminton/depth2_cases.py": "f046fe511ed30780828892bad2c14c9345e4dc4fb2786f002cbbe20b0df32868",
+        "scripts/depth2_evaluate.py": "e709e87ee014340a5e596f569983d848ffafeccedb4b966ce1f9f297fad65a4b",
+        "scripts/depth2_stability.py": "19f31f9e4335320a883aae4b610e2e5d7fc5968f30753c6048f2c49e8b0cdd20",
+        "scripts/depth2_rally_profile.py": "915a7f8429f94bb3cd71d50f91196daf4c0e33d9b00a2a17ef9fe40595691b39"
+      },
+      "results_sha256": {
+        "results/depth2/rally/proposed-development/runs.json": "8047d778a7882032f0bd272a121a4d0f2ea79896f82f3377774a975c643ceb81",
+        "results/depth2/rally/proposed-development/summary.json": "63ee19898b722b1e91020fada7274dcf319fa8eb03a683df2c49563ebdab0778",
+        "results/depth2/rally/proposed-development/protocol.json": "d9b2e2769e263c5475ed2bf420727d96dcc335912d0ff79293bd603c06364c40",
+        "results/depth2/rally/stability-candidate/runs.json": "14c9584fab1e81101fdb8dde333ad6fc7235b060fda23346b7cab813c56eccb9",
+        "results/depth2/rally/stability-candidate/summary.json": "82f3f497b590efba06063ac74392e3d96b62247c2bef598f0c07478a9e8d537c",
+        "results/depth2/rally/stability-candidate/protocol.json": "efe06c01397fdcc1ad04c8e7933c92dbfe8139bdbe54595cd7b1b6a7f9866d61"
+      }
+    },
+    "selection_basis": "24 complete development rallies, all seven paired stress conditions, and all 24 ordinary finite-pixel perturbation cells. No calibration/test truth inspected.",
+    "restrictions": [
+      "No oracle contact or extra spatial measurement is used.",
+      "The Stage 2 velocity-height mixture is a prior, not an observed body pose.",
+      "Passing ordinary finite-perturbation gates is not a uniform bound for all bounded pixel errors.",
+      "The amplified-direction counterexample remains a known failure mode.",
+      "Test failures will be retained; changes require a fresh validation cohort."
+    ]
+  },
+  "code_sha": "19f31f9e4335320a883aae4b610e2e5d7fc5968f30753c6048f2c49e8b0cdd20",
+  "phase": "test",
+  "count": 64,
+  "methods": [
+    "baseline",
+    "feet_posture_white"
+  ]
+}
