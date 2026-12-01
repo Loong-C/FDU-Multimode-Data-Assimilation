@@ -1,0 +1,12 @@
+{
+  "generator": "badminton.depth2_cases.create_case",
+  "scenarios": ["exact_clean", "manual_clean", "occlusion", "coherent_bias", "drag_mismatch", "camera_bias", "combined"],
+  "duration_jitter_fraction": 0.06,
+  "foot_ground_projection_noise_px": 3.0,
+  "contact_geometry_jitter_m": [0.30, 0.35, 0.15],
+  "manual_window_radius_s": 0.025,
+  "camera_focal_bias_fraction": 0.005,
+  "individual_drag_mismatch_fraction": 0.15,
+  "score": "Every original 25 Hz timestamp until the fixed cropped free-flight end, including dropped and held-out observations. Report predicted count, planned count, per-flight and pooled errors, depth and transverse decomposition, paired neighbour shift, seams and interval coverage. Status failure remains in denominators.",
+  "selection": "Development allowed. Calibration and test run only after a selected estimator and configuration have been sealed."
+}
