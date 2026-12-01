@@ -1,0 +1,29 @@
+{
+  "id": "match1_1_02_01",
+  "video": "data/raw/tracknetv3/Professional/match1/video/1_02_01.mp4",
+  "video_sha256": "7dcedf258cdeedf86ed3d0d9f28868bd6197f27ab57cc01d704429824a0e2975",
+  "ball_csv": "data/raw/tracknetv3/Professional/match1/csv/1_02_01_ball.csv",
+  "ball_csv_sha256": "afd6884aa0c009386ec81388281463bb12db5dc48efa38f0d2f9f1391c79e36b",
+  "source": "Official NYCU Professional/match1 MP4 and its original per-frame Frame,Visibility,X,Y ball CSV. Only this review is redistributed.",
+  "fps": 29.97,
+  "decoded_frames": 196,
+  "time_origin": "Zero-based decode frames. All 196 presentation timestamps checked at uniform intervals of 1/29.97 seconds starting at zero.",
+  "reference_type": "Single independent AI-assisted visual review; no official human contact labels available. No hit candidates, model outputs or audio peaks were consulted.",
+  "method": "Reviewed the complete clip on an eight-frame contact sheet and the original annotated visible ball centres, then inspected individual consecutive, enlarged original frames around racket swings and landing. Locations are approximate to one or two frames because of motion blur and camera sampling. A candidate was accepted only with observable racket action and departure in a changed direction.",
+  "selection": "Next local rally from the same women's singles match as two historical Stage 7.5 clips. This rally has no historical hit reference and was not in BFMD fitting, validation or historical clip scoring. Its match and the TrackNet detector's original training distribution are not independent of all earlier experiments.",
+  "contacts": [
+    {"frame": 1, "range_inclusive": [0, 2], "side": "far", "evidence": "The clip opens with the white-shirt player's overhead swing in progress. The shuttle drops at frame 0, overlaps the racket blur at 1 and moves to the right at 2. Pre-roll is left-censored."},
+    {"frame": 22, "range_inclusive": [22, 23], "side": "near", "evidence": "Near player reaches overhead on the right. The incoming shuttle descends until 22 and exits sharply leftward at 23."},
+    {"frame": 39, "range_inclusive": [38, 40], "side": "far", "evidence": "Far player lunges left with an extended racket. The shuttle descends onto the racket and turns upward by 40."},
+    {"frame": 62, "range_inclusive": [61, 62], "side": "near", "evidence": "Near player reaches low on the left. Ball arrives low at 61 and departs steeply up-right through 62 and 63."},
+    {"frame": 90, "range_inclusive": [89, 91], "side": "far", "evidence": "Far player strikes overhead to the right. The shuttle descends to 90 and rises sharply from 91."},
+    {"frame": 128, "range_inclusive": [127, 129], "side": "near", "evidence": "Near player contacts overhead at back right. The shuttle descends to 128 and leaves fast to the left by 129."}
+  ],
+  "terminal": {"kind": "ground", "frame": 163, "range_inclusive": [162, 164], "evidence": "Shuttle drops at the far left rear with the far player out of reach, bounces then settles."},
+  "confirmed_no_contact_windows": [
+    {"kind": "in_flight_out_of_view", "start_frame": 99, "end_frame_exclusive": 111, "evidence": "High clear leaves the top of the image and reappears on descent. Both players remain in view away from the apex. No cuts or strokes in this interval."},
+    {"kind": "post_rally", "start_frame": 166, "end_frame_exclusive": 196, "evidence": "After the unreturned shot contacts the ground, both players stop playing and the ball settles on the court."}
+  ],
+  "camera_cuts": [],
+  "boundary_notes": "No service preparation is visible. The first stroke occurs at the left clip boundary; report its recovery separately if startup latency matters. All six reviewed contacts fall on the visible broadcast court."
+}
