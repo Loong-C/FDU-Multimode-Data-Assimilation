@@ -95,6 +95,16 @@ def one_job(job):
             row.update(status="failed",reason=str(exc),available=0)
         row["elapsed_s"]=time.perf_counter()-start
         rows.append(row)
+    common=np.ones(len(truth),bool)
+    predictions=[]
+    for row in rows:
+        pred=np.array([p if p is not None else [np.nan]*3 for p in row.get(
+            "prediction_m",[None]*len(truth))])
+        predictions.append(pred)
+        common &= np.isfinite(pred).all(axis=1)
+    for row,pred in zip(rows,predictions):
+        row["common"]=error_metrics(pred-truth,direction,common)
+        row["common_short"]=error_metrics(pred-truth,direction,common & (case.owner==1))
     return rows
 
 
@@ -113,13 +123,17 @@ def summarize(rows, methods):
             available=sum(r["available"] for r in arm)
             item=dict(scenario=scenario,method=method,rallies=len(arm),planned=planned,available=available,
                       failed=sum(r["status"]=="failed" for r in arm),partial=sum(r["status"]=="partial" for r in arm))
-            for label in ("metrics","short","neighbour"):
+            for label in ("metrics","short","neighbour","common","common_short"):
                 count=sum(r[label]["available"] for r in valid)
                 for metric in ("xyz","radial","transverse","height"):
                     error=sum(r[label][metric+"_sse"] for r in valid)
                     item[label+"_"+metric+"_rmse_m"]=float(np.sqrt(error/count)) if count else None
             individual=[np.sqrt(r["metrics"]["xyz_sse"]/r["available"]) for r in valid]
             item["p90_rally_rmse_m"]=float(np.quantile(individual,.9)) if individual else None
+            matched=[np.sqrt(r["common"]["xyz_sse"]/r["common"]["available"])
+                     for r in arm if r["common"]["available"]]
+            item["p90_common_rally_rmse_m"]=float(np.quantile(matched,.9)) if matched else None
+            item["common_times"]=sum(r["common"]["available"] for r in arm)
             item["max_seam_m"]=max((r["max_seam_m"] for r in valid),default=None)
             result.append(item)
     return result
