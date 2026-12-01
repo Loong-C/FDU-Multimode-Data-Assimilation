@@ -5,6 +5,7 @@ import unittest
 import numpy as np
 
 from badminton.hit_tcn import detect, load_model
+from badminton.hit_timing import apply
 from scripts.evaluate_hit_video import read
 from scripts.stage75_real import output_file
 
@@ -48,6 +49,16 @@ class HitDetectorTest(unittest.TestCase):
             self.predict([0, 0, .1], self.xy[:3])
         with self.assertRaises(ValueError):
             self.predict([0, float("nan"), .1], self.xy[:3])
+
+    def test_visual_timing_keeps_peak_and_respects_observation_gaps(self):
+        clock = np.array([0., .04, .08, .11, .4, .44, .48])
+        xy = np.ones((len(clock), 2))
+        xy[3] = np.nan
+        events = [dict(frame=i, time_s=clock[i], score=.8) for i in (2, 4)]
+        corrected = apply(clock, xy, events, -.040)
+        self.assertEqual([e["frame"] for e in corrected], [1, 4])
+        self.assertEqual([e["peak_time_s"] for e in corrected], list(clock[[2, 4]]))
+        self.assertEqual(corrected, apply(clock, xy, corrected, -.04))
 
 
 if __name__ == "__main__":

@@ -10,22 +10,30 @@ import numpy as np
 
 from scripts.stage7_fetch_tracknet import DEFAULT_DIR, digest
 from .hit_tcn import DEFAULT_MODEL, detect, load_model
+from .hit_timing import DEFAULT_CALIBRATION, apply
 from .video_rally import read_shuttle
 from .video_shuttle import detect_shuttle
 
 
 def predict_video(video, output, *, cache_dir=None, device="auto", model_path=DEFAULT_MODEL,
-                  checkpoint_dir=DEFAULT_DIR):
+                  checkpoint_dir=DEFAULT_DIR, timing="peak"):
     video, output, model_path = Path(video), Path(output), Path(model_path)
     if output.suffix.lower() != ".json":
         raise ValueError("Choose a .json file for the hit predictions")
     if cache_dir is None:
         cache_dir = DEFAULT_DIR.parent.parent / "hit_detection" / digest(video)
     cache_dir = Path(cache_dir)
-    if output.resolve() in {p.resolve() for p in (video, model_path, cache_dir / "shuttle.json")}:
+    if output.resolve() in {p.resolve() for p in (video, model_path, DEFAULT_CALIBRATION, cache_dir / "shuttle.json")}:
         raise ValueError("Choose an output file distinct from the input and detector metadata")
 
     model_sha = digest(model_path)
+    calibration = None
+    if timing == "visual":
+        calibration = json.loads(DEFAULT_CALIBRATION.read_text(encoding="utf-8"))
+        if calibration["model_sha256"] != model_sha:
+            raise ValueError("The raw-video timing calibration belongs to a different contact model")
+    elif timing != "peak":
+        raise ValueError("Expected timing='peak' or 'visual'")
     model = load_model(model_path)
     meta = detect_shuttle(video, cache_dir, device=device, checkpoint_dir=checkpoint_dir)
     # An explicitly shared cache can be reused for another movie by a concurrent run.
@@ -35,6 +43,8 @@ def predict_video(video, output, *, cache_dir=None, device="auto", model_path=DE
             raise ValueError("Shuttle cache changed during inference. Use a separate cache directory.")
         times, xy, _ = read_shuttle(track)
     events = detect(times, xy, (meta["width"], meta["height"]), model=model)
+    if calibration is not None:
+        events = apply(times, xy, events, calibration["offset_s"])
     seen = int(np.isfinite(xy).all(axis=1).sum())
     if not seen:
         status = "no_visible_shuttle"
@@ -47,8 +57,10 @@ def predict_video(video, output, *, cache_dir=None, device="auto", model_path=DE
         time_source=meta["time_source"], frame_index_origin=0, fps=meta["fps"],
         source_frames=len(times), visible_shuttle_frames=seen, image_size=[meta["width"], meta["height"]],
         detector=meta["source"], shuttle_csv_sha256=meta["output_sha256"]["shuttle.csv"],
-        temporal_model_sha256=model_sha, event_count=len(events), events=events,
+        temporal_model_sha256=model_sha, timing=timing, event_count=len(events), events=events,
     )
+    if calibration is not None:
+        report["timing_offset_s"] = calibration["offset_s"]
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=output.parent) as work:
         temp = Path(work) / "hits.json"
@@ -65,9 +77,11 @@ def main():
     parser.add_argument("--device", default="auto")
     parser.add_argument("--checkpoint-dir", type=Path, default=DEFAULT_DIR)
     parser.add_argument("--model", type=Path, default=DEFAULT_MODEL)
+    parser.add_argument("--timing", choices=["peak", "visual"], default="peak",
+                        help="Original model peaks, or an offset calibrated against reviewed raw video")
     args = parser.parse_args()
     report = predict_video(args.video, args.output, cache_dir=args.cache_dir, device=args.device,
-                           model_path=args.model, checkpoint_dir=args.checkpoint_dir)
+                           model_path=args.model, checkpoint_dir=args.checkpoint_dir, timing=args.timing)
     print(f"{report['status']} | {report['event_count']} hits | "
           f"{report['visible_shuttle_frames']}/{report['source_frames']} frames with shuttle | {args.output}")
 
