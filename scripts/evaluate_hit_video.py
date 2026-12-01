@@ -53,8 +53,8 @@ def scores(reference, predictions, terminal, complete):
         matched = {j for _, j in metric["matches"]}
         extra = [t for j, t in enumerate(predictions) if j not in matched]
         # Stage 7.5 phase annotation uses a fixed 100 ms buffer at the serve and end.
-        before = sum(t < reference[0] - .100000000001 for t in extra) if complete else None
-        after = sum(t > terminal + .100000000001 for t in extra)
+        before = int(sum(t < reference[0] - .100000000001 for t in extra)) if complete else None
+        after = int(sum(t > terminal + .100000000001 for t in extra))
         tp, fp, fn = (metric[key] for key in ("tp", "fp", "fn"))
         reports[name] = dict(
             tp=tp, fp=fp, fn=fn, precision=metric["precision"], recall=metric["recall"],

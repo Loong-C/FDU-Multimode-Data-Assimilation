@@ -1,0 +1,4871 @@
+{
+  "model_sha256": "530fd6b506ec2b833f07c60f3d03949e70c496689053e72bfc16eedee1582845",
+  "split": "test",
+  "protocol": "Run once per continuous publisher track. One-to-one matching inside each annotated rally. Report all detections outside annotated rallies separately, without assuming those frames have exhaustive hit labels. Timing uses the BFMD frame clock.",
+  "overall": {
+    "50ms": {
+      "tp": 1651,
+      "fp": 335,
+      "fn": 436,
+      "exact_rallies": 18,
+      "rallies": 190,
+      "first_hits": 190,
+      "first_hits_found": 71,
+      "abs_error_frames": 641,
+      "precision": 0.8313192346424975,
+      "recall": 0.7910876856732152,
+      "f1": 0.8107046403142647,
+      "mae_ms": 12.94165152432869
+    },
+    "100ms": {
+      "tp": 1850,
+      "fp": 136,
+      "fn": 237,
+      "exact_rallies": 57,
+      "rallies": 190,
+      "first_hits": 190,
+      "first_hits_found": 123,
+      "abs_error_frames": 1100,
+      "precision": 0.9315206445115811,
+      "recall": 0.8864398658361284,
+      "f1": 0.9084213110729192,
+      "mae_ms": 19.81981981981982
+    }
+  },
+  "matches": [
+    {
+      "match": "england_shi_lee",
+      "fps": 30.0,
+      "source_frames": 103701,
+      "annotated_frames": 23462,
+      "visible_frames": 22127,
+      "visible_frames_outside": 0,
+      "detections_inside": 747,
+      "detections_outside": 0,
+      "metrics": {
+        "50ms": {
+          "tp": 625,
+          "fp": 122,
+          "fn": 160,
+          "exact_rallies": 10,
+          "rallies": 78,
+          "first_hits": 78,
+          "first_hits_found": 31,
+          "abs_error_frames": 234,
+          "precision": 0.8366800535475234,
+          "recall": 0.7961783439490446,
+          "f1": 0.8159268929503917,
+          "mae_ms": 12.48
+        },
+        "100ms": {
+          "tp": 706,
+          "fp": 41,
+          "fn": 79,
+          "exact_rallies": 27,
+          "rallies": 78,
+          "first_hits": 78,
+          "first_hits_found": 54,
+          "abs_error_frames": 419,
+          "precision": 0.9451137884872824,
+          "recall": 0.8993630573248408,
+          "f1": 0.9216710182767625,
+          "mae_ms": 19.782813975448537
+        }
+      },
+      "per_rally": [
+        {
+          "id": "england_shi_lee/000",
+          "scores": {
+            "50ms": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/001",
+          "scores": {
+            "50ms": {
+              "tp": 1,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/002",
+          "scores": {
+            "50ms": {
+              "tp": 12,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 7
+            },
+            "100ms": {
+              "tp": 12,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 7
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/003",
+          "scores": {
+            "50ms": {
+              "tp": 16,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            },
+            "100ms": {
+              "tp": 16,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/004",
+          "scores": {
+            "50ms": {
+              "tp": 6,
+              "fp": 3,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 8,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 5
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/005",
+          "scores": {
+            "50ms": {
+              "tp": 25,
+              "fp": 2,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 9
+            },
+            "100ms": {
+              "tp": 26,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 12
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/006",
+          "scores": {
+            "50ms": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/007",
+          "scores": {
+            "50ms": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            },
+            "100ms": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/008",
+          "scores": {
+            "50ms": {
+              "tp": 4,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/009",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 0
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/010",
+          "scores": {
+            "50ms": {
+              "tp": 10,
+              "fp": 2,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            },
+            "100ms": {
+              "tp": 10,
+              "fp": 2,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/011",
+          "scores": {
+            "50ms": {
+              "tp": 1,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/012",
+          "scores": {
+            "50ms": {
+              "tp": 4,
+              "fp": 3,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 7
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/013",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 5
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/014",
+          "scores": {
+            "50ms": {
+              "tp": 10,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 11,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 6
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/015",
+          "scores": {
+            "50ms": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/016",
+          "scores": {
+            "50ms": {
+              "tp": 8,
+              "fp": 3,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 10,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/017",
+          "scores": {
+            "50ms": {
+              "tp": 4,
+              "fp": 2,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 5,
+              "fp": 1,
+              "fn": 0,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/018",
+          "scores": {
+            "50ms": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/019",
+          "scores": {
+            "50ms": {
+              "tp": 9,
+              "fp": 2,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            },
+            "100ms": {
+              "tp": 11,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 8
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/020",
+          "scores": {
+            "50ms": {
+              "tp": 12,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 7
+            },
+            "100ms": {
+              "tp": 12,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 7
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/021",
+          "scores": {
+            "50ms": {
+              "tp": 8,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 5
+            },
+            "100ms": {
+              "tp": 9,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 7
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/022",
+          "scores": {
+            "50ms": {
+              "tp": 11,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            },
+            "100ms": {
+              "tp": 11,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/023",
+          "scores": {
+            "50ms": {
+              "tp": 8,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 5
+            },
+            "100ms": {
+              "tp": 9,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 8
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/024",
+          "scores": {
+            "50ms": {
+              "tp": 40,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 12
+            },
+            "100ms": {
+              "tp": 42,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 16
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/025",
+          "scores": {
+            "50ms": {
+              "tp": 7,
+              "fp": 2,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 8,
+              "fp": 1,
+              "fn": 0,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/026",
+          "scores": {
+            "50ms": {
+              "tp": 5,
+              "fp": 2,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 6,
+              "fp": 1,
+              "fn": 0,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/027",
+          "scores": {
+            "50ms": {
+              "tp": 8,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 8
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/028",
+          "scores": {
+            "50ms": {
+              "tp": 10,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 11,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/029",
+          "scores": {
+            "50ms": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 0
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/030",
+          "scores": {
+            "50ms": {
+              "tp": 5,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 4
+            },
+            "100ms": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/031",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 3,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 3,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/032",
+          "scores": {
+            "50ms": {
+              "tp": 9,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 9,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/033",
+          "scores": {
+            "50ms": {
+              "tp": 14,
+              "fp": 2,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 6
+            },
+            "100ms": {
+              "tp": 16,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 10
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/034",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/035",
+          "scores": {
+            "50ms": {
+              "tp": 13,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 13,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/036",
+          "scores": {
+            "50ms": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/037",
+          "scores": {
+            "50ms": {
+              "tp": 4,
+              "fp": 1,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/038",
+          "scores": {
+            "50ms": {
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/039",
+          "scores": {
+            "50ms": {
+              "tp": 0,
+              "fp": 7,
+              "fn": 11,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 4,
+              "fp": 3,
+              "fn": 7,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 10
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/040",
+          "scores": {
+            "50ms": {
+              "tp": 5,
+              "fp": 2,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 7
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/041",
+          "scores": {
+            "50ms": {
+              "tp": 26,
+              "fp": 5,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 7
+            },
+            "100ms": {
+              "tp": 29,
+              "fp": 2,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 14
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/042",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/043",
+          "scores": {
+            "50ms": {
+              "tp": 5,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/044",
+          "scores": {
+            "50ms": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/045",
+          "scores": {
+            "50ms": {
+              "tp": 6,
+              "fp": 4,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 6,
+              "fp": 4,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/046",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/047",
+          "scores": {
+            "50ms": {
+              "tp": 7,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 4
+            },
+            "100ms": {
+              "tp": 9,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 9
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/048",
+          "scores": {
+            "50ms": {
+              "tp": 22,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 6
+            },
+            "100ms": {
+              "tp": 23,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 9
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/049",
+          "scores": {
+            "50ms": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/050",
+          "scores": {
+            "50ms": {
+              "tp": 17,
+              "fp": 3,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 6
+            },
+            "100ms": {
+              "tp": 20,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 13
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/051",
+          "scores": {
+            "50ms": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/052",
+          "scores": {
+            "50ms": {
+              "tp": 19,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 5
+            },
+            "100ms": {
+              "tp": 19,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 5
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/053",
+          "scores": {
+            "50ms": {
+              "tp": 10,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 5
+            },
+            "100ms": {
+              "tp": 10,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 5
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/054",
+          "scores": {
+            "50ms": {
+              "tp": 18,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 5
+            },
+            "100ms": {
+              "tp": 19,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 7
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/055",
+          "scores": {
+            "50ms": {
+              "tp": 7,
+              "fp": 2,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 9,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 7
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/056",
+          "scores": {
+            "50ms": {
+              "tp": 27,
+              "fp": 6,
+              "fn": 6,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 15
+            },
+            "100ms": {
+              "tp": 31,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 25
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/057",
+          "scores": {
+            "50ms": {
+              "tp": 7,
+              "fp": 4,
+              "fn": 5,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 9,
+              "fp": 2,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 6
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/058",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 2,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 4,
+              "fp": 1,
+              "fn": 0,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/059",
+          "scores": {
+            "50ms": {
+              "tp": 6,
+              "fp": 4,
+              "fn": 6,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 10,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 11
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/060",
+          "scores": {
+            "50ms": {
+              "tp": 15,
+              "fp": 1,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 4
+            },
+            "100ms": {
+              "tp": 15,
+              "fp": 1,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/061",
+          "scores": {
+            "50ms": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/062",
+          "scores": {
+            "50ms": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/063",
+          "scores": {
+            "50ms": {
+              "tp": 2,
+              "fp": 7,
+              "fn": 10,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 6,
+              "fp": 3,
+              "fn": 6,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 9
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/064",
+          "scores": {
+            "50ms": {
+              "tp": 5,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 5,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/065",
+          "scores": {
+            "50ms": {
+              "tp": 2,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/066",
+          "scores": {
+            "50ms": {
+              "tp": 2,
+              "fp": 2,
+              "fn": 5,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 5
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/067",
+          "scores": {
+            "50ms": {
+              "tp": 13,
+              "fp": 2,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            },
+            "100ms": {
+              "tp": 14,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/068",
+          "scores": {
+            "50ms": {
+              "tp": 6,
+              "fp": 3,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 9,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 8
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/069",
+          "scores": {
+            "50ms": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/070",
+          "scores": {
+            "50ms": {
+              "tp": 7,
+              "fp": 3,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 10,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 8
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/071",
+          "scores": {
+            "50ms": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 5
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/072",
+          "scores": {
+            "50ms": {
+              "tp": 12,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 10
+            },
+            "100ms": {
+              "tp": 12,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 10
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/073",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 2,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 4,
+              "fp": 1,
+              "fn": 0,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/074",
+          "scores": {
+            "50ms": {
+              "tp": 4,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/075",
+          "scores": {
+            "50ms": {
+              "tp": 1,
+              "fp": 2,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 0,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/076",
+          "scores": {
+            "50ms": {
+              "tp": 18,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            },
+            "100ms": {
+              "tp": 19,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 8
+            }
+          }
+        },
+        {
+          "id": "england_shi_lee/077",
+          "scores": {
+            "50ms": {
+              "tp": 9,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 4
+            },
+            "100ms": {
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "match": "england_shi_li",
+      "fps": 30.0,
+      "source_frames": 147006,
+      "annotated_frames": 37827,
+      "visible_frames": 36286,
+      "visible_frames_outside": 0,
+      "detections_inside": 1239,
+      "detections_outside": 0,
+      "metrics": {
+        "50ms": {
+          "tp": 1026,
+          "fp": 213,
+          "fn": 276,
+          "exact_rallies": 8,
+          "rallies": 112,
+          "first_hits": 112,
+          "first_hits_found": 40,
+          "abs_error_frames": 407,
+          "precision": 0.8280871670702179,
+          "recall": 0.7880184331797235,
+          "f1": 0.807556080283353,
+          "mae_ms": 13.22287199480182
+        },
+        "100ms": {
+          "tp": 1144,
+          "fp": 95,
+          "fn": 158,
+          "exact_rallies": 30,
+          "rallies": 112,
+          "first_hits": 112,
+          "first_hits_found": 69,
+          "abs_error_frames": 681,
+          "precision": 0.9233252623083131,
+          "recall": 0.8786482334869432,
+          "f1": 0.9004329004329005,
+          "mae_ms": 19.842657342657343
+        }
+      },
+      "per_rally": [
+        {
+          "id": "england_shi_li/000",
+          "scores": {
+            "50ms": {
+              "tp": 17,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 8
+            },
+            "100ms": {
+              "tp": 17,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 8
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/001",
+          "scores": {
+            "50ms": {
+              "tp": 5,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 5,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/002",
+          "scores": {
+            "50ms": {
+              "tp": 6,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/003",
+          "scores": {
+            "50ms": {
+              "tp": 5,
+              "fp": 8,
+              "fn": 8,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 9,
+              "fp": 4,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 12
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/004",
+          "scores": {
+            "50ms": {
+              "tp": 25,
+              "fp": 1,
+              "fn": 0,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 12
+            },
+            "100ms": {
+              "tp": 25,
+              "fp": 1,
+              "fn": 0,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 12
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/005",
+          "scores": {
+            "50ms": {
+              "tp": 13,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 5
+            },
+            "100ms": {
+              "tp": 13,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 5
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/006",
+          "scores": {
+            "50ms": {
+              "tp": 4,
+              "fp": 1,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/007",
+          "scores": {
+            "50ms": {
+              "tp": 8,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 8,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/008",
+          "scores": {
+            "50ms": {
+              "tp": 8,
+              "fp": 3,
+              "fn": 6,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 5
+            },
+            "100ms": {
+              "tp": 10,
+              "fp": 1,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 10
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/009",
+          "scores": {
+            "50ms": {
+              "tp": 2,
+              "fp": 2,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/010",
+          "scores": {
+            "50ms": {
+              "tp": 20,
+              "fp": 1,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            },
+            "100ms": {
+              "tp": 21,
+              "fp": 0,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 8
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/011",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/012",
+          "scores": {
+            "50ms": {
+              "tp": 13,
+              "fp": 2,
+              "fn": 6,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 7
+            },
+            "100ms": {
+              "tp": 13,
+              "fp": 2,
+              "fn": 6,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 7
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/013",
+          "scores": {
+            "50ms": {
+              "tp": 21,
+              "fp": 2,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 6
+            },
+            "100ms": {
+              "tp": 23,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 11
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/014",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/015",
+          "scores": {
+            "50ms": {
+              "tp": 4,
+              "fp": 4,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 5,
+              "fp": 3,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/016",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/017",
+          "scores": {
+            "50ms": {
+              "tp": 13,
+              "fp": 2,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            },
+            "100ms": {
+              "tp": 13,
+              "fp": 2,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/018",
+          "scores": {
+            "50ms": {
+              "tp": 4,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/019",
+          "scores": {
+            "50ms": {
+              "tp": 2,
+              "fp": 4,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 3,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/020",
+          "scores": {
+            "50ms": {
+              "tp": 8,
+              "fp": 3,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 4
+            },
+            "100ms": {
+              "tp": 9,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 6
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/021",
+          "scores": {
+            "50ms": {
+              "tp": 1,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/022",
+          "scores": {
+            "50ms": {
+              "tp": 14,
+              "fp": 3,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 6
+            },
+            "100ms": {
+              "tp": 15,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 8
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/023",
+          "scores": {
+            "50ms": {
+              "tp": 8,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 8,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/024",
+          "scores": {
+            "50ms": {
+              "tp": 8,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 8,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/025",
+          "scores": {
+            "50ms": {
+              "tp": 4,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 4,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/026",
+          "scores": {
+            "50ms": {
+              "tp": 18,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 9
+            },
+            "100ms": {
+              "tp": 18,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 9
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/027",
+          "scores": {
+            "50ms": {
+              "tp": 2,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 2,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/028",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/029",
+          "scores": {
+            "50ms": {
+              "tp": 6,
+              "fp": 3,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 8,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 6
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/030",
+          "scores": {
+            "50ms": {
+              "tp": 18,
+              "fp": 4,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 21,
+              "fp": 1,
+              "fn": 0,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 11
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/031",
+          "scores": {
+            "50ms": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/032",
+          "scores": {
+            "50ms": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 0
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/033",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 2,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 4,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/034",
+          "scores": {
+            "50ms": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/035",
+          "scores": {
+            "50ms": {
+              "tp": 5,
+              "fp": 1,
+              "fn": 0,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 5,
+              "fp": 1,
+              "fn": 0,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/036",
+          "scores": {
+            "50ms": {
+              "tp": 12,
+              "fp": 5,
+              "fn": 9,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 5
+            },
+            "100ms": {
+              "tp": 16,
+              "fp": 1,
+              "fn": 5,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 15
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/037",
+          "scores": {
+            "50ms": {
+              "tp": 8,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 9,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/038",
+          "scores": {
+            "50ms": {
+              "tp": 16,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 11
+            },
+            "100ms": {
+              "tp": 16,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 11
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/039",
+          "scores": {
+            "50ms": {
+              "tp": 30,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 13
+            },
+            "100ms": {
+              "tp": 30,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 13
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/040",
+          "scores": {
+            "50ms": {
+              "tp": 11,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            },
+            "100ms": {
+              "tp": 11,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/041",
+          "scores": {
+            "50ms": {
+              "tp": 2,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 5
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/042",
+          "scores": {
+            "50ms": {
+              "tp": 7,
+              "fp": 2,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 9,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 7
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/043",
+          "scores": {
+            "50ms": {
+              "tp": 10,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 11,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 5
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/044",
+          "scores": {
+            "50ms": {
+              "tp": 8,
+              "fp": 1,
+              "fn": 0,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 8,
+              "fp": 1,
+              "fn": 0,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/045",
+          "scores": {
+            "50ms": {
+              "tp": 4,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/046",
+          "scores": {
+            "50ms": {
+              "tp": 21,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 8
+            },
+            "100ms": {
+              "tp": 22,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 11
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/047",
+          "scores": {
+            "50ms": {
+              "tp": 12,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 9
+            },
+            "100ms": {
+              "tp": 12,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 9
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/048",
+          "scores": {
+            "50ms": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/049",
+          "scores": {
+            "50ms": {
+              "tp": 20,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            },
+            "100ms": {
+              "tp": 21,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 8
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/050",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/051",
+          "scores": {
+            "50ms": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/052",
+          "scores": {
+            "50ms": {
+              "tp": 12,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            },
+            "100ms": {
+              "tp": 13,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/053",
+          "scores": {
+            "50ms": {
+              "tp": 8,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 9,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 5
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/054",
+          "scores": {
+            "50ms": {
+              "tp": 16,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 8
+            },
+            "100ms": {
+              "tp": 18,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 13
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/055",
+          "scores": {
+            "50ms": {
+              "tp": 33,
+              "fp": 27,
+              "fn": 29,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 25
+            },
+            "100ms": {
+              "tp": 42,
+              "fp": 18,
+              "fn": 20,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 44
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/056",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 2,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/057",
+          "scores": {
+            "50ms": {
+              "tp": 13,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 14,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 5
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/058",
+          "scores": {
+            "50ms": {
+              "tp": 14,
+              "fp": 1,
+              "fn": 0,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            },
+            "100ms": {
+              "tp": 14,
+              "fp": 1,
+              "fn": 0,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/059",
+          "scores": {
+            "50ms": {
+              "tp": 16,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 17,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 5
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/060",
+          "scores": {
+            "50ms": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/061",
+          "scores": {
+            "50ms": {
+              "tp": 13,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 7
+            },
+            "100ms": {
+              "tp": 14,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 10
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/062",
+          "scores": {
+            "50ms": {
+              "tp": 6,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 5
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/063",
+          "scores": {
+            "50ms": {
+              "tp": 5,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/064",
+          "scores": {
+            "50ms": {
+              "tp": 9,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            },
+            "100ms": {
+              "tp": 10,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 7
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/065",
+          "scores": {
+            "50ms": {
+              "tp": 16,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 8
+            },
+            "100ms": {
+              "tp": 18,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 13
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/066",
+          "scores": {
+            "50ms": {
+              "tp": 9,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            },
+            "100ms": {
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 9
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/067",
+          "scores": {
+            "50ms": {
+              "tp": 34,
+              "fp": 6,
+              "fn": 6,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 8
+            },
+            "100ms": {
+              "tp": 38,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 16
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/068",
+          "scores": {
+            "50ms": {
+              "tp": 1,
+              "fp": 14,
+              "fn": 14,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 5,
+              "fp": 10,
+              "fn": 10,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 13
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/069",
+          "scores": {
+            "50ms": {
+              "tp": 6,
+              "fp": 3,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 9,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 9
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/070",
+          "scores": {
+            "50ms": {
+              "tp": 6,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 6,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/071",
+          "scores": {
+            "50ms": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/072",
+          "scores": {
+            "50ms": {
+              "tp": 1,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/073",
+          "scores": {
+            "50ms": {
+              "tp": 4,
+              "fp": 3,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 10
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/074",
+          "scores": {
+            "50ms": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/075",
+          "scores": {
+            "50ms": {
+              "tp": 7,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 7,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/076",
+          "scores": {
+            "50ms": {
+              "tp": 2,
+              "fp": 2,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 0,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/077",
+          "scores": {
+            "50ms": {
+              "tp": 4,
+              "fp": 3,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 6,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 7
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/078",
+          "scores": {
+            "50ms": {
+              "tp": 10,
+              "fp": 3,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 13,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 11
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/079",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 5
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/080",
+          "scores": {
+            "50ms": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/081",
+          "scores": {
+            "50ms": {
+              "tp": 1,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/082",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 3,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 8
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/083",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/084",
+          "scores": {
+            "50ms": {
+              "tp": 20,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 8
+            },
+            "100ms": {
+              "tp": 20,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 8
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/085",
+          "scores": {
+            "50ms": {
+              "tp": 14,
+              "fp": 3,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 16,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 7
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/086",
+          "scores": {
+            "50ms": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/087",
+          "scores": {
+            "50ms": {
+              "tp": 11,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 11,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/088",
+          "scores": {
+            "50ms": {
+              "tp": 13,
+              "fp": 2,
+              "fn": 8,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 5
+            },
+            "100ms": {
+              "tp": 15,
+              "fp": 0,
+              "fn": 6,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 10
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/089",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/090",
+          "scores": {
+            "50ms": {
+              "tp": 4,
+              "fp": 4,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 6,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 7
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/091",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/092",
+          "scores": {
+            "50ms": {
+              "tp": 0,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 1,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/093",
+          "scores": {
+            "50ms": {
+              "tp": 10,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 11,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/094",
+          "scores": {
+            "50ms": {
+              "tp": 27,
+              "fp": 3,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 11
+            },
+            "100ms": {
+              "tp": 29,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 15
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/095",
+          "scores": {
+            "50ms": {
+              "tp": 12,
+              "fp": 1,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 13,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 6
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/096",
+          "scores": {
+            "50ms": {
+              "tp": 49,
+              "fp": 4,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 20
+            },
+            "100ms": {
+              "tp": 51,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 25
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/097",
+          "scores": {
+            "50ms": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/098",
+          "scores": {
+            "50ms": {
+              "tp": 7,
+              "fp": 2,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 4
+            },
+            "100ms": {
+              "tp": 8,
+              "fp": 1,
+              "fn": 0,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/099",
+          "scores": {
+            "50ms": {
+              "tp": 20,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 11
+            },
+            "100ms": {
+              "tp": 20,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 11
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/100",
+          "scores": {
+            "50ms": {
+              "tp": 22,
+              "fp": 5,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 8
+            },
+            "100ms": {
+              "tp": 24,
+              "fp": 3,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 12
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/101",
+          "scores": {
+            "50ms": {
+              "tp": 11,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 5
+            },
+            "100ms": {
+              "tp": 12,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 7
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/102",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/103",
+          "scores": {
+            "50ms": {
+              "tp": 4,
+              "fp": 1,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 4
+            },
+            "100ms": {
+              "tp": 4,
+              "fp": 1,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/104",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 0
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/105",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 2,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 5
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/106",
+          "scores": {
+            "50ms": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/107",
+          "scores": {
+            "50ms": {
+              "tp": 15,
+              "fp": 5,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 4
+            },
+            "100ms": {
+              "tp": 18,
+              "fp": 2,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 10
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/108",
+          "scores": {
+            "50ms": {
+              "tp": 21,
+              "fp": 4,
+              "fn": 5,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 8
+            },
+            "100ms": {
+              "tp": 23,
+              "fp": 2,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 13
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/109",
+          "scores": {
+            "50ms": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/110",
+          "scores": {
+            "50ms": {
+              "tp": 9,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            },
+            "100ms": {
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            }
+          }
+        },
+        {
+          "id": "england_shi_li/111",
+          "scores": {
+            "50ms": {
+              "tp": 4,
+              "fp": 1,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

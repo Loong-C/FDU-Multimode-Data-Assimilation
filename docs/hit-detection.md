@@ -1,0 +1,80 @@
+# 从比赛原片检测击球
+
+在两场留出的全英公开赛男单比赛上，2,087 个有人工时间标记的击球中，检测器在 ±100 ms 内找回 1,850 个，多报 136 个，漏报 237 个。190 个回合中有 57 个做到了每拍都找回且零误报。原片对照显示，发球前的多报明显减少，首拍漏检和逐帧定位仍会影响三维航段的划分。
+
+## 检查自己的视频
+
+在仓库根目录使用 Stage 7 环境运行，可传单个本地 MP4。
+
+```powershell
+python -m badminton.hit_video "比赛片段.mp4" --output hits.json
+```
+
+新环境先运行 `python -m pip install -r requirements-stage7.txt` 和 `python scripts/stage7_fetch_tracknet.py`。击球模型随分支提供。程序在本机从像素提取 TrackNetV3 球心，自动选择 GPU 或 CPU，支持 `--device cpu`。时序模型在 CPU 上运行。第一次处理按视频散列缓存逐帧观测和热图，长录像的存储开销较大。已有 Stage 7 缓存可通过 `--cache-dir 路径/shuttle` 复用，程序会核验源片和观测文件散列。
+
+输出包含视频和模型的 SHA-256、原片总帧数、有球心的帧数、时间基准，以及每个击球的零基 `frame`、`time_s` 和 `score`。时钟优先使用相对首帧的解码 PTS，退回容器帧率时在 `time_source` 中注明。分数只用于候选排序。无有效球心返回 `no_visible_shuttle`，有观测但没有入选事件返回 `no_hits_detected`。这是离线检测入口，已有三维实验继续按各自封存的事件序列复现。
+
+## 方法与模型选择
+
+对每一帧，在前后 105、180、310 ms 的多个窗口分别用实际观测拟合二维飞行方向、速度和残差，记录缺测状态。相邻有效点超过 240 ms 即断开；短缺口内的候选还需满足两侧和邻近观测条件。时序卷积模型在每段内部按约 30 Hz 读取特征，上下文给出一个击球分数，再映回实际源帧。相隔 270 ms 以内的峰只留下分数较高者，分数下限为 0.56。快于这个间距的连续击球可能被合并。[共用运动特征](../badminton/hit_detector.py) · [时序模型](../badminton/hit_tcn.py)
+
+采用 BFMD 官方自动球心和人工击球标签，划分以整场比赛为单位。5 场训练含 461 回合、5,294 拍。2 场验证含 140 回合、1,398 拍。全英决赛和另一场半决赛用于盲测。旧回放中 Kapal、Victor、Yonex 所在的三场比赛整场隔离。训练对球心加入丢点、噪声和跳点，验证时使用单独固定种子的同类扰动。先对各验证比赛等权，再对原始与扰动条件等权，±100 ms 下树模型 F1 为 86.75%，时序卷积为 89.99%。开盲前在 Git 提交 `9f45c4d` 固定了后者及阈值。比赛 ID 和源文件散列在 `1ed1edb` 已固定。[评测约定](../configs/hit-events/protocol.md) · [树模型验证](../results/hit_detection/temporal_hit_model.validation.json) · [卷积模型验证](../results/hit_detection/temporal_conv.validation.json) · [BFMD 数据及研究使用条件](https://ning-d.github.io/BFMD-Dataset/)
+
+## 两场全英盲测
+
+每场在连续的发布方轨迹上跑一次，之后才用人工回合窗口做一对一匹配。precision 表示报出的击球中有多少命中，recall 表示实际击球中找回多少。平均时差只计命中。
+
+| 比赛与容差 | 命中 / 多报 / 漏报 | Precision | Recall | F1 | 平均绝对时差 | 零错回合 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 石宇奇–李佳豪，决赛，±100 ms | 706 / 41 / 79 | 94.5% | 89.9% | 92.2% | 19.8 ms | 27/78 |
+| 石宇奇–李诗沣，半决赛，±100 ms | 1,144 / 95 / 158 | 92.3% | 87.9% | 90.0% | 19.8 ms | 30/112 |
+| 合计，±100 ms | 1,850 / 136 / 237 | 93.2% | 88.6% | 90.8% | 19.8 ms | 57/190 |
+| 合计，±50 ms | 1,651 / 335 / 436 | 83.1% | 79.1% | 81.1% | 12.9 ms | 18/190 |
+
+**每回合第一拍尤其难。** 在 ±100 ms 下，第一拍只找回 123/190（64.7%），后续击球找回 1,727/1,897（91.0%）。两场的 61,289 个回合帧里有 58,413 帧带可用球心。发布方在人工回合外提供的有效球心数为零，窗外检出也是零。这组结果能衡量回合内识别；要估计转播准备期、死球或重播中的误报，需要从原片重新运行检测器。[逐场逐回合评分](../results/hit_detection/bfmd-blind.json)
+
+## 从原片检验
+
+历史独立组为同一场女子单打的两段录像，27 个可定时击球。其中一段开头已经在飞行，含两处剪切和无法定时的回球。各模型用同一批原片自动观测计分。下表的“全观测”指保留原协议主视角内所有可用源帧，“遮帧”指再屏蔽每四帧中的一帧。
+
+| 输入与容差 | Stage 7 命中 / 多报 / 漏报 | Stage 7.5 命中 / 多报 / 漏报 | 新模型命中 / 多报 / 漏报 |
+| --- | ---: | ---: | ---: |
+| 全观测，±100 ms | 25 / 6 / 2 | 24 / 28 / 3 | **25 / 2 / 2** |
+| 遮帧，±100 ms | 25 / 7 / 2 | 26 / 28 / 1 | **26 / 2 / 1** |
+| 全观测，±50 ms | 25 / 6 / 2 | 23 / 29 / 4 | **14 / 13 / 13** |
+
+在第一段中，真发球约在 10.98 s。Stage 7.5 在开球前多报 4 次；新模型在准备期没有多报，也漏掉了真正的发球。全观测组命中事件的平均绝对时差从 Stage 7.5 的 14.4 ms 升到 46.7 ms。三维求解若需要逐帧触拍边界，这个退步仍然重要。[完整对照与逐片结果](../results/hit_detection/historical.json)
+
+![同一条时间轴上的参考击球、Stage 7.5 与新模型。绿色为容差内命中，叉号为多报。](../results/hit_detection/serve-timeline.png)
+
+其他真实样本的结果如下，均用 ±100 ms。按来源分列可看出跨比赛差异。
+
+| 样本与参考来源 | 命中 / 多报 / 漏报 | 观察 |
+| --- | ---: | --- |
+| Stage 7.5 四段诊断片，全观测 | 48 / 0 / 3 | 曼谷、Victor、Yonex 全部找回；Kapal 漏 3 拍。这里仅验证击球，Yonex 的三维标定仍失败。 |
+| 两段福州加一段曼谷，原录像复核参考 | 40 / 2 / 4 | 曼谷 `1_05_02` 的 26 拍全部命中；两段福州的片头发球被剪掉，没有可靠时刻。 |
+| 曼谷 `1_02_00`，模型辅助复核参考 | 22 / 0 / 0 | 有 22 拍，参考时刻曾借助运动转折。 |
+| Stage 1 三个完整福州回合，重新从 MP4 提取 | **38 / 11 / 20** | 58 拍来自 ShuttleSet 事件对齐，16 拍逐拍复核、42 拍沿用回合偏移，分别找回 10 和 28 拍。25 fps 的源片一帧为 40 ms，三个回合内已匹配事件平均分别晚了 40、34、37 ms。 |
+| 历史女单比赛另一个回合 `1_02_01`，新原片复核 | 6 / 0 / 0 | 单次独立 AI 辅助复核，误差约一至两帧。对末尾已确认死球的 30 帧和中间球飞出画面的 12 帧均无检出。 |
+| 此前未用的澳洲男单，周天成–乔纳坦，两段斜机位 | **27 / 0 / 1** | 两段分别命中 15/16、12/12。唯一漏拍在遮挡的第 322 帧，两个发球都找回。已复核的准备、出画、死球窗口均无误报。收紧至 ±50 ms 只命中 14/28。 |
+
+福州三段在 ±100 ms 下合计 F1 为 71.0%。为区分击球测时与视频对齐问题，我们逐段将自动球心同源片人工球心比对。在前后各两帧都有人工坐标的共同帧上，同帧配对的中位距离均为 2.0 px，向前或向后错一帧增至 8.4–10.8 px。这支持球心文件与原片按同帧读取；事件时间偏差仍需单独解决。[逐拍输出、错误帧及像素对时](../results/hit_detection/raw.json) · [女单原片复核依据](../configs/hit-events/extra-review.json) · [福州事件对时方法](stage1.md)
+
+澳洲两段在第一轮结果之后追加，从官方 `Test/match1` 按文件名字典序取前两段，与上文女单 `Professional/match1` 是不同比赛。逐拍时间来自独立代理对比赛画面和原始人工球心的单次复核，模型预测没有提供给复核者。参考在打开两片的击球检测结果前已推送。[澳洲逐拍复核和源片散列](../configs/hit-events/extra-match.json)
+
+## 复现
+
+Python 3.12，原片运行环境见 `requirements-stage7.txt`。重训及运行训练脚本中的模型选择另需 `scikit-learn==1.9.0`。下列命令从发布方获取研究数据，并用冻结权重复算各组指标。下载文件仅保存在本机。
+
+```powershell
+python -m scripts.hit_training_data --split train --fetch
+python -m scripts.hit_training_data --split validation --fetch
+python -m scripts.hit_training_data --split test --fetch
+$modelHash = '530fd6b506ec2b833f07c60f3d03949e70c496689053e72bfc16eedee1582845'
+python -m scripts.evaluate_hit_bfmd --expect-sha256 $modelHash --output results/hit_detection/bfmd-blind.json
+python -m scripts.evaluate_hit_video
+python -m scripts.validate_hit_detector
+python -m scripts.plot_hit_comparison
+```
+
+复现原始 MP4 组还需按 [Stage 1](stage1.md) 获取福州原片及 ShuttleSet 标注，执行 `python scripts/stage7_fetch_tracknet.py`，再执行 `python -m scripts.evaluate_hit_raw --expect-sha256 $modelHash --fetch-review-video`。重训可分别运行 `python -m scripts.train_hit_detector --output data/work/hit_detection/tree.npz` 与 `python -m scripts.train_hit_tcn --output data/work/hit_detection/conv.npz`。
