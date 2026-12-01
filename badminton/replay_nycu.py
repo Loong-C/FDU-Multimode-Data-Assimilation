@@ -18,6 +18,8 @@ SIX = "results/stage6/nycu-stereo.json"
 SIX_FIVE = "results/stage65/nycu/blind-fits.json"
 SEVEN = "results/stage7a/stereo/left-fits.json"
 SEVEN_FIVE = "results/stage75/stereo.json"
+DEPTH_FITS = "results/depth-study/nycu/left-fits.json"
+DEPTH_REFERENCES = "results/depth-study/nycu/replay-references.json"
 # CameraReaderL files from the upstream ZIP pinned by the Stage 6/6.5
 # ingestion scripts. The paired right-camera movie has exactly the same clock.
 LEFT_CFG = "1c555fd47e4ee376602265c9e0fefbe0dc8de71c661b3a0e9fb82bb3bc0fdeb7"
@@ -26,6 +28,10 @@ LEFT_SOURCE = {
             "labels": "b22936c13398e60bd64e08337f05ed62ee899e9b0e887f8f8d923a72bddec8be"},
     "004": {"video": "518e6411ae793d023a074b1b90f63baab4c80a0464778cbafae763c4d5689c2c",
             "labels": "1215be01c478b1c411cc10d4125464fbe53948b9e28ef99a623f2fd0b5e1215e"},
+    "022": {"video": "8aa8c69dd50a82766fe516cfac4dce4c20277e7e873dc74cebee785b1b5f0503",
+            "labels": "004b66f3c5a43c50ea213e3cf2156b4e10d680d40d542263daf7362b8585822f"},
+    "031": {"video": "8967f7a4f9ca0685ff41db37714d954e09b2202bf396a784f28657627df43e97",
+            "labels": "ab557594650bc6537b2457296781cbfb9d84b3fc665049f795a6a8464eb23717"},
 }
 
 
@@ -50,7 +56,8 @@ def _camera(directory):
                 dist=json.loads(cam["dist"])[0])
 
 
-def _variant(key, label, source, detail, times, positions, camera, *, reference=False):
+def _variant(key, label, source, detail, times, positions, camera, *, reference=False,
+             supported_quality="normal", missing_reason="此帧无通过筛选的三维位置"):
     if len(times) != len(positions):
         raise ValueError(f"{key}: position count differs from native camera clock")
     positions = np.asarray(positions, dtype=float)
@@ -59,8 +66,8 @@ def _variant(key, label, source, detail, times, positions, camera, *, reference=
     for accepted, group in groupby(range(len(times)), key=lambda i: bool(valid[i])):
         indices = list(group)
         first, last = indices[0], indices[-1]
-        quality = "normal" if accepted else "missing"
-        reason = detail if accepted else "此帧无通过筛选的三维位置"
+        quality = supported_quality if accepted else "missing"
+        reason = detail if accepted else missing_reason
         intervals.append(dict(start=times[first], end=times[min(last + 1, len(times) - 1)],
                               quality=quality, reason=reason, stroke=1))
         if accepted:
@@ -139,11 +146,45 @@ def _trial_004(times, camera):
     return [*variants, variant]
 
 
-def nycu_samples(raw=None):
+def _depth_trial(trial, times, camera):
+    flights = _json(DEPTH_FITS)["fits"][trial]
+    ref = _json(DEPTH_REFERENCES)[trial]
+    variants = []
+    for window, window_label in (("full", "整段"), ("prefix", "前 0.12 秒")):
+        fits = flights[window]["fits"]
+        for model, label in (("calibrated_fixed", "标定阻力"), ("lab_state_shrinkage", "实验室初态先验")):
+            fit = fits[model]
+            if fit["status"] != "ok":
+                continue
+            detail = window_label + "左机位球心。001–003 双目标定阻力"
+            if model == "lab_state_shrinkage":
+                detail += "，004–012 提供实验室测量窗初态分布"
+            width = ref["mean_band_width_m"][window + "/" + model]
+            if width is not None:
+                detail += f"。独立航段校准的相机距离区间平均宽度为 {width:.2f} 米。"
+            use = np.asarray(flights[window]["observed_frames"], dtype=int)
+            xyz = np.full((len(times), 3), np.nan)
+            span = slice(use[0], use[-1] + 1)
+            xyz[span] = flight_states(fit["theta"], times[span], fit["k_m_inv"])[:, :3]
+            variants.append(_variant(f"depth-{window}-{model}", window_label + " · " + label,
+                                     DEPTH_FITS, detail, times, xyz, camera,
+                                     supported_quality="uncertain" if window == "prefix" else "normal",
+                                     missing_reason="超出本次拟合观测时间窗"))
+    np.testing.assert_array_equal(times, ref["times"])
+    xyz = [p if p is not None else [np.nan] * 3 for p in ref["position_m"]]
+    variants.append(_variant("stereo-reference", "双目三角参考", DEPTH_REFERENCES,
+                             "封存左图解后才读取的同步双目参考，共用左侧球心。",
+                             times, xyz, camera, reference=True))
+    return variants
+
+
+def nycu_samples(raw=None, *, include_depth=False):
     """Yield (replay, original left-camera AVI). Rendering never fits a new model."""
     raw = ROOT / "data/raw" if raw is None else Path(raw)
-    for trial, folder, builder in (("002", "nycu-stereo6", _trial_002),
-                                   ("004", "nycu-stage65", _trial_004)):
+    catalogue = [("002", "nycu-stereo6"), ("004", "nycu-stage65")]
+    if include_depth:
+        catalogue += [("022", "nycu-stage65"), ("031", "nycu-stage65")]
+    for trial, folder in catalogue:
         directory = raw / folder / "vicon_dataset" / trial
         movie = directory / "CameraReaderL.avi"
         if not directory.is_dir():
@@ -160,7 +201,12 @@ def nycu_samples(raw=None):
             if indices != list(range(len(times))) or not np.allclose(
                     times, np.arange(len(times)) / 120, rtol=0, atol=1e-12):
                 raise ValueError("左机位帧号与原始时间不匹配")
-            variants = builder(times, _camera(directory))
+            camera = _camera(directory)
+            if trial in ("002", "004"):
+                builder = _trial_002 if trial == "002" else _trial_004
+                variants = builder(times, camera)
+            else:
+                variants = _depth_trial(trial, times, camera)
         except (OSError, ValueError, KeyError, TypeError, IndexError, AssertionError, StopIteration,
                 configparser.Error) as error:
             print(f"跳过 NYCU {trial}：{error}", file=sys.stderr)

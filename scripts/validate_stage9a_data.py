@@ -95,7 +95,7 @@ def verify_nycu(decode):
 
 def source_frames(sample, variant):
     key, tag = variant["id"], sample["id"]
-    if variant["mode"] == "assisted":
+    if key in ("assisted7a", "independent65"):
         folder = ROOT/"results/stage7a/real"
         name = "joint_terminal" if key == "assisted7a" else "independent_65"
         with (folder/(tag+".csv")).open(encoding="utf-8-sig", newline="") as handle:

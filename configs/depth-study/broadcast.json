@@ -1,0 +1,23 @@
+{
+  "rallies": ["fuzhou_3_02_00", "fuzhou_3_07_05", "bangkok_1_02_00", "bangkok_1_03_02"],
+  "groups": {"historical_fuzhou": ["fuzhou_3_02_00", "fuzhou_3_07_05"], "other_match_bangkok": ["bangkok_1_02_00", "bangkok_1_03_02"]},
+  "design": "Four previously studied 7A rallies. All arms and geometric scales specified before new fits. Descriptive external-match replication, no newly blinded championship test, no metric truth. Missing opening contacts in Fuzhou are censored nominal boundaries and supply no foot, wrist or forced passage constraints on their outgoing segments.",
+  "methods": ["clock_only", "reviewed_end", "wrist_reach", "known_passage", "wrist_and_passage", "feasible_passage"],
+  "feasible_passage": "Exploratory follow-up to first five fits. Fixed geometry, no tuning on score. SLSQP imposes side, post width and 3 mm centre clearance on known returns; numerical slack tolerance 0.1 mm. Warm start from wrist_and_passage, remove its soft net penalty from the objective. Max 180 SLSQP iterations and audit independently through DOP853.",
+  "net_margin_m": 0.003,
+  "source": "Stage 7B automatic camera and TrackNetV3 centres. Stage 7B SSDLite feet; hitter phase inferred from training ball proximity and singles alternation. Only contact windows and, where specified, reviewed terminal kind and time come from humans. No manual foot, player ID, racket, height, landing XY, shot type or test ball centre is an input.",
+  "contact_radius_frames": 2,
+  "pose_frame_offsets": [-2, 0, 2],
+  "pose_threshold": 0.5,
+  "joint_visibility_threshold": 0.5,
+  "crop_upright_height_m": 1.75,
+  "crop_scale": 1.6,
+  "axis_depth_m": 1.65,
+  "axis_transverse_m": 0.85,
+  "outer_slack_fraction": 0.30,
+  "reach_note": "Flat ellipsoid around either visible wrist at any sampled window frame. Depth radius budgets racket, arm projection, lean and imperfect foot anchoring; transverse radius budgets racket and localization. Scales are working assumptions, not calibrated human measurement errors.",
+  "fixed_drag_m_inv": 0.217,
+  "max_nfev": 180,
+  "pose_model_url": "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/pose_estimation_mediapipe/pose_estimation_mediapipe_2023mar.onnx",
+  "pose_sha256": "9d89c599319a18fb7d2e28451a883476164543182bafca5f09eb2cf767ed2f3f"
+}

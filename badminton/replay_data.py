@@ -201,6 +201,24 @@ def _stage7(obs, fit, key, label, source, review, matches=None):
                         contacts=contacts, events=events, review=review, matches=matches)
 
 
+def _depth_variants(sample, review):
+    modes = (("reviewed_end", "人工时钟与终止", "自动球心、相机和球员脚点。"),
+             ("wrist_reach", "手腕可及域", "另用自动提取的腕部可及区域。"),
+             ("feasible_passage", "手腕与过网可行域", "另用腕部可及区域与已知普通回球不等式。"))
+    for mode, label, extra in modes:
+        path = ROOT/"results/depth-study/broadcast/fits"/f"{sample['id']}-{mode}.json"
+        fit = read(path)
+        check_clock(sample["times"], fit["times_s"])
+        if fit["video_sha256"] != sample["videoSha256"]:
+            raise ValueError("深度研究与回放所用原片不一致")
+        obs = dict(contacts=fit["contact_inputs"], feet_xy_m=fit["automatic_feet"])
+        events, contacts = _simple_events(obs, fit)
+        yield make_variant(fit, key="depth-"+mode, label="深度研究 · "+label, mode="assisted",
+                           inputs="人工击球窗、确认终止，每四帧留出一帧球心。"+extra,
+                           source=path.relative_to(ROOT).as_posix(), contacts=contacts, events=events,
+                           review=review, net_rows=dict(enumerate(fit["net"])))
+
+
 def broadcast_samples():
     """Yield (sample, original movie Path), with comparisons only for a common verified clock."""
     older = read(ROOT/"configs/stage7/video.json")["test"]
@@ -239,6 +257,7 @@ def broadcast_samples():
         variants = sample["variants"]
         if tag in info:
             times, assisted, review = _assisted(tag, info[tag], net)
+            depth_review = review
             sample["times"] = times
             variants.extend(assisted)
         if tag in current:
@@ -280,6 +299,8 @@ def broadcast_samples():
             sample["videoSha256"], player_sha = ARCHIVE_HASHES[tag]
             _players(cache, v, obs["view_mask"], sample["videoSha256"], player_sha)
             variants.append(v)
+        if tag in info:
+            variants.extend(_depth_variants(sample, depth_review))
         # In assisted views the same source-frame detector tracks are a display layer only.
         # Reproject native foot pixels with the selected variant's own camera.
         for v in variants:

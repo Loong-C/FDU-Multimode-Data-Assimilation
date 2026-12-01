@@ -46,7 +46,7 @@ class Library:
         self.work = work
         self.cache = MediaCache(work / "media")
         self.samples = {s["id"]: (s, Path(path)) for s, path in
-                        chain(broadcast_samples(), nycu_samples())}
+                        chain(broadcast_samples(), nycu_samples(include_depth=True))}
         self.jobs = {}
         self.lock = Lock()
         self.worker = BoundedSemaphore(1)
