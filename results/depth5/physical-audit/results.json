@@ -1,0 +1,777 @@
+{
+  "seed": 87001,
+  "scenario": "manual_clean",
+  "direction_source": "feet_posture_white",
+  "sign": -1,
+  "amplitude_px": 3,
+  "n_train": 49,
+  "n_score": 64,
+  "train_delta_norm_min_max_px": [
+    2.9999999999999996,
+    3.0000000000000004
+  ],
+  "shift_sha256_float64le": "b65540e7ba51753d8a1eecc83ea638daf93849f312057ab48891219cbdf1d22a",
+  "windows_s": [
+    [
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      1.1485628197457363,
+      1.1735628197457362,
+      1.198562819745736
+    ],
+    [
+      1.5066498742306629,
+      1.5316498742306628,
+      1.5566498742306627
+    ]
+  ],
+  "models": {
+    "baseline": {
+      "nominal": {
+        "strokes": [
+          {
+            "number": 1,
+            "start_s": 0.0,
+            "stop_audited_s": 1.1769354350263284,
+            "initial_m": [
+              -4.553039837547543,
+              -0.47490409459134497,
+              2.1521646503672014
+            ],
+            "velocity_m_s": [
+              25.913313593965054,
+              3.7346905641298984,
+              13.080649418341673
+            ],
+            "initial_speed_m_s": 29.26689468041557,
+            "range_from_camera_m": 29.695205109720078,
+            "k_per_m": 0.217,
+            "training_count": 23,
+            "training_radial_residual_rmse_px": 1.0694263762084943,
+            "foot_xy_m": [
+              -3.4898181620202244,
+              -0.6526678185597582
+            ],
+            "contact_minus_foot_xy_m": [
+              -1.063221675527319,
+              0.17776372396841322
+            ],
+            "foot_horizontal_distance_m": 1.077979718209131,
+            "minimum_height_m": 2.1521646503672014,
+            "seam_to_next_m": 1.4948445314394412e-08,
+            "x_at_end_m": 4.3537096638760495,
+            "net_plane_crossing": {
+              "t_s": 0.3194496716475935,
+              "point_m": [
+                2.498001805406602e-16,
+                0.18129121820556568,
+                4.085704729687121
+              ],
+              "between_posts": true,
+              "clearance_m": 2.5616128695257925
+            },
+            "known_normal_return": true,
+            "fitted_status": "ok"
+          },
+          {
+            "number": 2,
+            "start_s": 1.1769354350263284,
+            "stop_audited_s": 1.534321718740457,
+            "initial_m": [
+              4.353709652110463,
+              0.8087585738464498,
+              2.610722754264889
+            ],
+            "velocity_m_s": [
+              -49.54028433980458,
+              -6.460752157588053,
+              -5.1474118282558905
+            ],
+            "initial_speed_m_s": 50.22426644004006,
+            "range_from_camera_m": 38.25032670835256,
+            "k_per_m": 0.217,
+            "training_count": 6,
+            "training_radial_residual_rmse_px": 2.4305666478233747,
+            "foot_xy_m": [
+              4.93402783769411,
+              1.403628839606473
+            ],
+            "contact_minus_foot_xy_m": [
+              -0.5803181855836472,
+              -0.5948702657600233
+            ],
+            "foot_horizontal_distance_m": 0.8310474292147815,
+            "minimum_height_m": 1.4548224135362646,
+            "seam_to_next_m": 9.764327795497586e-09,
+            "x_at_end_m": -2.8501539071691924,
+            "net_plane_crossing": {
+              "t_s": 1.3243896966353266,
+              "point_m": [
+                -9.742207041085749e-14,
+                0.2409733985444828,
+                2.07827701728598
+              ],
+              "between_posts": true,
+              "clearance_m": 0.5541147197692955
+            },
+            "known_normal_return": true,
+            "fitted_status": "ok"
+          },
+          {
+            "number": 3,
+            "start_s": 1.534321718740457,
+            "stop_audited_s": 2.56,
+            "initial_m": [
+              -2.850153897502625,
+              -0.1307268891737301,
+              1.4548224140933224
+            ],
+            "velocity_m_s": [
+              16.70607951930512,
+              1.408727932073069,
+              10.521032708014186
+            ],
+            "initial_speed_m_s": 19.793173988399467,
+            "range_from_camera_m": 31.520114280795056,
+            "k_per_m": 0.217,
+            "training_count": 20,
+            "training_radial_residual_rmse_px": 0.9678483378654618,
+            "foot_xy_m": [
+              -1.060746115132659,
+              0.07717581005191124
+            ],
+            "contact_minus_foot_xy_m": [
+              -1.789407782369966,
+              -0.20790269922564134
+            ],
+            "foot_horizontal_distance_m": 1.8014449045006917,
+            "minimum_height_m": 1.4548224140933224,
+            "seam_to_next_m": null,
+            "x_at_end_m": 3.944183049503059,
+            "net_plane_crossing": {
+              "t_s": 1.7836367697221251,
+              "point_m": [
+                -1.524474990688418e-14,
+                0.1096102528516692,
+                3.004564137775635
+              ],
+              "between_posts": true,
+              "clearance_m": 1.4805305581362065
+            },
+            "known_normal_return": false,
+            "fitted_status": "ok"
+          }
+        ],
+        "n_score": 64,
+        "n_train": 49,
+        "cost": 37.178066599275425,
+        "fit_message": "`ftol` termination condition is satisfied.",
+        "nfev": 7,
+        "training_radial_residual_rmse_px": 1.281620524596209,
+        "training_p90_radial_residual_px": 1.9600071117941635,
+        "maximum_difference_native_vs_dop853_m": 1.486730045649593e-08,
+        "truth_rmse_m": 0.27847930408919797
+      },
+      "changed": {
+        "strokes": [
+          {
+            "number": 1,
+            "start_s": 0.0,
+            "stop_audited_s": 1.1787540968616594,
+            "initial_m": [
+              -2.7941015141775507,
+              -0.5685368442429205,
+              1.5268011404602853
+            ],
+            "velocity_m_s": [
+              36.31355508895737,
+              5.0386223137759,
+              15.500256290012302
+            ],
+            "initial_speed_m_s": 39.803516717442044,
+            "range_from_camera_m": 31.559659379202543,
+            "k_per_m": 0.217,
+            "training_count": 23,
+            "training_radial_residual_rmse_px": 1.5778256658360401,
+            "foot_xy_m": [
+              -3.4898181620202244,
+              -0.6526678185597582
+            ],
+            "contact_minus_foot_xy_m": [
+              0.6957166478426737,
+              0.08413097431683769
+            ],
+            "foot_horizontal_distance_m": 0.7007850418815653,
+            "minimum_height_m": 1.5268011404602853,
+            "seam_to_next_m": 1.8355518569355673e-08,
+            "x_at_end_m": 7.501307325334866,
+            "net_plane_crossing": {
+              "t_s": 0.1091078837095318,
+              "point_m": [
+                -3.0531133177191805e-16,
+                -0.18084629172604078,
+                2.671896542887752
+              ],
+              "between_posts": true,
+              "clearance_m": 1.1478051330611454
+            },
+            "known_normal_return": true,
+            "fitted_status": "ok"
+          },
+          {
+            "number": 2,
+            "start_s": 1.1787540968616594,
+            "stop_audited_s": 1.55374434447166,
+            "initial_m": [
+              7.501307310045148,
+              0.8599841723332929,
+              2.031494480518071
+            ],
+            "velocity_m_s": [
+              -49.5156631684416,
+              -7.148281498626271,
+              -7.611223793406655
+            ],
+            "initial_speed_m_s": 50.60463965910128,
+            "range_from_camera_m": 41.45064016519292,
+            "k_per_m": 0.217,
+            "training_count": 6,
+            "training_radial_residual_rmse_px": 3.1362784484684303,
+            "foot_xy_m": [
+              4.93402783769411,
+              1.403628839606473
+            ],
+            "contact_minus_foot_xy_m": [
+              2.5672794723510384,
+              -0.5436446672731802
+            ],
+            "foot_horizontal_distance_m": 2.624209102455365,
+            "minimum_height_m": 0.4591499673093863,
+            "seam_to_next_m": 1.0288752276968469e-08,
+            "x_at_end_m": 0.16210817851605136,
+            "net_plane_crossing": null,
+            "known_normal_return": true,
+            "fitted_status": "ok"
+          },
+          {
+            "number": 3,
+            "start_s": 1.55374434447166,
+            "stop_audited_s": 2.56,
+            "initial_m": [
+              0.16210818864465626,
+              -0.19953231067885213,
+              0.4591499683732163
+            ],
+            "velocity_m_s": [
+              37.77668476409899,
+              2.610981042417833,
+              13.467836302307948
+            ],
+            "initial_speed_m_s": 40.19051814092147,
+            "range_from_camera_m": 34.69111396613988,
+            "k_per_m": 0.217,
+            "training_count": 20,
+            "training_radial_residual_rmse_px": 1.4511815805759125,
+            "foot_xy_m": [
+              -1.060746115132659,
+              0.07717581005191124
+            ],
+            "contact_minus_foot_xy_m": [
+              1.2228543037773152,
+              -0.27670812073076334
+            ],
+            "foot_horizontal_distance_m": 1.2537703267923728,
+            "minimum_height_m": 0.4591499683732163,
+            "seam_to_next_m": null,
+            "x_at_end_m": 10.151363455008312,
+            "net_plane_crossing": null,
+            "known_normal_return": false,
+            "fitted_status": "ok"
+          }
+        ],
+        "n_score": 64,
+        "n_train": 49,
+        "cost": 74.31544635961563,
+        "fit_message": "`ftol` termination condition is satisfied.",
+        "nfev": 12,
+        "training_radial_residual_rmse_px": 1.7979313099223346,
+        "training_p90_radial_residual_px": 2.5651286699389466,
+        "maximum_difference_native_vs_dop853_m": 1.8126475888686903e-08,
+        "truth_rmse_m": 4.0106587227860615
+      },
+      "changes": {
+        "xyz_rms_m": 4.253740385016249,
+        "radial_rms_m": 4.253318979409586,
+        "transverse_rms_m": 0.059874222436559946,
+        "height_rms_m": 0.8708808129200919,
+        "height_signed_min_max_m": [
+          -1.2511421031277108,
+          -0.5071001210536368
+        ],
+        "max_point_m": 6.332204627797991,
+        "score_owner_switches": 0,
+        "contact_time_change_ms": [
+          0.0,
+          1.8186618353310813,
+          19.422625731203127
+        ],
+        "contact_xyz_change_m": [
+          [
+            1.7589383233699927,
+            -0.09363274965157553,
+            -0.6253635099069161
+          ],
+          [
+            3.1475976579346856,
+            0.05122559848684316,
+            -0.5792282737468182
+          ],
+          [
+            3.012262086147281,
+            -0.06880542150512203,
+            -0.995672445720106
+          ]
+        ],
+        "contact_range_change_m": [
+          1.864454269482465,
+          3.2003134568403624,
+          3.1709996853448246
+        ],
+        "launch_velocity_change_m_s": [
+          [
+            10.400241494992319,
+            1.3039317496460012,
+            2.419606871670629
+          ],
+          [
+            0.024621171362980476,
+            -0.6875293410382177,
+            -2.4638119651507644
+          ],
+          [
+            21.070605244793867,
+            1.202253110344764,
+            2.946803594293762
+          ]
+        ],
+        "launch_velocity_vector_change_norm_m_s": [
+          10.757311865672142,
+          2.558060240981006,
+          21.30960978869888
+        ],
+        "launch_speed_change_m_s": [
+          10.536622037026472,
+          0.38037321906121946,
+          20.397344152522003
+        ],
+        "clock_component_rms_m": 0.23058239320343368,
+        "launch_component_rms_m": 4.403884435975319,
+        "clock_component_fraction_in_net_shift": -0.03445068673044086,
+        "fixed_score_times_per_true_stroke_rms_m": [
+          2.9583535061642565,
+          3.301035370337275,
+          5.56831816080254
+        ]
+      },
+      "shifted_input_objective": {
+        "held_nominal": 226.38165750536527,
+        "cold": 74.31544635961563,
+        "started_from_nominal": 74.31544610309933
+      },
+      "archive_max_coordinate_difference_m": 0.0,
+      "warm_reconstruction": {
+        "cost": 74.31544610309933,
+        "fit_message": "`ftol` termination condition is satisfied.",
+        "nfev": 12,
+        "difference_from_cold_rms_m": 0.00012198531900636025,
+        "difference_from_nominal_rms_m": 4.253848355152198,
+        "max_point_difference_from_cold_m": 0.00019556580530846347
+      },
+      "nominal_positions_on_changed_input_training_rmse_px": 3.2268224334158973
+    },
+    "feet_posture_white": {
+      "nominal": {
+        "strokes": [
+          {
+            "number": 1,
+            "start_s": 0.0,
+            "stop_audited_s": 1.1753217716680868,
+            "initial_m": [
+              -4.389808336564139,
+              -0.48141325449442485,
+              2.101197513469106
+            ],
+            "velocity_m_s": [
+              26.480869518284916,
+              3.810382873074871,
+              13.22871048171622
+            ],
+            "initial_speed_m_s": 29.845506346733707,
+            "range_from_camera_m": 29.866237450935824,
+            "k_per_m": 0.217,
+            "training_count": 23,
+            "training_radial_residual_rmse_px": 1.0969505518179465,
+            "foot_xy_m": [
+              -3.4898181620202244,
+              -0.6526678185597582
+            ],
+            "contact_minus_foot_xy_m": [
+              -0.8999901745439143,
+              0.17125456406533335
+            ],
+            "foot_horizontal_distance_m": 0.9161388759291862,
+            "minimum_height_m": 2.101197513469106,
+            "seam_to_next_m": 1.5111012956286386e-08,
+            "x_at_end_m": 4.598703666444586,
+            "net_plane_crossing": {
+              "t_s": 0.2944643874229832,
+              "point_m": [
+                4.996003610813204e-16,
+                0.15024464821060046,
+                3.981383103039081
+              ],
+              "between_posts": true,
+              "clearance_m": 2.4573200114172358
+            },
+            "known_normal_return": true,
+            "fitted_status": "ok"
+          },
+          {
+            "number": 2,
+            "start_s": 1.1753217716680868,
+            "stop_audited_s": 1.5341441298002976,
+            "initial_m": [
+              4.598703654521053,
+              0.8119608970457971,
+              2.5746525327138556
+            ],
+            "velocity_m_s": [
+              -46.81559993535393,
+              -6.321597098019734,
+              -5.615246307930643
+            ],
+            "initial_speed_m_s": 47.5730383544664,
+            "range_from_camera_m": 38.49760911724834,
+            "k_per_m": 0.217,
+            "training_count": 6,
+            "training_radial_residual_rmse_px": 2.3705163876443627,
+            "foot_xy_m": [
+              4.93402783769411,
+              1.403628839606473
+            ],
+            "contact_minus_foot_xy_m": [
+              -0.3353241831730571,
+              -0.591667942560676
+            ],
+            "foot_horizontal_distance_m": 0.6800832758380854,
+            "minimum_height_m": 1.3207559858695892,
+            "seam_to_next_m": 9.29902191174328e-09,
+            "x_at_end_m": -2.4061202428124004,
+            "net_plane_crossing": {
+              "t_s": 1.3456756586664886,
+              "point_m": [
+                -1.1046719095020308e-14,
+                0.19098943203805435,
+                1.9177298981004536
+              ],
+              "between_posts": true,
+              "clearance_m": 0.39362794690003367
+            },
+            "known_normal_return": true,
+            "fitted_status": "ok"
+          },
+          {
+            "number": 3,
+            "start_s": 1.5341441298002976,
+            "stop_audited_s": 2.56,
+            "initial_m": [
+              -2.4061202336197454,
+              -0.13391343596621796,
+              1.3207559865223328
+            ],
+            "velocity_m_s": [
+              17.402746292949093,
+              1.4561786399708796,
+              10.724690629372642
+            ],
+            "initial_speed_m_s": 20.493780126272803,
+            "range_from_camera_m": 31.983930324062506,
+            "k_per_m": 0.217,
+            "training_count": 20,
+            "training_radial_residual_rmse_px": 1.079319142510177,
+            "foot_xy_m": [
+              -1.060746115132659,
+              0.07717581005191124
+            ],
+            "contact_minus_foot_xy_m": [
+              -1.3453741184870864,
+              -0.2110892460181292
+            ],
+            "foot_horizontal_distance_m": 1.3618333923352766,
+            "minimum_height_m": 1.3207559865223328,
+            "seam_to_next_m": null,
+            "x_at_end_m": 4.5369637455204685,
+            "net_plane_crossing": {
+              "t_s": 1.7240892723795658,
+              "point_m": [
+                -1.0627891795789157e-14,
+                0.06741920604433518,
+                2.6568395569535914
+              ],
+              "between_posts": true,
+              "clearance_m": 1.1328268529403762
+            },
+            "known_normal_return": false,
+            "fitted_status": "ok"
+          }
+        ],
+        "n_score": 64,
+        "n_train": 49,
+        "cost": 15.977793208777678,
+        "fit_message": "Bounded-clock posterior mean; correlated probability 0.09220",
+        "nfev": 6,
+        "training_radial_residual_rmse_px": 1.314678479312438,
+        "training_p90_radial_residual_px": 2.003350377776686,
+        "maximum_difference_native_vs_dop853_m": 1.509575096588795e-08,
+        "truth_rmse_m": 0.19616874178103724
+      },
+      "changed": {
+        "strokes": [
+          {
+            "number": 1,
+            "start_s": 0.0,
+            "stop_audited_s": 1.1751256102650347,
+            "initial_m": [
+              -3.450152877850484,
+              -0.5356538166309944,
+              1.7501298693448004
+            ],
+            "velocity_m_s": [
+              33.076063813006414,
+              4.595989898814429,
+              14.66615760735704
+            ],
+            "initial_speed_m_s": 36.472528010489114,
+            "range_from_camera_m": 30.866952821763032,
+            "k_per_m": 0.217,
+            "training_count": 23,
+            "training_radial_residual_rmse_px": 1.8629783750782363,
+            "foot_xy_m": [
+              -3.4898181620202244,
+              -0.6526678185597582
+            ],
+            "contact_minus_foot_xy_m": [
+              0.03966528416974047,
+              0.11701400192876377
+            ],
+            "foot_horizontal_distance_m": 0.12355408295823735,
+            "minimum_height_m": 1.7501298693448004,
+            "seam_to_next_m": 1.5218826995576698e-08,
+            "x_at_end_m": 6.4509764912458385,
+            "net_plane_crossing": {
+              "t_s": 0.16164977758527663,
+              "point_m": [
+                3.0531133177191805e-15,
+                -0.056247685792323726,
+                3.1799983051673912
+              ],
+              "between_posts": true,
+              "clearance_m": 1.6559894625061624
+            },
+            "known_normal_return": true,
+            "fitted_status": "ok"
+          },
+          {
+            "number": 2,
+            "start_s": 1.1751256102650347,
+            "stop_audited_s": 1.549731800864859,
+            "initial_m": [
+              6.4509764786326675,
+              0.8401293106030762,
+              2.2317053678138805
+            ],
+            "velocity_m_s": [
+              -47.02094272510207,
+              -6.762701351556863,
+              -7.173104362485699
+            ],
+            "initial_speed_m_s": 48.043278515550845,
+            "range_from_camera_m": 40.38128087915547,
+            "k_per_m": 0.217,
+            "training_count": 6,
+            "training_radial_residual_rmse_px": 4.2989584274497945,
+            "foot_xy_m": [
+              4.93402783769411,
+              1.403628839606473
+            ],
+            "contact_minus_foot_xy_m": [
+              1.5169486409385575,
+              -0.563499529003397
+            ],
+            "foot_horizontal_distance_m": 1.618228938819346,
+            "minimum_height_m": 0.6941120877924157,
+            "seam_to_next_m": 9.769077178195191e-09,
+            "x_at_end_m": -0.6989499415143875,
+            "net_plane_crossing": {
+              "t_s": 1.4814219730549654,
+              "point_m": [
+                2.3592239273284576e-14,
+                -0.08767061901468534,
+                0.9389039143287451
+              ],
+              "between_posts": true,
+              "clearance_m": -0.5851175680226012
+            },
+            "known_normal_return": true,
+            "fitted_status": "ok"
+          },
+          {
+            "number": 3,
+            "start_s": 1.549731800864859,
+            "stop_audited_s": 2.56,
+            "initial_m": [
+              -0.6989499318933872,
+              -0.1881958185352549,
+              0.6941120887704411
+            ],
+            "velocity_m_s": [
+              33.9369038253736,
+              2.3723088287621312,
+              12.926933671709477
+            ],
+            "initial_speed_m_s": 36.39295130357603,
+            "range_from_camera_m": 33.798687901480804,
+            "k_per_m": 0.217,
+            "training_count": 20,
+            "training_radial_residual_rmse_px": 1.5105262745337258,
+            "foot_xy_m": [
+              -1.060746115132659,
+              0.07717581005191124
+            ],
+            "contact_minus_foot_xy_m": [
+              0.36179618323927176,
+              -0.2653716285871661
+            ],
+            "foot_horizontal_distance_m": 0.4486853902964856,
+            "minimum_height_m": 0.6941120887704411,
+            "seam_to_next_m": null,
+            "x_at_end_m": 8.859098337447099,
+            "net_plane_crossing": {
+              "t_s": 1.5720955707554225,
+              "point_m": [
+                3.219646771412954e-15,
+                -0.13933676224581076,
+                0.9580240177225328
+              ],
+              "between_posts": true,
+              "clearance_m": -0.5660302454396433
+            },
+            "known_normal_return": false,
+            "fitted_status": "ok"
+          }
+        ],
+        "n_score": 64,
+        "n_train": 49,
+        "cost": 35.51992723570073,
+        "fit_message": "Bounded-clock posterior mean; correlated probability 0.27399",
+        "nfev": 11,
+        "training_radial_residual_rmse_px": 2.1962207227323662,
+        "training_p90_radial_residual_px": 3.11489332697884,
+        "maximum_difference_native_vs_dop853_m": 1.5198957391295372e-08,
+        "truth_rmse_m": 2.943694192484207
+      },
+      "changes": {
+        "xyz_rms_m": 2.775934624701785,
+        "radial_rms_m": 2.775518155048076,
+        "transverse_rms_m": 0.04808338191896681,
+        "height_rms_m": 0.5718158078912551,
+        "height_signed_min_max_m": [
+          -0.8813797683863809,
+          -0.2848854397536833
+        ],
+        "max_point_m": 4.411208421545697,
+        "score_owner_switches": 0,
+        "contact_time_change_ms": [
+          0.0,
+          -0.1961614030521197,
+          15.587671064561492
+        ],
+        "contact_xyz_change_m": [
+          [
+            0.9396554587136547,
+            -0.05424056213656958,
+            -0.35106764412430547
+          ],
+          [
+            1.8522728241116146,
+            0.02816841355727906,
+            -0.3429471648999751
+          ],
+          [
+            1.7071703017263582,
+            -0.05428238256903695,
+            -0.6266438977518918
+          ]
+        ],
+        "contact_range_change_m": [
+          1.0007153708272085,
+          1.8836717619071308,
+          1.8147575774182982
+        ],
+        "launch_velocity_change_m_s": [
+          [
+            6.595194294721498,
+            0.7856070257395587,
+            1.4374471256408192
+          ],
+          [
+            -0.20534278974813702,
+            -0.44110425353712834,
+            -1.557858054555056
+          ],
+          [
+            16.534157532424505,
+            0.9161301887912516,
+            2.2022430423368355
+          ]
+        ],
+        "launch_velocity_vector_change_norm_m_s": [
+          6.7955883058813535,
+          1.6320724070739503,
+          16.705314550985435
+        ],
+        "launch_speed_change_m_s": [
+          6.627021663755407,
+          0.47024016108444755,
+          15.899171177303224
+        ],
+        "clock_component_rms_m": 0.19302753350008947,
+        "launch_component_rms_m": 2.913383891214251,
+        "clock_component_fraction_in_net_shift": -0.04832280671447305,
+        "fixed_score_times_per_true_stroke_rms_m": [
+          1.725696334245489,
+          1.9125658530345035,
+          3.7921378890916877
+        ]
+      },
+      "shifted_input_objective": {
+        "held_nominal": 66.34251857816189,
+        "cold": 35.51992723570073,
+        "started_from_nominal": 35.5199673739345
+      },
+      "archive_max_coordinate_difference_m": 0.0,
+      "warm_reconstruction": {
+        "cost": 35.5199673739345,
+        "fit_message": "Bounded-clock posterior mean; correlated probability 0.27399",
+        "nfev": 9,
+        "difference_from_cold_rms_m": 3.7468545764994083e-07,
+        "difference_from_nominal_rms_m": 2.7759344024615538,
+        "max_point_difference_from_cold_m": 6.644913421217546e-07
+      },
+      "nominal_positions_on_changed_input_training_rmse_px": 3.054536024082722
+    }
+  }
+}

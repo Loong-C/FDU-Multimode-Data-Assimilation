@@ -1,0 +1,15 @@
+{
+  "seed": 87001,
+  "window_scenario": "manual_clean",
+  "exact_scenario": "exact_clean",
+  "window_fit_pixel_amplitudes": [1, 2, 3],
+  "exact_fit_pixel_amplitudes": [3],
+  "shared_stream_budget_px": [1, 2, 3],
+  "direction_sources": ["baseline", "feet_posture_white"],
+  "signs": [-1, 1],
+  "interior_fraction_toward_nominal": 0.0001,
+  "exact_clock_interpolation_steps": 40,
+  "pair_selection": "Among geometry-accepted candidates satisfying the per-center radius at the common midpoint, retain the greatest whole-trajectory RMS separation on the 64 fixed times.",
+  "construction_inputs": "Camera, stored training mask, pixel centers, noisy foot proxies, supplied hit times or windows, and facts that returns 1 and 2 crossed to the correct sides above the net.",
+  "perturbation_reference": "Original 87001 manual_clean full-estimator finite-difference directions from results/depth4/pixel-audit/directions.json in both time conditions."
+}
