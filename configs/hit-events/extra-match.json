@@ -1,0 +1,82 @@
+{
+  "id": "tracknet_test_match1",
+  "selection": "After freezing the contact model and operating point, take the first two lexicographically sorted .mp4 member paths under TrackNetV2/Test/match1/video/ in the official NYCU release, with their original per-frame ball CSVs. This match had no earlier project evaluation or BFMD fitting samples. No candidate or result was used to select the clips or form the references.",
+  "source": "NYCU TrackNetV2 official Test/match1 archive. The scoreboard shows Chou (TPE) against Christie (INA) and Badminton Australia signage. Both clips use the same oblique court view.",
+  "source_url": "https://hackmd.io/Nf8Rh1NrSrqNUzmO0sQKZw",
+  "archive_prefix": "TrackNetV2/Test/match1",
+  "reference_type": "Single independent AI-assisted visual review, not an official human hit annotation. The source CSV gives human per-frame ball positions, not contact times. No model predictions or audio peaks were available to the reviewer.",
+  "method": "Reviewed each entire raw clip via court-wide contact sheets and plots of the unmodified original visible ball coordinates. Inspected consecutive individual decoded image crops around observable racket swings, shuttle departure, and landing. Accepted a contact where the racket action and change in flight agreed. Representative zero-based frame, inclusive localization interval, and court side are given. Intervals reflect sampling, occlusion or blur rather than probabilistic confidence.",
+  "time_origin": "Every decoded MP4 presentation timestamp checked. Frame 0 is timestamp zero; both clips are constant 30 fps. Each confirmed negative time window is half-open in source frames.",
+  "clips": [
+    {
+      "id": "test_match1_1_05_02",
+      "video": "data/raw/tracknetv3/Test/match1/video/1_05_02.mp4",
+      "video_sha256": "e8c8fd00dead44dfee36bfbcaa555bc630f04cb043cafae45dab24b292b886b4",
+      "ball_csv": "data/raw/tracknetv3/Test/match1/csv/1_05_02_ball.csv",
+      "ball_csv_sha256": "bfd6f1df379d7297f8b97f09558b5b6c39d419e663dd8a2b18aa4fc1f64ccaec",
+      "fps": 30,
+      "decoded_frames": 517,
+      "visible_csv_frames": 489,
+      "contacts": [
+        {"frame": 29, "range_inclusive": [28, 30], "side": "near", "evidence": "Near server releases from a held shuttle, which is already rising at frame 30."},
+        {"frame": 48, "range_inclusive": [47, 49], "side": "far", "evidence": "Far player meets the serve in front and sends it right."},
+        {"frame": 72, "range_inclusive": [72, 73], "side": "near", "evidence": "Near player lunges right, scooping a descending shuttle high."},
+        {"frame": 111, "range_inclusive": [110, 112], "side": "far", "evidence": "Far rear overhead redirects the descending clear steeply down-left."},
+        {"frame": 130, "range_inclusive": [129, 130], "side": "near", "evidence": "Near player returns with an extended racket by the right sideline."},
+        {"frame": 157, "range_inclusive": [157, 158], "side": "far", "evidence": "Far player lunges forward and taps the falling shuttle back up."},
+        {"frame": 186, "range_inclusive": [186, 187], "side": "near", "evidence": "Near player stretches right and the outgoing shuttle climbs left."},
+        {"frame": 224, "range_inclusive": [223, 224], "side": "far", "evidence": "Far player reaches across at the rear; the shuttle's downward arc changes to lateral flight."},
+        {"frame": 242, "range_inclusive": [241, 242], "side": "near", "evidence": "Near player extends left and redirects the shuttle up-right."},
+        {"frame": 267, "range_inclusive": [267, 268], "side": "far", "evidence": "Far player reaches low in a lunge and the ball leaves the racket upward."},
+        {"frame": 294, "range_inclusive": [293, 294], "side": "near", "evidence": "Near player takes the shuttle in front and redirects upward."},
+        {"frame": 322, "range_inclusive": [321, 323], "side": "far", "evidence": "Low far-side lift. Ball is hidden at representative frame, descending at 321 and high on departure by 323."},
+        {"frame": 373, "range_inclusive": [373, 374], "side": "near", "evidence": "Near overhead contact sends the ball sharply left."},
+        {"frame": 399, "range_inclusive": [398, 400], "side": "far", "evidence": "Far player reaches left by the net and takes the descending shuttle upward."},
+        {"frame": 428, "range_inclusive": [428, 429], "side": "near", "evidence": "Near player reaches across at left forecourt and the shuttle rises back to the far side."},
+        {"frame": 453, "range_inclusive": [453, 454], "side": "far", "evidence": "Far player pushes up from a deep lunge; the long return travels to the near baseline."}
+      ],
+      "terminal": {"kind": "ground", "frame": 505, "range_inclusive": [504, 506], "evidence": "Near player watches as the shuttle lands by the back line, bounces and rolls."},
+      "confirmed_no_contact_windows": [
+        {"kind": "before_serve", "start_frame": 0, "end_frame_exclusive": 26, "evidence": "Server holds the shuttle while setting up."},
+        {"kind": "in_flight_out_of_view", "start_frame": 92, "end_frame_exclusive": 99, "evidence": "High lift travels above the image before the far player strikes."},
+        {"kind": "in_flight_out_of_view", "start_frame": 335, "end_frame_exclusive": 354, "evidence": "High lift disappears above the camera and descends toward the near overhead receiver."},
+        {"kind": "post_rally", "start_frame": 508, "end_frame_exclusive": 517, "evidence": "Shuttle is down with no further racket approach."}
+      ],
+      "camera_cuts": [],
+      "boundary_notes": "Both service preparation and landing are visible. The two upper-image gaps occur during single uninterrupted clears."
+    },
+    {
+      "id": "test_match1_1_05_03",
+      "video": "data/raw/tracknetv3/Test/match1/video/1_05_03.mp4",
+      "video_sha256": "7e14af2bb703a627c0d7ee8345b40a53f090da5b7ddb4154e0082c38428112e7",
+      "ball_csv": "data/raw/tracknetv3/Test/match1/csv/1_05_03_ball.csv",
+      "ball_csv_sha256": "a8ad0e3838885c7dffa3315ce88a0275c6f6d76a8543b88be2d35817fa5f339a",
+      "fps": 30,
+      "decoded_frames": 395,
+      "visible_csv_frames": 314,
+      "contacts": [
+        {"frame": 37, "range_inclusive": [35, 38], "side": "near", "evidence": "Near server's body obscures contact. Serving motion precedes the visible shuttle departing over his shoulder at 38."},
+        {"frame": 57, "range_inclusive": [57, 58], "side": "far", "evidence": "Far player meets the serve in front, sending it left."},
+        {"frame": 85, "range_inclusive": [84, 86], "side": "near", "evidence": "Near player lunges left and scoops high. The source ball trace is locally jittery; racket and departure agree."},
+        {"frame": 120, "range_inclusive": [120, 121], "side": "far", "evidence": "Far overhead sends the high lift steeply down-left."},
+        {"frame": 140, "range_inclusive": [139, 141], "side": "near", "evidence": "Near player's body hides impact; low incoming flight reverses into a rising return."},
+        {"frame": 170, "range_inclusive": [169, 170], "side": "far", "evidence": "Far player lunges left for a soft net return."},
+        {"frame": 200, "range_inclusive": [199, 201], "side": "near", "evidence": "Near player reaches across and the dropping shuttle rises."},
+        {"frame": 225, "range_inclusive": [224, 226], "side": "far", "evidence": "Far player reaches it at the net and lifts toward the near rear."},
+        {"frame": 260, "range_inclusive": [260, 261], "side": "near", "evidence": "Near overhead returns sharply up-right."},
+        {"frame": 284, "range_inclusive": [283, 285], "side": "far", "evidence": "Far player blocks in front, reversing the lateral direction."},
+        {"frame": 315, "range_inclusive": [315, 316], "side": "near", "evidence": "Near overhead returns high to the far rear."},
+        {"frame": 351, "range_inclusive": [351, 352], "side": "far", "evidence": "Far overhead sends the shuttle sharply down to the left of the receiver."}
+      ],
+      "terminal": {"kind": "ground", "frame": 365, "range_inclusive": [365, 366], "evidence": "Unreturned smash reaches the near court well left of the player and bounces."},
+      "confirmed_no_contact_windows": [
+        {"kind": "before_serve", "start_frame": 0, "end_frame_exclusive": 32, "evidence": "Near player sets for service, with the far player waiting."},
+        {"kind": "in_flight_out_of_view", "start_frame": 98, "end_frame_exclusive": 115, "evidence": "Lift passes over top of image before next far overhead."},
+        {"kind": "in_flight_out_of_view", "start_frame": 323, "end_frame_exclusive": 347, "evidence": "The clear passes over the camera's upper limit; both players remain visible."},
+        {"kind": "post_rally", "start_frame": 369, "end_frame_exclusive": 395, "evidence": "Shuttle bounces toward the near back corner; players disengage and no racket reaches it."}
+      ],
+      "camera_cuts": [],
+      "boundary_notes": "Service contact is partially occluded by the body, with the first visible departing ball providing an upper bound. Both service preparation and landing are visible."
+    }
+  ]
+}
