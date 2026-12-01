@@ -1,0 +1,28 @@
+{
+  "seeds": [
+    87001,
+    87002,
+    87005,
+    87007,
+    87012,
+    87016,
+    87018,
+    87023
+  ],
+  "scenarios": [
+    "manual_clean",
+    "combined"
+  ],
+  "methods": [
+    "feet_posture_white",
+    "clock_cells"
+  ],
+  "acquisition": "window",
+  "scope_definition": "Window adds only recorded centres inside public manual windows. All visible uses the native acquisition with no guard around true or reported events. Both retain every fifth frame holdout and actual occlusion.",
+  "manual_clean_added_points_histogram": {
+    "1": 3,
+    "2": 5
+  },
+  "coherent_fault": "Apply original middle-flight offset to reacquired points owned by that flight in the mock sensor",
+  "perturbations": "Seeded unit jitter on all visible training centres; shared old-mask baseline weak direction linearly extended for the additional pixels"
+}

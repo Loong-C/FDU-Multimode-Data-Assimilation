@@ -1,0 +1,49 @@
+{
+  "seeds": [
+    87001,
+    87002,
+    87003,
+    87004,
+    87005,
+    87006,
+    87007,
+    87008,
+    87009,
+    87010,
+    87011,
+    87012,
+    87013,
+    87014,
+    87015,
+    87016,
+    87017,
+    87018,
+    87019,
+    87020,
+    87021,
+    87022,
+    87023,
+    87024
+  ],
+  "scenarios": [
+    "exact_clean",
+    "manual_clean",
+    "occlusion",
+    "coherent_bias",
+    "drag_mismatch",
+    "camera_bias",
+    "combined"
+  ],
+  "methods": [
+    "baseline",
+    "feet_posture_white"
+  ],
+  "acquisition": "Retain native holdout every fifth frame and actual visibility/occlusion; add only recorded centres inside the public manual clock windows",
+  "manual_clean_added_points_histogram": {
+    "0": 1,
+    "1": 13,
+    "2": 10
+  },
+  "coherent_fault": "Apply original middle-flight offset to reacquired points owned by that flight in the mock sensor",
+  "perturbations": "Seeded unit jitter on all visible training centres; shared old-mask baseline weak direction linearly extended for the additional pixels"
+}
