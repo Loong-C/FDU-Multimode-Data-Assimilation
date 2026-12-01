@@ -1,0 +1,78 @@
+{
+  "id": "tracknet_professional_match2_timing_test",
+  "selection": "First two MP4 member names in lexicographic order under TrackNetV2/Professional/match2/video/ in NYCU's TrackNetV2 archive. Use both original clips in full with their associated source ball CSV. No hit hypotheses or evaluation output were consulted to select the clips or review actions.",
+  "archive_prefix": "TrackNetV2/Professional/match2",
+  "source_url": "https://hackmd.io/Nf8Rh1NrSrqNUzmO0sQKZw",
+  "source": "Fixed high end-court Indonesian broadcast bearing DJARUM Foundation, Blibli and tiket.com signs. Near player wears yellow; far player wears black. Comparison of original images rules out Professional/match1 (Yamaguchi/Tai), Professional/match4 (Fuzhou), the Bangkok and Australian clips, and the Taiwanese Test/match2 broadcast. None of the fitted BFMD matches is this broadcast. The identity and training history of the upstream TrackNet detector's own data are not independently known.",
+  "reference_type": "Single independent AI-assisted review of source frames and the publisher's human per-frame ball centres. Contact times and intervals are the reviewer's estimates. No detector predictions, model scores, event candidates or audio peaks were used.",
+  "method": "Decoded all frames, checked each frame's PTS and reviewed contact sheets across both complete clips, image-plane x/y versus source frame, and consecutive enlarged raw racket and shuttle frames for every proposed stroke and the point-ending bounce. Evidence includes the racket action and the change between incoming and outgoing flight. Frame ranges are inclusive localization bounds for this review, not statistical intervals. Duplicate-looking exposures and a few missing CSV rows limit one-frame precision. A player collecting an already dead shuttle is outside the target definition.",
+  "time_origin": "Zero-based source frame. Both files decode at 1280 x 720, 29.97 fps. PTS start at 0 and agree with frame / 29.97 to less than one microsecond over both complete files. Negative windows are half-open.",
+  "clips": [
+    {
+      "id": "professional_match2_1_00_02",
+      "video": "data/raw/tracknetv3/Professional/match2/video/1_00_02.mp4",
+      "video_sha256": "2da50f34ad0fa7a8f89a2d3c5ed1df929e10af3df6d5501f678a0094a7b0eee1",
+      "ball_csv": "data/raw/tracknetv3/Professional/match2/csv/1_00_02_ball.csv",
+      "ball_csv_sha256": "dd2e52f7e7cfa2257ee73afe1648c650ac5a9384de0f260328368f0147d50a2d",
+      "fps": 29.97,
+      "decoded_frames": 611,
+      "visible_csv_frames": 540,
+      "contacts": [
+        {"frame": 10, "range_inclusive": [9, 11], "side": "near", "evidence": "Near player strikes a high serve. The released shuttle descends through 9, is unlabelled at 10 and rises steeply by 11."},
+        {"frame": 71, "range_inclusive": [70, 71], "side": "far", "evidence": "Far player's rear overhead reverses the slow rightward descent into an outgoing flight to the left."},
+        {"frame": 105, "range_inclusive": [104, 106], "side": "near", "evidence": "Near player reaches overhead on the left and sends the descending shuttle back up-right. The source centre is missing at 105."},
+        {"frame": 122, "range_inclusive": [121, 123], "side": "far", "evidence": "Far player reaches across to the left in front of the body. The short incoming flight departs rapidly right."},
+        {"frame": 154, "range_inclusive": [153, 155], "side": "near", "evidence": "Near player lunges to the right and lifts steeply from a low contact near the sideline."},
+        {"frame": 180, "range_inclusive": [180, 181], "side": "far", "evidence": "Far player meets the high return overhead on the right. Both the vertical and lateral direction change."},
+        {"frame": 212, "range_inclusive": [211, 213], "side": "near", "evidence": "Near player extends the racket overhead around centre court. Incoming centres end at 210 and reappear on a redirected path at 214; racket movement localizes the intervening contact."},
+        {"frame": 228, "range_inclusive": [227, 229], "side": "far", "evidence": "Far player lunges left and lifts the shuttle near the front sideline; the trajectory changes from descending to rising."},
+        {"frame": 261, "range_inclusive": [261, 262], "side": "near", "evidence": "Near player reaches low on the left; the dropping shuttle leaves sharply up-right across the player's body."},
+        {"frame": 288, "range_inclusive": [287, 289], "side": "far", "evidence": "Far player reaches the forecourt on the right. The shuttle drops to racket level then rises on the outgoing shot."},
+        {"frame": 310, "range_inclusive": [309, 310], "side": "near", "evidence": "Near player takes a large step toward the net on the right and lifts the shuttle steeply over the far player."},
+        {"frame": 359, "range_inclusive": [358, 360], "side": "far", "evidence": "Far player takes the lift overhead near the rear centre and redirects it steeply down-left."},
+        {"frame": 371, "range_inclusive": [370, 372], "side": "near", "evidence": "Near player's low defensive reach on the left changes the steeply descending shuttle into a rising return."},
+        {"frame": 402, "range_inclusive": [402, 403], "side": "far", "evidence": "Far player advances in the left forecourt and meets the shuttle low, sending it upward to the near left."},
+        {"frame": 438, "range_inclusive": [438, 439], "side": "near", "evidence": "Near player makes a high-reaching stroke on the left; the shuttle switches from descending to rising very rapidly."},
+        {"frame": 475, "range_inclusive": [474, 476], "side": "far", "evidence": "Far player reaches overhead in the left rear and the previously rightward-moving shuttle drops to the left."},
+        {"frame": 498, "range_inclusive": [498, 499], "side": "near", "evidence": "Near player lunges left and scoops the descending shuttle diagonally upward. A missing centre separates the incoming and outgoing paths."},
+        {"frame": 530, "range_inclusive": [530, 531], "side": "far", "evidence": "Far player lunges hard right at the net and takes the shuttle low, lifting it toward the near baseline."}
+      ],
+      "terminal": {"kind": "ground", "frame": 577, "range_inclusive": [576, 578], "evidence": "Near player lets the final shuttle pass. It reaches the back boundary and visibly rebounds without any racket stroke."},
+      "confirmed_no_contact_windows": [
+        {"kind": "before_serve", "start_frame": 0, "end_frame_exclusive": 8, "evidence": "Near player's raised hand releases the served shuttle; racket contact and departure occur later."},
+        {"kind": "in_flight_out_of_view", "start_frame": 21, "end_frame_exclusive": 57, "evidence": "High serve travels above the camera. The near player recovers and the far player waits under the descending flight."},
+        {"kind": "in_flight_out_of_view", "start_frame": 327, "end_frame_exclusive": 342, "evidence": "The high lift leaves the upper image. Both players position themselves for the far-side overhead and neither strikes."},
+        {"kind": "post_rally", "start_frame": 580, "end_frame_exclusive": 611, "evidence": "The shuttle bounces and settles near the near baseline while the near player walks toward it."}
+      ],
+      "camera_cuts": [],
+      "untimed_contacts": [],
+      "boundary_notes": "Server release is visible at the start and the floor impact is recorded. The static camera view continues through the changing sponsor watermark."
+    },
+    {
+      "id": "professional_match2_1_02_03",
+      "video": "data/raw/tracknetv3/Professional/match2/video/1_02_03.mp4",
+      "video_sha256": "23bde72bf027f190933fe1b5c4a64d70e260dd235786f783f243f5559979f179",
+      "ball_csv": "data/raw/tracknetv3/Professional/match2/csv/1_02_03_ball.csv",
+      "ball_csv_sha256": "4e2e3739f5f03da4efe825389ca61762c0b32b65dcb28bdaaa8cc08be77bd25d",
+      "fps": 29.97,
+      "decoded_frames": 359,
+      "visible_csv_frames": 276,
+      "contacts": [
+        {"frame": 61, "range_inclusive": [60, 62], "side": "far", "evidence": "Far player serves high from the left. The previously held and then descending shuttle shoots upward by 62."},
+        {"frame": 126, "range_inclusive": [125, 127], "side": "near", "evidence": "Near player reaches overhead on the right to return the serve. The shuttle descends at 125 and is hard to track during the forward swing; it reappears travelling left toward the net."},
+        {"frame": 148, "range_inclusive": [147, 149], "side": "far", "evidence": "Far player lunges left and scoops the descending shuttle near the net; it rises by 149."},
+        {"frame": 183, "range_inclusive": [183, 184], "side": "near", "evidence": "Near player reaches on the left and sends the shuttle back up-right after the local low point."},
+        {"frame": 202, "range_inclusive": [201, 203], "side": "far", "evidence": "Far player makes a compact stroke out in front. The incoming flat shuttle passes the racket and departs faster and downward to the near baseline."}
+      ],
+      "terminal": {"kind": "ground", "frame": 231, "range_inclusive": [230, 232], "evidence": "The near player lets the final shot travel to the back boundary. The shuttle rebounds slightly and then comes to rest."},
+      "confirmed_no_contact_windows": [
+        {"kind": "before_serve", "start_frame": 0, "end_frame_exclusive": 56, "evidence": "Far player holds and prepares the serve while the receiver waits."},
+        {"kind": "in_flight_out_of_view", "start_frame": 69, "end_frame_exclusive": 108, "evidence": "High serve travels above the frame. The receiver backs up and prepares the overhead after the shuttle re-enters."},
+        {"kind": "post_rally", "start_frame": 235, "end_frame_exclusive": 313, "evidence": "Dead shuttle bounces then lies at the near baseline. The near player walks over before later retrieving it."}
+      ],
+      "camera_cuts": [],
+      "untimed_contacts": [],
+      "boundary_notes": "Service preparation, the full exchange, landing and dead-ball retrieval are visible. The ball CSV has 345 rows for 359 decoded frames. Rows missing during flight were inspected in the video; no source frame was removed. The post-point collection of the shuttle is outside the competitive contact target."
+    }
+  ]
+}

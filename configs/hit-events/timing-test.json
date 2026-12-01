@@ -1,0 +1,77 @@
+{
+  "id": "tracknet_test_match2",
+  "selection": "Preselected the first two lexicographically ordered MP4s under the official TrackNetV2/Test/match2/video/ prefix, after freezing the detector and before opening its timing results. Both clips were retained. This match is distinct from the previously scored broadcasts.",
+  "source": "The 2020 simulated Tokyo Olympics men's singles match between Chou Tien Chen (far court, purple) and Wang Tzu Wei (near court, pink). The original ELTA broadcast scoreboard, event banner and player jerseys identify it.",
+  "source_url": "https://hackmd.io/Nf8Rh1NrSrqNUzmO0sQKZw",
+  "archive_prefix": "TrackNetV2/Test/match2",
+  "reference_type": "Single independent AI-assisted visual review of the source video, supported by the original publisher's per-frame ball centres. These contact times are review estimates. No event candidates, predictions, fitted time offset or evaluation output were viewed.",
+  "method": "Followed each complete clip with frame-numbered video sheets and the unmodified ball trace. Examined consecutive enlarged original frames around each receiver's racket action, incoming flight and departure. Contact frame is the nearest sampled image supported by the change in direction and the swing. Intervals are inclusive in original source frames and describe visual localization, not statistical confidence. Tightly bracketed but invisible impacts have no representative timestamp and are listed separately; they must not be treated as false positives or used for a point timing residual.",
+  "time_origin": "Zero-based decoded source frames. All 439 and 298 presentation timestamps checked against frame/30 seconds, with uniform 33.333333 ms spacing.",
+  "clips": [
+    {
+      "id": "test_match2_1_03_03",
+      "video": "data/raw/tracknetv3/Test/match2/video/1_03_03.mp4",
+      "video_sha256": "88c393f67de841ddcda50df9b8fc99cb52a00808b2e2a9813252487bd0f88543",
+      "ball_csv": "data/raw/tracknetv3/Test/match2/csv/1_03_03_ball.csv",
+      "ball_csv_sha256": "f8ba207c74d7efc552edbaf5f65bb799b3f7abb988d1f8b8abab6277cc3b4b1b",
+      "fps": 30,
+      "decoded_frames": 439,
+      "visible_csv_frames": 291,
+      "contacts": [
+        {"frame": 60, "range_inclusive": [59, 61], "side": "far", "evidence": "Tight waist-level crop shows release and low service. Shuttle is near the tape at frame 60, then separates left and rises through 61–62."},
+        {"frame": 110, "range_inclusive": [109, 110], "side": "far", "evidence": "Far player lunges right. Descending shuttle reaches the extended racket and rises from 110 to 111."},
+        {"frame": 137, "range_inclusive": [137, 138], "side": "near", "evidence": "Near player meets it on the right. The last falling image at 137 is immediately followed by the steep upward return."},
+        {"frame": 212, "range_inclusive": [212, 213], "side": "near", "evidence": "Pink-shirt player presents the racket on his left side and turns a steeply descending shuttle upward."},
+        {"frame": 243, "range_inclusive": [243, 244], "side": "far", "evidence": "Far player stoops at the net; the dropping shuttle meets the racket and leaves up-left."},
+        {"frame": 270, "range_inclusive": [270, 271], "side": "near", "evidence": "Near player reaches left with the racket alongside the low shuttle, which rises after 270."},
+        {"frame": 297, "range_inclusive": [297, 298], "side": "far", "evidence": "Far player lunges left and lifts. Ball falls through 297 and shoots up in the next frame."},
+        {"frame": 346, "range_inclusive": [346, 347], "side": "near", "evidence": "Near overhead stroke changes the shuttle's steep descent to a leftward flight."},
+        {"frame": 361, "range_inclusive": [361, 362], "side": "far", "evidence": "Far player extends the racket to his right and sends the shuttle sharply upward."},
+        {"frame": 389, "range_inclusive": [389, 390], "side": "near", "evidence": "Fully extended near overhead. Incoming shuttle descends until 389 then departs rapidly toward the far player."}
+      ],
+      "interval_only_contacts": [
+        {"range_inclusive": [82, 84], "side": "near", "evidence": "The near player meets the serve in front of his right shoulder. The exact impact is obscured at 83, between the incoming shuttle at 82 and changed flight at 84."},
+        {"range_inclusive": [196, 198], "side": "far", "evidence": "Far rear overhead after a long out-of-view lift. The descending shuttle is visible at 196 and already departing at 198, but the impact cannot be separated reliably from white lettering and racket blur."}
+      ],
+      "terminal": {"kind": "ground", "frame": 402, "range_inclusive": [401, 403], "evidence": "Unreturned shuttle reaches the far floor between the defender's feet, then bounces. He makes no return swing."},
+      "confirmed_no_contact_windows": [
+        {"kind": "before_serve", "start_frame": 0, "end_frame_exclusive": 56, "evidence": "Both players prepare; far player has not struck serve."},
+        {"kind": "in_flight_out_of_view", "start_frame": 145, "end_frame_exclusive": 192, "evidence": "High lift leaves top of image for an extended interval. The far player tracks it and only starts the terminal overhead swing later."},
+        {"kind": "in_flight_out_of_view", "start_frame": 306, "end_frame_exclusive": 334, "evidence": "Long lift passes above the camera before the near overhead receiver strikes."},
+        {"kind": "post_rally", "start_frame": 408, "end_frame_exclusive": 439, "evidence": "Shuttle has landed. Both players relax and move without attempting another stroke."}
+      ],
+      "camera_cuts": [],
+      "boundary_notes": "Service preparation and post-rally interval are visible. There are twelve observable strokes, ten with a representative time and two bracket-only."
+    },
+    {
+      "id": "test_match2_1_04_04",
+      "video": "data/raw/tracknetv3/Test/match2/video/1_04_04.mp4",
+      "video_sha256": "4ec08d7b44c9dacb3ee086a3ff17ee4af50a50c86e18294dfa4791e95b06173f",
+      "ball_csv": "data/raw/tracknetv3/Test/match2/csv/1_04_04_ball.csv",
+      "ball_csv_sha256": "afedda62cbe0b9deb94f0a1be306af517291317245498a134037644a9c146773",
+      "fps": 30,
+      "decoded_frames": 298,
+      "visible_csv_frames": 251,
+      "contacts": [
+        {"frame": 46, "range_inclusive": [45, 46], "side": "near", "evidence": "Near player's low serve separates from the hands and travels up-left at 46–47."},
+        {"frame": 67, "range_inclusive": [67, 68], "side": "far", "evidence": "Far player reaches the serve on his right; the shuttle changes its shallow vertical direction at the racket."},
+        {"frame": 91, "range_inclusive": [90, 91], "side": "near", "evidence": "Deep lunge on near left. The shuttle bottoms out at 90 and leaves upward through 91 and 92."},
+        {"frame": 151, "range_inclusive": [151, 152], "side": "near", "evidence": "Near player receives on his right; shuttle descends through 151 and climbs sharply after impact."},
+        {"frame": 182, "range_inclusive": [181, 183], "side": "far", "evidence": "Far overhead reaches the shuttle just inside the upper edge. The descent into 182 changes to upward and rightward motion by 183."},
+        {"frame": 207, "range_inclusive": [207, 208], "side": "near", "evidence": "Extended forehand on near right. Descending ball at 207 leaves up-left at 208."}
+      ],
+      "interval_only_contacts": [
+        {"range_inclusive": [125, 129], "side": "far", "evidence": "Far player strikes an overhead while the high shuttle and part of its contact region are at or above the image boundary. Swing and subsequent departure establish a return, but no reliable single impact frame is visible."}
+      ],
+      "terminal": {"kind": "ground", "frame": 253, "range_inclusive": [252, 254], "evidence": "Far player watches the near-side return land around the far back line. The shuttle bounces then settles."},
+      "confirmed_no_contact_windows": [
+        {"kind": "before_serve", "start_frame": 0, "end_frame_exclusive": 42, "evidence": "Near server holds the shuttle while preparing."},
+        {"kind": "in_flight_out_of_view", "start_frame": 101, "end_frame_exclusive": 123, "evidence": "Near player's high lift leaves the image, before the far player's overhead swing."},
+        {"kind": "in_flight_out_of_view", "start_frame": 166, "end_frame_exclusive": 177, "evidence": "The shuttle is above frame between the near return and far overhead."},
+        {"kind": "post_rally", "start_frame": 258, "end_frame_exclusive": 298, "evidence": "No player returns the grounded ball. Far player walks along the back court."}
+      ],
+      "camera_cuts": [],
+      "boundary_notes": "Service and terminal context are visible. Seven strokes are observable, six with a representative time and one bracket-only."
+    }
+  ]
+}
