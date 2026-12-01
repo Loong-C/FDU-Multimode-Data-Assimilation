@@ -66,14 +66,15 @@ def _proximity(point,frame,feet,quality,camera,size,valid_range):
     return best
 
 
-def detect_hits(times_s,uv,feet_px,player_confidence,camera=None,*,ball_confidence=None,main_view=None,image_size=None):
-    """Return soft candidate windows in clip time; missing feet or calibration are allowed."""
+def detect_hits(times_s,uv,feet_px,player_confidence,camera=None,*,ball_confidence=None,main_view=None,image_size=None,
+                return_pool=False):
+    """Frozen Stage 7 selections; return_pool additionally returns the Stage 7.5 proposal pool."""
     t=np.asarray(times_s,float);xy=np.asarray(uv,float);feet=np.asarray(feet_px,float)
     q=np.asarray(player_confidence,float);n=len(t)
     if t.ndim!=1 or xy.shape!=(n,2) or feet.shape!=(n,2,2) or q.shape!=(n,2) or np.any(np.diff(t)<=0):
         raise ValueError("Aligned increasing timestamps, pixel pairs and two player tracks are required")
     if n<4:
-        return []
+        return ([], []) if return_pool else []
     view=np.ones(n,bool) if main_view is None else np.asarray(main_view,bool)
     conf=np.ones(n) if ball_confidence is None else np.asarray(ball_confidence,float)
     if view.shape!=(n,) or conf.shape!=(n,):
@@ -82,7 +83,7 @@ def detect_hits(times_s,uv,feet_px,player_confidence,camera=None,*,ball_confiden
     w,h=size
     frame_dt=float(np.median(np.diff(t))); scale=1280./w
     visible=np.isfinite(xy).all(1)&np.isfinite(conf)&(conf>0)&view
-    score=np.zeros(n); support={}
+    score=np.zeros(n); support={}; cues={}; defect=np.zeros(n)
     for i in np.flatnonzero(view):
         a=np.searchsorted(t,t[i]-.16); b=np.searchsorted(t,t[i]+.16,side="right")
         # No estimation across a broadcast cut, including runs with no detections.
@@ -107,6 +108,11 @@ def detect_hits(times_s,uv,feet_px,player_confidence,camera=None,*,ball_confiden
         spatial=(.18+.82*prox) if side is not None else .48
         score[i]=strength*spatial*agreement
         support[i]=(side,floor,left[-1],right[0],"visual ball turn and tracked player")
+        if return_pool:
+            cues[i]=dict(turn_cos=float(angle),speed_change_px_s=float(np.linalg.norm(v1-v0)),
+                         reach_score=float(prox),leg_disagreement_px=float(np.linalg.norm(p0-p1)))
+            # A large speed change along the same direction can occur on a steep/depth-dominated stroke.
+            defect[i]=(1-np.exp(-jump/12.))*agreement*(.50+.50*prox)
     distance=max(2,round(.22/frame_dt))
     peaks=list(find_peaks(score,height=.21,distance=distance,prominence=.045)[0])
     # A ball can first become visible at service, or already inbound in a trimmed clip.
@@ -121,6 +127,8 @@ def detect_hits(times_s,uv,feet_px,player_confidence,camera=None,*,ball_confiden
             prox,side,floor=_proximity(p0,first,feet,q,camera,size,(a,b))
             if np.linalg.norm(v)*scale>90 and prox>.57 and (not peaks or t[peaks[0]]-t[first]>.23):
                 score[first]=.46*prox;support[first]=(side,floor,first,first,"visual motion onset near player, first hit uncertain")
+                if return_pool:
+                    cues[first]=dict(reach_score=float(prox),outgoing_speed_px_s=float(np.linalg.norm(v)))
                 peaks.insert(0,first)
     selected=[]
     for i in peaks:
@@ -138,4 +146,95 @@ def detect_hits(times_s,uv,feet_px,player_confidence,camera=None,*,ball_confiden
         if source.startswith("visual motion onset"):
             radius=max(radius,3*frame_dt)
         hits.append(VisualHit(ContactWindow(t[i],t[i]-radius,t[i]+radius,source),float(score[i]),side,np.asarray(floor),int(i)))
-    return hits
+    if not return_pool:
+        return hits
+
+    proposals=[_proposal(hit,["onset"] if "onset" in hit.window.source else ["vision"],
+                         cues.get(hit.frame,{}),baseline=True) for hit in hits]
+    extras=[]
+    for metric,height,prominence,modality in ((score,.065,.035,"vision"),(defect,.24,.09,"dynamics")):
+        for i in find_peaks(metric,height=height,prominence=prominence,distance=max(1,round(.12/frame_dt)))[0]:
+            side,floor,l,r,_=support[i]
+            radius=max(2*frame_dt,t[r]-t[l])
+            strength=float(metric[i])
+            source="weak image turn" if modality=="vision" else "change in incoming/outgoing image velocity"
+            hit=VisualHit(ContactWindow(t[i],t[i]-radius,t[i]+radius,source),strength,side,floor,int(i))
+            extras.append(_proposal(hit,[modality],cues[i]))
+    if len(vis)>=3:
+        first=int(vis[0])
+        leg=vis[(t[vis]<=t[first]+.25)]
+        if len(leg)>=3 and view[first:leg[-1]+1].all():
+            v,p=_velocity(t[leg],xy[leg],conf[leg],t[first])
+            speed=float(np.linalg.norm(v))
+            prox,side,floor=_proximity(p,first,feet,q,camera,size,(first,int(leg[-1])+1))
+            if speed*scale>75:
+                radius=max(.10,3*frame_dt)
+                hit=VisualHit(ContactWindow(t[first],t[first]-radius,t[first]+radius,
+                                            "first moving visible shuttle; launch time uncertain"),
+                              .12+.28*prox,side,floor,first)
+                extras.append(_proposal(hit,["onset"],dict(reach_score=float(prox),outgoing_speed_px_s=speed)))
+    extras.extend(_gap_proposals(t,xy,conf,visible,view,feet,q,camera,size))
+    # Keep every baseline candidate. Suppress nearly co-timed new nominations only within a few frames.
+    for candidate in sorted(extras,key=lambda e:-e["confidence"]):
+        if all(abs(candidate["time_s"]-p["time_s"])>max(frame_dt*1.05,.075) for p in proposals):
+            proposals.append(candidate)
+    return hits,sorted(proposals,key=lambda p:p["time_s"])
+
+
+def _proposal(hit,sources,evidence,*,baseline=False):
+    win=hit.window
+    supported=evidence.get("reach_score",0.)>=.12
+    feet=hit.feet_xy_m if supported else [None,None]
+    return dict(id=f"v{hit.frame}",time_s=float(win.time_s),earliest_s=float(win.earliest_s),
+                latest_s=float(win.latest_s),source=win.source,sources=sources,frame=int(hit.frame),
+                confidence=float(hit.confidence),visual_confidence=float(hit.confidence),audio_confidence=0.,
+                side=int(hit.side) if hit.side is not None and supported else None,
+                feet_xy_m=[float(v) if v is not None and np.isfinite(v) else None for v in feet],
+                audio_time_s=None,audio_sigma_s=None,baseline=baseline,evidence=evidence)
+
+
+def _gap_proposals(t,xy,conf,visible,view,feet,q,camera,size):
+    """Extrapolate separately from either side; competing hypothetical contacts may share an occlusion."""
+    seen=np.flatnonzero(visible)
+    scale=1280./size[0]
+    out=[]
+    for l,r in zip(seen[:-1],seen[1:]):
+        duration=t[r]-t[l]
+        if not .125<=duration<=1.6 or not view[l:r+1].all():
+            continue
+        before=seen[(t[seen]>=t[l]-.20)&(seen<=l)]
+        after=seen[(t[seen]<=t[r]+.20)&(seen>=r)]
+        if len(before)<2 or len(after)<2 or not view[before[0]:after[-1]+1].all():
+            continue
+        vi,pi=_velocity(t[before],xy[before],conf[before],t[l])
+        vo,po=_velocity(t[after],xy[after],conf[after],t[r])
+        bend=np.linalg.norm(vo-vi)*scale
+        miss=np.linalg.norm(po-pi-duration*vi)*scale
+        if bend<95 and miss<24:
+            continue
+        # Extrapolations that meet near either player are better localized; side/feet stay
+        # unknown if neither player is reachable. No synthetic centre enters trajectory fitting.
+        possible=[]
+        for i in range(l+1,r):
+            inbound=pi+vi*(t[i]-t[l])
+            outbound=po+vo*(t[i]-t[r])
+            err=float(np.linalg.norm(inbound-outbound))
+            a=np.searchsorted(t,t[i]-.10); b=np.searchsorted(t,t[i]+.10,side="right")
+            prox,side,floor=_proximity(.5*(inbound+outbound),i,feet,q,camera,size,(a,b))
+            strength=(.18+.38*prox)*np.exp(-min(err*scale/110.,4))
+            possible.append((float(strength),int(i),side,floor,err,float(prox)))
+        chosen=[]
+        for strength,i,side,floor,err,prox in sorted(possible,key=lambda x:-x[0]):
+            if any(abs(t[i]-t[j])<.32 for j in chosen):
+                continue
+            radius=min(.22,max(.07,.45*duration))
+            hit=VisualHit(ContactWindow(t[i],max(t[l],t[i]-radius),min(t[r],t[i]+radius),
+                                        "occlusion with inconsistent flanking motion"),
+                          strength,side,floor,i)
+            out.append(_proposal(hit,["gap"],dict(gap_frames=[int(l),int(r)],gap_s=float(duration),
+                                                  speed_change_px_s=float(bend/scale),
+                                                  leg_disagreement_px=err,reach_score=prox)))
+            chosen.append(i)
+            if len(chosen)>=(2 if duration>=.65 else 1):
+                break
+    return out

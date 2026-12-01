@@ -1,0 +1,1574 @@
+{
+  "passed": true,
+  "cases": 20,
+  "fit_arms": 60,
+  "maximum_DOP853_delta_m": 1.1314688950075666e-08,
+  "maximum_supported_join_gap_m": 1.1569021139420777e-08,
+  "replaced_heldouts": 18,
+  "metrics": "Manual-free paired simulation; errors use the count of finite predictions on a fixed truth/holdout panel. Common is the intersection across all three arms.",
+  "candidate_coverage": {
+    "seed": {
+      "tp": 50,
+      "fp": 6,
+      "fn": 10,
+      "reference_count": 60,
+      "predicted_count": 56
+    },
+    "visual": {
+      "tp": 54,
+      "fp": 150,
+      "fn": 6,
+      "reference_count": 60,
+      "predicted_count": 204
+    },
+    "av": {
+      "tp": 56,
+      "fp": 175,
+      "fn": 4,
+      "reference_count": 60,
+      "predicted_count": 231
+    }
+  },
+  "overall": {
+    "stage7": {
+      "n": 20,
+      "tp": 51,
+      "fp": 5,
+      "fn": 9,
+      "precision": 0.9107142857142857,
+      "recall": 0.85,
+      "count_mae": 0.4,
+      "mae_ms": 13.42921080423383,
+      "exact": 10,
+      "complete": 0,
+      "terminal_correct": 6,
+      "post_predicted": 20,
+      "post_target": 160,
+      "seconds": 31.02734939963557,
+      "xyz": {
+        "n": 825,
+        "target": 1202,
+        "rmse": 2.2712241949852077
+      },
+      "held_a": {
+        "n": 212,
+        "target": 305,
+        "rmse": 53.63134353916011
+      },
+      "camera_b": {
+        "n": 825,
+        "target": 1202,
+        "rmse": 88.79398259093635
+      },
+      "common_xyz": {
+        "n": 746,
+        "target": 746,
+        "rmse": 2.0753892701035865
+      },
+      "common_held_a": {
+        "n": 192,
+        "target": 192,
+        "rmse": 45.89669175692288
+      },
+      "common_camera_b": {
+        "n": 746,
+        "target": 746,
+        "rmse": 82.02043257091114
+      }
+    },
+    "visual": {
+      "n": 20,
+      "tp": 56,
+      "fp": 9,
+      "fn": 4,
+      "precision": 0.8615384615384616,
+      "recall": 0.9333333333333333,
+      "count_mae": 0.65,
+      "mae_ms": 11.320473891084504,
+      "exact": 9,
+      "complete": 6,
+      "terminal_correct": 8,
+      "post_predicted": 24,
+      "post_target": 160,
+      "seconds": 71.7099588002311,
+      "xyz": {
+        "n": 1121,
+        "target": 1202,
+        "rmse": 0.6235908140241385
+      },
+      "held_a": {
+        "n": 285,
+        "target": 305,
+        "rmse": 3.64192574247985
+      },
+      "camera_b": {
+        "n": 1121,
+        "target": 1202,
+        "rmse": 22.742012370650343
+      },
+      "common_xyz": {
+        "n": 746,
+        "target": 746,
+        "rmse": 0.6723322947935142
+      },
+      "common_held_a": {
+        "n": 192,
+        "target": 192,
+        "rmse": 3.6151443266168624
+      },
+      "common_camera_b": {
+        "n": 746,
+        "target": 746,
+        "rmse": 23.740119202276954
+      }
+    },
+    "av": {
+      "n": 20,
+      "tp": 56,
+      "fp": 8,
+      "fn": 4,
+      "precision": 0.875,
+      "recall": 0.9333333333333333,
+      "count_mae": 0.6,
+      "mae_ms": 12.281709526047688,
+      "exact": 10,
+      "complete": 7,
+      "terminal_correct": 9,
+      "post_predicted": 24,
+      "post_target": 160,
+      "seconds": 78.84485130000394,
+      "xyz": {
+        "n": 1097,
+        "target": 1202,
+        "rmse": 0.6420638938849257
+      },
+      "held_a": {
+        "n": 278,
+        "target": 305,
+        "rmse": 3.670758549937167
+      },
+      "camera_b": {
+        "n": 1097,
+        "target": 1202,
+        "rmse": 23.074324781059335
+      },
+      "common_xyz": {
+        "n": 746,
+        "target": 746,
+        "rmse": 0.6978941119697537
+      },
+      "common_held_a": {
+        "n": 192,
+        "target": 192,
+        "rmse": 3.621359706908607
+      },
+      "common_camera_b": {
+        "n": 746,
+        "target": 746,
+        "rmse": 24.51524115791754
+      }
+    }
+  },
+  "by_scenario": {
+    "clean": {
+      "stage7": {
+        "n": 2,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "count_mae": 0.0,
+        "mae_ms": 10.977291824571859,
+        "exact": 2,
+        "complete": 0,
+        "terminal_correct": 1,
+        "post_predicted": 1,
+        "post_target": 16,
+        "seconds": 2.5014881000388414,
+        "xyz": {
+          "n": 100,
+          "target": 122,
+          "rmse": 0.282665637084866
+        },
+        "held_a": {
+          "n": 26,
+          "target": 31,
+          "rmse": 3.3327893961286827
+        },
+        "camera_b": {
+          "n": 100,
+          "target": 122,
+          "rmse": 10.468415680719039
+        },
+        "common_xyz": {
+          "n": 100,
+          "target": 100,
+          "rmse": 0.282665637084866
+        },
+        "common_held_a": {
+          "n": 26,
+          "target": 26,
+          "rmse": 3.3327893961286827
+        },
+        "common_camera_b": {
+          "n": 100,
+          "target": 100,
+          "rmse": 10.468415680719039
+        }
+      },
+      "visual": {
+        "n": 2,
+        "tp": 6,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.8571428571428571,
+        "recall": 1.0,
+        "count_mae": 0.5,
+        "mae_ms": 10.67036837826803,
+        "exact": 1,
+        "complete": 1,
+        "terminal_correct": 1,
+        "post_predicted": 1,
+        "post_target": 16,
+        "seconds": 5.582294200081378,
+        "xyz": {
+          "n": 122,
+          "target": 122,
+          "rmse": 0.5277278430010235
+        },
+        "held_a": {
+          "n": 31,
+          "target": 31,
+          "rmse": 3.404838298365349
+        },
+        "camera_b": {
+          "n": 122,
+          "target": 122,
+          "rmse": 20.968481836231664
+        },
+        "common_xyz": {
+          "n": 100,
+          "target": 100,
+          "rmse": 0.5611111999871642
+        },
+        "common_held_a": {
+          "n": 26,
+          "target": 26,
+          "rmse": 3.3336894351120563
+        },
+        "common_camera_b": {
+          "n": 100,
+          "target": 100,
+          "rmse": 22.39362409857853
+        }
+      },
+      "av": {
+        "n": 2,
+        "tp": 6,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.8571428571428571,
+        "recall": 1.0,
+        "count_mae": 0.5,
+        "mae_ms": 10.314009293107418,
+        "exact": 1,
+        "complete": 1,
+        "terminal_correct": 1,
+        "post_predicted": 1,
+        "post_target": 16,
+        "seconds": 8.051004099892452,
+        "xyz": {
+          "n": 122,
+          "target": 122,
+          "rmse": 0.5297241482745553
+        },
+        "held_a": {
+          "n": 31,
+          "target": 31,
+          "rmse": 3.40396841242724
+        },
+        "camera_b": {
+          "n": 122,
+          "target": 122,
+          "rmse": 21.030715733234164
+        },
+        "common_xyz": {
+          "n": 100,
+          "target": 100,
+          "rmse": 0.5634014510762262
+        },
+        "common_held_a": {
+          "n": 26,
+          "target": 26,
+          "rmse": 3.332630094711623
+        },
+        "common_camera_b": {
+          "n": 100,
+          "target": 100,
+          "rmse": 22.46471019679583
+        }
+      }
+    },
+    "miss": {
+      "stage7": {
+        "n": 2,
+        "tp": 4,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "count_mae": 1.0,
+        "mae_ms": 19.017196583626696,
+        "exact": 0,
+        "complete": 0,
+        "terminal_correct": 1,
+        "post_predicted": 1,
+        "post_target": 16,
+        "seconds": 8.33677189995069,
+        "xyz": {
+          "n": 121,
+          "target": 122,
+          "rmse": 3.825149714333691
+        },
+        "held_a": {
+          "n": 31,
+          "target": 31,
+          "rmse": 79.20930816967731
+        },
+        "camera_b": {
+          "n": 121,
+          "target": 122,
+          "rmse": 158.32830307834587
+        },
+        "common_xyz": {
+          "n": 121,
+          "target": 121,
+          "rmse": 3.825149714333691
+        },
+        "common_held_a": {
+          "n": 31,
+          "target": 31,
+          "rmse": 79.20930816967731
+        },
+        "common_camera_b": {
+          "n": 121,
+          "target": 121,
+          "rmse": 158.32830307834587
+        }
+      },
+      "visual": {
+        "n": 2,
+        "tp": 6,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.8571428571428571,
+        "recall": 1.0,
+        "count_mae": 0.5,
+        "mae_ms": 10.63113367041158,
+        "exact": 1,
+        "complete": 1,
+        "terminal_correct": 1,
+        "post_predicted": 1,
+        "post_target": 16,
+        "seconds": 7.160159600083716,
+        "xyz": {
+          "n": 122,
+          "target": 122,
+          "rmse": 0.5190725045297366
+        },
+        "held_a": {
+          "n": 31,
+          "target": 31,
+          "rmse": 3.413147613438914
+        },
+        "camera_b": {
+          "n": 122,
+          "target": 122,
+          "rmse": 20.68981631451939
+        },
+        "common_xyz": {
+          "n": 121,
+          "target": 121,
+          "rmse": 0.5210777871596457
+        },
+        "common_held_a": {
+          "n": 31,
+          "target": 31,
+          "rmse": 3.413147613438914
+        },
+        "common_camera_b": {
+          "n": 121,
+          "target": 121,
+          "rmse": 20.773980373760615
+        }
+      },
+      "av": {
+        "n": 2,
+        "tp": 6,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.8571428571428571,
+        "recall": 1.0,
+        "count_mae": 0.5,
+        "mae_ms": 10.63113367041158,
+        "exact": 1,
+        "complete": 1,
+        "terminal_correct": 1,
+        "post_predicted": 1,
+        "post_target": 16,
+        "seconds": 8.356955099967308,
+        "xyz": {
+          "n": 122,
+          "target": 122,
+          "rmse": 0.5190725045297366
+        },
+        "held_a": {
+          "n": 31,
+          "target": 31,
+          "rmse": 3.413147613438914
+        },
+        "camera_b": {
+          "n": 122,
+          "target": 122,
+          "rmse": 20.68981631451939
+        },
+        "common_xyz": {
+          "n": 121,
+          "target": 121,
+          "rmse": 0.5210777871596457
+        },
+        "common_held_a": {
+          "n": 31,
+          "target": 31,
+          "rmse": 3.413147613438914
+        },
+        "common_camera_b": {
+          "n": 121,
+          "target": 121,
+          "rmse": 20.773980373760615
+        }
+      }
+    },
+    "false_positive": {
+      "stage7": {
+        "n": 2,
+        "tp": 6,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.75,
+        "recall": 1.0,
+        "count_mae": 1.0,
+        "mae_ms": 10.609865822194484,
+        "exact": 0,
+        "complete": 0,
+        "terminal_correct": 1,
+        "post_predicted": 1,
+        "post_target": 16,
+        "seconds": 2.562470700009726,
+        "xyz": {
+          "n": 122,
+          "target": 122,
+          "rmse": 0.4514704820848812
+        },
+        "held_a": {
+          "n": 31,
+          "target": 31,
+          "rmse": 3.437843096603275
+        },
+        "camera_b": {
+          "n": 122,
+          "target": 122,
+          "rmse": 15.189149814054987
+        },
+        "common_xyz": {
+          "n": 122,
+          "target": 122,
+          "rmse": 0.4514704820848812
+        },
+        "common_held_a": {
+          "n": 31,
+          "target": 31,
+          "rmse": 3.437843096603275
+        },
+        "common_camera_b": {
+          "n": 122,
+          "target": 122,
+          "rmse": 15.189149814054987
+        }
+      },
+      "visual": {
+        "n": 2,
+        "tp": 6,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.8571428571428571,
+        "recall": 1.0,
+        "count_mae": 0.5,
+        "mae_ms": 10.67036837826803,
+        "exact": 1,
+        "complete": 1,
+        "terminal_correct": 1,
+        "post_predicted": 1,
+        "post_target": 16,
+        "seconds": 5.523804800119251,
+        "xyz": {
+          "n": 122,
+          "target": 122,
+          "rmse": 0.5277278430010235
+        },
+        "held_a": {
+          "n": 31,
+          "target": 31,
+          "rmse": 3.404838298365349
+        },
+        "camera_b": {
+          "n": 122,
+          "target": 122,
+          "rmse": 20.968481836231664
+        },
+        "common_xyz": {
+          "n": 122,
+          "target": 122,
+          "rmse": 0.5277278430010235
+        },
+        "common_held_a": {
+          "n": 31,
+          "target": 31,
+          "rmse": 3.404838298365349
+        },
+        "common_camera_b": {
+          "n": 122,
+          "target": 122,
+          "rmse": 20.968481836231664
+        }
+      },
+      "av": {
+        "n": 2,
+        "tp": 6,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.8571428571428571,
+        "recall": 1.0,
+        "count_mae": 0.5,
+        "mae_ms": 10.354500772395468,
+        "exact": 1,
+        "complete": 1,
+        "terminal_correct": 1,
+        "post_predicted": 1,
+        "post_target": 16,
+        "seconds": 7.6396332998992875,
+        "xyz": {
+          "n": 122,
+          "target": 122,
+          "rmse": 0.5294511155019578
+        },
+        "held_a": {
+          "n": 31,
+          "target": 31,
+          "rmse": 3.404071727605823
+        },
+        "camera_b": {
+          "n": 122,
+          "target": 122,
+          "rmse": 21.02202170614966
+        },
+        "common_xyz": {
+          "n": 122,
+          "target": 122,
+          "rmse": 0.5294511155019578
+        },
+        "common_held_a": {
+          "n": 31,
+          "target": 31,
+          "rmse": 3.404071727605823
+        },
+        "common_camera_b": {
+          "n": 122,
+          "target": 122,
+          "rmse": 21.02202170614966
+        }
+      }
+    },
+    "clock_shift": {
+      "stage7": {
+        "n": 2,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "count_mae": 0.0,
+        "mae_ms": 10.89012591140064,
+        "exact": 2,
+        "complete": 0,
+        "terminal_correct": 2,
+        "post_predicted": 0,
+        "post_target": 16,
+        "seconds": 4.249321799958125,
+        "xyz": {
+          "n": 78,
+          "target": 122,
+          "rmse": 0.28311038139651956
+        },
+        "held_a": {
+          "n": 20,
+          "target": 31,
+          "rmse": 3.158906265214551
+        },
+        "camera_b": {
+          "n": 78,
+          "target": 122,
+          "rmse": 10.069218064523684
+        },
+        "common_xyz": {
+          "n": 78,
+          "target": 78,
+          "rmse": 0.28311038139651956
+        },
+        "common_held_a": {
+          "n": 20,
+          "target": 20,
+          "rmse": 3.158906265214551
+        },
+        "common_camera_b": {
+          "n": 78,
+          "target": 78,
+          "rmse": 10.069218064523684
+        }
+      },
+      "visual": {
+        "n": 2,
+        "tp": 6,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.8571428571428571,
+        "recall": 1.0,
+        "count_mae": 0.5,
+        "mae_ms": 10.839005428275925,
+        "exact": 1,
+        "complete": 1,
+        "terminal_correct": 1,
+        "post_predicted": 1,
+        "post_target": 16,
+        "seconds": 7.9848820000188425,
+        "xyz": {
+          "n": 122,
+          "target": 122,
+          "rmse": 0.5057118972992648
+        },
+        "held_a": {
+          "n": 31,
+          "target": 31,
+          "rmse": 3.4336193593447533
+        },
+        "camera_b": {
+          "n": 122,
+          "target": 122,
+          "rmse": 20.357959928803655
+        },
+        "common_xyz": {
+          "n": 78,
+          "target": 78,
+          "rmse": 0.31718705763359584
+        },
+        "common_held_a": {
+          "n": 20,
+          "target": 20,
+          "rmse": 3.1589667845477463
+        },
+        "common_camera_b": {
+          "n": 78,
+          "target": 78,
+          "rmse": 11.433883447830961
+        }
+      },
+      "av": {
+        "n": 2,
+        "tp": 6,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.8571428571428571,
+        "recall": 1.0,
+        "count_mae": 0.5,
+        "mae_ms": 10.35799955684695,
+        "exact": 1,
+        "complete": 1,
+        "terminal_correct": 1,
+        "post_predicted": 1,
+        "post_target": 16,
+        "seconds": 7.642902399995364,
+        "xyz": {
+          "n": 122,
+          "target": 122,
+          "rmse": 0.5046047754143088
+        },
+        "held_a": {
+          "n": 31,
+          "target": 31,
+          "rmse": 3.432842798393199
+        },
+        "camera_b": {
+          "n": 122,
+          "target": 122,
+          "rmse": 20.320165149846265
+        },
+        "common_xyz": {
+          "n": 78,
+          "target": 78,
+          "rmse": 0.31483452464853395
+        },
+        "common_held_a": {
+          "n": 20,
+          "target": 20,
+          "rmse": 3.157007648222339
+        },
+        "common_camera_b": {
+          "n": 78,
+          "target": 78,
+          "rmse": 11.345100639914161
+        }
+      }
+    },
+    "occlusion": {
+      "stage7": {
+        "n": 2,
+        "tp": 4,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "count_mae": 1.0,
+        "mae_ms": 9.36811001159308,
+        "exact": 0,
+        "complete": 0,
+        "terminal_correct": 0,
+        "post_predicted": 1,
+        "post_target": 16,
+        "seconds": 2.201797799905762,
+        "xyz": {
+          "n": 100,
+          "target": 122,
+          "rmse": 3.393066796620415
+        },
+        "held_a": {
+          "n": 26,
+          "target": 31,
+          "rmse": 89.18609260030061
+        },
+        "camera_b": {
+          "n": 100,
+          "target": 122,
+          "rmse": 128.5024416609134
+        },
+        "common_xyz": {
+          "n": 100,
+          "target": 100,
+          "rmse": 3.393066796620415
+        },
+        "common_held_a": {
+          "n": 26,
+          "target": 26,
+          "rmse": 89.18609260030061
+        },
+        "common_camera_b": {
+          "n": 100,
+          "target": 100,
+          "rmse": 128.5024416609134
+        }
+      },
+      "visual": {
+        "n": 2,
+        "tp": 6,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.8571428571428571,
+        "recall": 1.0,
+        "count_mae": 0.5,
+        "mae_ms": 13.22596431910982,
+        "exact": 1,
+        "complete": 0,
+        "terminal_correct": 0,
+        "post_predicted": 1,
+        "post_target": 16,
+        "seconds": 8.8173132998636,
+        "xyz": {
+          "n": 121,
+          "target": 122,
+          "rmse": 0.546430438023571
+        },
+        "held_a": {
+          "n": 31,
+          "target": 31,
+          "rmse": 3.8318846906369552
+        },
+        "camera_b": {
+          "n": 121,
+          "target": 122,
+          "rmse": 21.735633873866476
+        },
+        "common_xyz": {
+          "n": 100,
+          "target": 100,
+          "rmse": 0.5993199614450013
+        },
+        "common_held_a": {
+          "n": 26,
+          "target": 26,
+          "rmse": 3.8373204123626987
+        },
+        "common_camera_b": {
+          "n": 100,
+          "target": 100,
+          "rmse": 23.81645747516649
+        }
+      },
+      "av": {
+        "n": 2,
+        "tp": 6,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.8571428571428571,
+        "recall": 1.0,
+        "count_mae": 0.5,
+        "mae_ms": 13.153679246484586,
+        "exact": 1,
+        "complete": 1,
+        "terminal_correct": 1,
+        "post_predicted": 2,
+        "post_target": 16,
+        "seconds": 8.336093200137839,
+        "xyz": {
+          "n": 122,
+          "target": 122,
+          "rmse": 0.804896149896112
+        },
+        "held_a": {
+          "n": 31,
+          "target": 31,
+          "rmse": 3.931314302132071
+        },
+        "camera_b": {
+          "n": 122,
+          "target": 122,
+          "rmse": 29.660134476708624
+        },
+        "common_xyz": {
+          "n": 100,
+          "target": 100,
+          "rmse": 0.782657255372694
+        },
+        "common_held_a": {
+          "n": 26,
+          "target": 26,
+          "rmse": 3.886230067765519
+        },
+        "common_camera_b": {
+          "n": 100,
+          "target": 100,
+          "rmse": 28.93310924657879
+        }
+      }
+    },
+    "audio_clutter": {
+      "stage7": {
+        "n": 2,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "count_mae": 0.0,
+        "mae_ms": 10.977291824571859,
+        "exact": 2,
+        "complete": 0,
+        "terminal_correct": 1,
+        "post_predicted": 1,
+        "post_target": 16,
+        "seconds": 3.5043889000080526,
+        "xyz": {
+          "n": 100,
+          "target": 122,
+          "rmse": 0.282665637084866
+        },
+        "held_a": {
+          "n": 26,
+          "target": 31,
+          "rmse": 3.3327893961286827
+        },
+        "camera_b": {
+          "n": 100,
+          "target": 122,
+          "rmse": 10.468415680719039
+        },
+        "common_xyz": {
+          "n": 100,
+          "target": 100,
+          "rmse": 0.282665637084866
+        },
+        "common_held_a": {
+          "n": 26,
+          "target": 26,
+          "rmse": 3.3327893961286827
+        },
+        "common_camera_b": {
+          "n": 100,
+          "target": 100,
+          "rmse": 10.468415680719039
+        }
+      },
+      "visual": {
+        "n": 2,
+        "tp": 6,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.8571428571428571,
+        "recall": 1.0,
+        "count_mae": 0.5,
+        "mae_ms": 10.67036837826803,
+        "exact": 1,
+        "complete": 1,
+        "terminal_correct": 1,
+        "post_predicted": 1,
+        "post_target": 16,
+        "seconds": 8.820941300014965,
+        "xyz": {
+          "n": 122,
+          "target": 122,
+          "rmse": 0.5277278430010235
+        },
+        "held_a": {
+          "n": 31,
+          "target": 31,
+          "rmse": 3.404838298365349
+        },
+        "camera_b": {
+          "n": 122,
+          "target": 122,
+          "rmse": 20.968481836231664
+        },
+        "common_xyz": {
+          "n": 100,
+          "target": 100,
+          "rmse": 0.5611111999871642
+        },
+        "common_held_a": {
+          "n": 26,
+          "target": 26,
+          "rmse": 3.3336894351120563
+        },
+        "common_camera_b": {
+          "n": 100,
+          "target": 100,
+          "rmse": 22.39362409857853
+        }
+      },
+      "av": {
+        "n": 2,
+        "tp": 6,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.8571428571428571,
+        "recall": 1.0,
+        "count_mae": 0.5,
+        "mae_ms": 10.346558852128089,
+        "exact": 1,
+        "complete": 1,
+        "terminal_correct": 1,
+        "post_predicted": 1,
+        "post_target": 16,
+        "seconds": 9.089832099969499,
+        "xyz": {
+          "n": 122,
+          "target": 122,
+          "rmse": 0.5295037510143008
+        },
+        "held_a": {
+          "n": 31,
+          "target": 31,
+          "rmse": 3.4040516119519606
+        },
+        "camera_b": {
+          "n": 122,
+          "target": 122,
+          "rmse": 21.02369562704521
+        },
+        "common_xyz": {
+          "n": 100,
+          "target": 100,
+          "rmse": 0.5631486348592808
+        },
+        "common_held_a": {
+          "n": 26,
+          "target": 26,
+          "rmse": 3.3327314173071403
+        },
+        "common_camera_b": {
+          "n": 100,
+          "target": 100,
+          "rmse": 22.456692275960805
+        }
+      }
+    },
+    "wrong_end": {
+      "stage7": {
+        "n": 2,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "count_mae": 0.0,
+        "mae_ms": 21.666666666666647,
+        "exact": 2,
+        "complete": 0,
+        "terminal_correct": 0,
+        "post_predicted": 0,
+        "post_target": 16,
+        "seconds": 0.022952499915845692,
+        "xyz": {
+          "n": 0,
+          "target": 122,
+          "rmse": null
+        },
+        "held_a": {
+          "n": 0,
+          "target": 31,
+          "rmse": null
+        },
+        "camera_b": {
+          "n": 0,
+          "target": 122,
+          "rmse": null
+        },
+        "common_xyz": {
+          "n": 0,
+          "target": 0,
+          "rmse": null
+        },
+        "common_held_a": {
+          "n": 0,
+          "target": 0,
+          "rmse": null
+        },
+        "common_camera_b": {
+          "n": 0,
+          "target": 0,
+          "rmse": null
+        }
+      },
+      "visual": {
+        "n": 2,
+        "tp": 6,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.8571428571428571,
+        "recall": 1.0,
+        "count_mae": 0.5,
+        "mae_ms": 10.67036837826803,
+        "exact": 1,
+        "complete": 1,
+        "terminal_correct": 1,
+        "post_predicted": 1,
+        "post_target": 16,
+        "seconds": 9.085132399923168,
+        "xyz": {
+          "n": 122,
+          "target": 122,
+          "rmse": 0.5277278430010235
+        },
+        "held_a": {
+          "n": 31,
+          "target": 31,
+          "rmse": 3.404838298365349
+        },
+        "camera_b": {
+          "n": 122,
+          "target": 122,
+          "rmse": 20.968481836231664
+        },
+        "common_xyz": {
+          "n": 0,
+          "target": 0,
+          "rmse": null
+        },
+        "common_held_a": {
+          "n": 0,
+          "target": 0,
+          "rmse": null
+        },
+        "common_camera_b": {
+          "n": 0,
+          "target": 0,
+          "rmse": null
+        }
+      },
+      "av": {
+        "n": 2,
+        "tp": 6,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.8571428571428571,
+        "recall": 1.0,
+        "count_mae": 0.5,
+        "mae_ms": 10.314009293107418,
+        "exact": 1,
+        "complete": 1,
+        "terminal_correct": 1,
+        "post_predicted": 1,
+        "post_target": 16,
+        "seconds": 9.70069029997103,
+        "xyz": {
+          "n": 122,
+          "target": 122,
+          "rmse": 0.5297241482745553
+        },
+        "held_a": {
+          "n": 31,
+          "target": 31,
+          "rmse": 3.40396841242724
+        },
+        "camera_b": {
+          "n": 122,
+          "target": 122,
+          "rmse": 21.030715733234164
+        },
+        "common_xyz": {
+          "n": 0,
+          "target": 0,
+          "rmse": null
+        },
+        "common_held_a": {
+          "n": 0,
+          "target": 0,
+          "rmse": null
+        },
+        "common_camera_b": {
+          "n": 0,
+          "target": 0,
+          "rmse": null
+        }
+      }
+    },
+    "net_collision": {
+      "stage7": {
+        "n": 2,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "count_mae": 0.0,
+        "mae_ms": 9.858105382040142,
+        "exact": 2,
+        "complete": 0,
+        "terminal_correct": 0,
+        "post_predicted": 14,
+        "post_target": 16,
+        "seconds": 5.3680200999369845,
+        "xyz": {
+          "n": 104,
+          "target": 104,
+          "rmse": 1.1418851626796378
+        },
+        "held_a": {
+          "n": 26,
+          "target": 26,
+          "rmse": 4.483670982731861
+        },
+        "camera_b": {
+          "n": 104,
+          "target": 104,
+          "rmse": 32.64733848292296
+        },
+        "common_xyz": {
+          "n": 104,
+          "target": 104,
+          "rmse": 1.1418851626796378
+        },
+        "common_held_a": {
+          "n": 26,
+          "target": 26,
+          "rmse": 4.483670982731861
+        },
+        "common_camera_b": {
+          "n": 104,
+          "target": 104,
+          "rmse": 32.64733848292296
+        }
+      },
+      "visual": {
+        "n": 2,
+        "tp": 6,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.8571428571428571,
+        "recall": 1.0,
+        "count_mae": 0.5,
+        "mae_ms": 10.805060706434825,
+        "exact": 1,
+        "complete": 0,
+        "terminal_correct": 0,
+        "post_predicted": 15,
+        "post_target": 16,
+        "seconds": 8.763102800003253,
+        "xyz": {
+          "n": 104,
+          "target": 104,
+          "rmse": 1.246924577561522
+        },
+        "held_a": {
+          "n": 26,
+          "target": 26,
+          "rmse": 4.387775602846616
+        },
+        "camera_b": {
+          "n": 104,
+          "target": 104,
+          "rmse": 37.135217863428764
+        },
+        "common_xyz": {
+          "n": 104,
+          "target": 104,
+          "rmse": 1.246924577561522
+        },
+        "common_held_a": {
+          "n": 26,
+          "target": 26,
+          "rmse": 4.387775602846616
+        },
+        "common_camera_b": {
+          "n": 104,
+          "target": 104,
+          "rmse": 37.135217863428764
+        }
+      },
+      "av": {
+        "n": 2,
+        "tp": 6,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.8571428571428571,
+        "recall": 1.0,
+        "count_mae": 0.5,
+        "mae_ms": 10.707024167366356,
+        "exact": 1,
+        "complete": 0,
+        "terminal_correct": 0,
+        "post_predicted": 15,
+        "post_target": 16,
+        "seconds": 8.194719900027849,
+        "xyz": {
+          "n": 104,
+          "target": 104,
+          "rmse": 1.247692851352142
+        },
+        "held_a": {
+          "n": 26,
+          "target": 26,
+          "rmse": 4.385903677878269
+        },
+        "camera_b": {
+          "n": 104,
+          "target": 104,
+          "rmse": 37.1604337493262
+        },
+        "common_xyz": {
+          "n": 104,
+          "target": 104,
+          "rmse": 1.247692851352142
+        },
+        "common_held_a": {
+          "n": 26,
+          "target": 26,
+          "rmse": 4.385903677878269
+        },
+        "common_camera_b": {
+          "n": 104,
+          "target": 104,
+          "rmse": 37.1604337493262
+        }
+      }
+    },
+    "combined": {
+      "stage7": {
+        "n": 2,
+        "tp": 3,
+        "fp": 3,
+        "fn": 3,
+        "precision": 0.5,
+        "recall": 0.5,
+        "count_mae": 0.0,
+        "mae_ms": 28.000000000000018,
+        "exact": 0,
+        "complete": 0,
+        "terminal_correct": 0,
+        "post_predicted": 0,
+        "post_target": 16,
+        "seconds": 0.023586499970406294,
+        "xyz": {
+          "n": 0,
+          "target": 122,
+          "rmse": null
+        },
+        "held_a": {
+          "n": 0,
+          "target": 31,
+          "rmse": null
+        },
+        "camera_b": {
+          "n": 0,
+          "target": 122,
+          "rmse": null
+        },
+        "common_xyz": {
+          "n": 0,
+          "target": 0,
+          "rmse": null
+        },
+        "common_held_a": {
+          "n": 0,
+          "target": 0,
+          "rmse": null
+        },
+        "common_camera_b": {
+          "n": 0,
+          "target": 0,
+          "rmse": null
+        }
+      },
+      "visual": {
+        "n": 2,
+        "tp": 6,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.8571428571428571,
+        "recall": 1.0,
+        "count_mae": 0.5,
+        "mae_ms": 13.35604064234496,
+        "exact": 1,
+        "complete": 0,
+        "terminal_correct": 0,
+        "post_predicted": 1,
+        "post_target": 16,
+        "seconds": 8.642979900119826,
+        "xyz": {
+          "n": 121,
+          "target": 122,
+          "rmse": 0.5462775911317834
+        },
+        "held_a": {
+          "n": 31,
+          "target": 31,
+          "rmse": 3.8515537272579063
+        },
+        "camera_b": {
+          "n": 121,
+          "target": 122,
+          "rmse": 21.841737453975863
+        },
+        "common_xyz": {
+          "n": 0,
+          "target": 0,
+          "rmse": null
+        },
+        "common_held_a": {
+          "n": 0,
+          "target": 0,
+          "rmse": null
+        },
+        "common_camera_b": {
+          "n": 0,
+          "target": 0,
+          "rmse": null
+        }
+      },
+      "av": {
+        "n": 2,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "count_mae": 0.0,
+        "mae_ms": 24.331296020791072,
+        "exact": 2,
+        "complete": 0,
+        "terminal_correct": 0,
+        "post_predicted": 0,
+        "post_target": 16,
+        "seconds": 10.31197790009901,
+        "xyz": {
+          "n": 96,
+          "target": 122,
+          "rmse": 0.29730423603312267
+        },
+        "held_a": {
+          "n": 24,
+          "target": 31,
+          "rmse": 4.097747344542365
+        },
+        "camera_b": {
+          "n": 96,
+          "target": 122,
+          "rmse": 10.532875462619234
+        },
+        "common_xyz": {
+          "n": 0,
+          "target": 0,
+          "rmse": null
+        },
+        "common_held_a": {
+          "n": 0,
+          "target": 0,
+          "rmse": null
+        },
+        "common_camera_b": {
+          "n": 0,
+          "target": 0,
+          "rmse": null
+        }
+      }
+    },
+    "no_nomination": {
+      "stage7": {
+        "n": 2,
+        "tp": 4,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "count_mae": 1.0,
+        "mae_ms": 9.36811001159308,
+        "exact": 0,
+        "complete": 0,
+        "terminal_correct": 0,
+        "post_predicted": 1,
+        "post_target": 16,
+        "seconds": 2.2565510999411345,
+        "xyz": {
+          "n": 100,
+          "target": 122,
+          "rmse": 3.393066796620415
+        },
+        "held_a": {
+          "n": 26,
+          "target": 31,
+          "rmse": 89.18609260030061
+        },
+        "camera_b": {
+          "n": 100,
+          "target": 122,
+          "rmse": 128.5024416609134
+        },
+        "common_xyz": {
+          "n": 21,
+          "target": 21,
+          "rmse": 2.2757811247449373
+        },
+        "common_held_a": {
+          "n": 6,
+          "target": 6,
+          "rmse": 15.691267196201776
+        },
+        "common_camera_b": {
+          "n": 21,
+          "target": 21,
+          "rmse": 88.71718201762285
+        }
+      },
+      "visual": {
+        "n": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 4,
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "count_mae": 2.0,
+        "mae_ms": 12.357234111418425,
+        "exact": 0,
+        "complete": 0,
+        "terminal_correct": 2,
+        "post_predicted": 1,
+        "post_target": 16,
+        "seconds": 1.329348500003107,
+        "xyz": {
+          "n": 43,
+          "target": 122,
+          "rmse": 0.21570674556237665
+        },
+        "held_a": {
+          "n": 11,
+          "target": 31,
+          "rmse": 4.267980311534828
+        },
+        "camera_b": {
+          "n": 43,
+          "target": 122,
+          "rmse": 9.791961800856035
+        },
+        "common_xyz": {
+          "n": 21,
+          "target": 21,
+          "rmse": 0.30455142782815126
+        },
+        "common_held_a": {
+          "n": 6,
+          "target": 6,
+          "rmse": 4.616667486703716
+        },
+        "common_camera_b": {
+          "n": 21,
+          "target": 21,
+          "rmse": 13.711985231183696
+        }
+      },
+      "av": {
+        "n": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 4,
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "count_mae": 2.0,
+        "mae_ms": 12.357234111418425,
+        "exact": 0,
+        "complete": 0,
+        "terminal_correct": 2,
+        "post_predicted": 1,
+        "post_target": 16,
+        "seconds": 1.5210430000443012,
+        "xyz": {
+          "n": 43,
+          "target": 122,
+          "rmse": 0.21570674556237665
+        },
+        "held_a": {
+          "n": 11,
+          "target": 31,
+          "rmse": 4.267980311534828
+        },
+        "camera_b": {
+          "n": 43,
+          "target": 122,
+          "rmse": 9.791961800856035
+        },
+        "common_xyz": {
+          "n": 21,
+          "target": 21,
+          "rmse": 0.30455142782815126
+        },
+        "common_held_a": {
+          "n": 6,
+          "target": 6,
+          "rmse": 4.616667486703716
+        },
+        "common_camera_b": {
+          "n": 21,
+          "target": 21,
+          "rmse": 13.711985231183696
+        }
+      }
+    }
+  }
+}

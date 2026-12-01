@@ -1,0 +1,52 @@
+{
+  "passed": true,
+  "inference_cases": {
+    "static_audio_only": [],
+    "missing": "insufficient_observations",
+    "camera_rejection": "camera_rejected"
+  },
+  "end_candidates": {
+    "interior_gap": [
+      "interruption",
+      "unknown"
+    ],
+    "outward_gap": [
+      "out_of_view",
+      "unknown"
+    ],
+    "visible_stop": [
+      "collision",
+      "ground",
+      "net",
+      "unknown"
+    ]
+  },
+  "local_recovery": {
+    "training_seed": 7311,
+    "global_budget": 1,
+    "statuses": [
+      "ok",
+      "ok",
+      "ok"
+    ],
+    "original_failure": [
+      "budget_exhausted",
+      "budget_exhausted",
+      "budget_exhausted"
+    ],
+    "windows": 4,
+    "neighboring_ok_gaps_m": [
+      3.2002598024767637e-13,
+      7.610714796446424e-13
+    ],
+    "minimum_exported_height_m": 0.002286705262539268,
+    "exported_after_first_ground": 0,
+    "conditional_reliability": "complete",
+    "whole_rally_issues": [],
+    "fitted_contact_times_s": [
+      0.10763398030083042,
+      1.0375609228519205,
+      1.7138104234409224
+    ]
+  }
+}

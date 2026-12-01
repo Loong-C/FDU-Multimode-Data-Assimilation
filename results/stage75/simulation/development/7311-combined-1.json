@@ -1,0 +1,175 @@
+{
+  "seed": 7311,
+  "scenario": "combined",
+  "scale": 1.0,
+  "delay": {
+    "status": "unresolved",
+    "delay_s": 0.0,
+    "sigma_s": 0.17320508075688773,
+    "weight": 0.18,
+    "search_bounds_s": [
+      -0.3,
+      0.3
+    ],
+    "visual_anchors": 3,
+    "strong_transients": 6,
+    "pairs": 2,
+    "best_grid_s": 0.05499999999999999,
+    "best_score": 1.6778245668601826,
+    "runner_up_score": 1.0,
+    "reason": "sparse, short-span or ambiguous delay consensus"
+  },
+  "candidates": {
+    "seed": {
+      "reference_count": 3,
+      "predicted_count": 3,
+      "tp": 2,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.6666666666666666,
+      "recall": 0.6666666666666666,
+      "mae_ms": 36.00000000000003,
+      "bias_ms": 36.00000000000003,
+      "matches": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "signed_error_s": [
+        0.01200000000000001,
+        0.06000000000000005
+      ]
+    },
+    "visual": {
+      "reference_count": 3,
+      "predicted_count": 13,
+      "tp": 2,
+      "fp": 11,
+      "fn": 1,
+      "precision": 0.15384615384615385,
+      "recall": 0.6666666666666666,
+      "mae_ms": 36.00000000000003,
+      "bias_ms": 36.00000000000003,
+      "matches": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          7
+        ]
+      ],
+      "signed_error_s": [
+        0.01200000000000001,
+        0.06000000000000005
+      ]
+    },
+    "av": {
+      "reference_count": 3,
+      "predicted_count": 16,
+      "tp": 2,
+      "fp": 14,
+      "fn": 1,
+      "precision": 0.125,
+      "recall": 0.6666666666666666,
+      "mae_ms": 36.00000000000003,
+      "bias_ms": 36.00000000000003,
+      "matches": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          10
+        ]
+      ],
+      "signed_error_s": [
+        0.01200000000000001,
+        0.06000000000000005
+      ]
+    }
+  },
+  "results": {
+    "av": {
+      "events": {
+        "reference_count": 3,
+        "predicted_count": 4,
+        "tp": 3,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.75,
+        "recall": 1.0,
+        "mae_ms": 6.627919642206663,
+        "bias_ms": -3.276691557331943,
+        "matches": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "signed_error_s": [
+          -0.011528990726179647,
+          -0.0033279260731282623,
+          0.005026842127312081
+        ]
+      },
+      "seconds": 12.432556099956855,
+      "end_correct": true,
+      "exact_structure": false,
+      "complete": false,
+      "post_predicted": 0,
+      "post_target": 8,
+      "xyz": {
+        "target": 61,
+        "n": 56,
+        "sse": 9.898327664798263,
+        "rmse": 0.4204234188970827
+      },
+      "common_xyz": {
+        "target": 56,
+        "n": 56,
+        "sse": 9.898327664798263,
+        "rmse": 0.4204234188970827
+      },
+      "held_a": {
+        "target": 15,
+        "n": 14,
+        "sse": 196.47313259234443,
+        "rmse": 3.7461707362542165
+      },
+      "common_held_a": {
+        "target": 14,
+        "n": 14,
+        "sse": 196.47313259234443,
+        "rmse": 3.7461707362542165
+      },
+      "camera_b": {
+        "target": 61,
+        "n": 56,
+        "sse": 14718.505577395217,
+        "rmse": 16.212046654855158
+      },
+      "common_camera_b": {
+        "target": 56,
+        "n": 56,
+        "sse": 14718.505577395217,
+        "rmse": 16.212046654855158
+      }
+    }
+  }
+}

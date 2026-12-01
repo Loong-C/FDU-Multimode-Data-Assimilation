@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "clips": 6,
+  "arms_checked": 60,
+  "framewise_fits_checked": 48,
+  "total_frame_records": 20856,
+  "independent_projected_panel_points": 2215,
+  "max_abs_projection_sse_difference_px2": 9.185896487906575e-11,
+  "frame_status_counts": {
+    "before_first_contact": 2152,
+    "optimizer_failed": 2692,
+    "after_ground": 37,
+    "budget_exhausted": 3186,
+    "ok": 9453,
+    "structural_misfit": 726,
+    "after_unknown": 42,
+    "insufficient_observations": 20,
+    "after_inferred_ground": 11,
+    "after_collision": 112,
+    "physical_infeasibility": 88,
+    "outside_stable_view": 120,
+    "infeasible": 169,
+    "camera_rejected": 2048
+  },
+  "methods": [
+    "MP4 frame counts and digests against archived inputs, independent source-label loading",
+    "Hungarian one-to-one assignment with infeasible penalty against original ordered DP counts and costs",
+    "OpenCV projectPoints on archived world coordinates; verify full active panel denominators and SSE",
+    "Proposal window and fixed-drag checks, rejection frames, objective decomposition, mode masks"
+  ],
+  "limits": "Tests evaluate timing and monocular projections. They provide no metric 3D truth."
+}

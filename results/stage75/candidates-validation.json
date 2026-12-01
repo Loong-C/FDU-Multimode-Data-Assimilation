@@ -1,0 +1,396 @@
+{
+  "occlusion": {
+    "true_contact_s": 1.0,
+    "baseline_hits": [],
+    "proposed": [
+      {
+        "id": "v30",
+        "time_s": 1.0,
+        "earliest_s": 0.79,
+        "latest_s": 1.21,
+        "source": "occlusion with inconsistent flanking motion",
+        "sources": [
+          "gap"
+        ],
+        "frame": 30,
+        "confidence": 0.17999999999999783,
+        "visual_confidence": 0.17999999999999783,
+        "audio_confidence": 0.0,
+        "side": null,
+        "feet_xy_m": [
+          null,
+          null
+        ],
+        "audio_time_s": null,
+        "audio_sigma_s": null,
+        "baseline": false,
+        "evidence": {
+          "gap_frames": [
+            23,
+            37
+          ],
+          "gap_s": 0.4666666666666667,
+          "speed_change_px_s": 600.0000000000034,
+          "leg_disagreement_px": 1.3306703193301957e-12,
+          "reach_score": 0.0
+        }
+      }
+    ]
+  },
+  "true_delay_s": 0.205,
+  "recovered": {
+    "status": "estimated",
+    "delay_s": 0.20500000000000007,
+    "sigma_s": 0.035,
+    "weight": 0.95,
+    "search_bounds_s": [
+      -0.3,
+      0.3
+    ],
+    "visual_anchors": 4,
+    "strong_transients": 4,
+    "pairs": 4,
+    "best_grid_s": 0.20500000000000002,
+    "best_score": 4.0,
+    "runner_up_score": 0.0,
+    "anchor_offsets_s": [
+      0.205,
+      0.20500000000000007,
+      0.20500000000000007,
+      0.20500000000000007
+    ]
+  },
+  "ambiguous_periodic": {
+    "status": "unresolved",
+    "delay_s": 0.0,
+    "sigma_s": 0.17320508075688773,
+    "weight": 0.18,
+    "search_bounds_s": [
+      -0.3,
+      0.3
+    ],
+    "visual_anchors": 8,
+    "strong_transients": 8,
+    "pairs": 8,
+    "best_grid_s": 0.09000000000000002,
+    "best_score": 8.0,
+    "runner_up_score": 7.0,
+    "reason": "sparse, short-span or ambiguous delay consensus"
+  },
+  "standalone_without_visual_or_calibration": [
+    {
+      "id": "a0",
+      "time_s": 0.65,
+      "earliest_s": 0.33,
+      "latest_s": 0.97,
+      "source": "standalone acoustic transient",
+      "sources": [
+        "audio"
+      ],
+      "confidence": 0.126,
+      "audio_confidence": 0.126,
+      "visual_confidence": 0.0,
+      "audio_time_s": 0.65,
+      "audio_sigma_s": 0.17670597047072292,
+      "side": null,
+      "feet_xy_m": [
+        null,
+        null
+      ],
+      "frame": 20,
+      "baseline": false,
+      "evidence": {
+        "raw_audio_time_s": 0.65
+      }
+    }
+  ],
+  "holdout_poisoning": {
+    "replaced_source_frames": 40,
+    "equal_entire_inference_bundle": true
+  },
+  "frozen_stage7_contacts_equal": true,
+  "development": {
+    "deployment": {
+      "events": {
+        "baseline": {
+          "reference_count": 5,
+          "predicted_count": 5,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "mae_ms": 66.6666666666668,
+          "bias_ms": -13.333333333333442,
+          "matches": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              4
+            ]
+          ],
+          "signed_error_s": [
+            0.033333333333333326,
+            0.10000000000000009,
+            -0.06666666666666643,
+            -0.06666666666666687,
+            -0.06666666666666732
+          ]
+        },
+        "visual_pool": {
+          "reference_count": 5,
+          "predicted_count": 24,
+          "tp": 5,
+          "fp": 19,
+          "fn": 0,
+          "precision": 0.20833333333333334,
+          "recall": 1.0,
+          "mae_ms": 66.66666666666652,
+          "bias_ms": -4.440892098500626e-14,
+          "matches": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              11
+            ],
+            [
+              3,
+              17
+            ],
+            [
+              4,
+              21
+            ]
+          ],
+          "signed_error_s": [
+            0.033333333333333326,
+            -0.09999999999999998,
+            -0.06666666666666643,
+            0.06666666666666643,
+            0.06666666666666643
+          ]
+        },
+        "audiovisual_pool": {
+          "reference_count": 5,
+          "predicted_count": 29,
+          "tp": 5,
+          "fp": 24,
+          "fn": 0,
+          "precision": 0.1724137931034483,
+          "recall": 1.0,
+          "mae_ms": 66.66666666666652,
+          "bias_ms": -4.440892098500626e-14,
+          "matches": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              6
+            ],
+            [
+              2,
+              13
+            ],
+            [
+              3,
+              21
+            ],
+            [
+              4,
+              26
+            ]
+          ],
+          "signed_error_s": [
+            0.033333333333333326,
+            -0.09999999999999998,
+            -0.06666666666666643,
+            0.06666666666666643,
+            0.06666666666666643
+          ]
+        }
+      },
+      "audio_delay": {
+        "status": "estimated",
+        "delay_s": 0.2249206349206352,
+        "sigma_s": 0.035,
+        "weight": 0.95,
+        "search_bounds_s": [
+          -0.3,
+          0.3
+        ],
+        "visual_anchors": 5,
+        "strong_transients": 4,
+        "pairs": 3,
+        "best_grid_s": 0.22500000000000003,
+        "best_score": 2.9816002855657886,
+        "runner_up_score": 0.0,
+        "anchor_offsets_s": [
+          0.2249206349206352,
+          0.2244671201814059,
+          0.23172335600907035
+        ]
+      },
+      "manual_delay_s": 0.15825396825396787
+    },
+    "holdout": {
+      "events": {
+        "baseline": {
+          "reference_count": 5,
+          "predicted_count": 4,
+          "tp": 3,
+          "fp": 1,
+          "fn": 2,
+          "precision": 0.75,
+          "recall": 0.6,
+          "mae_ms": 66.66666666666687,
+          "bias_ms": -66.66666666666687,
+          "matches": [
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              3
+            ]
+          ],
+          "signed_error_s": [
+            -0.06666666666666643,
+            -0.06666666666666687,
+            -0.06666666666666732
+          ]
+        },
+        "visual_pool": {
+          "reference_count": 5,
+          "predicted_count": 25,
+          "tp": 5,
+          "fp": 20,
+          "fn": 0,
+          "precision": 0.2,
+          "recall": 1.0,
+          "mae_ms": 66.66666666666652,
+          "bias_ms": -4.440892098500626e-14,
+          "matches": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              11
+            ],
+            [
+              3,
+              18
+            ],
+            [
+              4,
+              22
+            ]
+          ],
+          "signed_error_s": [
+            0.033333333333333326,
+            -0.09999999999999998,
+            -0.06666666666666643,
+            0.06666666666666643,
+            0.06666666666666643
+          ]
+        },
+        "audiovisual_pool": {
+          "reference_count": 5,
+          "predicted_count": 31,
+          "tp": 5,
+          "fp": 26,
+          "fn": 0,
+          "precision": 0.16129032258064516,
+          "recall": 1.0,
+          "mae_ms": 66.66666666666652,
+          "bias_ms": -4.440892098500626e-14,
+          "matches": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              6
+            ],
+            [
+              2,
+              13
+            ],
+            [
+              3,
+              22
+            ],
+            [
+              4,
+              28
+            ]
+          ],
+          "signed_error_s": [
+            0.033333333333333326,
+            -0.09999999999999998,
+            -0.06666666666666643,
+            0.06666666666666643,
+            0.06666666666666643
+          ]
+        }
+      },
+      "audio_delay": {
+        "status": "estimated",
+        "delay_s": 0.2249206349206352,
+        "sigma_s": 0.035,
+        "weight": 0.95,
+        "search_bounds_s": [
+          -0.3,
+          0.3
+        ],
+        "visual_anchors": 4,
+        "strong_transients": 4,
+        "pairs": 3,
+        "best_grid_s": 0.22500000000000003,
+        "best_score": 2.9816002855657886,
+        "runner_up_score": 0.0,
+        "anchor_offsets_s": [
+          0.2249206349206352,
+          0.2244671201814059,
+          0.23172335600907035
+        ]
+      },
+      "manual_delay_s": 0.15825396825396787
+    }
+  }
+}

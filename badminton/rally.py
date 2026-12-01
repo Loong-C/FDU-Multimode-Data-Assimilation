@@ -387,7 +387,8 @@ class _RallyProblem:
 
 
 def fit_rally(camera, obs, fit_mask, *, estimate_times=True, drag="fixed", fixed_k=DEFAULT_DRAG,
-              use_terminal=True, robust=True, max_nfev=180, warm_start=None, confirmed_crossings=()):
+              use_terminal=True, robust=True, max_nfev=180, warm_start=None, confirmed_crossings=(),
+              fixed_start_position=None):
     """Fit all flights jointly. Nonconverged/underobserved segments carry explicit statuses.
 
     Local SDs use Gauss–Newton curvature conditional on event identities, camera
@@ -403,17 +404,27 @@ def fit_rally(camera, obs, fit_mask, *, estimate_times=True, drag="fixed", fixed
         raise ValueError("Expected positive baseline drag and fixed/shared/per_stroke mode")
     problem = _RallyProblem(camera,obs,mask,estimate_times,drag,fixed_k,use_terminal,robust,warm_start,
                             confirmed_crossings)
-    result = least_squares(lambda x: problem.evaluate(x,False)[0], problem.x0,
-                           jac=lambda x: problem.evaluate(x,True)[1], bounds=(problem.low,problem.high),
-                           x_scale=problem.scale, ftol=1e-7, xtol=1e-7, gtol=1e-6, max_nfev=max_nfev)
-    tau, v, k = problem.unpack(result.x)
-    _, jac, pos, jp = problem.evaluate(result.x,True)
+    # A recovered window can inherit an already estimated 3-D contact exactly.
+    # The original unrestricted problem uses the same coordinates and Jacobian.
+    nfixed = 0 if fixed_start_position is None else 3
+    first = np.asarray([] if nfixed == 0 else fixed_start_position, dtype=float)
+    if first.shape != (nfixed,) or not np.isfinite(first).all():
+        raise ValueError("A fixed window anchor needs a finite three-dimensional position")
+    def full(x):
+        return np.r_[first, x] if nfixed else x
+    result = least_squares(lambda x: problem.evaluate(full(x),False)[0], problem.x0[nfixed:],
+                           jac=lambda x: problem.evaluate(full(x),True)[1][:,nfixed:],
+                           bounds=(problem.low[nfixed:],problem.high[nfixed:]),
+                           x_scale=problem.scale[nfixed:], ftol=1e-7, xtol=1e-7, gtol=1e-6, max_nfev=max_nfev)
+    tau, v, k = problem.unpack(full(result.x))
+    _, jac, pos, jp = problem.evaluate(full(result.x),True)
+    jac, jp = jac[:,nfixed:], jp[:,:,nfixed:]
     launches = np.column_stack((pos,v))
     _, s, vt = np.linalg.svd(jac,full_matrices=False)
-    if len(s) == problem.d and s[-1] > 1e-10*s[0]:
+    if len(s) == problem.d-nfixed and s[-1] > 1e-10*s[0]:
         root_cov = vt.T/s
         sd_pos = np.linalg.norm(jp @ root_cov,axis=2)
-        sd_t = np.linalg.norm(problem.tau_jac @ root_cov,axis=1)
+        sd_t = np.linalg.norm(problem.tau_jac[:,nfixed:] @ root_cov,axis=1)
     else:
         sd_pos = np.full_like(pos,np.nan)
         sd_t = np.full(len(tau),np.nan)

@@ -1,0 +1,17 @@
+{
+  "selection": "Frozen before Stage 7.5 reference review and event inference. Independent group is the first two lexicographic local Professional/match1 clips, a match absent from the project's Stage 1-7 experiments. Reuses a generic published detector; match1 is not guaranteed independent of its original pretraining. Diagnostic group retains the Stage 7A/B Bangkok net-failure rally and all three official Stage 7C test clips including the rejected view. Never use independent clips to select settings.",
+  "rallies": {
+    "match1_1_01_00": {"group":"independent","movie":"data/raw/tracknetv3/Professional/match1/video/1_01_00.mp4","cache":"data/work/stage75/match1_1_01_00"},
+    "match1_1_02_00": {"group":"independent","movie":"data/raw/tracknetv3/Professional/match1/video/1_02_00.mp4","cache":"data/work/stage75/match1_1_02_00"},
+    "bangkok_1_03_02": {"group":"diagnostic","movie":"data/raw/monotrack/TrackNetV2/Test/match3/video/1_03_02.mp4","cache":"data/work/stage7/auto/bangkok_1_03_02"},
+    "kapal": {"group":"diagnostic","movie":"data/raw/bfmd/demo_kapal.mp4","cache":"data/work/stage7/bfmd/kapal"},
+    "victor": {"group":"diagnostic","movie":"data/raw/bfmd/demo_victor.mp4","cache":"data/work/stage7/bfmd/victor"},
+    "yonex": {"group":"diagnostic","movie":"data/raw/bfmd/demo_yonex.mp4","cache":"data/work/stage7/bfmd/yonex"}
+  },
+  "modes":["holdout","deployment"],
+  "arms":["stage7","visual_candidates","search","geometry_terminal","audio"],
+  "protocol":"Use full native source clock. For holdout suppress detector coordinates at frames congruent to 2 modulo 4 from ALL event, endpoint and dynamics inputs. Deployment includes all. Score both on the same native-label panel (in deployment this is not a holdout). Report coverage of all reference flight frames and all visible native panel labels, common-support pixels, independent event timing with one-to-one 100 ms tolerance and 50 ms sensitivity, signed/absolute count error, timing MAE, source clock and stage-specific elapsed cost. Stage7 retains original contact count. The proposal-only visual arm reports all candidates as event hypotheses; trajectory fields are inapplicable. Search uses visual proposals and disables competition geometry and terminal conditioning. Geometry_terminal enables both. Audio additionally supplies independent onsets and clip-specific latency. Test predictions for all arms written before reference scoring; no settings selected on these scores.",
+  "complete":"Full-source capture from serve through resolved physical end, zero spurious/missed selected hits, all target flight panel points supported, resolved terminal type and absolute error <=100ms. Report captured/incomplete source counts separately. Every rejected camera/interval stays in denominator.",
+  "geometry":"For known normal intervals with matched consecutive selected hits and accepted xyz spanning the interval, test passage through the net plane inside the posts and above net height. Report unevaluable intervals alongside contradictions. Reference does not supply metric 3D ground truth.",
+  "source_reference":"New match1 human-labelled native CSVs and independent event review from source frames; stored in real-reference.json, off-limits to inference. BFMD published spatial labels are model-derived and share detector bias. Bangkok references from archived independent Stage 7A review."
+}

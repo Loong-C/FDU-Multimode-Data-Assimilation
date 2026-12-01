@@ -1,0 +1,4922 @@
+{
+  "interpretation": "Selections are identified by candidate ID. A new recovery is a non-baseline nomination selected within 100 ms of a scored contact unmatched by the frozen nominal visual list. Reviewed contacts are drawn only after all predictions are sealed.",
+  "verification": "All frames decoded, original FPS and per-frame clock checked, source panel compared at one-second intervals and original audio packet checksum compared where present.",
+  "replays": [
+    {
+      "rally": "bangkok_1_03_02",
+      "arm": "audio",
+      "mode": "holdout",
+      "file": "artifacts/stage75/bangkok_1_03_02-holdout-audio-sync.mp4",
+      "sha256": "41203deadf711e3e04881b2ae9d1fa596315f38eeceb4972f63736aed729edc7",
+      "source_sha256": "014449255edc092a893ab99003cf2f4054923e990079264080f3c1646e4cfb4d",
+      "observations_sha256": "d2c1c53e421688a28947f770ffb114d643a69398e771b1f6711e13deb4f07d5b",
+      "stage7_sha256": "db515d177185fd3e8aa2d963e0f63d2d054766ca69d7d5a6b6871fd7aef9c889",
+      "stage75_sha256": "20c713c922f6986b3bf18ceddcb215fd0d13c5b5ac66158c86d45684075ca818",
+      "source_clock_verification": {
+        "frames": 466,
+        "fps": 30.0,
+        "max_source_clock_error_s": 1.7763568394002505e-15,
+        "checked_source_images": 17,
+        "max_image_mean_absolute_difference": 3.3750341595936213,
+        "source_and_replay_audio_packet_hash": null,
+        "source_and_replay_decoded_audio_clock": null
+      },
+      "event_actions": {
+        "unused": 33,
+        "added": 14,
+        "dropped": 7,
+        "kept": 7
+      },
+      "new_hits_matching_previously_unmatched_reference": [
+        {
+          "id": "v52",
+          "reference_s": 1.8333333333333333,
+          "time_s": 1.7961559234837936,
+          "also_missed_by_stage7_fitted": true
+        },
+        {
+          "id": "v76",
+          "reference_s": 2.533333333333333,
+          "time_s": 2.5242064494799332,
+          "also_missed_by_stage7_fitted": true
+        },
+        {
+          "id": "v200",
+          "reference_s": 6.633333333333334,
+          "time_s": 6.6440647179342545,
+          "also_missed_by_stage7_fitted": true
+        },
+        {
+          "id": "v326",
+          "reference_s": 10.966666666666667,
+          "time_s": 10.933333077448557,
+          "also_missed_by_stage7_fitted": true
+        }
+      ],
+      "events": [
+        {
+          "id": "v26",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 0.8666666666666667,
+          "window_s": [
+            0.8,
+            0.9333333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v40",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 1.3333333333333333,
+          "window_s": [
+            1.2666666666666668,
+            1.3999999999999997
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v52",
+          "sources": [
+            "gap"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 1.7333333333333334,
+          "window_s": [
+            1.5683333333333334,
+            1.8666666666666667
+          ],
+          "fitted_s": 1.7961559234837936,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": 0
+        },
+        {
+          "id": "v58",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 1.9333333333333333,
+          "window_s": [
+            1.8666666666666667,
+            2.0
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v62",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "dropped",
+          "nominal_s": 2.0666666666666664,
+          "window_s": [
+            1.9999999999999996,
+            2.1333333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v68",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 2.2666666666666666,
+          "window_s": [
+            2.2,
+            2.333333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v76",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 2.533333333333333,
+          "window_s": [
+            2.466666666666667,
+            2.5999999999999996
+          ],
+          "fitted_s": 2.5242064494799332,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": 1
+        },
+        {
+          "id": "v82",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 2.7333333333333334,
+          "window_s": [
+            2.666666666666667,
+            2.8
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v86",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 2.8666666666666667,
+          "window_s": [
+            2.8000000000000003,
+            2.933333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v92",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 3.0666666666666664,
+          "window_s": [
+            3.0,
+            3.133333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v99",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "dropped",
+          "nominal_s": 3.3,
+          "window_s": [
+            3.2562466156486987,
+            3.343753384351301
+          ],
+          "fitted_s": null,
+          "reference_index_before": 2,
+          "reference_index_stage7_fitted": 2,
+          "reference_index_after": null
+        },
+        {
+          "id": "v103",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 3.433333333333333,
+          "window_s": [
+            3.3666666666666667,
+            3.4999999999999996
+          ],
+          "fitted_s": 3.3666666666666667,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": 2
+        },
+        {
+          "id": "v107",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 3.5666666666666664,
+          "window_s": [
+            3.5,
+            3.633333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v113",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 3.7666666666666666,
+          "window_s": [
+            3.7,
+            3.833333333333333
+          ],
+          "fitted_s": 3.7000000002553537,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v125",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 4.166666666666667,
+          "window_s": [
+            4.1000000000000005,
+            4.233333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v134",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 4.466666666666667,
+          "window_s": [
+            4.4,
+            4.533333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v140",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 4.666666666666667,
+          "window_s": [
+            4.629217803456392,
+            4.704115529876942
+          ],
+          "fitted_s": 4.656558247054011,
+          "reference_index_before": 3,
+          "reference_index_stage7_fitted": 3,
+          "reference_index_after": 3
+        },
+        {
+          "id": "v144",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 4.8,
+          "window_s": [
+            4.733333333333333,
+            4.866666666666666
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v152",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 5.066666666666666,
+          "window_s": [
+            5.0,
+            5.133333333333333
+          ],
+          "fitted_s": 5.0,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v158",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 5.266666666666667,
+          "window_s": [
+            5.2,
+            5.333333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v164",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 5.466666666666667,
+          "window_s": [
+            5.4,
+            5.533333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v173",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 5.766666666666667,
+          "window_s": [
+            5.733333333333333,
+            5.8
+          ],
+          "fitted_s": 5.78866509233461,
+          "reference_index_before": 4,
+          "reference_index_stage7_fitted": 4,
+          "reference_index_after": 4
+        },
+        {
+          "id": "v178",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 5.933333333333334,
+          "window_s": [
+            5.866666666666667,
+            6.0
+          ],
+          "fitted_s": 5.932116186949955,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v184",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 6.133333333333333,
+          "window_s": [
+            6.066666666666666,
+            6.199999999999999
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v187",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 6.233333333333333,
+          "window_s": [
+            6.166666666666667,
+            6.3
+          ],
+          "fitted_s": 6.233816654012405,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v194",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "dropped",
+          "nominal_s": 6.466666666666667,
+          "window_s": [
+            6.4,
+            6.533333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v200",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 6.666666666666667,
+          "window_s": [
+            6.6000000000000005,
+            6.733333333333333
+          ],
+          "fitted_s": 6.6440647179342545,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": 5
+        },
+        {
+          "id": "v206",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "dropped",
+          "nominal_s": 6.866666666666666,
+          "window_s": [
+            6.8,
+            6.933333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v212",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 7.066666666666666,
+          "window_s": [
+            7.0,
+            7.133333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v218",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 7.266666666666667,
+          "window_s": [
+            7.2,
+            7.333333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v225",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 7.5,
+          "window_s": [
+            7.466666666666667,
+            7.533333333333333
+          ],
+          "fitted_s": 7.500202117125196,
+          "reference_index_before": 6,
+          "reference_index_stage7_fitted": 6,
+          "reference_index_after": 6
+        },
+        {
+          "id": "v233",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 7.766666666666667,
+          "window_s": [
+            7.7,
+            7.833333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v242",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 8.066666666666666,
+          "window_s": [
+            8.0,
+            8.133333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v248",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 8.266666666666666,
+          "window_s": [
+            8.2,
+            8.333333333333332
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v252",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 8.4,
+          "window_s": [
+            8.333333333333334,
+            8.466666666666667
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v256",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 8.533333333333333,
+          "window_s": [
+            8.48810371314034,
+            8.578562953526326
+          ],
+          "fitted_s": 8.50289852964901,
+          "reference_index_before": 7,
+          "reference_index_stage7_fitted": 7,
+          "reference_index_after": 7
+        },
+        {
+          "id": "v263",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 8.766666666666666,
+          "window_s": [
+            8.7,
+            8.833333333333332
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v272",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 9.066666666666666,
+          "window_s": [
+            9.0,
+            9.133333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v277",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 9.233333333333333,
+          "window_s": [
+            9.166666666666666,
+            9.299999999999999
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v285",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 9.5,
+          "window_s": [
+            9.464776520436297,
+            9.535223479563703
+          ],
+          "fitted_s": 9.49788854094052,
+          "reference_index_before": 8,
+          "reference_index_stage7_fitted": 8,
+          "reference_index_after": 8
+        },
+        {
+          "id": "v293",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "dropped",
+          "nominal_s": 9.766666666666666,
+          "window_s": [
+            9.716801701566226,
+            9.816531631767106
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v298",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 9.933333333333334,
+          "window_s": [
+            9.866666666666667,
+            10.0
+          ],
+          "fitted_s": 9.943329669723362,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v303",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 10.1,
+          "window_s": [
+            10.033333333333333,
+            10.166666666666666
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v308",
+          "sources": [
+            "gap"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 10.266666666666666,
+          "window_s": [
+            10.146666666666665,
+            10.386666666666667
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v314",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "dropped",
+          "nominal_s": 10.466666666666667,
+          "window_s": [
+            10.4,
+            10.533333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v319",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 10.633333333333333,
+          "window_s": [
+            10.566666666666666,
+            10.7
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v326",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 10.866666666666667,
+          "window_s": [
+            10.8,
+            10.933333333333334
+          ],
+          "fitted_s": 10.933333077448557,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": 9
+        },
+        {
+          "id": "v334",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 11.133333333333333,
+          "window_s": [
+            11.033333333333333,
+            11.233333333333333
+          ],
+          "fitted_s": 11.199998440114257,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v338",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 11.266666666666666,
+          "window_s": [
+            11.199999999999998,
+            11.333333333333334
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v343",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 11.433333333333334,
+          "window_s": [
+            11.366666666666667,
+            11.5
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v349",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 11.633333333333333,
+          "window_s": [
+            11.59707059965321,
+            11.669596067013456
+          ],
+          "fitted_s": 11.626179277709157,
+          "reference_index_before": 10,
+          "reference_index_stage7_fitted": 10,
+          "reference_index_after": 10
+        },
+        {
+          "id": "v363",
+          "sources": [
+            "gap"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 12.1,
+          "window_s": [
+            11.879999999999999,
+            12.266666666666666
+          ],
+          "fitted_s": 12.266666666666666,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": 11
+        },
+        {
+          "id": "v371",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "dropped",
+          "nominal_s": 12.366666666666667,
+          "window_s": [
+            12.315776384176587,
+            12.417556949156747
+          ],
+          "fitted_s": null,
+          "reference_index_before": 11,
+          "reference_index_stage7_fitted": 11,
+          "reference_index_after": null
+        },
+        {
+          "id": "v377",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 12.566666666666666,
+          "window_s": [
+            12.5,
+            12.633333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v386",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 12.866666666666667,
+          "window_s": [
+            12.8,
+            12.933333333333334
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v392",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 13.066666666666666,
+          "window_s": [
+            13.0,
+            13.133333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v398",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 13.266666666666666,
+          "window_s": [
+            13.2,
+            13.333333333333332
+          ],
+          "fitted_s": 13.2,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v404",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 13.466666666666667,
+          "window_s": [
+            13.4,
+            13.533333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v413",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 13.766666666666666,
+          "window_s": [
+            13.726349808129006,
+            13.806983525204325
+          ],
+          "fitted_s": 13.776059705864455,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v423",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 14.1,
+          "window_s": [
+            14.033333333333333,
+            14.166666666666666
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v429",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 14.299999999999999,
+          "window_s": [
+            14.233333333333333,
+            14.366666666666665
+          ],
+          "fitted_s": 14.330157968577405,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        }
+      ],
+      "selected_unmatched": 9,
+      "missed_reviewed_hits": 0,
+      "unmatched_baseline_hits_removed": 5,
+      "stage7_finite_frames": 0,
+      "stage75_finite_frames": 322
+    },
+    {
+      "rally": "kapal",
+      "arm": "audio",
+      "mode": "holdout",
+      "file": "artifacts/stage75/kapal-holdout-audio-sync.mp4",
+      "sha256": "13f7e74ea1f26034a7f9df97c62a45541d1e3271a9af07870b95660ada237159",
+      "source_sha256": "1f784dd3ea1442b86cb619a9fddb88fa68d06713e8b59a43e10bc65f1e2c3f7d",
+      "observations_sha256": "d8cba55ad2ca5908b5409409da9c15860b4f778f130b74eececf8ea20f3a2650",
+      "stage7_sha256": "726cf6e6dc4a5992acd1aec1f5728752ba3f3d2f4df16f4ba0ec33357af8d7f4",
+      "stage75_sha256": "0e449979a980ced4baaf4e5617f884ef5b352b4603bbf94c399283bc62e08ed3",
+      "source_clock_verification": {
+        "frames": 638,
+        "fps": 30.0,
+        "max_source_clock_error_s": 3.552713678800501e-15,
+        "checked_source_images": 23,
+        "max_image_mean_absolute_difference": 3.318801440329218,
+        "source_and_replay_audio_packet_hash": "SHA256=7474daf1ca5e9685918f7689e1be3d3d58624ff6cca82b32e5d29663fc7396ff",
+        "source_and_replay_decoded_audio_clock": {
+          "sample_rate_hz": 44100,
+          "decoded_samples": 937984,
+          "contiguous_runs_relative_to_video": [
+            [
+              0,
+              937984,
+              0.0
+            ]
+          ]
+        }
+      },
+      "event_actions": {
+        "added": 12,
+        "unused": 78,
+        "dropped": 3,
+        "kept": 16
+      },
+      "new_hits_matching_previously_unmatched_reference": [
+        {
+          "id": "v99",
+          "reference_s": 3.3666666666666667,
+          "time_s": 3.3226959020273674,
+          "also_missed_by_stage7_fitted": true
+        },
+        {
+          "id": "v160",
+          "reference_s": 5.433333333333334,
+          "time_s": 5.355310354207515,
+          "also_missed_by_stage7_fitted": true
+        },
+        {
+          "id": "v191",
+          "reference_s": 6.433333333333334,
+          "time_s": 6.372676153036134,
+          "also_missed_by_stage7_fitted": true
+        },
+        {
+          "id": "v278",
+          "reference_s": 9.333333333333334,
+          "time_s": 9.271276516093927,
+          "also_missed_by_stage7_fitted": true
+        },
+        {
+          "id": "v390",
+          "reference_s": 13.066666666666666,
+          "time_s": 13.014630279624942,
+          "also_missed_by_stage7_fitted": true
+        },
+        {
+          "id": "v608",
+          "reference_s": 20.333333333333332,
+          "time_s": 20.27201851296023,
+          "also_missed_by_stage7_fitted": true
+        }
+      ],
+      "events": [
+        {
+          "id": "v16",
+          "sources": [
+            "onset"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 0.5333333333333333,
+          "window_s": [
+            0.43333333333333335,
+            0.6333333333333333
+          ],
+          "fitted_s": 0.521809186759383,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v20",
+          "sources": [
+            "vision",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 0.6666666666666666,
+          "window_s": [
+            0.6000000000000002,
+            0.7333333333333331
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v23",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 0.7666666666666666,
+          "window_s": [
+            0.7000000000000002,
+            0.833333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v33",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "dropped",
+          "nominal_s": 1.1,
+          "window_s": [
+            1.0662937894897353,
+            1.1337062105102649
+          ],
+          "fitted_s": null,
+          "reference_index_before": 1,
+          "reference_index_stage7_fitted": 1,
+          "reference_index_after": null
+        },
+        {
+          "id": "a2",
+          "sources": [
+            "audio"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 1.1918367346938776,
+          "window_s": [
+            1.0412453080528574,
+            1.3424281613348978
+          ],
+          "fitted_s": 1.1458941097650823,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": 1
+        },
+        {
+          "id": "v39",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 1.3,
+          "window_s": [
+            1.2333333333333336,
+            1.3666666666666665
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "a3",
+          "sources": [
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 1.3863945578231294,
+          "window_s": [
+            1.2358031311821092,
+            1.5369859844641496
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v45",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 1.5,
+          "window_s": [
+            1.4333333333333336,
+            1.5666666666666664
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v50",
+          "sources": [
+            "dynamics",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 1.6666666666666667,
+          "window_s": [
+            1.6,
+            1.7333333333333334
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v54",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 1.8,
+          "window_s": [
+            1.7333333333333334,
+            1.8666666666666667
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v60",
+          "sources": [
+            "vision",
+            "audio"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 2.0,
+          "window_s": [
+            1.9551374673083308,
+            2.044862532691669
+          ],
+          "fitted_s": 2.006043253979487,
+          "reference_index_before": 2,
+          "reference_index_stage7_fitted": 2,
+          "reference_index_after": 2
+        },
+        {
+          "id": "a6",
+          "sources": [
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 2.1047619047619044,
+          "window_s": [
+            1.9541704781208842,
+            2.2553533314029246
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v66",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 2.2,
+          "window_s": [
+            2.1333333333333333,
+            2.266666666666667
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v71",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 2.3666666666666667,
+          "window_s": [
+            2.3333333333333335,
+            2.4
+          ],
+          "fitted_s": 2.3627787388095483,
+          "reference_index_before": 3,
+          "reference_index_stage7_fitted": 3,
+          "reference_index_after": 3
+        },
+        {
+          "id": "v75",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 2.5,
+          "window_s": [
+            2.4333333333333336,
+            2.5666666666666664
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v81",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 2.7,
+          "window_s": [
+            2.6333333333333337,
+            2.7666666666666666
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "a7",
+          "sources": [
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 2.8580498866213153,
+          "window_s": [
+            2.707458459980295,
+            3.0086413132623355
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v88",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 2.933333333333333,
+          "window_s": [
+            2.8666666666666667,
+            2.9999999999999996
+          ],
+          "fitted_s": 2.8872824189437765,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v95",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 3.1666666666666665,
+          "window_s": [
+            3.1,
+            3.233333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v99",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 3.3,
+          "window_s": [
+            3.2333333333333334,
+            3.3666666666666663
+          ],
+          "fitted_s": 3.3226959020273674,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": 4
+        },
+        {
+          "id": "v105",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 3.5,
+          "window_s": [
+            3.4333333333333336,
+            3.5666666666666664
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v114",
+          "sources": [
+            "dynamics",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 3.8,
+          "window_s": [
+            3.733333333333333,
+            3.8666666666666667
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v121",
+          "sources": [
+            "vision",
+            "audio"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 4.033333333333333,
+          "window_s": [
+            3.989174134827688,
+            4.0774925318389785
+          ],
+          "fitted_s": 4.033175579601933,
+          "reference_index_before": 5,
+          "reference_index_stage7_fitted": 5,
+          "reference_index_after": 5
+        },
+        {
+          "id": "a10",
+          "sources": [
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 4.13015873015873,
+          "window_s": [
+            3.9795673035177095,
+            4.28075015679975
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v129",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "dropped",
+          "nominal_s": 4.3,
+          "window_s": [
+            4.24823733438372,
+            4.351762665616279
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v134",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 4.466666666666667,
+          "window_s": [
+            4.4,
+            4.533333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "a11",
+          "sources": [
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 4.569160997732427,
+          "window_s": [
+            4.418569571091406,
+            4.719752424373447
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v141",
+          "sources": [
+            "vision",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 4.7,
+          "window_s": [
+            4.633333333333334,
+            4.766666666666667
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v150",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 5.0,
+          "window_s": [
+            4.933333333333334,
+            5.066666666666666
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v156",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 5.2,
+          "window_s": [
+            5.133333333333334,
+            5.266666666666667
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v160",
+          "sources": [
+            "vision",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 5.333333333333333,
+          "window_s": [
+            5.266666666666667,
+            5.3999999999999995
+          ],
+          "fitted_s": 5.355310354207515,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": 6
+        },
+        {
+          "id": "v165",
+          "sources": [
+            "dynamics",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 5.5,
+          "window_s": [
+            5.433333333333334,
+            5.566666666666666
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v170",
+          "sources": [
+            "vision",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 5.666666666666667,
+          "window_s": [
+            5.6,
+            5.733333333333334
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v174",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 5.8,
+          "window_s": [
+            5.733333333333333,
+            5.866666666666666
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v179",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 5.966666666666667,
+          "window_s": [
+            5.927555169474365,
+            6.0057781638589685
+          ],
+          "fitted_s": 5.957902533164039,
+          "reference_index_before": 7,
+          "reference_index_stage7_fitted": 7,
+          "reference_index_after": 7
+        },
+        {
+          "id": "v182",
+          "sources": [
+            "dynamics",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 6.066666666666666,
+          "window_s": [
+            6.0,
+            6.133333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "a17",
+          "sources": [
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 6.195464852607709,
+          "window_s": [
+            6.0448734259666885,
+            6.34605627924873
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v191",
+          "sources": [
+            "dynamics",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 6.366666666666666,
+          "window_s": [
+            6.3,
+            6.433333333333333
+          ],
+          "fitted_s": 6.372676153036134,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": 8
+        },
+        {
+          "id": "a19",
+          "sources": [
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 6.5147392290249435,
+          "window_s": [
+            6.364147802383923,
+            6.665330655665964
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v198",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 6.6,
+          "window_s": [
+            6.533333333333333,
+            6.666666666666666
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v203",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 6.766666666666667,
+          "window_s": [
+            6.728043980637592,
+            6.805289352695741
+          ],
+          "fitted_s": 6.756460332447863,
+          "reference_index_before": 9,
+          "reference_index_stage7_fitted": 9,
+          "reference_index_after": 9
+        },
+        {
+          "id": "v207",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 6.8999999999999995,
+          "window_s": [
+            6.833333333333333,
+            6.966666666666666
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v213",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 7.1,
+          "window_s": [
+            7.033333333333333,
+            7.166666666666666
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v221",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 7.366666666666666,
+          "window_s": [
+            7.3,
+            7.433333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v225",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 7.5,
+          "window_s": [
+            7.4596153475159745,
+            7.5403846524840255
+          ],
+          "fitted_s": 7.53746936892635,
+          "reference_index_before": 10,
+          "reference_index_stage7_fitted": 10,
+          "reference_index_after": 10
+        },
+        {
+          "id": "v230",
+          "sources": [
+            "dynamics",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 7.666666666666667,
+          "window_s": [
+            7.6,
+            7.733333333333334
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v237",
+          "sources": [
+            "dynamics",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 7.8999999999999995,
+          "window_s": [
+            7.833333333333333,
+            7.966666666666666
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v242",
+          "sources": [
+            "dynamics",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 8.066666666666666,
+          "window_s": [
+            8.0,
+            8.133333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v246",
+          "sources": [
+            "vision",
+            "audio"
+          ],
+          "baseline": true,
+          "action": "dropped",
+          "nominal_s": 8.2,
+          "window_s": [
+            8.133333333333333,
+            8.266666666666666
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v252",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 8.4,
+          "window_s": [
+            8.333333333333334,
+            8.466666666666667
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v258",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 8.6,
+          "window_s": [
+            8.533333333333333,
+            8.666666666666666
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v265",
+          "sources": [
+            "vision",
+            "audio"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 8.833333333333334,
+          "window_s": [
+            8.794244780208684,
+            8.872421886457984
+          ],
+          "fitted_s": 8.831956596899524,
+          "reference_index_before": 11,
+          "reference_index_stage7_fitted": 11,
+          "reference_index_after": 11
+        },
+        {
+          "id": "a25",
+          "sources": [
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 8.959183673469388,
+          "window_s": [
+            8.808592246828368,
+            9.109775100110408
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v272",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 9.066666666666666,
+          "window_s": [
+            9.0,
+            9.133333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v278",
+          "sources": [
+            "vision",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 9.266666666666666,
+          "window_s": [
+            9.199999999999998,
+            9.333333333333334
+          ],
+          "fitted_s": 9.271276516093927,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": 12
+        },
+        {
+          "id": "v282",
+          "sources": [
+            "dynamics",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 9.4,
+          "window_s": [
+            9.333333333333334,
+            9.466666666666667
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v288",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 9.6,
+          "window_s": [
+            9.533333333333333,
+            9.666666666666666
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v294",
+          "sources": [
+            "dynamics",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 9.8,
+          "window_s": [
+            9.733333333333333,
+            9.866666666666669
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v301",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 10.033333333333333,
+          "window_s": [
+            9.994252820639346,
+            10.07241384602732
+          ],
+          "fitted_s": 10.023297807659556,
+          "reference_index_before": 13,
+          "reference_index_stage7_fitted": 13,
+          "reference_index_after": 13
+        },
+        {
+          "id": "v309",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 10.3,
+          "window_s": [
+            10.233333333333334,
+            10.366666666666667
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "a29",
+          "sources": [
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 10.440816326530612,
+          "window_s": [
+            10.290224899889592,
+            10.591407753171632
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v318",
+          "sources": [
+            "dynamics",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 10.6,
+          "window_s": [
+            10.533333333333333,
+            10.666666666666666
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v324",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 10.8,
+          "window_s": [
+            10.733333333333334,
+            10.866666666666667
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v329",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 10.966666666666667,
+          "window_s": [
+            10.927553633187769,
+            11.005779700145565
+          ],
+          "fitted_s": 10.9612122107291,
+          "reference_index_before": 14,
+          "reference_index_stage7_fitted": 14,
+          "reference_index_after": 14
+        },
+        {
+          "id": "v333",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 11.1,
+          "window_s": [
+            11.033333333333333,
+            11.166666666666666
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v338",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 11.266666666666666,
+          "window_s": [
+            11.199999999999998,
+            11.333333333333334
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v345",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 11.5,
+          "window_s": [
+            11.433333333333334,
+            11.566666666666666
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v354",
+          "sources": [
+            "dynamics",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 11.8,
+          "window_s": [
+            11.733333333333333,
+            11.866666666666669
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v360",
+          "sources": [
+            "dynamics",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 12.0,
+          "window_s": [
+            11.933333333333334,
+            12.066666666666666
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v366",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 12.2,
+          "window_s": [
+            12.133333333333333,
+            12.266666666666666
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v373",
+          "sources": [
+            "vision",
+            "audio"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 12.433333333333334,
+          "window_s": [
+            12.39389874347857,
+            12.472767923188098
+          ],
+          "fitted_s": 12.430743708932916,
+          "reference_index_before": 15,
+          "reference_index_stage7_fitted": 15,
+          "reference_index_after": 15
+        },
+        {
+          "id": "a34",
+          "sources": [
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 12.52607709750567,
+          "window_s": [
+            12.37548567086465,
+            12.67666852414669
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v381",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 12.7,
+          "window_s": [
+            12.633333333333333,
+            12.766666666666666
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v386",
+          "sources": [
+            "vision",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 12.866666666666667,
+          "window_s": [
+            12.8,
+            12.933333333333334
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v390",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 13.0,
+          "window_s": [
+            12.933333333333334,
+            13.066666666666666
+          ],
+          "fitted_s": 13.014630279624942,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": 16
+        },
+        {
+          "id": "v398",
+          "sources": [
+            "dynamics",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 13.266666666666666,
+          "window_s": [
+            13.2,
+            13.333333333333332
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v402",
+          "sources": [
+            "dynamics",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 13.4,
+          "window_s": [
+            13.333333333333334,
+            13.466666666666667
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v407",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 13.566666666666666,
+          "window_s": [
+            13.5,
+            13.633333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v416",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 13.866666666666667,
+          "window_s": [
+            13.82443207667041,
+            13.908901256662924
+          ],
+          "fitted_s": 13.862842797835826,
+          "reference_index_before": 17,
+          "reference_index_stage7_fitted": 17,
+          "reference_index_after": 17
+        },
+        {
+          "id": "v422",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 14.066666666666666,
+          "window_s": [
+            14.0,
+            14.133333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v429",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 14.299999999999999,
+          "window_s": [
+            14.233333333333333,
+            14.366666666666665
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v438",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 14.6,
+          "window_s": [
+            14.533333333333333,
+            14.666666666666666
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v444",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 14.799999999999999,
+          "window_s": [
+            14.756963564235026,
+            14.843036435764972
+          ],
+          "fitted_s": 14.782133754546786,
+          "reference_index_before": 18,
+          "reference_index_stage7_fitted": 18,
+          "reference_index_after": 18
+        },
+        {
+          "id": "v448",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 14.933333333333334,
+          "window_s": [
+            14.866666666666667,
+            15.0
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v459",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 15.299999999999999,
+          "window_s": [
+            15.233333333333333,
+            15.366666666666665
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v462",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 15.4,
+          "window_s": [
+            15.333333333333334,
+            15.466666666666667
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v471",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 15.7,
+          "window_s": [
+            15.64762704677625,
+            15.752372953223748
+          ],
+          "fitted_s": 15.664187462102023,
+          "reference_index_before": 19,
+          "reference_index_stage7_fitted": 19,
+          "reference_index_after": 19
+        },
+        {
+          "id": "v482",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 16.066666666666666,
+          "window_s": [
+            15.999999999999996,
+            16.133333333333336
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v488",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 16.266666666666666,
+          "window_s": [
+            16.2,
+            16.333333333333332
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v491",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 16.366666666666667,
+          "window_s": [
+            16.3,
+            16.433333333333334
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v499",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 16.633333333333333,
+          "window_s": [
+            16.590960347144566,
+            16.6757063195221
+          ],
+          "fitted_s": 16.64830770567775,
+          "reference_index_before": 20,
+          "reference_index_stage7_fitted": 20,
+          "reference_index_after": 20
+        },
+        {
+          "id": "v507",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 16.9,
+          "window_s": [
+            16.833333333333332,
+            16.966666666666665
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v513",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 17.1,
+          "window_s": [
+            17.033333333333335,
+            17.166666666666668
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v518",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 17.266666666666666,
+          "window_s": [
+            17.2,
+            17.333333333333332
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v527",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 17.566666666666666,
+          "window_s": [
+            17.5,
+            17.633333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v534",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 17.8,
+          "window_s": [
+            17.733333333333334,
+            17.866666666666667
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v540",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 18.0,
+          "window_s": [
+            17.933333333333334,
+            18.066666666666666
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v549",
+          "sources": [
+            "vision",
+            "audio"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 18.3,
+          "window_s": [
+            18.25916213758186,
+            18.34083786241814
+          ],
+          "fitted_s": 18.34083786241814,
+          "reference_index_before": 21,
+          "reference_index_stage7_fitted": 21,
+          "reference_index_after": 21
+        },
+        {
+          "id": "a39",
+          "sources": [
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 18.43265306122449,
+          "window_s": [
+            18.282061634583467,
+            18.58324448786551
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v555",
+          "sources": [
+            "gap",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 18.5,
+          "window_s": [
+            18.433333333333334,
+            18.59
+          ],
+          "fitted_s": 18.54161704534474,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v560",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 18.666666666666668,
+          "window_s": [
+            18.6,
+            18.733333333333334
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v565",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 18.833333333333332,
+          "window_s": [
+            18.766666666666666,
+            18.9
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v576",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 19.2,
+          "window_s": [
+            19.133333333333333,
+            19.266666666666666
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v591",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 19.7,
+          "window_s": [
+            19.652965548100077,
+            19.74703445189992
+          ],
+          "fitted_s": 19.703291684823434,
+          "reference_index_before": 23,
+          "reference_index_stage7_fitted": 23,
+          "reference_index_after": 23
+        },
+        {
+          "id": "v597",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 19.9,
+          "window_s": [
+            19.833333333333332,
+            19.966666666666665
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v602",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 20.066666666666666,
+          "window_s": [
+            19.999999999999996,
+            20.133333333333336
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v608",
+          "sources": [
+            "gap"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 20.266666666666666,
+          "window_s": [
+            20.233333333333334,
+            20.341666666666665
+          ],
+          "fitted_s": 20.27201851296023,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": 24
+        },
+        {
+          "id": "v615",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 20.5,
+          "window_s": [
+            20.433333333333334,
+            20.566666666666666
+          ],
+          "fitted_s": 20.530888664085786,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v631",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 21.03333333333333,
+          "window_s": [
+            20.966666666666665,
+            21.099999999999998
+          ],
+          "fitted_s": 20.994798258892832,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        }
+      ],
+      "selected_unmatched": 5,
+      "missed_reviewed_hits": 2,
+      "unmatched_baseline_hits_removed": 2,
+      "stage7_finite_frames": 531,
+      "stage75_finite_frames": 556
+    },
+    {
+      "rally": "match1_1_02_00",
+      "arm": "audio",
+      "mode": "holdout",
+      "file": "artifacts/stage75/match1_1_02_00-holdout-audio-sync.mp4",
+      "sha256": "afc5fd7c3ff35cce52a1d11b3f70942865413c244cc9d8149e919901496b38d0",
+      "source_sha256": "0a9b0c01c0b6b37db28d11eed3099b8f29c1a291f464f3dda0665be85a857da2",
+      "observations_sha256": "fc66543840785a0a031022a4eaeb48a9342e3c3ae4b9a075c674d5349b3970fd",
+      "stage7_sha256": "479510058524dd4fe69b99467bc04fc8bbb9ec492b28cf2f49e035e867493028",
+      "stage75_sha256": "5257b5140ee72dc08c4822fef67fce11dbb681ebec3dca4432266fbb62ad980a",
+      "source_clock_verification": {
+        "frames": 500,
+        "fps": 29.97,
+        "max_source_clock_error_s": 3.552713678800501e-15,
+        "checked_source_images": 18,
+        "max_image_mean_absolute_difference": 2.9534786522633745,
+        "source_and_replay_audio_packet_hash": null,
+        "source_and_replay_decoded_audio_clock": null
+      },
+      "event_actions": {
+        "kept": 14,
+        "unused": 27,
+        "added": 16,
+        "dropped": 5
+      },
+      "new_hits_matching_previously_unmatched_reference": [
+        {
+          "id": "v117",
+          "reference_s": 3.903903903903904,
+          "time_s": 3.895931975608778,
+          "also_missed_by_stage7_fitted": true
+        },
+        {
+          "id": "v141",
+          "reference_s": 4.738071404738071,
+          "time_s": 4.756773827648733,
+          "also_missed_by_stage7_fitted": false
+        }
+      ],
+      "events": [
+        {
+          "id": "v0",
+          "sources": [
+            "onset"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 0.0,
+          "window_s": [
+            -0.10010010010010051,
+            0.10010010010010051
+          ],
+          "fitted_s": -0.06563590822595207,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v7",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 0.2335669002335669,
+          "window_s": [
+            0.16683350016683324,
+            0.3003003003003006
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v13",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 0.4337671004337671,
+          "window_s": [
+            0.3957663326891861,
+            0.4717678681783481
+          ],
+          "fitted_s": 0.4337671326607207,
+          "reference_index_before": 0,
+          "reference_index_stage7_fitted": 0,
+          "reference_index_after": 0
+        },
+        {
+          "id": "v17",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 0.5672339005672339,
+          "window_s": [
+            0.5005005005005002,
+            0.6339673006339676
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v25",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 0.8341675008341676,
+          "window_s": [
+            0.7674341007674339,
+            0.9009009009009012
+          ],
+          "fitted_s": 0.7674341007696109,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v34",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 1.1344678011344678,
+          "window_s": [
+            1.067734401067734,
+            1.2012012012012014
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v42",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 1.4014014014014016,
+          "window_s": [
+            1.334668001334668,
+            1.4681348014681352
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v49",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 1.6349683016349683,
+          "window_s": [
+            1.595248930427515,
+            1.6746876728424216
+          ],
+          "fitted_s": 1.6390929588361467,
+          "reference_index_before": 2,
+          "reference_index_stage7_fitted": 2,
+          "reference_index_after": 2
+        },
+        {
+          "id": "v54",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 1.8018018018018018,
+          "window_s": [
+            1.7350684017350682,
+            1.8685352018685355
+          ],
+          "fitted_s": 1.8137465243653428,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v66",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 2.2022022022022023,
+          "window_s": [
+            2.1354688021354686,
+            2.268935602268936
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v76",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "dropped",
+          "nominal_s": 2.5358692025358693,
+          "window_s": [
+            2.493532764414543,
+            2.578205640657196
+          ],
+          "fitted_s": null,
+          "reference_index_before": 3,
+          "reference_index_stage7_fitted": 3,
+          "reference_index_after": null
+        },
+        {
+          "id": "v80",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 2.6693360026693362,
+          "window_s": [
+            2.6026026026026026,
+            2.73606940273607
+          ],
+          "fitted_s": 2.6026026026026026,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": 3
+        },
+        {
+          "id": "v103",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 3.4367701034367704,
+          "window_s": [
+            3.4001637508067755,
+            3.4733764560667653
+          ],
+          "fitted_s": 3.4396136243791697,
+          "reference_index_before": 4,
+          "reference_index_stage7_fitted": 4,
+          "reference_index_after": 4
+        },
+        {
+          "id": "v107",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 3.5702369035702373,
+          "window_s": [
+            3.5035035035035036,
+            3.636970303636971
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v117",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 3.9039039039039043,
+          "window_s": [
+            3.8371705038371706,
+            3.970637303970638
+          ],
+          "fitted_s": 3.895931975608778,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": 5
+        },
+        {
+          "id": "v121",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 4.037370704037371,
+          "window_s": [
+            3.970637303970637,
+            4.104104104104104
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v141",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 4.704704704704705,
+          "window_s": [
+            4.637971304637971,
+            4.7714381047714385
+          ],
+          "fitted_s": 4.756773827648733,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": 6
+        },
+        {
+          "id": "v145",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "dropped",
+          "nominal_s": 4.838171504838172,
+          "window_s": [
+            4.802247945249617,
+            4.874095064426728
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": 6,
+          "reference_index_after": null
+        },
+        {
+          "id": "v157",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 5.238571905238572,
+          "window_s": [
+            5.171838505171839,
+            5.305305305305306
+          ],
+          "fitted_s": 5.22206224082831,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v171",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 5.705705705705706,
+          "window_s": [
+            5.665946069711518,
+            5.745465341699894
+          ],
+          "fitted_s": 5.6851320804924175,
+          "reference_index_before": 7,
+          "reference_index_stage7_fitted": 7,
+          "reference_index_after": 7
+        },
+        {
+          "id": "v178",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 5.939272605939273,
+          "window_s": [
+            5.872539205872539,
+            6.0060060060060065
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v186",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 6.206206206206207,
+          "window_s": [
+            6.139472806139473,
+            6.27293960627294
+          ],
+          "fitted_s": 6.224944834579951,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v199",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "dropped",
+          "nominal_s": 6.639973306639973,
+          "window_s": [
+            6.597124131255867,
+            6.68282248202408
+          ],
+          "fitted_s": null,
+          "reference_index_before": 8,
+          "reference_index_stage7_fitted": 8,
+          "reference_index_after": null
+        },
+        {
+          "id": "v203",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 6.773440106773441,
+          "window_s": [
+            6.706706706706707,
+            6.840173506840174
+          ],
+          "fitted_s": 6.706706706706707,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": 8
+        },
+        {
+          "id": "v210",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 7.007007007007007,
+          "window_s": [
+            6.9402736069402735,
+            7.073740407073741
+          ],
+          "fitted_s": 6.9758885239610455,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v216",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 7.207207207207207,
+          "window_s": [
+            7.140473807140474,
+            7.273940607273941
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v221",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 7.374040707374041,
+          "window_s": [
+            7.326953375684238,
+            7.421128039063844
+          ],
+          "fitted_s": 7.374040710766695,
+          "reference_index_before": 9,
+          "reference_index_stage7_fitted": 9,
+          "reference_index_after": 9
+        },
+        {
+          "id": "v225",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 7.5075075075075075,
+          "window_s": [
+            7.440774107440774,
+            7.574240907574241
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v245",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 8.174841508174842,
+          "window_s": [
+            8.138151809952323,
+            8.21153120639736
+          ],
+          "fitted_s": 8.185324000228961,
+          "reference_index_before": 10,
+          "reference_index_stage7_fitted": 10,
+          "reference_index_after": 10
+        },
+        {
+          "id": "v249",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 8.308308308308309,
+          "window_s": [
+            8.241574908241574,
+            8.375041708375043
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v256",
+          "sources": [
+            "gap"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 8.541875208541876,
+          "window_s": [
+            8.508508508508509,
+            8.722055388722056
+          ],
+          "fitted_s": 8.50850850850851,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v271",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "dropped",
+          "nominal_s": 9.042375709042377,
+          "window_s": [
+            8.98998834970171,
+            9.094763068383044
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v274",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 9.142475809142477,
+          "window_s": [
+            9.075742409075744,
+            9.20920920920921
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v280",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 9.342676009342677,
+          "window_s": [
+            9.275942609275944,
+            9.40940940940941
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v285",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 9.50950950950951,
+          "window_s": [
+            9.474907853486288,
+            9.544111165532732
+          ],
+          "fitted_s": 9.509509597739271,
+          "reference_index_before": 11,
+          "reference_index_stage7_fitted": 11,
+          "reference_index_after": 11
+        },
+        {
+          "id": "v289",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 9.642976309642977,
+          "window_s": [
+            9.576242909576244,
+            9.70970970970971
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v296",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 9.876543209876544,
+          "window_s": [
+            9.80980980980981,
+            9.943276609943279
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v309",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "dropped",
+          "nominal_s": 10.31031031031031,
+          "window_s": [
+            10.273377044889827,
+            10.347243575730793
+          ],
+          "fitted_s": null,
+          "reference_index_before": 12,
+          "reference_index_stage7_fitted": 12,
+          "reference_index_after": null
+        },
+        {
+          "id": "v313",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 10.443777110443778,
+          "window_s": [
+            10.377043710377045,
+            10.51051051051051
+          ],
+          "fitted_s": 10.377043710377045,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": 12
+        },
+        {
+          "id": "v343",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 11.444778111444778,
+          "window_s": [
+            11.405929906474425,
+            11.483626316415132
+          ],
+          "fitted_s": 11.440958654814507,
+          "reference_index_before": 13,
+          "reference_index_stage7_fitted": 13,
+          "reference_index_after": 13
+        },
+        {
+          "id": "v349",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 11.644978311644978,
+          "window_s": [
+            11.578244911578246,
+            11.711711711711711
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v354",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 11.811811811811813,
+          "window_s": [
+            11.74507841174508,
+            11.878545211878546
+          ],
+          "fitted_s": 11.826574909239051,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v368",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 12.278945612278946,
+          "window_s": [
+            12.23941227510171,
+            12.318478949456182
+          ],
+          "fitted_s": 12.28865656960963,
+          "reference_index_before": 14,
+          "reference_index_stage7_fitted": 14,
+          "reference_index_after": 14
+        },
+        {
+          "id": "v372",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 12.412412412412413,
+          "window_s": [
+            12.34567901234568,
+            12.479145812479146
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v381",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 12.712712712712714,
+          "window_s": [
+            12.64597931264598,
+            12.779446112779446
+          ],
+          "fitted_s": 12.682100882116783,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v385",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 12.84617951284618,
+          "window_s": [
+            12.779446112779446,
+            12.912912912912915
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v395",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 13.179846513179847,
+          "window_s": [
+            13.143178220497795,
+            13.216514805861898
+          ],
+          "fitted_s": 13.179846514218363,
+          "reference_index_before": 15,
+          "reference_index_stage7_fitted": 15,
+          "reference_index_after": 15
+        },
+        {
+          "id": "v399",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 13.313313313313314,
+          "window_s": [
+            13.246579913246581,
+            13.380046713380047
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v402",
+          "sources": [
+            "gap"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 13.413413413413414,
+          "window_s": [
+            13.380046713380047,
+            13.623623623623624
+          ],
+          "fitted_s": 13.404069112840713,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v418",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 13.947280613947282,
+          "window_s": [
+            13.880547213880547,
+            14.014014014014016
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v429",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 14.314314314314315,
+          "window_s": [
+            14.274395189558074,
+            14.354233439070555
+          ],
+          "fitted_s": 14.354233439070555,
+          "reference_index_before": 16,
+          "reference_index_stage7_fitted": 16,
+          "reference_index_after": 16
+        },
+        {
+          "id": "v435",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 14.514514514514515,
+          "window_s": [
+            14.447781114447782,
+            14.581247914581247
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v441",
+          "sources": [
+            "gap"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 14.714714714714715,
+          "window_s": [
+            14.647981314647982,
+            14.78144811478145
+          ],
+          "fitted_s": 14.739256296265651,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v446",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 14.88154821488155,
+          "window_s": [
+            14.814814814814817,
+            14.948281614948282
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v455",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 15.18184851518185,
+          "window_s": [
+            15.142265343902771,
+            15.221431686460928
+          ],
+          "fitted_s": 15.190164725948149,
+          "reference_index_before": 17,
+          "reference_index_stage7_fitted": 17,
+          "reference_index_after": 17
+        },
+        {
+          "id": "v459",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 15.315315315315315,
+          "window_s": [
+            15.248581915248582,
+            15.382048715382048
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v465",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 15.515515515515517,
+          "window_s": [
+            15.448782115448783,
+            15.582248915582252
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v471",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "added",
+          "nominal_s": 15.715715715715717,
+          "window_s": [
+            15.648982315648983,
+            15.782449115782452
+          ],
+          "fitted_s": 15.677073058357019,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v476",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 15.88254921588255,
+          "window_s": [
+            15.815815815815817,
+            15.949282615949283
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v482",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "kept",
+          "nominal_s": 16.08274941608275,
+          "window_s": [
+            16.016016016016014,
+            16.149482816149483
+          ],
+          "fitted_s": 16.071079256530034,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v486",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 16.216216216216218,
+          "window_s": [
+            16.149482816149483,
+            16.282949616282952
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v490",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "unused",
+          "nominal_s": 16.349683016349683,
+          "window_s": [
+            16.28294961628295,
+            16.416416416416418
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        }
+      ],
+      "selected_unmatched": 13,
+      "missed_reviewed_hits": 1,
+      "unmatched_baseline_hits_removed": 2,
+      "stage7_finite_frames": 0,
+      "stage75_finite_frames": 378
+    },
+    {
+      "rally": "yonex",
+      "arm": "audio",
+      "mode": "holdout",
+      "file": "artifacts/stage75/yonex-holdout-audio-sync.mp4",
+      "sha256": "0b64779e2a04bbe2872d80cd894c489774d3383ce7c4470c721792a5e41448b7",
+      "source_sha256": "65ab1f1d772bafffd81d5b45831538beebb49376370bea72a7557ea6625c7f53",
+      "observations_sha256": "8d7c21a22ff264600c386556c268f80edabfe07ed759321238a1d3f01d1fba5d",
+      "stage7_sha256": "45e38df1d86e0d2fdfc46c28fee1130c9f591548e5e3d3a487a3a77bc96992f7",
+      "stage75_sha256": "946b39d93410d5e0d3eadb0a696af88c040bd3f460e752ff3a5d93a3f997715f",
+      "source_clock_verification": {
+        "frames": 256,
+        "fps": 30.0,
+        "max_source_clock_error_s": 1.7763568394002505e-15,
+        "checked_source_images": 10,
+        "max_image_mean_absolute_difference": 3.025192700295782,
+        "source_and_replay_audio_packet_hash": "SHA256=e2a1b39b216d7237223c1f305244bcc09f7da77114d30593edbc717d3b842306",
+        "source_and_replay_decoded_audio_clock": {
+          "sample_rate_hz": 44100,
+          "decoded_samples": 376832,
+          "contiguous_runs_relative_to_video": [
+            [
+              0,
+              376832,
+              0.0
+            ]
+          ]
+        }
+      },
+      "event_actions": {
+        "unassessed": 41
+      },
+      "new_hits_matching_previously_unmatched_reference": [],
+      "events": [
+        {
+          "id": "v8",
+          "sources": [
+            "onset",
+            "audio"
+          ],
+          "baseline": true,
+          "action": "unassessed",
+          "nominal_s": 0.26666666666666666,
+          "window_s": [
+            0.16666666666666702,
+            0.3666666666666663
+          ],
+          "fitted_s": null,
+          "reference_index_before": 0,
+          "reference_index_stage7_fitted": 0,
+          "reference_index_after": null
+        },
+        {
+          "id": "v19",
+          "sources": [
+            "vision",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 0.6333333333333333,
+          "window_s": [
+            0.5666666666666669,
+            0.6999999999999997
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v26",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 0.8666666666666667,
+          "window_s": [
+            0.8,
+            0.9333333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v31",
+          "sources": [
+            "vision",
+            "audio"
+          ],
+          "baseline": true,
+          "action": "unassessed",
+          "nominal_s": 1.0333333333333332,
+          "window_s": [
+            0.9975647911264138,
+            1.0691018755402526
+          ],
+          "fitted_s": null,
+          "reference_index_before": 1,
+          "reference_index_stage7_fitted": 1,
+          "reference_index_after": null
+        },
+        {
+          "id": "v39",
+          "sources": [
+            "dynamics",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 1.3,
+          "window_s": [
+            1.2333333333333336,
+            1.3666666666666665
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v44",
+          "sources": [
+            "vision"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 1.4666666666666666,
+          "window_s": [
+            1.4000000000000001,
+            1.533333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "a4",
+          "sources": [
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 1.6265306122448981,
+          "window_s": [
+            1.475939185603878,
+            1.7771220388859184
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v52",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "unassessed",
+          "nominal_s": 1.7333333333333334,
+          "window_s": [
+            1.6871624434877734,
+            1.7795042231788933
+          ],
+          "fitted_s": null,
+          "reference_index_before": 2,
+          "reference_index_stage7_fitted": 2,
+          "reference_index_after": null
+        },
+        {
+          "id": "v58",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 1.9333333333333333,
+          "window_s": [
+            1.8666666666666667,
+            2.0
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v67",
+          "sources": [
+            "dynamics",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 2.2333333333333334,
+          "window_s": [
+            2.166666666666667,
+            2.3
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "a6",
+          "sources": [
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 2.3049886621315196,
+          "window_s": [
+            2.1543972354904994,
+            2.45558008877254
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v75",
+          "sources": [
+            "vision",
+            "audio"
+          ],
+          "baseline": true,
+          "action": "unassessed",
+          "nominal_s": 2.5,
+          "window_s": [
+            2.4623890342450165,
+            2.5376109657549835
+          ],
+          "fitted_s": null,
+          "reference_index_before": 3,
+          "reference_index_stage7_fitted": 3,
+          "reference_index_after": null
+        },
+        {
+          "id": "v82",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 2.7333333333333334,
+          "window_s": [
+            2.666666666666667,
+            2.8
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v88",
+          "sources": [
+            "dynamics",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 2.933333333333333,
+          "window_s": [
+            2.8666666666666667,
+            2.9999999999999996
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v113",
+          "sources": [
+            "dynamics",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 3.7666666666666666,
+          "window_s": [
+            3.7,
+            3.833333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v118",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 3.933333333333333,
+          "window_s": [
+            3.8666666666666663,
+            4.0
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "a10",
+          "sources": [
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 4.011111111111111,
+          "window_s": [
+            3.860519684470091,
+            4.161702537752132
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v123",
+          "sources": [
+            "vision",
+            "audio"
+          ],
+          "baseline": true,
+          "action": "unassessed",
+          "nominal_s": 4.1,
+          "window_s": [
+            4.0582289402403635,
+            4.141771059759636
+          ],
+          "fitted_s": null,
+          "reference_index_before": 5,
+          "reference_index_stage7_fitted": 5,
+          "reference_index_after": null
+        },
+        {
+          "id": "v129",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 4.3,
+          "window_s": [
+            4.233333333333333,
+            4.366666666666666
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v139",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 4.633333333333333,
+          "window_s": [
+            4.566666666666666,
+            4.699999999999999
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "a12",
+          "sources": [
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 4.779365079365079,
+          "window_s": [
+            4.628773652724059,
+            4.9299565060061
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v147",
+          "sources": [
+            "vision",
+            "audio"
+          ],
+          "baseline": true,
+          "action": "unassessed",
+          "nominal_s": 4.9,
+          "window_s": [
+            4.858897409616796,
+            4.941102590383204
+          ],
+          "fitted_s": null,
+          "reference_index_before": 6,
+          "reference_index_stage7_fitted": 6,
+          "reference_index_after": null
+        },
+        {
+          "id": "v154",
+          "sources": [
+            "dynamics",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 5.133333333333333,
+          "window_s": [
+            5.0666666666666655,
+            5.2
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "a15",
+          "sources": [
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 5.462811791383221,
+          "window_s": [
+            5.3122203647422,
+            5.613403218024241
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v170",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 5.666666666666667,
+          "window_s": [
+            5.6,
+            5.733333333333334
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v179",
+          "sources": [
+            "vision",
+            "audio"
+          ],
+          "baseline": true,
+          "action": "unassessed",
+          "nominal_s": 5.966666666666667,
+          "window_s": [
+            5.921917452611664,
+            6.011415880721669
+          ],
+          "fitted_s": null,
+          "reference_index_before": 7,
+          "reference_index_stage7_fitted": 7,
+          "reference_index_after": null
+        },
+        {
+          "id": "v183",
+          "sources": [
+            "dynamics",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 6.1,
+          "window_s": [
+            6.033333333333333,
+            6.166666666666666
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v193",
+          "sources": [
+            "dynamics",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 6.433333333333334,
+          "window_s": [
+            6.366666666666667,
+            6.5
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v196",
+          "sources": [
+            "vision",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 6.533333333333333,
+          "window_s": [
+            6.466666666666667,
+            6.6
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "a20",
+          "sources": [
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 6.660090702947846,
+          "window_s": [
+            6.509499276306825,
+            6.810682129588867
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v206",
+          "sources": [
+            "dynamics",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 6.866666666666666,
+          "window_s": [
+            6.8,
+            6.933333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v211",
+          "sources": [
+            "vision",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 7.033333333333333,
+          "window_s": [
+            6.966666666666667,
+            7.1
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "a23",
+          "sources": [
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 7.1190476190476195,
+          "window_s": [
+            6.968456192406599,
+            7.26963904568864
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v216",
+          "sources": [
+            "vision"
+          ],
+          "baseline": true,
+          "action": "unassessed",
+          "nominal_s": 7.2,
+          "window_s": [
+            7.159554732037024,
+            7.2404452679629765
+          ],
+          "fitted_s": null,
+          "reference_index_before": 9,
+          "reference_index_stage7_fitted": 9,
+          "reference_index_after": null
+        },
+        {
+          "id": "a24",
+          "sources": [
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 7.518140589569161,
+          "window_s": [
+            7.367549162928141,
+            7.668732016210182
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "a25",
+          "sources": [
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 7.672789115646259,
+          "window_s": [
+            7.522197689005238,
+            7.823380542287279
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "a26",
+          "sources": [
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 7.807482993197279,
+          "window_s": [
+            7.656891566556259,
+            7.9580744198383
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v238",
+          "sources": [
+            "dynamics"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 7.933333333333334,
+          "window_s": [
+            7.866666666666666,
+            8.0
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v245",
+          "sources": [
+            "dynamics",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 8.166666666666666,
+          "window_s": [
+            8.1,
+            8.233333333333333
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "v249",
+          "sources": [
+            "vision",
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 8.3,
+          "window_s": [
+            8.233333333333334,
+            8.366666666666667
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        },
+        {
+          "id": "a29",
+          "sources": [
+            "audio"
+          ],
+          "baseline": false,
+          "action": "unassessed",
+          "nominal_s": 8.376190476190477,
+          "window_s": [
+            8.225599049549457,
+            8.5
+          ],
+          "fitted_s": null,
+          "reference_index_before": null,
+          "reference_index_stage7_fitted": null,
+          "reference_index_after": null
+        }
+      ],
+      "selected_unmatched": 0,
+      "missed_reviewed_hits": 11,
+      "unmatched_baseline_hits_removed": 0,
+      "stage7_finite_frames": 0,
+      "stage75_finite_frames": 0
+    }
+  ]
+}

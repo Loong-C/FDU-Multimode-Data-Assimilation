@@ -1,0 +1,15 @@
+{
+  "development_seed": 7311,
+  "evaluation_seeds": [7312, 7313],
+  "scenarios": ["clean", "miss", "false_positive", "clock_shift", "occlusion", "audio_clutter", "wrong_end", "net_collision", "combined", "no_nomination"],
+  "tolerance_s": 0.1,
+  "clock_origin_shift_s": 0.12,
+  "occlusion_s": [0.66, 1.18],
+  "false_visual_s": 1.28,
+  "offset_injection_s": 0.084,
+  "false_acoustic_s": [0.37, 0.64, 1.21, 1.94, 2.62],
+  "audio_delay_s": 0.105,
+  "wrong_terminal_s": 1.35,
+  "development_scales": [0.65, 1.0, 1.5],
+  "protocol": "Paired Stage 7A DOP853 generator with noisy A and independent B. Start from nominal noisy racket and foot sensor outputs. Corrupt the middle nomination, not truth. Collect additional visual proposals with the production turn/gap proposer, give no latent times/coordinates to search. In no_nomination deliberately remove all middle-hit proposals and acoustic peaks to measure a structural blind spot. Known audio clock is used only to generate raw synthetic transients. Compare frozen Stage 7 fixed-structure fitter against visual and AV structure search. Developer sensitivity is descriptive against the nominal four-parameter BIC scale fixed before independent scoring. Seeds vary geometry/noise on a shared three-flight template."
+}
