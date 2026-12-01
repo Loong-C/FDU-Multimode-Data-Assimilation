@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <title>羽毛球三维回放 · 回放工作台</title>
+  </head>
+  <body>
+    <header class="mast">
+      <div class="mast-inner">
+        <div class="brand">
+          <span class="court-mark" aria-hidden="true"><i></i></span>羽毛球三维回放
+        </div>
+        <button id="open-import" class="import-button">导入视频与结果</button>
+      </div>
+    </header>
+    <main>
+      <div id="notice" role="status" hidden></div>
+      <section aria-labelledby="title">
+        <div class="page-heading">
+          <h1 id="title" class="sr-only">回放工作台</h1>
+          <div class="selectors">
+            <label>比赛<select id="match" aria-label="比赛"></select></label>
+            <label>回合<select id="rally" aria-label="回合"></select></label>
+            <label>主算法<select id="variant"></select></label>
+            <label>叠加对比<select id="compare"></select></label>
+          </div>
+        </div>
+        <div class="views">
+          <section class="view">
+            <div class="view-heading">
+              <h2>原始录像</h2>
+              <span id="media-info"></span>
+            </div>
+            <div class="media-viewport viewport">
+              <video id="video" playsinline preload="auto" aria-label="原始比赛视频"></video>
+              <div class="media-cover" id="media-cover" role="status">
+                <span id="media-message">正在载入录像…</span>
+                <label class="file-button" id="relink-label" hidden
+                  >关联原始 MP4<input type="file" id="relink" accept="video/mp4,.mp4"
+                /></label>
+              </div>
+            </div>
+            <div class="view-footer">
+              <span id="current-frame">—</span
+              ><button class="plain-button" id="sound" aria-pressed="false">静音</button>
+            </div>
+          </section>
+          <section class="view">
+            <div class="view-heading">
+              <h2 id="scene-title">三维球场</h2>
+              <select aria-label="观察视角" id="view">
+                <option value="camera">比赛机位</option>
+                <option value="side">正侧视角</option>
+                <option value="top">俯视角</option>
+                <option value="baseline">底线后方</option>
+                <option value="free">自由三维</option>
+              </select>
+            </div>
+            <div class="scene-viewport viewport">
+              <canvas id="scene" aria-label="可旋转、缩放、平移的三维重建视图"></canvas>
+            </div>
+            <div class="view-footer">
+              <span id="space-label">球场坐标 · 米</span><span>拖动旋转 · 滚轮缩放 · 右键平移</span>
+            </div>
+          </section>
+        </div>
+      </section>
+      <section class="transport" aria-label="统一播放控制">
+        <div class="transport-bar">
+          <div class="play-group">
+            <button id="previous-frame" class="icon-button" aria-label="上一帧" title="上一帧（←）">
+              <span class="step-icon back"></span>
+            </button>
+            <button id="play" class="play-button" aria-label="播放" title="播放或暂停（空格）">
+              <span class="play-icon"></span>
+            </button>
+            <button id="next-frame" class="icon-button" aria-label="下一帧" title="下一帧（→）">
+              <span class="step-icon"></span>
+            </button>
+            <span id="clock" class="clock">00:00.000</span
+            ><span class="duration">/ <span id="duration">—</span></span>
+          </div>
+          <div class="shot-group">
+            <label class="inline-label"
+              >速度<select id="rate" aria-label="播放速度">
+                <option value=".25">0.25×</option>
+                <option value=".5">0.5×</option>
+                <option value=".75">0.75×</option>
+                <option value="1" selected>1×</option>
+                <option value="1.5">1.5×</option>
+                <option value="2">2×</option>
+              </select></label
+            >
+            <div class="stroke-nav">
+              <button id="previous-shot" aria-label="上一拍" title="上一拍">‹</button>
+              <select id="shot" aria-label="击球片段">
+                <option>击球片段</option>
+              </select>
+              <button id="next-shot" aria-label="下一拍" title="下一拍">›</button>
+            </div>
+          </div>
+        </div>
+        <label class="sr-only" for="seek">回放进度</label
+        ><input id="seek" type="range" min="0" max="1" step="any" value="0" disabled />
+        <div class="track-ruler" id="ticks" aria-hidden="true"></div>
+        <div class="event-track" id="event-track" aria-label="事件时间轴"></div>
+        <div class="event-legend" id="filters" aria-label="显示事件类别"></div>
+      </section>
+      <div class="analysis">
+        <section class="settings" aria-labelledby="display-title">
+          <h2 id="display-title">轨迹显示</h2>
+          <div class="settings-grid">
+            <label
+              >轨迹范围<select id="mode">
+                <option value="stroke">当前击球</option>
+                <option value="point">仅羽毛球</option>
+                <option value="trail">近期尾迹</option>
+                <option value="rally">整个回合</option>
+              </select></label
+            >
+            <label
+              >轨迹着色<select id="color">
+                <option value="stroke">按击球片段</option>
+                <option value="speed">按瞬时速度</option>
+              </select></label
+            >
+          </div>
+          <div class="display-options">
+            <label class="checkbox"><input type="checkbox" id="markers" checked />关键位置标记</label
+            ><span id="marker-legend">○ 击球　△ 最高点　◇ 过网　□ 落点</span>
+          </div>
+          <div class="line-legend">
+            <span>实线 · 正常</span><span>红虚线 · 矛盾</span><span>琥珀点线 · 低可靠</span
+            ><span>灰点线 · 非自由飞行</span> <span id="compare-legend" hidden>紫色虚线 · 对比算法</span
+            ><span id="speed-legend" hidden>速度由低至高 · 青绿 → 黄</span>
+          </div>
+        </section>
+        <section class="readout" aria-labelledby="readout-title">
+          <div class="readout-head">
+            <h2 id="readout-title">当前帧</h2>
+            <span class="quality" id="quality">等待数据</span>
+          </div>
+          <div class="metrics">
+            <div><span>估计速度</span><strong id="speed">—</strong><small>m/s</small></div>
+            <div><span id="height-heading">离地高度</span><strong id="height">—</strong><small>m</small></div>
+            <div class="coords"><span>坐标 (X, Y, Z)</span><strong id="xyz">—</strong><small>m</small></div>
+          </div>
+          <p id="reason"></p>
+          <p id="compare-status" hidden></p>
+        </section>
+      </div>
+      <details id="provenance" class="drawer">
+        <summary>样本与算法来源</summary>
+        <div id="source-info"></div>
+      </details>
+      <details id="event-details" class="drawer">
+        <summary>逐事件记录 <span id="event-count"></span></summary>
+        <div class="event-list" id="event-list"></div>
+      </details>
+    </main>
+    <dialog id="import-dialog" aria-labelledby="import-title">
+      <div class="dialog-head">
+        <h2 id="import-title">导入本地视频</h2>
+        <button id="close-import" type="button" aria-label="关闭">×</button>
+      </div>
+      <div class="tabs" role="group" aria-label="导入方式">
+        <button class="selected" id="tab-result" aria-pressed="true">已有重建结果</button
+        ><button id="tab-raw" aria-pressed="false">从视频自动重建</button>
+      </div>
+      <form id="import-form">
+        <p id="import-hint">选择原始 MP4 及对应的回放 JSON，或 joint_video 输出的 rally.json。</p>
+        <label>原始视频（MP4）<input type="file" required accept="video/mp4,.mp4" id="import-video" /></label>
+        <label id="json-label"
+          >重建结果（JSON）<input type="file" required accept="application/json,.json" id="import-json"
+        /></label>
+        <p id="job-status" role="status"></p>
+        <button id="import-submit" class="primary">载入回放</button>
+      </form>
+    </dialog>
+    <script type="module" src="./player.js"></script>
+  </body>
+</html>
