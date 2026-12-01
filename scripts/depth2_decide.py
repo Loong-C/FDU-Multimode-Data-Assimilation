@@ -6,7 +6,9 @@ from pathlib import Path
 import numpy as np
 
 from badminton.reconstruct import write_json
-from scripts.depth2_evaluate import OUT, ACCEPTANCE, SELECTION, read
+from scripts.depth2_evaluate import (OUT, ACCEPTANCE, SELECTION, read,
+                                    summarize, validate_manifest)
+from scripts.depth2_stability import summarize as summarize_stability
 
 
 def conformal_radius(rows, method):
@@ -70,7 +72,9 @@ def paired_interval(rows, candidate, repetitions=10000):
 
 
 def stability_gates(path,candidate,protocol):
-    summary=read(path/"summary.json")
+    rows=read(path/"runs.json")
+    validate_manifest(rows,read(path/"protocol.json"),"test",["baseline",candidate],stability=True)
+    summary=summarize_stability(rows)
     by_key={(r["scenario"],r["pattern"],r["amplitude_px"],r["method"]):r for r in summary}
     checks=[]
     for (scenario,pattern,amplitude,method),row in by_key.items():
@@ -86,7 +90,7 @@ def stability_gates(path,candidate,protocol):
                                     row["p90_own_rally_change_m"]<=protocol["small_p90_exception_m"],
                            coverage=row["available"]>=base["available"] and
                                     row["available"]/row["planned"]>=protocol["available_fraction_min"]))
-    return dict(passed=all(r["absolute"] and r["improved"] and r["coverage"] for r in checks),
+    return dict(passed=bool(checks) and all(r["absolute"] and r["improved"] and r["coverage"] for r in checks),
                 checks=checks)
 
 
@@ -95,9 +99,11 @@ def evaluate(calibration_path,test_path,stability_path):
     config=read(ACCEPTANCE)["simulation"]
     calibration=read(calibration_path/"runs.json")
     rows=read(test_path/"runs.json")
-    summary=read(test_path/"summary.json")
-    info={(r["scenario"],r["method"]):r for r in summary}
     methods=("baseline",candidate)
+    validate_manifest(calibration,read(calibration_path/"protocol.json"),"calibration",methods)
+    validate_manifest(rows,read(test_path/"protocol.json"),"test",methods)
+    summary=summarize(rows,methods)
+    info={(r["scenario"],r["method"]):r for r in summary}
     bands={m:conformal_radius(calibration,m) for m in methods}
     coverage={m:interval_coverage(rows,m,bands[m]["radius_m"]) for m in methods}
     baseline=info["pooled","baseline"]

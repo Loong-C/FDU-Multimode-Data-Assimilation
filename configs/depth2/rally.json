@@ -1,0 +1,10 @@
+{
+  "development_seeds": [87001,87024],
+  "qualities": ["sharper_neighbours","uniform"],
+  "faults": ["clean","biased_middle","rotated_middle"],
+  "methods": ["frozen","correlated","mixture","shape_only","bounded_mean","feet_mean","feet_only","feet_drag",
+              "feet_process","feet_smallprocess","feet_jitter","feet_posture","feet_posture_jitter",
+              "feet_white","feet_posture_white","feet_bodymix","feet_bodymix_white","feet_budget",
+              "feet_posture_budget","feet_court_budget","feet_posture_court_budget"],
+  "criterion": "Use paired native-clock 3D RMSE on all and short frames and 90th-percentile per-rally 3D RMSE. Seek 20 percent improvement on biased traces, with clean RMSE deterioration at most 10 percent, identical coverage and strict continuity. Candidate fitting has no access to known bias vectors, seed, truth or held positions."
+}

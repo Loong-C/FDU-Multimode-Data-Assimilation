@@ -138,6 +138,8 @@ def main():
         for group in pool.map(worker,jobs):
             rows.extend(group)
             print(group[0]["seed"],group[0]["scenario"],"finished",flush=True)
+    if selection is not None and check_selection(args.methods)!=selection:
+        raise ValueError("Candidate seal changed while stability evaluation was running")
     write_json(path/"runs.json",rows)
     write_json(path/"summary.json",summarize(rows))
     write_json(path/"protocol.json",dict(acceptance=acceptance,selection=selection,

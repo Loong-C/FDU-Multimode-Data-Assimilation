@@ -149,6 +149,40 @@ def check_selection(methods):
     return selection
 
 
+def validate_manifest(rows, protocol, phase, methods, *, stability=False):
+    """Reject missing, duplicated or differently frozen final-evaluation arms."""
+    acceptance=read(ACCEPTANCE)
+    if protocol.get("acceptance")!=acceptance:
+        raise ValueError("Evaluation used a different acceptance protocol")
+    if protocol.get("phase")!=phase or protocol.get("methods")!=list(methods):
+        raise ValueError("Evaluation phase or methods do not match")
+    if protocol.get("selection")!=read(SELECTION):
+        raise ValueError("Evaluation used a different candidate seal")
+    key="interval_calibration" if phase=="calibration" else phase
+    config=acceptance["simulation"]
+    first,count=config[key+"_seed_first"],config[key+"_count"]
+    if protocol.get("count")!=count:
+        raise ValueError("Evaluation did not use the full prespecified seed count")
+    if stability:
+        trial=acceptance["finite_pixel_stability"]
+        fields=("seed","scenario","method","pattern","amplitude_px")
+        expected={(seed,scenario,method,pattern,amplitude)
+                  for seed in range(first,first+count) for scenario in trial["scenarios"]
+                  for method in methods for pattern in trial["patterns"]
+                  for amplitude in trial["amplitude_euclidean_px"]}
+    else:
+        fields=("seed","scenario","method")
+        expected={(seed,scenario,method) for seed in range(first,first+count)
+                  for scenario in SCENARIOS for method in methods}
+    actual=[tuple(row[k] for k in fields) for row in rows]
+    if len(actual)!=len(set(actual)) or set(actual)!=expected:
+        raise ValueError("Evaluation has duplicate, missing or unexpected observations")
+    for row in rows:
+        if not 0<=row["available"]<=row["planned"]:
+            raise ValueError("Invalid prediction coverage counts")
+    return True
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--phase",choices=("development","calibration","test"),default="development")
@@ -174,6 +208,8 @@ def main():
         for group in pool.map(worker,jobs):
             rows.extend(group)
             print(group[0]["seed"],group[0]["scenario"],[(r["method"],r["available"]) for r in group],flush=True)
+    if selection is not None and check_selection(args.methods)!=selection:
+        raise ValueError("Candidate seal changed while evaluation was running")
     write_json(path/"runs.json",rows)
     write_json(path/"summary.json",summarize(rows,args.methods))
     write_json(path/"protocol.json",dict(acceptance=read(ACCEPTANCE),phase=args.phase,selection=selection,
