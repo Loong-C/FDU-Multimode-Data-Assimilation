@@ -1,0 +1,15 @@
+{
+  "development": ["fuzhou_3_02_00", "fuzhou_3_07_05"],
+  "confirmation": ["bangkok_1_02_00", "bangkok_1_03_02"],
+  "external_reviewed": ["match1_1_01_00"],
+  "external_publisher_manual": ["kapal", "victor", "yonex"],
+  "development_methods": ["feet", "wrist_v1", "relative_pose", "forearm_tip", "swing_mixture", "moving_shaft"],
+  "second_development_iteration": "After first three new candidates were evaluated only on Fuzhou, add moving_shaft to test whether foreground line directions near a wrist add actual image evidence. Keep identical selection rule and baselines; no new confirmation fits have been performed.",
+  "shaft": {"min_length_m": 0.20, "max_length_m": 0.85, "max_near_wrist_m": 0.25, "min_foreground_luma": 11.0, "min_distal_cosine": 0.05, "score_threshold": 0.26, "shift_weight": 0.70},
+  "fit": {"fixed_drag": 0.217, "max_nfev": 180, "ordinary_return_penalty": false},
+  "features": {"radius_frames": 2, "nominal_body_height_m": 1.75, "square_crop_multiplier": 1.6, "pose_score": 0.5, "landmark_score": 0.5, "network_depth_cap_m": 0.9},
+  "pose": {"relative_depth_weight": 0.75, "body_depth_radius_m": 1.50, "body_transverse_radius_m": 0.85, "tip_offset_m": 0.32, "tip_depth_radius_m": 1.40, "tip_transverse_radius_m": 0.82, "outer_slack": 0.30},
+  "mixture": {"depth_sd_m": 0.85, "transverse_sd_m": 0.52, "contamination": 0.06, "swing_pixel_weight_scale_m": 0.85, "frame_sd": 1.5},
+  "select": "Rank only new candidates on Fuzhou. Keep models with at least the foot benchmark's active panel coverage and RMSE <=1.05 times that benchmark. Most independent physically valid net passages, then fewest empty contact ray intersections, then smallest conditional median contact ray SD, then fixed development_methods order. Also publish both baselines. If none pass the development guardrails keep feet. Freeze chosen id and exact code/config digests before test runs. No extra net label or clearance margin in any model.",
+  "external_note": "BFMD shot_type manual single-frame hits and first bounce/net interruption after final hit from frozen aligned clocks, never official inferred hit file. Match1 has a historical single Codex source/trace review, separately identified. Bangkok historical fits already examined in round 1. No callback uses test labels. Retain rejected Yonex camera in panel, stroke and net denominators."
+}

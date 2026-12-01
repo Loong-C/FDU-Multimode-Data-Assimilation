@@ -219,7 +219,7 @@ def _depth_variants(sample, review):
                            review=review, net_rows=dict(enumerate(fit["net"])))
 
 
-def broadcast_samples():
+def broadcast_samples(*, include_depth2=False):
     """Yield (sample, original movie Path), with comparisons only for a common verified clock."""
     older = read(ROOT/"configs/stage7/video.json")["test"]
     current = read(ROOT/"configs/stage75/real.json")["rallies"]
@@ -306,4 +306,13 @@ def broadcast_samples():
         for v in variants:
             if v["mode"] == "assisted":
                 _players(cache, v, obs["view_mask"], sample["videoSha256"], player_sha)
+        if include_depth2:
+            from .depth2_broadcast_replay import variants as body_variants
+            variants.extend(body_variants(sample))
+            if tag=="yonex":
+                sample["label"]="Yonex · 灰色场地标定对照"
+                sample["description"]="原流程拒绝灰色场地。深度研究版本用多帧亮线恢复相机并保留原版拒绝记录。"
         yield sample, ROOT/file
+    if include_depth2:
+        from .depth2_broadcast_replay import extra_samples
+        yield from extra_samples()

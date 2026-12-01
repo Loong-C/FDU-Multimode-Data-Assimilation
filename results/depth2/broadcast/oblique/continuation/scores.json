@@ -1,0 +1,143 @@
+{
+  "selection": "Post-hoc optimization diagnosis of both V3 iteration-limit failures; same physical and pixel objectives.",
+  "rows": [
+    {
+      "tag": "test_match1_1_05_03",
+      "panel_n": 71,
+      "valid": 71,
+      "rmse_px": 34.20255961059073,
+      "numeric_audit": {
+        "reintegrated": 329,
+        "max_integration_error_m": 1.8828414470837678e-08,
+        "max_seam_m": 1.8900578891352308e-08,
+        "below_floor": 0,
+        "lowest_z_m": 0.0017404331215318258,
+        "past_model_end": 0
+      },
+      "net": {
+        "denominator": 11,
+        "counts": {
+          "above_net": 11,
+          "at_or_under_net": 0,
+          "outside_posts": 0,
+          "no_plane_crossing": 0,
+          "unavailable": 0
+        },
+        "lowest_m": 0.0030142347292856364,
+        "median_m": 0.2867171896962777
+      },
+      "status": [
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "attempts": [
+        {
+          "name": "joint",
+          "nfev": 21,
+          "cost": 1632.9438069925798,
+          "message": "`ftol` termination condition is satisfied.",
+          "ok": 12,
+          "post_root_prefix": false
+        },
+        {
+          "name": "explicit_known_returns",
+          "nfev": 308,
+          "cost": 1654.541283207666,
+          "message": "Iteration limit reached",
+          "ok": 0,
+          "post_root_prefix": false
+        },
+        {
+          "name": "extended_constrained_polish",
+          "nfev": 166,
+          "cost": 1654.501951477655,
+          "message": "Optimization terminated successfully",
+          "ok": 12,
+          "post_root_prefix": false
+        }
+      ]
+    },
+    {
+      "tag": "professional_match2_1_00_02",
+      "panel_n": 125,
+      "valid": 125,
+      "rmse_px": 9.626985112410933,
+      "numeric_audit": {
+        "reintegrated": 569,
+        "max_integration_error_m": 2.722929825336373e-08,
+        "max_seam_m": 2.7402450373367442e-08,
+        "below_floor": 0,
+        "lowest_z_m": 0.12935857149018165,
+        "past_model_end": 0
+      },
+      "net": {
+        "denominator": 17,
+        "counts": {
+          "above_net": 17,
+          "at_or_under_net": 0,
+          "outside_posts": 0,
+          "no_plane_crossing": 0,
+          "unavailable": 0
+        },
+        "lowest_m": 0.003001547836875895,
+        "median_m": 0.2770172519201295
+      },
+      "status": [
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "attempts": [
+        {
+          "name": "joint",
+          "nfev": 90,
+          "cost": 1012.7171963639295,
+          "message": "`ftol` termination condition is satisfied.",
+          "ok": 18,
+          "post_root_prefix": false
+        },
+        {
+          "name": "explicit_known_returns",
+          "nfev": 423,
+          "cost": 1018.2764799227116,
+          "message": "Iteration limit reached",
+          "ok": 0,
+          "post_root_prefix": false
+        },
+        {
+          "name": "extended_constrained_polish",
+          "nfev": 185,
+          "cost": 1018.2764216497745,
+          "message": "Optimization terminated successfully",
+          "ok": 18,
+          "post_root_prefix": false
+        }
+      ]
+    }
+  ]
+}

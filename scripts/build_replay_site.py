@@ -18,7 +18,7 @@ from badminton.replay_nycu import nycu_samples
 WEB = ROOT / "badminton/replay_web"
 DEFAULT_DIST = ROOT / "sites/shuttle-replay-lab/dist"
 BFMD = "https://ning-d.github.io/BFMD-Dataset"
-BFMD_CLIPS = {"kapal", "victor", "yonex"}
+BFMD_CLIPS = {"kapal", "victor", "yonex", "petronas"}
 
 
 def encode(data):
@@ -26,7 +26,7 @@ def encode(data):
 
 
 def build(output, *, with_prepared_hashes=False):
-    samples = list(chain(broadcast_samples(), nycu_samples(include_depth=True)))
+    samples = list(chain(broadcast_samples(include_depth2=True), nycu_samples(include_depth=True)))
     # Default to an original, publisher-hosted video with supported 3D frames.
     samples.sort(key=lambda item: item[0]["id"] != "kapal")
     court = dict(lines={name: points.tolist() for name, points in court_wireframe().items()},

@@ -1,0 +1,1388 @@
+{
+  "experiments": {
+    "match1_1_01_00-original": {
+      "body": {
+        "panel_n": 62,
+        "predicted": 44,
+        "panel_sse": 9593.27657391233,
+        "sparse_n": 0,
+        "sparse_predicted": 0,
+        "sparse_sse": 0.0,
+        "active_n": 291,
+        "active_predicted": 211,
+        "segments": {
+          "ok": 7,
+          "infeasible": 2
+        },
+        "net": {
+          "denominator": 8,
+          "counts": {
+            "above_net": 4,
+            "at_or_under_net": 3,
+            "outside_posts": 0,
+            "no_plane_crossing": 0,
+            "unavailable": 1
+          },
+          "lowest_m": -0.11612879263208664,
+          "median_m": 0.02052078853478756
+        },
+        "numeric_audit": {
+          "reintegrated": 211,
+          "max_integration_error_m": 3.023485874564182e-08,
+          "max_seam_m": 3.037299465686285e-08,
+          "below_floor": 0,
+          "lowest_z_m": 1.1747831273518503,
+          "past_model_end": 0
+        },
+        "attempts": [
+          {
+            "name": "joint",
+            "nfev": 88,
+            "cost": 1579.9211112522441,
+            "message": "Both `ftol` and `xtol` termination conditions are satisfied.",
+            "ok": 7,
+            "post_root_prefix": false
+          }
+        ],
+        "against_v1": {
+          "common_n": 0,
+          "common_sse": 0.0,
+          "v1_common_sse": 0.0,
+          "new_n": 44,
+          "new_sse": 9593.27657391233,
+          "lost_n": 0
+        },
+        "against_v1_sparse": {
+          "common_n": 0,
+          "common_sse": 0.0,
+          "v1_common_sse": 0.0,
+          "new_n": 0,
+          "new_sse": 0.0,
+          "lost_n": 0
+        },
+        "rmse_px": 14.765805533172312
+      },
+      "known_returns": {
+        "panel_n": 62,
+        "predicted": 43,
+        "panel_sse": 6540.289923093649,
+        "sparse_n": 0,
+        "sparse_predicted": 0,
+        "sparse_sse": 0.0,
+        "active_n": 291,
+        "active_predicted": 210,
+        "segments": {
+          "ok": 7,
+          "infeasible": 2
+        },
+        "net": {
+          "denominator": 8,
+          "counts": {
+            "above_net": 7,
+            "at_or_under_net": 0,
+            "outside_posts": 0,
+            "no_plane_crossing": 0,
+            "unavailable": 1
+          },
+          "lowest_m": 0.003015883652872864,
+          "median_m": 0.10147820419515563
+        },
+        "numeric_audit": {
+          "reintegrated": 210,
+          "max_integration_error_m": 3.056363920061762e-08,
+          "max_seam_m": 3.0754769509512925e-08,
+          "below_floor": 0,
+          "lowest_z_m": 1.0780144249021046,
+          "past_model_end": 0
+        },
+        "attempts": [
+          {
+            "name": "joint",
+            "nfev": 88,
+            "cost": 1579.9211112522441,
+            "message": "Both `ftol` and `xtol` termination conditions are satisfied.",
+            "ok": 7,
+            "post_root_prefix": false
+          },
+          {
+            "name": "explicit_known_returns",
+            "nfev": 270,
+            "cost": 1547.730647713303,
+            "message": "Optimization terminated successfully",
+            "ok": 7,
+            "post_root_prefix": false
+          }
+        ],
+        "against_v1": {
+          "common_n": 0,
+          "common_sse": 0.0,
+          "v1_common_sse": 0.0,
+          "new_n": 43,
+          "new_sse": 6540.289923093649,
+          "lost_n": 0
+        },
+        "against_v1_sparse": {
+          "common_n": 0,
+          "common_sse": 0.0,
+          "v1_common_sse": 0.0,
+          "new_n": 0,
+          "new_sse": 0.0,
+          "lost_n": 0
+        },
+        "rmse_px": 12.33287337376577
+      },
+      "frozen_v1": {
+        "panel_n": 62,
+        "predicted": 0,
+        "panel_sse": 0.0,
+        "sparse_n": 0,
+        "sparse_predicted": 0,
+        "sparse_sse": 0.0,
+        "active_n": 291,
+        "active_predicted": 0,
+        "segments": {
+          "optimizer_failed": 9
+        },
+        "net": {
+          "denominator": 8,
+          "counts": {
+            "above_net": 0,
+            "at_or_under_net": 0,
+            "outside_posts": 0,
+            "no_plane_crossing": 0,
+            "unavailable": 8
+          },
+          "lowest_m": null,
+          "median_m": null
+        },
+        "numeric_audit": {
+          "reintegrated": 0,
+          "max_integration_error_m": 0.0,
+          "max_seam_m": 3.1914108928338824e-08,
+          "below_floor": 0,
+          "lowest_z_m": null,
+          "past_model_end": 0
+        },
+        "attempts": [],
+        "against_v1": {
+          "common_n": 0,
+          "common_sse": 0.0,
+          "v1_common_sse": 0.0,
+          "new_n": 0,
+          "new_sse": 0.0,
+          "lost_n": 0
+        },
+        "against_v1_sparse": {
+          "common_n": 0,
+          "common_sse": 0.0,
+          "v1_common_sse": 0.0,
+          "new_n": 0,
+          "new_sse": 0.0,
+          "lost_n": 0
+        },
+        "rmse_px": null
+      }
+    },
+    "match1_1_01_00-revised": {
+      "body": {
+        "panel_n": 62,
+        "predicted": 62,
+        "panel_sse": 8534.346135733738,
+        "sparse_n": 0,
+        "sparse_predicted": 0,
+        "sparse_sse": 0.0,
+        "active_n": 291,
+        "active_predicted": 290,
+        "segments": {
+          "ok": 10
+        },
+        "net": {
+          "denominator": 9,
+          "counts": {
+            "above_net": 7,
+            "at_or_under_net": 2,
+            "outside_posts": 0,
+            "no_plane_crossing": 0,
+            "unavailable": 0
+          },
+          "lowest_m": -0.2042832148316014,
+          "median_m": 1.4188864085231423
+        },
+        "numeric_audit": {
+          "reintegrated": 294,
+          "max_integration_error_m": 3.4867838016580445e-08,
+          "max_seam_m": 3.5001506129285755e-08,
+          "below_floor": 0,
+          "lowest_z_m": 0.1284368497111461,
+          "past_model_end": 0
+        },
+        "attempts": [
+          {
+            "name": "joint",
+            "nfev": 180,
+            "cost": 1048.9365522670316,
+            "message": "The maximum number of function evaluations is exceeded.",
+            "ok": 0,
+            "post_root_prefix": false
+          },
+          {
+            "name": "extended_budget",
+            "nfev": 62,
+            "cost": 1047.1909495146772,
+            "message": "`ftol` termination condition is satisfied.",
+            "ok": 10,
+            "post_root_prefix": false
+          },
+          {
+            "name": "independent_initial_then_fixed_clocks",
+            "nfev": 560,
+            "cost": 1164.1996801555124,
+            "message": "`ftol` termination condition is satisfied.",
+            "ok": 10,
+            "post_root_prefix": false
+          },
+          {
+            "name": "release_nominal_clocks",
+            "nfev": 77,
+            "cost": 1046.1085737585174,
+            "message": "`ftol` termination condition is satisfied.",
+            "ok": 10,
+            "post_root_prefix": false
+          }
+        ],
+        "rmse_px": 11.732465389880241
+      },
+      "known_returns": {
+        "panel_n": 62,
+        "predicted": 61,
+        "panel_sse": 7734.0524790132,
+        "sparse_n": 0,
+        "sparse_predicted": 0,
+        "sparse_sse": 0.0,
+        "active_n": 291,
+        "active_predicted": 289,
+        "segments": {
+          "ok": 10
+        },
+        "net": {
+          "denominator": 9,
+          "counts": {
+            "above_net": 9,
+            "at_or_under_net": 0,
+            "outside_posts": 0,
+            "no_plane_crossing": 0,
+            "unavailable": 0
+          },
+          "lowest_m": 0.003015744610359361,
+          "median_m": 1.4711215917449594
+        },
+        "numeric_audit": {
+          "reintegrated": 294,
+          "max_integration_error_m": 3.0567288538246925e-08,
+          "max_seam_m": 3.075852124190353e-08,
+          "below_floor": 0,
+          "lowest_z_m": 0.005840218979804801,
+          "past_model_end": 0
+        },
+        "attempts": [
+          {
+            "name": "joint",
+            "nfev": 180,
+            "cost": 1048.9365522670316,
+            "message": "The maximum number of function evaluations is exceeded.",
+            "ok": 0,
+            "post_root_prefix": false
+          },
+          {
+            "name": "extended_budget",
+            "nfev": 62,
+            "cost": 1047.1909495146772,
+            "message": "`ftol` termination condition is satisfied.",
+            "ok": 10,
+            "post_root_prefix": false
+          },
+          {
+            "name": "independent_initial_then_fixed_clocks",
+            "nfev": 560,
+            "cost": 1164.1996801555124,
+            "message": "`ftol` termination condition is satisfied.",
+            "ok": 10,
+            "post_root_prefix": false
+          },
+          {
+            "name": "release_nominal_clocks",
+            "nfev": 77,
+            "cost": 1046.1085737585174,
+            "message": "`ftol` termination condition is satisfied.",
+            "ok": 10,
+            "post_root_prefix": false
+          },
+          {
+            "name": "explicit_known_returns",
+            "nfev": 319,
+            "cost": 1035.4103832692272,
+            "message": "Optimization terminated successfully",
+            "ok": 10,
+            "post_root_prefix": false
+          }
+        ],
+        "rmse_px": 11.260006463479204
+      }
+    },
+    "kapal-original": {
+      "body": {
+        "panel_n": 153,
+        "predicted": 153,
+        "panel_sse": 91407.21978772987,
+        "sparse_n": 10,
+        "sparse_predicted": 10,
+        "sparse_sse": 375.3098126707731,
+        "active_n": 611,
+        "active_predicted": 609,
+        "segments": {
+          "ok": 25
+        },
+        "net": {
+          "denominator": 24,
+          "counts": {
+            "above_net": 19,
+            "at_or_under_net": 3,
+            "outside_posts": 0,
+            "no_plane_crossing": 2,
+            "unavailable": 0
+          },
+          "lowest_m": -0.3795346749203219,
+          "median_m": 0.2860653337403334
+        },
+        "numeric_audit": {
+          "reintegrated": 609,
+          "max_integration_error_m": 1.8957705727254305e-08,
+          "max_seam_m": 1.8681264046220704e-08,
+          "below_floor": 0,
+          "lowest_z_m": 0.11327106764164885,
+          "past_model_end": 0
+        },
+        "attempts": [
+          {
+            "name": "joint",
+            "nfev": 85,
+            "cost": 644.0717937247573,
+            "message": "`ftol` termination condition is satisfied.",
+            "ok": 25,
+            "post_root_prefix": false
+          }
+        ],
+        "against_v1": {
+          "common_n": 150,
+          "common_sse": 88704.94527049958,
+          "v1_common_sse": 88723.1700276009,
+          "new_n": 3,
+          "new_sse": 2702.2745172302916,
+          "lost_n": 0
+        },
+        "against_v1_sparse": {
+          "common_n": 10,
+          "common_sse": 375.3098126707731,
+          "v1_common_sse": 375.2613786333711,
+          "new_n": 0,
+          "new_sse": 0.0,
+          "lost_n": 0
+        },
+        "rmse_px": 24.442438689094217
+      },
+      "known_returns": {
+        "panel_n": 153,
+        "predicted": 153,
+        "panel_sse": 91656.49849786593,
+        "sparse_n": 10,
+        "sparse_predicted": 10,
+        "sparse_sse": 384.61870888519417,
+        "active_n": 611,
+        "active_predicted": 609,
+        "segments": {
+          "ok": 25
+        },
+        "net": {
+          "denominator": 24,
+          "counts": {
+            "above_net": 24,
+            "at_or_under_net": 0,
+            "outside_posts": 0,
+            "no_plane_crossing": 0,
+            "unavailable": 0
+          },
+          "lowest_m": 0.0030004571113178002,
+          "median_m": 0.3594865911047803
+        },
+        "numeric_audit": {
+          "reintegrated": 609,
+          "max_integration_error_m": 2.1938087651477034e-08,
+          "max_seam_m": 2.2067228466560655e-08,
+          "below_floor": 0,
+          "lowest_z_m": 0.11353631665005137,
+          "past_model_end": 0
+        },
+        "attempts": [
+          {
+            "name": "joint",
+            "nfev": 85,
+            "cost": 644.0717937247573,
+            "message": "`ftol` termination condition is satisfied.",
+            "ok": 25,
+            "post_root_prefix": false
+          },
+          {
+            "name": "explicit_known_returns",
+            "nfev": 323,
+            "cost": 648.6418425462192,
+            "message": "Optimization terminated successfully",
+            "ok": 25,
+            "post_root_prefix": false
+          }
+        ],
+        "against_v1": {
+          "common_n": 150,
+          "common_sse": 88954.36103494657,
+          "v1_common_sse": 88723.1700276009,
+          "new_n": 3,
+          "new_sse": 2702.1374629193597,
+          "lost_n": 0
+        },
+        "against_v1_sparse": {
+          "common_n": 10,
+          "common_sse": 384.61870888519417,
+          "v1_common_sse": 375.2613786333711,
+          "new_n": 0,
+          "new_sse": 0.0,
+          "lost_n": 0
+        },
+        "rmse_px": 24.475744762629763
+      },
+      "frozen_v1": {
+        "panel_n": 153,
+        "predicted": 150,
+        "panel_sse": 88723.1700276009,
+        "sparse_n": 10,
+        "sparse_predicted": 10,
+        "sparse_sse": 375.2613786333711,
+        "active_n": 611,
+        "active_predicted": 599,
+        "segments": {
+          "ok": 24,
+          "infeasible": 1
+        },
+        "net": {
+          "denominator": 24,
+          "counts": {
+            "above_net": 19,
+            "at_or_under_net": 3,
+            "outside_posts": 0,
+            "no_plane_crossing": 2,
+            "unavailable": 0
+          },
+          "lowest_m": -0.37984615404926436,
+          "median_m": 0.2860718988349015
+        },
+        "numeric_audit": {
+          "reintegrated": 599,
+          "max_integration_error_m": 1.8958819966405704e-08,
+          "max_seam_m": 1.8682307352202417e-08,
+          "below_floor": 0,
+          "lowest_z_m": 0.18515264928991515,
+          "past_model_end": 0
+        },
+        "attempts": [],
+        "against_v1": {
+          "common_n": 150,
+          "common_sse": 88723.1700276009,
+          "v1_common_sse": 88723.1700276009,
+          "new_n": 0,
+          "new_sse": 0.0,
+          "lost_n": 0
+        },
+        "against_v1_sparse": {
+          "common_n": 10,
+          "common_sse": 375.2613786333711,
+          "v1_common_sse": 375.2613786333711,
+          "new_n": 0,
+          "new_sse": 0.0,
+          "lost_n": 0
+        },
+        "rmse_px": 24.320522202123993
+      }
+    },
+    "victor-original": {
+      "body": {
+        "panel_n": 18,
+        "predicted": 16,
+        "panel_sse": 1186.9953838174108,
+        "sparse_n": 8,
+        "sparse_predicted": 7,
+        "sparse_sse": 276.5422793698102,
+        "active_n": 70,
+        "active_predicted": 67,
+        "segments": {
+          "ok": 3
+        },
+        "net": {
+          "denominator": 2,
+          "counts": {
+            "above_net": 2,
+            "at_or_under_net": 0,
+            "outside_posts": 0,
+            "no_plane_crossing": 0,
+            "unavailable": 0
+          },
+          "lowest_m": 0.3349314668876828,
+          "median_m": 0.37154634294415756
+        },
+        "numeric_audit": {
+          "reintegrated": 67,
+          "max_integration_error_m": 5.3671775692440514e-09,
+          "max_seam_m": 5.461601701266707e-09,
+          "below_floor": 0,
+          "lowest_z_m": 0.04689257189557039,
+          "past_model_end": 0
+        },
+        "attempts": [
+          {
+            "name": "joint",
+            "nfev": 10,
+            "cost": 72.99203491096381,
+            "message": "`ftol` termination condition is satisfied.",
+            "ok": 3,
+            "post_root_prefix": false
+          }
+        ],
+        "against_v1": {
+          "common_n": 8,
+          "common_sse": 748.0024457613779,
+          "v1_common_sse": 749.4668183553032,
+          "new_n": 8,
+          "new_sse": 438.9929380560329,
+          "lost_n": 0
+        },
+        "against_v1_sparse": {
+          "common_n": 3,
+          "common_sse": 82.52712982950459,
+          "v1_common_sse": 82.69350840129185,
+          "new_n": 4,
+          "new_sse": 194.01514954030563,
+          "lost_n": 0
+        },
+        "rmse_px": 8.613199840279348
+      },
+      "known_returns": {
+        "panel_n": 18,
+        "predicted": 16,
+        "panel_sse": 1186.945722949483,
+        "sparse_n": 8,
+        "sparse_predicted": 7,
+        "sparse_sse": 276.55260728022716,
+        "active_n": 70,
+        "active_predicted": 67,
+        "segments": {
+          "ok": 3
+        },
+        "net": {
+          "denominator": 2,
+          "counts": {
+            "above_net": 2,
+            "at_or_under_net": 0,
+            "outside_posts": 0,
+            "no_plane_crossing": 0,
+            "unavailable": 0
+          },
+          "lowest_m": 0.33493120780728725,
+          "median_m": 0.37154572306766087
+        },
+        "numeric_audit": {
+          "reintegrated": 67,
+          "max_integration_error_m": 5.36644422041116e-09,
+          "max_seam_m": 5.460870493358042e-09,
+          "below_floor": 0,
+          "lowest_z_m": 0.046889699323929834,
+          "past_model_end": 0
+        },
+        "attempts": [
+          {
+            "name": "joint",
+            "nfev": 10,
+            "cost": 72.99203491096381,
+            "message": "`ftol` termination condition is satisfied.",
+            "ok": 3,
+            "post_root_prefix": false
+          },
+          {
+            "name": "explicit_known_returns",
+            "nfev": 7,
+            "cost": 72.99203481199535,
+            "message": "Optimization terminated successfully",
+            "ok": 3,
+            "post_root_prefix": false
+          }
+        ],
+        "against_v1": {
+          "common_n": 8,
+          "common_sse": 747.9847459468313,
+          "v1_common_sse": 749.4668183553032,
+          "new_n": 8,
+          "new_sse": 438.9609770026518,
+          "lost_n": 0
+        },
+        "against_v1_sparse": {
+          "common_n": 3,
+          "common_sse": 82.52479815400316,
+          "v1_common_sse": 82.69350840129185,
+          "new_n": 4,
+          "new_sse": 194.027809126224,
+          "lost_n": 0
+        },
+        "rmse_px": 8.613019661207252
+      },
+      "frozen_v1": {
+        "panel_n": 18,
+        "predicted": 8,
+        "panel_sse": 749.4668183553032,
+        "sparse_n": 8,
+        "sparse_predicted": 3,
+        "sparse_sse": 82.69350840129185,
+        "active_n": 70,
+        "active_predicted": 35,
+        "segments": {
+          "ok": 2,
+          "infeasible": 1
+        },
+        "net": {
+          "denominator": 2,
+          "counts": {
+            "above_net": 2,
+            "at_or_under_net": 0,
+            "outside_posts": 0,
+            "no_plane_crossing": 0,
+            "unavailable": 0
+          },
+          "lowest_m": 0.3351547577910494,
+          "median_m": 0.37181485391773705
+        },
+        "numeric_audit": {
+          "reintegrated": 35,
+          "max_integration_error_m": 5.33796641459749e-09,
+          "max_seam_m": 5.481764015242563e-09,
+          "below_floor": 0,
+          "lowest_z_m": 1.4024383598677708,
+          "past_model_end": 0
+        },
+        "attempts": [],
+        "against_v1": {
+          "common_n": 8,
+          "common_sse": 749.4668183553032,
+          "v1_common_sse": 749.4668183553032,
+          "new_n": 0,
+          "new_sse": 0.0,
+          "lost_n": 0
+        },
+        "against_v1_sparse": {
+          "common_n": 3,
+          "common_sse": 82.69350840129185,
+          "v1_common_sse": 82.69350840129185,
+          "new_n": 0,
+          "new_sse": 0.0,
+          "lost_n": 0
+        },
+        "rmse_px": 9.679016080904757
+      }
+    },
+    "yonex-original": {
+      "body": {
+        "panel_n": 60,
+        "predicted": 60,
+        "panel_sse": 178886.38347843112,
+        "sparse_n": 11,
+        "sparse_predicted": 11,
+        "sparse_sse": 447.7382823606639,
+        "active_n": 239,
+        "active_predicted": 239,
+        "segments": {
+          "ok": 11
+        },
+        "net": {
+          "denominator": 10,
+          "counts": {
+            "above_net": 8,
+            "at_or_under_net": 2,
+            "outside_posts": 0,
+            "no_plane_crossing": 0,
+            "unavailable": 0
+          },
+          "lowest_m": -0.25068989212384385,
+          "median_m": 0.23816118925438035
+        },
+        "numeric_audit": {
+          "reintegrated": 240,
+          "max_integration_error_m": 1.6798429313445545e-08,
+          "max_seam_m": 1.6874997880369712e-08,
+          "below_floor": 0,
+          "lowest_z_m": 0.050726740193103526,
+          "past_model_end": 0
+        },
+        "attempts": [
+          {
+            "name": "joint",
+            "nfev": 24,
+            "cost": 436.3075221400441,
+            "message": "`ftol` termination condition is satisfied.",
+            "ok": 11,
+            "post_root_prefix": false
+          }
+        ],
+        "against_v1": {
+          "common_n": 0,
+          "common_sse": 0.0,
+          "v1_common_sse": 0.0,
+          "new_n": 60,
+          "new_sse": 178886.38347843112,
+          "lost_n": 0
+        },
+        "against_v1_sparse": {
+          "common_n": 0,
+          "common_sse": 0.0,
+          "v1_common_sse": 0.0,
+          "new_n": 11,
+          "new_sse": 447.7382823606639,
+          "lost_n": 0
+        },
+        "rmse_px": 54.60256152087115
+      },
+      "known_returns": {
+        "panel_n": 60,
+        "predicted": 60,
+        "panel_sse": 178518.21599518182,
+        "sparse_n": 11,
+        "sparse_predicted": 11,
+        "sparse_sse": 439.5351197249305,
+        "active_n": 239,
+        "active_predicted": 239,
+        "segments": {
+          "ok": 11
+        },
+        "net": {
+          "denominator": 10,
+          "counts": {
+            "above_net": 10,
+            "at_or_under_net": 0,
+            "outside_posts": 0,
+            "no_plane_crossing": 0,
+            "unavailable": 0
+          },
+          "lowest_m": 0.0030095292333751633,
+          "median_m": 0.2551006639842167
+        },
+        "numeric_audit": {
+          "reintegrated": 240,
+          "max_integration_error_m": 1.6801595688356585e-08,
+          "max_seam_m": 1.687547912793107e-08,
+          "below_floor": 0,
+          "lowest_z_m": 0.050725223020913646,
+          "past_model_end": 0
+        },
+        "attempts": [
+          {
+            "name": "joint",
+            "nfev": 24,
+            "cost": 436.3075221400441,
+            "message": "`ftol` termination condition is satisfied.",
+            "ok": 11,
+            "post_root_prefix": false
+          },
+          {
+            "name": "explicit_known_returns",
+            "nfev": 149,
+            "cost": 437.8062099121519,
+            "message": "Optimization terminated successfully",
+            "ok": 11,
+            "post_root_prefix": false
+          }
+        ],
+        "against_v1": {
+          "common_n": 0,
+          "common_sse": 0.0,
+          "v1_common_sse": 0.0,
+          "new_n": 60,
+          "new_sse": 178518.21599518182,
+          "lost_n": 0
+        },
+        "against_v1_sparse": {
+          "common_n": 0,
+          "common_sse": 0.0,
+          "v1_common_sse": 0.0,
+          "new_n": 11,
+          "new_sse": 439.5351197249305,
+          "lost_n": 0
+        },
+        "rmse_px": 54.54634359807903
+      },
+      "frozen_v1": {
+        "panel_n": 60,
+        "predicted": 0,
+        "panel_sse": 0.0,
+        "sparse_n": 11,
+        "sparse_predicted": 0,
+        "sparse_sse": 0.0,
+        "active_n": 239,
+        "active_predicted": 0,
+        "segments": {
+          "camera_rejected": 11
+        },
+        "net": {
+          "denominator": 10,
+          "counts": {
+            "above_net": 0,
+            "at_or_under_net": 0,
+            "outside_posts": 0,
+            "no_plane_crossing": 0,
+            "unavailable": 10
+          },
+          "lowest_m": null,
+          "median_m": null
+        },
+        "numeric_audit": {
+          "reintegrated": 0,
+          "below_floor": 0
+        },
+        "attempts": [],
+        "against_v1": {
+          "common_n": 0,
+          "common_sse": 0.0,
+          "v1_common_sse": 0.0,
+          "new_n": 0,
+          "new_sse": 0.0,
+          "lost_n": 0
+        },
+        "against_v1_sparse": {
+          "common_n": 0,
+          "common_sse": 0.0,
+          "v1_common_sse": 0.0,
+          "new_n": 0,
+          "new_sse": 0.0,
+          "lost_n": 0
+        },
+        "rmse_px": null
+      }
+    },
+    "petronas-original": {
+      "body": {
+        "panel_n": 32,
+        "predicted": 32,
+        "panel_sse": 14236.977799018781,
+        "sparse_n": 0,
+        "sparse_predicted": 0,
+        "sparse_sse": 0.0,
+        "active_n": 130,
+        "active_predicted": 129,
+        "segments": {
+          "ok": 5
+        },
+        "net": {
+          "denominator": 4,
+          "counts": {
+            "above_net": 4,
+            "at_or_under_net": 0,
+            "outside_posts": 0,
+            "no_plane_crossing": 0,
+            "unavailable": 0
+          },
+          "lowest_m": 0.21043451763214938,
+          "median_m": 0.8241313067719939
+        },
+        "numeric_audit": {
+          "reintegrated": 129,
+          "max_integration_error_m": 2.0704920485577562e-08,
+          "max_seam_m": 2.102585775701815e-08,
+          "below_floor": 0,
+          "lowest_z_m": 0.930265359484179,
+          "past_model_end": 0
+        },
+        "attempts": [
+          {
+            "name": "joint",
+            "nfev": 17,
+            "cost": 248.6225079594009,
+            "message": "`ftol` termination condition is satisfied.",
+            "ok": 5,
+            "post_root_prefix": false
+          }
+        ],
+        "rmse_px": 21.0927844586564
+      },
+      "known_returns": {
+        "panel_n": 32,
+        "predicted": 32,
+        "panel_sse": 14236.933985058029,
+        "sparse_n": 0,
+        "sparse_predicted": 0,
+        "sparse_sse": 0.0,
+        "active_n": 130,
+        "active_predicted": 129,
+        "segments": {
+          "ok": 5
+        },
+        "net": {
+          "denominator": 4,
+          "counts": {
+            "above_net": 4,
+            "at_or_under_net": 0,
+            "outside_posts": 0,
+            "no_plane_crossing": 0,
+            "unavailable": 0
+          },
+          "lowest_m": 0.2104339094154264,
+          "median_m": 0.8241295540354567
+        },
+        "numeric_audit": {
+          "reintegrated": 129,
+          "max_integration_error_m": 2.0704961876863297e-08,
+          "max_seam_m": 2.1025899928779402e-08,
+          "below_floor": 0,
+          "lowest_z_m": 0.9302630329801695,
+          "past_model_end": 0
+        },
+        "attempts": [
+          {
+            "name": "joint",
+            "nfev": 17,
+            "cost": 248.6225079594009,
+            "message": "`ftol` termination condition is satisfied.",
+            "ok": 5,
+            "post_root_prefix": false
+          },
+          {
+            "name": "explicit_known_returns",
+            "nfev": 7,
+            "cost": 248.62250789903248,
+            "message": "Optimization terminated successfully",
+            "ok": 5,
+            "post_root_prefix": false
+          }
+        ],
+        "rmse_px": 21.09275200236004
+      }
+    },
+    "test_match1_1_05_02-original": {
+      "body": {
+        "panel_n": 111,
+        "predicted": 0,
+        "panel_sse": 0.0,
+        "sparse_n": 0,
+        "sparse_predicted": 0,
+        "sparse_sse": 0.0,
+        "active_n": 477,
+        "active_predicted": 0,
+        "segments": {
+          "camera_rejected": 16
+        },
+        "net": {
+          "denominator": 15,
+          "counts": {
+            "above_net": 0,
+            "at_or_under_net": 0,
+            "outside_posts": 0,
+            "no_plane_crossing": 0,
+            "unavailable": 15
+          },
+          "lowest_m": null,
+          "median_m": null
+        },
+        "numeric_audit": {
+          "reintegrated": 0,
+          "below_floor": 0
+        },
+        "attempts": [],
+        "rmse_px": null
+      },
+      "known_returns": {
+        "panel_n": 111,
+        "predicted": 0,
+        "panel_sse": 0.0,
+        "sparse_n": 0,
+        "sparse_predicted": 0,
+        "sparse_sse": 0.0,
+        "active_n": 477,
+        "active_predicted": 0,
+        "segments": {
+          "camera_rejected": 16
+        },
+        "net": {
+          "denominator": 15,
+          "counts": {
+            "above_net": 0,
+            "at_or_under_net": 0,
+            "outside_posts": 0,
+            "no_plane_crossing": 0,
+            "unavailable": 15
+          },
+          "lowest_m": null,
+          "median_m": null
+        },
+        "numeric_audit": {
+          "reintegrated": 0,
+          "below_floor": 0
+        },
+        "attempts": [],
+        "rmse_px": null
+      }
+    },
+    "test_match1_1_05_03-original": {
+      "body": {
+        "panel_n": 71,
+        "predicted": 0,
+        "panel_sse": 0.0,
+        "sparse_n": 0,
+        "sparse_predicted": 0,
+        "sparse_sse": 0.0,
+        "active_n": 329,
+        "active_predicted": 0,
+        "segments": {
+          "camera_rejected": 12
+        },
+        "net": {
+          "denominator": 11,
+          "counts": {
+            "above_net": 0,
+            "at_or_under_net": 0,
+            "outside_posts": 0,
+            "no_plane_crossing": 0,
+            "unavailable": 11
+          },
+          "lowest_m": null,
+          "median_m": null
+        },
+        "numeric_audit": {
+          "reintegrated": 0,
+          "below_floor": 0
+        },
+        "attempts": [],
+        "rmse_px": null
+      },
+      "known_returns": {
+        "panel_n": 71,
+        "predicted": 0,
+        "panel_sse": 0.0,
+        "sparse_n": 0,
+        "sparse_predicted": 0,
+        "sparse_sse": 0.0,
+        "active_n": 329,
+        "active_predicted": 0,
+        "segments": {
+          "camera_rejected": 12
+        },
+        "net": {
+          "denominator": 11,
+          "counts": {
+            "above_net": 0,
+            "at_or_under_net": 0,
+            "outside_posts": 0,
+            "no_plane_crossing": 0,
+            "unavailable": 11
+          },
+          "lowest_m": null,
+          "median_m": null
+        },
+        "numeric_audit": {
+          "reintegrated": 0,
+          "below_floor": 0
+        },
+        "attempts": [],
+        "rmse_px": null
+      }
+    }
+  },
+  "groups": {
+    "bfmd_recovery": {
+      "body": {
+        "panel_n": 231,
+        "predicted": 229,
+        "panel_sse": 271480.5986499784,
+        "sparse_n": 29,
+        "sparse_predicted": 28,
+        "sparse_sse": 1099.5903744012471,
+        "active_n": 920,
+        "active_predicted": 915,
+        "rmse_px": 34.43116027086742,
+        "sparse_rmse_px": 6.266664567379089,
+        "segments": {
+          "ok": 39
+        },
+        "net": {
+          "above_net": 29,
+          "at_or_under_net": 5,
+          "no_plane_crossing": 2
+        },
+        "against_v1": {
+          "common_n": 158,
+          "common_sse": 89452.94771626095,
+          "v1_common_sse": 89472.6368459562,
+          "new_n": 71,
+          "new_sse": 182027.65093371744,
+          "lost_n": 0,
+          "new_rmse_px": 50.63368178851711,
+          "common_rmse_px": 23.79407272701251,
+          "v1_common_rmse_px": 23.796691191912945
+        },
+        "against_v1_sparse": {
+          "common_n": 13,
+          "common_sse": 457.8369425002777,
+          "v1_common_sse": 457.954887034663,
+          "new_n": 15,
+          "new_sse": 641.7534319009695,
+          "lost_n": 0,
+          "new_rmse_px": 6.540914471748679,
+          "common_rmse_px": 5.934494615902453,
+          "v1_common_rmse_px": 5.935258966773597
+        }
+      },
+      "known_returns": {
+        "panel_n": 231,
+        "predicted": 229,
+        "panel_sse": 271361.66021599725,
+        "sparse_n": 29,
+        "sparse_predicted": 28,
+        "sparse_sse": 1100.7064358903517,
+        "active_n": 920,
+        "active_predicted": 915,
+        "rmse_px": 34.423617122411486,
+        "sparse_rmse_px": 6.269844028278625,
+        "segments": {
+          "ok": 39
+        },
+        "net": {
+          "above_net": 36
+        },
+        "against_v1": {
+          "common_n": 158,
+          "common_sse": 89702.3457808934,
+          "v1_common_sse": 89472.6368459562,
+          "new_n": 71,
+          "new_sse": 181659.31443510382,
+          "lost_n": 0,
+          "new_rmse_px": 50.58242672561457,
+          "common_rmse_px": 23.827219008979142,
+          "v1_common_rmse_px": 23.796691191912945
+        },
+        "against_v1_sparse": {
+          "common_n": 13,
+          "common_sse": 467.14350703919735,
+          "v1_common_sse": 457.954887034663,
+          "new_n": 15,
+          "new_sse": 633.5629288511545,
+          "lost_n": 0,
+          "new_rmse_px": 6.499040589969951,
+          "common_rmse_px": 5.994507146220789,
+          "v1_common_rmse_px": 5.935258966773597
+        }
+      }
+    },
+    "publisher_new": {
+      "body": {
+        "panel_n": 32,
+        "predicted": 32,
+        "panel_sse": 14236.977799018781,
+        "sparse_n": 0,
+        "sparse_predicted": 0,
+        "sparse_sse": 0.0,
+        "active_n": 130,
+        "active_predicted": 129,
+        "rmse_px": 21.0927844586564,
+        "sparse_rmse_px": null,
+        "segments": {
+          "ok": 5
+        },
+        "net": {
+          "above_net": 4
+        }
+      },
+      "known_returns": {
+        "panel_n": 32,
+        "predicted": 32,
+        "panel_sse": 14236.933985058029,
+        "sparse_n": 0,
+        "sparse_predicted": 0,
+        "sparse_sse": 0.0,
+        "active_n": 130,
+        "active_predicted": 129,
+        "rmse_px": 21.09275200236004,
+        "sparse_rmse_px": null,
+        "segments": {
+          "ok": 5
+        },
+        "net": {
+          "above_net": 4
+        }
+      }
+    },
+    "reviewed_new": {
+      "body": {
+        "panel_n": 182,
+        "predicted": 0,
+        "panel_sse": 0.0,
+        "sparse_n": 0,
+        "sparse_predicted": 0,
+        "sparse_sse": 0.0,
+        "active_n": 806,
+        "active_predicted": 0,
+        "rmse_px": null,
+        "sparse_rmse_px": null,
+        "segments": {
+          "camera_rejected": 28
+        },
+        "net": {
+          "unavailable": 26
+        }
+      },
+      "known_returns": {
+        "panel_n": 182,
+        "predicted": 0,
+        "panel_sse": 0.0,
+        "sparse_n": 0,
+        "sparse_predicted": 0,
+        "sparse_sse": 0.0,
+        "active_n": 806,
+        "active_predicted": 0,
+        "rmse_px": null,
+        "sparse_rmse_px": null,
+        "segments": {
+          "camera_rejected": 28
+        },
+        "net": {
+          "unavailable": 26
+        }
+      }
+    },
+    "match1_nine": {
+      "body": {
+        "panel_n": 62,
+        "predicted": 44,
+        "panel_sse": 9593.27657391233,
+        "sparse_n": 0,
+        "sparse_predicted": 0,
+        "sparse_sse": 0.0,
+        "active_n": 291,
+        "active_predicted": 211,
+        "rmse_px": 14.765805533172312,
+        "sparse_rmse_px": null,
+        "segments": {
+          "ok": 7,
+          "infeasible": 2
+        },
+        "net": {
+          "above_net": 4,
+          "at_or_under_net": 3,
+          "unavailable": 1
+        },
+        "against_v1": {
+          "common_n": 0,
+          "common_sse": 0.0,
+          "v1_common_sse": 0.0,
+          "new_n": 44,
+          "new_sse": 9593.27657391233,
+          "lost_n": 0,
+          "new_rmse_px": 14.765805533172312,
+          "common_rmse_px": null,
+          "v1_common_rmse_px": null
+        },
+        "against_v1_sparse": {
+          "common_n": 0,
+          "common_sse": 0.0,
+          "v1_common_sse": 0.0,
+          "new_n": 0,
+          "new_sse": 0.0,
+          "lost_n": 0,
+          "new_rmse_px": null,
+          "common_rmse_px": null,
+          "v1_common_rmse_px": null
+        }
+      },
+      "known_returns": {
+        "panel_n": 62,
+        "predicted": 43,
+        "panel_sse": 6540.289923093649,
+        "sparse_n": 0,
+        "sparse_predicted": 0,
+        "sparse_sse": 0.0,
+        "active_n": 291,
+        "active_predicted": 210,
+        "rmse_px": 12.33287337376577,
+        "sparse_rmse_px": null,
+        "segments": {
+          "ok": 7,
+          "infeasible": 2
+        },
+        "net": {
+          "above_net": 7,
+          "unavailable": 1
+        },
+        "against_v1": {
+          "common_n": 0,
+          "common_sse": 0.0,
+          "v1_common_sse": 0.0,
+          "new_n": 43,
+          "new_sse": 6540.289923093649,
+          "lost_n": 0,
+          "new_rmse_px": 12.33287337376577,
+          "common_rmse_px": null,
+          "v1_common_rmse_px": null
+        },
+        "against_v1_sparse": {
+          "common_n": 0,
+          "common_sse": 0.0,
+          "v1_common_sse": 0.0,
+          "new_n": 0,
+          "new_sse": 0.0,
+          "lost_n": 0,
+          "new_rmse_px": null,
+          "common_rmse_px": null,
+          "v1_common_rmse_px": null
+        }
+      }
+    },
+    "match1_ten": {
+      "body": {
+        "panel_n": 62,
+        "predicted": 62,
+        "panel_sse": 8534.346135733738,
+        "sparse_n": 0,
+        "sparse_predicted": 0,
+        "sparse_sse": 0.0,
+        "active_n": 291,
+        "active_predicted": 290,
+        "rmse_px": 11.732465389880241,
+        "sparse_rmse_px": null,
+        "segments": {
+          "ok": 10
+        },
+        "net": {
+          "above_net": 7,
+          "at_or_under_net": 2
+        }
+      },
+      "known_returns": {
+        "panel_n": 62,
+        "predicted": 61,
+        "panel_sse": 7734.0524790132,
+        "sparse_n": 0,
+        "sparse_predicted": 0,
+        "sparse_sse": 0.0,
+        "active_n": 291,
+        "active_predicted": 289,
+        "rmse_px": 11.260006463479204,
+        "sparse_rmse_px": null,
+        "segments": {
+          "ok": 10
+        },
+        "net": {
+          "above_net": 9
+        }
+      }
+    }
+  }
+}

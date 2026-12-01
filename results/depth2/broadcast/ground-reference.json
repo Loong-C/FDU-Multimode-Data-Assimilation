@@ -1,0 +1,965 @@
+{
+  "definition": "First modelled ground collision versus the source pixel at the reviewed contact frame intersected with the common model camera's ground plane. Time and camera are shared dependencies; this is not independent stereo or full-flight 3D truth. Separate publisher model boxes from originally hand-marked pixels. No interpolation of absent ground-frame pixels.",
+  "cases": {
+    "fuzhou_3_02_00": {
+      "clock_source": "unmarked video review plus ShuttleSet terminal category, no landing coordinates",
+      "reference_pixels": "publisher manual source pixels",
+      "supplied_kind": "ground",
+      "frame": 319,
+      "methods": {
+        "feet": {
+          "reference_kind": "ground",
+          "terminal_frame": 319,
+          "available": true,
+          "landing_xy_m": [
+            -3.245759964220851,
+            -2.6809397151991177
+          ],
+          "timing_error_s": 0.011122733993154554,
+          "native": {
+            "reference_xy_m": [
+              -2.9631128779974247,
+              -2.642098834355121
+            ],
+            "error_m": 0.28530332871407305,
+            "max_sensitivity_m_per_px": 0.03279170622465197,
+            "window_observations": 2,
+            "possible_pixel_floor_spread_m": 0.4850202796348807
+          },
+          "sparse": null
+        },
+        "wrist_v1": {
+          "reference_kind": "ground",
+          "terminal_frame": 319,
+          "available": true,
+          "landing_xy_m": [
+            -3.245645480056594,
+            -2.680931765604185
+          ],
+          "timing_error_s": 0.011116633177133295,
+          "native": {
+            "reference_xy_m": [
+              -2.9631128779974247,
+              -2.642098834355121
+            ],
+            "error_m": 0.28518882828000036,
+            "max_sensitivity_m_per_px": 0.03279170622465197,
+            "window_observations": 2,
+            "possible_pixel_floor_spread_m": 0.4850202796348807
+          },
+          "sparse": null
+        },
+        "forearm_tip": {
+          "reference_kind": "ground",
+          "terminal_frame": 319,
+          "available": true,
+          "landing_xy_m": [
+            -3.242948514723285,
+            -2.6807575869961573
+          ],
+          "timing_error_s": 0.010971011281926124,
+          "native": {
+            "reference_xy_m": [
+              -2.9631128779974247,
+              -2.642098834355121
+            ],
+            "error_m": 0.282493332200122,
+            "max_sensitivity_m_per_px": 0.03279170622465197,
+            "window_observations": 2,
+            "possible_pixel_floor_spread_m": 0.4850202796348807
+          },
+          "sparse": null
+        },
+        "rgb": {
+          "reference_kind": "ground",
+          "terminal_frame": 319,
+          "available": true,
+          "landing_xy_m": [
+            -3.1377999852524363,
+            -2.6747276700872473
+          ],
+          "timing_error_s": 0.005842786680769763,
+          "native": {
+            "reference_xy_m": [
+              -2.9631128779974247,
+              -2.642098834355121
+            ],
+            "error_m": 0.17770826194175104,
+            "max_sensitivity_m_per_px": 0.03279170622465197,
+            "window_observations": 2,
+            "possible_pixel_floor_spread_m": 0.4850202796348807
+          },
+          "sparse": null
+        }
+      }
+    },
+    "fuzhou_3_07_05": {
+      "clock_source": "unmarked video review plus ShuttleSet terminal category, no landing coordinates",
+      "reference_pixels": "publisher manual source pixels",
+      "supplied_kind": "net",
+      "frame": 125,
+      "methods": {
+        "feet": {
+          "reference_kind": "net",
+          "terminal_frame": 125,
+          "available": false,
+          "reason": "terminal is not ground"
+        },
+        "wrist_v1": {
+          "reference_kind": "net",
+          "terminal_frame": 125,
+          "available": false,
+          "reason": "terminal is not ground"
+        },
+        "forearm_tip": {
+          "reference_kind": "net",
+          "terminal_frame": 125,
+          "available": false,
+          "reason": "terminal is not ground"
+        },
+        "rgb": {
+          "reference_kind": "net",
+          "terminal_frame": 125,
+          "available": false,
+          "reason": "terminal is not ground"
+        }
+      }
+    },
+    "bangkok_1_02_00": {
+      "clock_source": "unmarked original video; estimated first ground contact, no landing coordinates",
+      "reference_pixels": "publisher manual source pixels",
+      "supplied_kind": "ground",
+      "frame": 674,
+      "methods": {
+        "feet": {
+          "reference_kind": "ground",
+          "terminal_frame": 674,
+          "available": true,
+          "landing_xy_m": [
+            5.763103223858876,
+            -2.8281474239293276
+          ],
+          "timing_error_s": 0.0608615951923106,
+          "native": {
+            "reference_xy_m": [
+              7.331798128959633,
+              -3.081489011174324
+            ],
+            "error_m": 1.589020347609459,
+            "max_sensitivity_m_per_px": 0.060540279414637264,
+            "window_observations": 3,
+            "possible_pixel_floor_spread_m": 0.4183800486652749
+          },
+          "sparse": null
+        },
+        "wrist_v1": {
+          "reference_kind": "ground",
+          "terminal_frame": 674,
+          "available": true,
+          "landing_xy_m": [
+            5.852138126949644,
+            -2.835013286211853
+          ],
+          "timing_error_s": 0.05772259337428309,
+          "native": {
+            "reference_xy_m": [
+              7.331798128959633,
+              -3.081489011174324
+            ],
+            "error_m": 1.5000480007466355,
+            "max_sensitivity_m_per_px": 0.060540279414637264,
+            "window_observations": 3,
+            "possible_pixel_floor_spread_m": 0.4183800486652749
+          },
+          "sparse": null
+        },
+        "forearm_tip": {
+          "reference_kind": "ground",
+          "terminal_frame": 674,
+          "available": true,
+          "landing_xy_m": [
+            5.766710483730563,
+            -2.8283882650698917
+          ],
+          "timing_error_s": 0.060750487516241236,
+          "native": {
+            "reference_xy_m": [
+              7.331798128959633,
+              -3.081489011174324
+            ],
+            "error_m": 1.5854208668133822,
+            "max_sensitivity_m_per_px": 0.060540279414637264,
+            "window_observations": 3,
+            "possible_pixel_floor_spread_m": 0.4183800486652749
+          },
+          "sparse": null
+        },
+        "rgb": {
+          "reference_kind": "ground",
+          "terminal_frame": 674,
+          "available": true,
+          "landing_xy_m": [
+            5.7594752074904445,
+            -2.830536072451302
+          ],
+          "timing_error_s": 0.06196524401811487,
+          "native": {
+            "reference_xy_m": [
+              7.331798128959633,
+              -3.081489011174324
+            ],
+            "error_m": 1.5922238369121111,
+            "max_sensitivity_m_per_px": 0.060540279414637264,
+            "window_observations": 3,
+            "possible_pixel_floor_spread_m": 0.4183800486652749
+          },
+          "sparse": null
+        }
+      }
+    },
+    "bangkok_1_03_02": {
+      "clock_source": "unmarked original video; estimated first ground contact, no landing coordinates",
+      "reference_pixels": "publisher manual source pixels",
+      "supplied_kind": "ground",
+      "frame": 414,
+      "methods": {
+        "feet": {
+          "reference_kind": "ground",
+          "terminal_frame": 414,
+          "available": true,
+          "landing_xy_m": [
+            -7.42714828673739,
+            -1.8159097443893892
+          ],
+          "timing_error_s": 0.031587351394676944,
+          "native": {
+            "reference_xy_m": [
+              -6.702207196436849,
+              -1.7942866450321777
+            ],
+            "error_m": 0.7252634988967456,
+            "max_sensitivity_m_per_px": 0.024572543937150512,
+            "window_observations": 3,
+            "possible_pixel_floor_spread_m": 0.3228490044607952
+          },
+          "sparse": null
+        },
+        "wrist_v1": {
+          "reference_kind": "ground",
+          "terminal_frame": 414,
+          "available": true,
+          "landing_xy_m": [
+            -7.4245722920529476,
+            -1.823709247858756
+          ],
+          "timing_error_s": 0.030890455874486022,
+          "native": {
+            "reference_xy_m": [
+              -6.702207196436849,
+              -1.7942866450321777
+            ],
+            "error_m": 0.722964052302427,
+            "max_sensitivity_m_per_px": 0.024572543937150512,
+            "window_observations": 3,
+            "possible_pixel_floor_spread_m": 0.3228490044607952
+          },
+          "sparse": null
+        },
+        "forearm_tip": {
+          "reference_kind": "ground",
+          "terminal_frame": 414,
+          "available": true,
+          "landing_xy_m": [
+            -7.415780573631268,
+            -1.829440205819205
+          ],
+          "timing_error_s": 0.030035680998562242,
+          "native": {
+            "reference_xy_m": [
+              -6.702207196436849,
+              -1.7942866450321777
+            ],
+            "error_m": 0.7144387569810696,
+            "max_sensitivity_m_per_px": 0.024572543937150512,
+            "window_observations": 3,
+            "possible_pixel_floor_spread_m": 0.3228490044607952
+          },
+          "sparse": null
+        },
+        "rgb": {
+          "reference_kind": "ground",
+          "terminal_frame": 414,
+          "available": true,
+          "landing_xy_m": [
+            -7.3481486051986105,
+            -1.8353988857995915
+          ],
+          "timing_error_s": 0.028072335624019118,
+          "native": {
+            "reference_xy_m": [
+              -6.702207196436849,
+              -1.7942866450321777
+            ],
+            "error_m": 0.6472484220869505,
+            "max_sensitivity_m_per_px": 0.024572543937150512,
+            "window_observations": 3,
+            "possible_pixel_floor_spread_m": 0.3228490044607952
+          },
+          "sparse": null
+        }
+      }
+    },
+    "match1_1_01_00": {
+      "clock_source": "Single Codex image review of original video and published manual centre trace performed without model predictions. Zero-based source frame, typical clock uncertainty 1-2 frames.",
+      "reference_pixels": "publisher manual source pixels",
+      "supplied_kind": "ground",
+      "frame": 619,
+      "methods": {
+        "feet": {
+          "reference_kind": "ground",
+          "terminal_frame": 619,
+          "available": false,
+          "reason": "no supported final flight"
+        },
+        "wrist_v1": {
+          "reference_kind": "ground",
+          "terminal_frame": 619,
+          "available": false,
+          "reason": "no supported final flight"
+        },
+        "forearm_tip": {
+          "reference_kind": "ground",
+          "terminal_frame": 619,
+          "available": false,
+          "reason": "no supported final flight"
+        },
+        "recovery_original_body": {
+          "reference_kind": "ground",
+          "terminal_frame": 619,
+          "available": false,
+          "reason": "no supported final flight"
+        },
+        "recovery_original_known_returns": {
+          "reference_kind": "ground",
+          "terminal_frame": 619,
+          "available": false,
+          "reason": "no supported final flight"
+        },
+        "recovery_revised_body": {
+          "reference_kind": "ground",
+          "terminal_frame": 619,
+          "available": true,
+          "landing_xy_m": [
+            4.768907949548586,
+            2.604836279241828
+          ],
+          "timing_error_s": 0.15944100185640764,
+          "native": {
+            "reference_xy_m": [
+              6.610447582312901,
+              2.4989618922622605
+            ],
+            "error_m": 1.8445806040561161,
+            "max_sensitivity_m_per_px": 0.07160665825904086,
+            "window_observations": 5,
+            "possible_pixel_floor_spread_m": 1.4851847123355755
+          },
+          "sparse": null
+        },
+        "recovery_revised_known_returns": {
+          "reference_kind": "ground",
+          "terminal_frame": 619,
+          "available": true,
+          "landing_xy_m": [
+            4.4129729599971705,
+            2.597518337392186
+          ],
+          "timing_error_s": 0.16799513792776466,
+          "native": {
+            "reference_xy_m": [
+              6.610447582312901,
+              2.4989618922622605
+            ],
+            "error_m": 2.1996836337524335,
+            "max_sensitivity_m_per_px": 0.07160665825904086,
+            "window_observations": 5,
+            "possible_pixel_floor_spread_m": 1.4851847123355755
+          },
+          "sparse": null
+        }
+      }
+    },
+    "kapal": {
+      "clock_source": "BFMD publisher manual shot_type, verified clip frame registration",
+      "reference_pixels": "publisher model boxes",
+      "supplied_kind": "ground",
+      "frame": 619,
+      "methods": {
+        "feet": {
+          "reference_kind": "ground",
+          "terminal_frame": 619,
+          "available": false,
+          "reason": "no supported final flight"
+        },
+        "wrist_v1": {
+          "reference_kind": "ground",
+          "terminal_frame": 619,
+          "available": false,
+          "reason": "no supported final flight"
+        },
+        "forearm_tip": {
+          "reference_kind": "ground",
+          "terminal_frame": 619,
+          "available": false,
+          "reason": "no supported final flight"
+        },
+        "rgb": {
+          "reference_kind": "ground",
+          "terminal_frame": 619,
+          "available": false,
+          "reason": "no supported final flight"
+        },
+        "recovery_original_body": {
+          "reference_kind": "ground",
+          "terminal_frame": 619,
+          "available": true,
+          "landing_xy_m": [
+            -5.6260915684489525,
+            0.8808973496450566
+          ],
+          "timing_error_s": -0.011062394852626056,
+          "native": {
+            "reference_xy_m": [
+              -4.443770911443043,
+              0.6445728371927228
+            ],
+            "error_m": 1.2057078465236593,
+            "max_sensitivity_m_per_px": 0.026621634642339114,
+            "window_observations": 5,
+            "possible_pixel_floor_spread_m": 0.8800953997627065
+          },
+          "sparse": null
+        },
+        "recovery_original_known_returns": {
+          "reference_kind": "ground",
+          "terminal_frame": 619,
+          "available": true,
+          "landing_xy_m": [
+            -5.6272055372398,
+            0.8810919423925605
+          ],
+          "timing_error_s": -0.011008597926934982,
+          "native": {
+            "reference_xy_m": [
+              -4.443770911443043,
+              0.6445728371927228
+            ],
+            "error_m": 1.2068383490174828,
+            "max_sensitivity_m_per_px": 0.026621634642339114,
+            "window_observations": 5,
+            "possible_pixel_floor_spread_m": 0.8800953997627065
+          },
+          "sparse": null
+        }
+      }
+    },
+    "victor": {
+      "clock_source": "BFMD publisher manual shot_type, verified clip frame registration",
+      "reference_pixels": "publisher model boxes",
+      "supplied_kind": "ground",
+      "frame": 87,
+      "methods": {
+        "feet": {
+          "reference_kind": "ground",
+          "terminal_frame": 87,
+          "available": false,
+          "reason": "no supported final flight"
+        },
+        "wrist_v1": {
+          "reference_kind": "ground",
+          "terminal_frame": 87,
+          "available": false,
+          "reason": "no supported final flight"
+        },
+        "forearm_tip": {
+          "reference_kind": "ground",
+          "terminal_frame": 87,
+          "available": false,
+          "reason": "no supported final flight"
+        },
+        "rgb": {
+          "reference_kind": "ground",
+          "terminal_frame": 87,
+          "available": false,
+          "reason": "no supported final flight"
+        },
+        "recovery_original_body": {
+          "reference_kind": "ground",
+          "terminal_frame": 87,
+          "available": true,
+          "landing_xy_m": [
+            -1.7722015159972258,
+            -2.6835732794004996
+          ],
+          "timing_error_s": -0.05706047267185088,
+          "native": {
+            "reference_xy_m": [
+              -1.7751536895895548,
+              -2.824630652128994
+            ],
+            "error_m": 0.1410882621977626,
+            "max_sensitivity_m_per_px": 0.03947907811629371,
+            "window_observations": 5,
+            "possible_pixel_floor_spread_m": 0.31835352356857366
+          },
+          "sparse": null
+        },
+        "recovery_original_known_returns": {
+          "reference_kind": "ground",
+          "terminal_frame": 87,
+          "available": true,
+          "landing_xy_m": [
+            -1.7722004950216224,
+            -2.683575042774043
+          ],
+          "timing_error_s": -0.057061060004263364,
+          "native": {
+            "reference_xy_m": [
+              -1.7751536895895548,
+              -2.824630652128994
+            ],
+            "error_m": 0.141086520577455,
+            "max_sensitivity_m_per_px": 0.03947907811629371,
+            "window_observations": 5,
+            "possible_pixel_floor_spread_m": 0.31835352356857366
+          },
+          "sparse": null
+        }
+      }
+    },
+    "yonex": {
+      "clock_source": "BFMD publisher manual shot_type, verified clip frame registration",
+      "reference_pixels": "publisher model boxes",
+      "supplied_kind": "ground",
+      "frame": 248,
+      "methods": {
+        "feet": {
+          "reference_kind": "ground",
+          "terminal_frame": 248,
+          "available": false,
+          "reason": "no supported final flight"
+        },
+        "wrist_v1": {
+          "reference_kind": "ground",
+          "terminal_frame": 248,
+          "available": false,
+          "reason": "no supported final flight"
+        },
+        "forearm_tip": {
+          "reference_kind": "ground",
+          "terminal_frame": 248,
+          "available": false,
+          "reason": "no supported final flight"
+        },
+        "recovery_original_body": {
+          "reference_kind": "ground",
+          "terminal_frame": 248,
+          "available": true,
+          "landing_xy_m": [
+            -2.275658073756711,
+            2.548989511728836
+          ],
+          "timing_error_s": 0.046503129401321175,
+          "native": {
+            "reference_xy_m": [
+              0.5254804528333494,
+              2.587682573250642
+            ],
+            "error_m": 2.801405753930884,
+            "max_sensitivity_m_per_px": 0.05117984313224198,
+            "window_observations": 5,
+            "possible_pixel_floor_spread_m": 0.35387440502178247
+          },
+          "sparse": null
+        },
+        "recovery_original_known_returns": {
+          "reference_kind": "ground",
+          "terminal_frame": 248,
+          "available": true,
+          "landing_xy_m": [
+            -2.275678583894713,
+            2.5489942637876517
+          ],
+          "timing_error_s": 0.04650260972210063,
+          "native": {
+            "reference_xy_m": [
+              0.5254804528333494,
+              2.587682573250642
+            ],
+            "error_m": 2.8014261964814264,
+            "max_sensitivity_m_per_px": 0.05117984313224198,
+            "window_observations": 5,
+            "possible_pixel_floor_spread_m": 0.35387440502178247
+          },
+          "sparse": null
+        }
+      }
+    },
+    "petronas": {
+      "clock_source": "publisher BFMD manual shot_type; verified source registration",
+      "reference_pixels": "publisher model boxes",
+      "supplied_kind": "net",
+      "frame": 136,
+      "methods": {
+        "recovery_original_body": {
+          "reference_kind": "net",
+          "terminal_frame": 136,
+          "available": false,
+          "reason": "terminal is not ground"
+        },
+        "recovery_original_known_returns": {
+          "reference_kind": "net",
+          "terminal_frame": 136,
+          "available": false,
+          "reason": "terminal is not ground"
+        }
+      }
+    },
+    "test_match1_1_05_02": {
+      "clock_source": "Single independent AI-assisted visual review, not an official human hit annotation. The source CSV gives human per-frame ball positions, not contact times. No model predictions or audio peaks were available to the reviewer.",
+      "reference_pixels": "publisher manual source pixels",
+      "supplied_kind": "ground",
+      "frame": 505,
+      "methods": {
+        "recovery_original_body": {
+          "reference_kind": "ground",
+          "terminal_frame": 505,
+          "available": false,
+          "reason": "no supported final flight"
+        },
+        "recovery_original_known_returns": {
+          "reference_kind": "ground",
+          "terminal_frame": 505,
+          "available": false,
+          "reason": "no supported final flight"
+        },
+        "body": {
+          "reference_kind": "ground",
+          "terminal_frame": 505,
+          "available": true,
+          "landing_xy_m": [
+            -6.861421904794662,
+            -1.7833522917451794
+          ],
+          "timing_error_s": 0.007653388393784155,
+          "native": {
+            "reference_xy_m": [
+              -6.598114822061984,
+              -1.668826452262699
+            ],
+            "error_m": 0.28713548670681677,
+            "max_sensitivity_m_per_px": 0.020869252804124126,
+            "window_observations": 3,
+            "possible_pixel_floor_spread_m": 0.4230254872879771
+          },
+          "sparse": null
+        },
+        "known_returns": {
+          "reference_kind": "ground",
+          "terminal_frame": 505,
+          "available": true,
+          "landing_xy_m": [
+            -6.836343658409601,
+            -1.7984359641574648
+          ],
+          "timing_error_s": 0.00566976517853135,
+          "native": {
+            "reference_xy_m": [
+              -6.598114822061984,
+              -1.668826452262699
+            ],
+            "error_m": 0.27120398972201576,
+            "max_sensitivity_m_per_px": 0.020869252804124126,
+            "window_observations": 3,
+            "possible_pixel_floor_spread_m": 0.4230254872879771
+          },
+          "sparse": null
+        }
+      }
+    },
+    "test_match1_1_05_03": {
+      "clock_source": "Single independent AI-assisted visual review, not an official human hit annotation. The source CSV gives human per-frame ball positions, not contact times. No model predictions or audio peaks were available to the reviewer.",
+      "reference_pixels": "publisher manual source pixels",
+      "supplied_kind": "ground",
+      "frame": 365,
+      "methods": {
+        "recovery_original_body": {
+          "reference_kind": "ground",
+          "terminal_frame": 365,
+          "available": false,
+          "reason": "no supported final flight"
+        },
+        "recovery_original_known_returns": {
+          "reference_kind": "ground",
+          "terminal_frame": 365,
+          "available": false,
+          "reason": "no supported final flight"
+        },
+        "body": {
+          "reference_kind": "ground",
+          "terminal_frame": 365,
+          "available": true,
+          "landing_xy_m": [
+            -3.727568156523503,
+            2.316429608217212
+          ],
+          "timing_error_s": 0.000972274596501066,
+          "native": {
+            "reference_xy_m": [
+              -4.594014723828877,
+              2.041911344363055
+            ],
+            "error_m": 0.9088948955653604,
+            "max_sensitivity_m_per_px": 0.025062445948892058,
+            "window_observations": 1,
+            "possible_pixel_floor_spread_m": 0.0
+          },
+          "sparse": null
+        },
+        "known_returns": {
+          "reference_kind": "ground",
+          "terminal_frame": 365,
+          "available": false,
+          "reason": "no supported final flight"
+        },
+        "continued_net": {
+          "reference_kind": "ground",
+          "terminal_frame": 365,
+          "available": true,
+          "landing_xy_m": [
+            -3.7281863128459674,
+            2.316365299898818
+          ],
+          "timing_error_s": 0.000986012082988097,
+          "native": {
+            "reference_xy_m": [
+              -4.594014723828877,
+              2.041911344363055
+            ],
+            "error_m": 0.9082861944202484,
+            "max_sensitivity_m_per_px": 0.025062445948892058,
+            "window_observations": 1,
+            "possible_pixel_floor_spread_m": 0.0
+          },
+          "sparse": null
+        }
+      }
+    },
+    "test_match2_1_03_03": {
+      "clock_source": "Single independent AI-assisted visual review of the source video, supported by the original publisher's per-frame ball centres. These contact times are review estimates. No event candidates, predictions, fitted time offset or evaluation output were viewed.",
+      "reference_pixels": "publisher manual source pixels",
+      "supplied_kind": "ground",
+      "frame": 402,
+      "methods": {
+        "body": {
+          "reference_kind": "ground",
+          "terminal_frame": 402,
+          "available": true,
+          "landing_xy_m": [
+            5.3810453993371175,
+            0.6585623196677504
+          ],
+          "timing_error_s": -0.028933682629231683,
+          "native": {
+            "reference_xy_m": [
+              5.492875637437621,
+              0.6251282044355013
+            ],
+            "error_m": 0.11672121578778445,
+            "max_sensitivity_m_per_px": 0.055442726337675996,
+            "window_observations": 3,
+            "possible_pixel_floor_spread_m": 0.5083899331461236
+          },
+          "sparse": null
+        },
+        "known_returns": {
+          "reference_kind": "ground",
+          "terminal_frame": 402,
+          "available": true,
+          "landing_xy_m": [
+            5.37959016500771,
+            0.6583458091330006
+          ],
+          "timing_error_s": -0.028809815853275467,
+          "native": {
+            "reference_xy_m": [
+              5.492875637437621,
+              0.6251282044355013
+            ],
+            "error_m": 0.1180551037672974,
+            "max_sensitivity_m_per_px": 0.055442726337675996,
+            "window_observations": 3,
+            "possible_pixel_floor_spread_m": 0.5083899331461236
+          },
+          "sparse": null
+        }
+      }
+    },
+    "test_match2_1_04_04": {
+      "clock_source": "Single independent AI-assisted visual review of the source video, supported by the original publisher's per-frame ball centres. These contact times are review estimates. No event candidates, predictions, fitted time offset or evaluation output were viewed.",
+      "reference_pixels": "publisher manual source pixels",
+      "supplied_kind": "ground",
+      "frame": 253,
+      "methods": {
+        "body": {
+          "reference_kind": "ground",
+          "terminal_frame": 253,
+          "available": true,
+          "landing_xy_m": [
+            8.153018926176962,
+            1.731603975997349
+          ],
+          "timing_error_s": -0.05737491100154202,
+          "native": {
+            "reference_xy_m": [
+              7.189319245946365,
+              1.6062359037042777
+            ],
+            "error_m": 0.9718200590783441,
+            "max_sensitivity_m_per_px": 0.06197859201048486,
+            "window_observations": 3,
+            "possible_pixel_floor_spread_m": 0.2507119664929461
+          },
+          "sparse": null
+        },
+        "known_returns": {
+          "reference_kind": "ground",
+          "terminal_frame": 253,
+          "available": true,
+          "landing_xy_m": [
+            8.153744166235384,
+            1.7316109854384167
+          ],
+          "timing_error_s": -0.0573980990032279,
+          "native": {
+            "reference_xy_m": [
+              7.189319245946365,
+              1.6062359037042777
+            ],
+            "error_m": 0.9725401472403714,
+            "max_sensitivity_m_per_px": 0.06197859201048486,
+            "window_observations": 3,
+            "possible_pixel_floor_spread_m": 0.2507119664929461
+          },
+          "sparse": null
+        }
+      }
+    },
+    "professional_match2_1_00_02": {
+      "clock_source": "Single independent AI-assisted review of source frames and the publisher's human per-frame ball centres. Contact times and intervals are the reviewer's estimates. No detector predictions, model scores, event candidates or audio peaks were used.",
+      "reference_pixels": "publisher manual source pixels",
+      "supplied_kind": "ground",
+      "frame": 577,
+      "methods": {
+        "body": {
+          "reference_kind": "ground",
+          "terminal_frame": 577,
+          "available": true,
+          "landing_xy_m": [
+            -8.041758275276573,
+            -1.473938511734667
+          ],
+          "timing_error_s": 0.08898238948592052,
+          "native": {
+            "reference_xy_m": [
+              -6.50152645505235,
+              -1.6809876810496802
+            ],
+            "error_m": 1.5540860396211211,
+            "max_sensitivity_m_per_px": 0.02231192558017872,
+            "window_observations": 3,
+            "possible_pixel_floor_spread_m": 0.34057161478056375
+          },
+          "sparse": null
+        },
+        "known_returns": {
+          "reference_kind": "ground",
+          "terminal_frame": 577,
+          "available": false,
+          "reason": "no supported final flight"
+        },
+        "continued_net": {
+          "reference_kind": "ground",
+          "terminal_frame": 577,
+          "available": true,
+          "landing_xy_m": [
+            -8.041640534812583,
+            -1.473957764257976
+          ],
+          "timing_error_s": 0.08897912614636994,
+          "native": {
+            "reference_xy_m": [
+              -6.50152645505235,
+              -1.6809876810496802
+            ],
+            "error_m": 1.5539667837899527,
+            "max_sensitivity_m_per_px": 0.02231192558017872,
+            "window_observations": 3,
+            "possible_pixel_floor_spread_m": 0.34057161478056375
+          },
+          "sparse": null
+        }
+      }
+    },
+    "professional_match2_1_02_03": {
+      "clock_source": "Single independent AI-assisted review of source frames and the publisher's human per-frame ball centres. Contact times and intervals are the reviewer's estimates. No detector predictions, model scores, event candidates or audio peaks were used.",
+      "reference_pixels": "publisher manual source pixels",
+      "supplied_kind": "ground",
+      "frame": 231,
+      "methods": {
+        "body": {
+          "reference_kind": "ground",
+          "terminal_frame": 231,
+          "available": true,
+          "landing_xy_m": [
+            -6.684224253090974,
+            -0.40767613105740974
+          ],
+          "timing_error_s": -0.05058332472150262,
+          "native": {
+            "reference_xy_m": [
+              -6.572224535594657,
+              -0.4167340474702024
+            ],
+            "error_m": 0.11236539756079739,
+            "max_sensitivity_m_per_px": 0.022060537244734495,
+            "window_observations": 3,
+            "possible_pixel_floor_spread_m": 0.09600259658434271
+          },
+          "sparse": null
+        },
+        "known_returns": {
+          "reference_kind": "ground",
+          "terminal_frame": 231,
+          "available": true,
+          "landing_xy_m": [
+            -6.684224244224421,
+            -0.40767614186226286
+          ],
+          "timing_error_s": -0.050583287662294474,
+          "native": {
+            "reference_xy_m": [
+              -6.572224535594657,
+              -0.4167340474702024
+            ],
+            "error_m": 0.11236538785210644,
+            "max_sensitivity_m_per_px": 0.022060537244734495,
+            "window_observations": 3,
+            "possible_pixel_floor_spread_m": 0.09600259658434271
+          },
+          "sparse": null
+        }
+      }
+    }
+  }
+}

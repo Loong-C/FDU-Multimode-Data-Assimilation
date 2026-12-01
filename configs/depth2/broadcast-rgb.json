@@ -1,0 +1,8 @@
+{
+  "development": ["fuzhou_3_02_00", "fuzhou_3_07_05"],
+  "transfer": ["bangkok_1_02_00", "bangkok_1_03_02", "kapal", "victor"],
+  "weights": [0.0, 0.25, 0.5, 1.0],
+  "selection": "Fuzhou only. Preserve full original trajectory panel coverage and limit its held-out error increase to 2 percent relative to raw centres. Among survivors minimize matched image-centre RMSE on the Fuzhou development panel. Holdout data from the same two matches are used only to evaluate a frozen winner and baseline, never as solver observations.",
+  "feature": "Use positive moving luminance relative to four neighbouring frames (-3,-2,+2,+3). Radius scales with source width; retain one plausible bright connected component close to the automatic candidate. If unreliable use the unchanged detector point. Missing detector points always stay missing.",
+  "perturbation_probe": "Full global and local 1, 2 and 3 px shifts separately in each axis/sign on the two Fuzhou development matches. Report attenuation of direct input displacements after ROI extraction, supporting a separate comparison of complete refits."
+}

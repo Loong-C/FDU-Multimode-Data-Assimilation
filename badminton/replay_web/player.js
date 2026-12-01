@@ -188,10 +188,17 @@ function drawFrame(index) {
   const time = index >= 0 ? replay.times[index] : NaN;
   const p = inspectFrame(primary, time), c = inspectFrame(comparison, time);
   const status = p.interval || p.active;
-  const quality = status?.quality || "missing";
+  const competing = primary?.competingDepthRanges?.[index];
+  const hasRange = competing?.length === 3 && competing.every(Number.isFinite);
+  const originalQuality = status?.quality || "missing";
+  const quality = hasRange && competing[2] >= 0.2 && originalQuality === "normal" ? "uncertain" : originalQuality;
   $("quality").textContent = index < 0 ? "等待视频帧" : qualityLabels[quality];
   $("quality").dataset.quality = index < 0 ? "" : quality;
   $("reason").textContent = index < 0 ? "" : status?.reason || "此帧未提供可用三维坐标";
+  if (hasRange) {
+    $("reason").textContent += " · 两个可行解的相机距离 " + competing[0].toFixed(2) + "–" +
+      competing[1].toFixed(2) + " m，两解相距 " + competing[2].toFixed(2) + " m";
+  }
   $("speed").textContent = Number.isFinite(p.speed) ? p.speed.toFixed(1) : "—";
   $("height").textContent = p.position ? p.position[2].toFixed(2) : "—";
   $("xyz").textContent = p.position ? p.position.map(x => x.toFixed(2)).join(", ") : "—";
