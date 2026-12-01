@@ -3,6 +3,21 @@
   "frozen_baseline_commit": "bd63e6eefae4d924409606ef7f22dd64f80ac5f1",
   "allowed_manual_input": ["hit_count_and_time_windows", "confirmed_terminal_type_and_time", "confirmed_ordinary_return"],
   "simulated_oracle_information_counts_for_acceptance": false,
+  "finite_pixel_stability": {
+    "priority": "primary",
+    "amplitude_euclidean_px": [1, 2, 3],
+    "patterns": ["whole_translation", "short_translation", "short_block", "independent_jitter"],
+    "scenarios": ["manual_clean", "occlusion"],
+    "paired_nominal_input": "All other input remains identical. Rerun the estimator from its normal initialization on the perturbed centers.",
+    "p90_rally_path_change_at_2px_max_m": 0.50,
+    "p90_rally_path_change_at_3px_max_m": 0.75,
+    "mean_squared_change_ratio_max": 0.50,
+    "small_p90_exception_m": 0.20,
+    "available_fraction_min": 0.99,
+    "nondecreasing_coverage": true,
+    "reported": ["radial_and_transverse_rms", "p90_rally_rms", "maximum_pointwise_change", "contact_change", "unchanged_neighbour_shift", "truth_error_after_perturbation", "missing_predictions"],
+    "decision": "Require absolute bounds in every perturbation pattern and scenario, and either at least halved squared sensitivity or P90 path change below 0.20 m. The accuracy, coverage and uncertainty gates also remain required."
+  },
   "simulation": {
     "development_seed_first": 87001,
     "development_count": 24,

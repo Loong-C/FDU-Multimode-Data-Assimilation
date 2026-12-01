@@ -69,7 +69,28 @@ def paired_interval(rows, candidate, repetitions=10000):
                 low_m=float(np.quantile(change,.025)),high_m=float(np.quantile(change,.975)))
 
 
-def evaluate(calibration_path,test_path):
+def stability_gates(path,candidate,protocol):
+    summary=read(path/"summary.json")
+    by_key={(r["scenario"],r["pattern"],r["amplitude_px"],r["method"]):r for r in summary}
+    checks=[]
+    for (scenario,pattern,amplitude,method),row in by_key.items():
+        if method!=candidate:
+            continue
+        base=by_key[scenario,pattern,amplitude,"baseline"]
+        ratio=(row["xyz_rms_m"]/max(base["xyz_rms_m"],1e-12))**2
+        bound=protocol.get(f"p90_rally_path_change_at_{amplitude}px_max_m")
+        checks.append(dict(scenario=scenario,pattern=pattern,amplitude_px=amplitude,
+                           squared_sensitivity_ratio=ratio,p90_own_m=row["p90_own_rally_change_m"],
+                           absolute=bound is None or row["p90_own_rally_change_m"]<=bound,
+                           improved=ratio<=protocol["mean_squared_change_ratio_max"] or
+                                    row["p90_own_rally_change_m"]<=protocol["small_p90_exception_m"],
+                           coverage=row["available"]>=base["available"] and
+                                    row["available"]/row["planned"]>=protocol["available_fraction_min"]))
+    return dict(passed=all(r["absolute"] and r["improved"] and r["coverage"] for r in checks),
+                checks=checks)
+
+
+def evaluate(calibration_path,test_path,stability_path):
     candidate=read(SELECTION)["method"]
     config=read(ACCEPTANCE)["simulation"]
     calibration=read(calibration_path/"runs.json")
@@ -98,17 +119,20 @@ def evaluate(calibration_path,test_path):
         interval_coverage=coverage[candidate]["fraction_all_planned"]>=config["minimum_pointwise_90_interval_coverage"],
         interval_width=bands[candidate]["radius_m"]<=bands["baseline"]["radius_m"]*config["maximum_calibrated_interval_width_ratio"],
         paired_improvement=paired["high_m"]<config["improvement_bootstrap_upper_bound_m"])
+    stability=stability_gates(stability_path,candidate,read(ACCEPTANCE)["finite_pixel_stability"])
+    gates["finite_pixel_stability"]=stability["passed"]
     return dict(candidate=candidate,pass_all=all(gates.values()),gates=gates,ratios=relative,
                 scenario_ratios=conditions,paired_bootstrap=paired,
                 calibration=bands,interval_coverage=coverage,
-                selection=read(SELECTION),acceptance=read(ACCEPTANCE))
+                finite_pixel_stability=stability,selection=read(SELECTION),acceptance=read(ACCEPTANCE))
 
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--calibration",type=Path,default=OUT/"calibration")
     parser.add_argument("--test",type=Path,default=OUT/"test")
+    parser.add_argument("--stability",type=Path,default=OUT/"stability-test")
     args=parser.parse_args()
-    result=evaluate(args.calibration,args.test)
+    result=evaluate(args.calibration,args.test,args.stability)
     write_json(args.test/"acceptance.json",result)
     print(result["gates"])
