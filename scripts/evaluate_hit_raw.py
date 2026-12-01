@@ -43,11 +43,12 @@ def compare_pixel_clocks(cache, reference, checksum):
     return dict(reference_csv_sha256=checksum, common_frames=len(indices), median_distance_px_by_frame_lag=errors)
 
 
-def evaluate(tag, video, cache, checksum, expected_frames, references, model, device, windows=()):
+def evaluate(tag, video, cache, checksum, expected_frames, references, model, device, timing, windows=()):
     if digest(video) != checksum:
         raise ValueError(f"Unexpected source movie for {tag}")
     with TemporaryDirectory() as work:
-        pred = predict_video(video, Path(work) / "hits.json", cache_dir=cache, device=device, model_path=model)
+        pred = predict_video(video, Path(work) / "hits.json", cache_dir=cache, device=device,
+                             model_path=model, timing=timing)
     if pred["source_frames"] != expected_frames:
         raise ValueError(f"Unexpected number of decoded frames for {tag}")
     times, _, _ = read_shuttle(cache / "shuttle.csv")
@@ -77,7 +78,7 @@ def reviewed_clip(clip, cache, archive_prefix, args):
     if args.fetch_review_video:
         fetch_members({f"{archive_prefix}/video/{video.name}": (video, clip["video_sha256"])})
     return evaluate(clip["id"], video, cache, clip["video_sha256"], clip["decoded_frames"],
-                    [e["frame"] for e in clip["contacts"]], args.model, args.device,
+                    [e["frame"] for e in clip["contacts"]], args.model, args.device, args.timing,
                     clip["confirmed_no_contact_windows"])
 
 
@@ -86,9 +87,10 @@ def main():
     parser.add_argument("--model", default=DEFAULT_MODEL, type=Path)
     parser.add_argument("--expect-sha256", required=True)
     parser.add_argument("--device", default="auto")
+    parser.add_argument("--timing", choices=("peak", "visual"), default="peak")
     parser.add_argument("--fetch-review-video", action="store_true",
                         help="Fetch the independently reviewed source movies if missing")
-    parser.add_argument("--output", type=Path, default=ROOT / "results/hit_detection/raw.json")
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     if digest(args.model) != args.expect_sha256:
         raise ValueError("Weights differ from the frozen selection")
@@ -102,7 +104,7 @@ def main():
         frames = [r["frame_index"] for r in reference]
         video = raw / "tracknetv3/Professional/match4/video" / f"{tag}.mp4"
         clips[tag] = evaluate(tag, video, cache / f"fuzhou_{tag}", MATCH4[tag][0],
-                              info["source_frames"], frames, args.model, args.device)
+                              info["source_frames"], frames, args.model, args.device, args.timing)
         center_csv = raw / "tracknetv3/Professional/match4/csv" / f"{tag}_ball.csv"
         clips[tag]["pixel_clock_audit"] = compare_pixel_clocks(cache / f"fuzhou_{tag}", center_csv, MATCH4[tag][1])
     extra = read(ROOT / "configs/hit-events/extra-review.json")
@@ -110,9 +112,11 @@ def main():
     supplement = read(ROOT / "configs/hit-events/extra-match.json")
     new_match = {clip["id"]: reviewed_clip(clip, cache / clip["id"], supplement["archive_prefix"], args)
                  for clip in supplement["clips"]}
-    report = dict(fuzhou=clips, match1_review=challenge, tracknet_test_match1=new_match)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    write_json(args.output, report)
+    report = dict(timing=args.timing, fuzhou=clips, match1_review=challenge, tracknet_test_match1=new_match)
+    filename = "raw.json" if args.timing == "peak" else "raw-visual.json"
+    output_path = args.output or ROOT / "results/hit_detection" / filename
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    write_json(output_path, report)
     for tag, clip in {**clips, extra["id"]: challenge, **new_match}.items():
         print(tag, clip["scores"]["100ms"])
 

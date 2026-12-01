@@ -12,7 +12,7 @@ python -m badminton.hit_video "比赛片段.mp4" --output hits.json
 
 新环境先运行 `python -m pip install -r requirements-stage7.txt` 和 `python scripts/stage7_fetch_tracknet.py`。击球模型随分支提供。程序在本机从像素提取 TrackNetV3 球心，自动选择 GPU 或 CPU，支持 `--device cpu`。时序模型在 CPU 上运行。第一次处理按视频散列缓存逐帧观测和热图，长录像的存储开销较大。已有 Stage 7 缓存可通过 `--cache-dir 路径/shuttle` 复用，程序会核验源片和观测文件散列。
 
-输出包含视频和模型的 SHA-256、原片总帧数、有球心的帧数、时间基准，以及每个击球的零基 `frame`、`time_s` 和 `score`。时钟优先使用相对首帧的解码 PTS，退回容器帧率时在 `time_source` 中注明。分数只用于候选排序。无有效球心返回 `no_visible_shuttle`，有观测但没有入选事件返回 `no_hits_detected`。这是离线检测入口，已有三维实验继续按各自封存的事件序列复现。
+输出包含视频和模型的 SHA-256、原片总帧数、有球心的帧数、时间基准，以及每个击球的零基 `frame`、`time_s` 和 `score`。默认采用通过原片检验的视觉时刻校准，同时保存未校准的 `peak_frame`、`peak_time_s`。加 `--timing peak` 可返回原始峰值时刻。加载不同权重时应选用原峰模式。时钟优先使用相对首帧的解码 PTS，退回容器帧率时在 `time_source` 中注明。分数只用于候选排序。无有效球心返回 `no_visible_shuttle`，有观测但没有入选事件返回 `no_hits_detected`。这是离线检测入口，已有三维实验继续按各自封存的事件序列复现。
 
 ## 方法与模型选择
 
@@ -35,7 +35,7 @@ python -m badminton.hit_video "比赛片段.mp4" --output hits.json
 
 ## 从原片检验
 
-历史独立组为同一场女子单打的两段录像，27 个可定时击球。其中一段开头已经在飞行，含两处剪切和无法定时的回球。各模型用同一批原片自动观测计分。下表的“全观测”指保留原协议主视角内所有可用源帧，“遮帧”指再屏蔽每四帧中的一帧。
+本节比较第一轮冻结的原始峰值，使用 `--timing peak` 可复现。历史独立组为同一场女子单打的两段录像，27 个可定时击球。其中一段开头已经在飞行，含两处剪切和无法定时的回球。各模型用同一批原片自动观测计分。下表的“全观测”指保留原协议主视角内所有可用源帧，“遮帧”指再屏蔽每四帧中的一帧。
 
 | 输入与容差 | Stage 7 命中 / 多报 / 漏报 | Stage 7.5 命中 / 多报 / 漏报 | 新模型命中 / 多报 / 漏报 |
 | --- | ---: | ---: | ---: |
@@ -62,6 +62,23 @@ python -m badminton.hit_video "比赛片段.mp4" --output hits.json
 
 澳洲两段在第一轮结果之后追加，从官方 `Test/match1` 按文件名字典序取前两段，与上文女单 `Professional/match1` 是不同比赛。逐拍时间来自独立代理对比赛画面和原始人工球心的单次复核，模型预测没有提供给复核者。参考在打开两片的击球检测结果前已推送。[澳洲逐拍复核和源片散列](../configs/hit-events/extra-match.json)
 
+## 原始视频的触拍时刻校准
+
+多个原片上，模型检测到击球后，其分数峰常比画面中可见的触拍晚。我们在已经打开的三场比赛共六段原片上，用 71 对命中事件估计一个偏差。各场先取有符号误差中位数，女单为 +33.37 ms，福州为 0 ms，曼谷为 +33.33 ms。三场等权后，将原峰提前 33.33 ms，再取同一段有效观测内最接近的源帧。这个步骤只校准时刻，各候选分数和击球总数均保留。[校准依据和逐事件偏差](../results/hit_detection/raw-timing-calibration.json) · [第二轮验收约定](../configs/hit-events/timing-protocol.md)
+
+校准量在 `fc3c38e` 封存。在两场新比赛各取字典序前两条原片，从像素运行完整检测。四条原片的独立盲态复核共确认 42 拍，其中 39 拍可给代表帧，另三拍因遮挡或出画只能给出时间范围。表内命中、多报、漏报按 39 个可定时事件统计。范围内得到的一个检出另计，两种时刻模式都找回了三个范围中的两个。
+
+| 验收范围 | 容差 | 原峰 命中 / 多报 / 漏报 | 校准后 命中 / 多报 / 漏报 |
+| --- | ---: | ---: | ---: |
+| 周天成–王子维，两段 `Test/match2` | ±100 ms | 14 / 2 / 2 | 14 / 2 / 2 |
+| 印尼转播，两段 `Professional/match2` | ±100 ms | 22 / 2 / 1 | 23 / 1 / 0 |
+| 两场合计 | ±100 ms | 36 / 4 / 3 | **37 / 3 / 2** |
+| 两场合计 | ±50 ms | 24 / 16 / 15 | **35 / 5 / 4** |
+
+新比赛在 ±50 ms 下的 F1 从 60.8% 提高至 88.6%；在 ±100 ms 下，已匹配事件的平均绝对时差从 40.8 ms 降至 18.0 ms。两场分别满足预定的 ±100 ms 命中数条件，因此本地原片入口默认使用校准时刻。两场的参考来自对原片及人工球心的单次独立 AI 辅助复核。对 BFMD 发布方球心仍使用该数据源验证过的原峰时钟。[四段逐拍结果](../results/hit_detection/timing-test.json) · [周天成–王子维逐拍复核](../configs/hit-events/timing-test.json) · [印尼转播逐拍复核](../configs/hit-events/timing-test-professional.json)
+
+同一校准回看三个福州完整回合，58 拍命中 41 拍，仍多报 8 拍、漏 17 拍。对遮挡首拍、没有足够球心的片段和不同机位，目前还不能自动保证完整回合每拍正确。福州这场的另外两个回合参与过校准，不能用它代替四段新片的验收。[已知原片的校准输出](../results/hit_detection/raw-visual.json)
+
 ## 复现
 
 Python 3.12，原片运行环境见 `requirements-stage7.txt`。重训及运行训练脚本中的模型选择另需 `scikit-learn==1.9.0`。下列命令从发布方获取研究数据，并用冻结权重复算各组指标。下载文件仅保存在本机。
@@ -75,6 +92,8 @@ python -m scripts.evaluate_hit_bfmd --expect-sha256 $modelHash --output results/
 python -m scripts.evaluate_hit_video
 python -m scripts.validate_hit_detector
 python -m scripts.plot_hit_comparison
+python -m scripts.calibrate_hit_timing
+python -m scripts.evaluate_hit_timing --fetch
 ```
 
-复现原始 MP4 组还需按 [Stage 1](stage1.md) 获取福州原片及 ShuttleSet 标注，执行 `python scripts/stage7_fetch_tracknet.py`，再执行 `python -m scripts.evaluate_hit_raw --expect-sha256 $modelHash --fetch-review-video`。重训可分别运行 `python -m scripts.train_hit_detector --output data/work/hit_detection/tree.npz` 与 `python -m scripts.train_hit_tcn --output data/work/hit_detection/conv.npz`。
+运行两场时刻校准验收前，需要按上文获取 TrackNet 权重。复现福州等 MP4 组还需按 [Stage 1](stage1.md) 获取福州原片及 ShuttleSet 标注，再执行 `python -m scripts.evaluate_hit_raw --expect-sha256 $modelHash --fetch-review-video`。加 `--timing visual` 可复算该组的校准输出。重训可分别运行 `python -m scripts.train_hit_detector --output data/work/hit_detection/tree.npz` 与 `python -m scripts.train_hit_tcn --output data/work/hit_detection/conv.npz`。

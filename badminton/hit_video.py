@@ -16,7 +16,7 @@ from .video_shuttle import detect_shuttle
 
 
 def predict_video(video, output, *, cache_dir=None, device="auto", model_path=DEFAULT_MODEL,
-                  checkpoint_dir=DEFAULT_DIR, timing="peak"):
+                  checkpoint_dir=DEFAULT_DIR, timing="visual"):
     video, output, model_path = Path(video), Path(output), Path(model_path)
     if output.suffix.lower() != ".json":
         raise ValueError("Choose a .json file for the hit predictions")
@@ -77,8 +77,8 @@ def main():
     parser.add_argument("--device", default="auto")
     parser.add_argument("--checkpoint-dir", type=Path, default=DEFAULT_DIR)
     parser.add_argument("--model", type=Path, default=DEFAULT_MODEL)
-    parser.add_argument("--timing", choices=["peak", "visual"], default="peak",
-                        help="Original model peaks, or an offset calibrated against reviewed raw video")
+    parser.add_argument("--timing", choices=["peak", "visual"], default="visual",
+                        help="Use timing calibrated on raw video (default) or the original model peaks")
     args = parser.parse_args()
     report = predict_video(args.video, args.output, cache_dir=args.cache_dir, device=args.device,
                            model_path=args.model, checkpoint_dir=args.checkpoint_dir, timing=args.timing)
