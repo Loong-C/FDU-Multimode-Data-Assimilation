@@ -1,0 +1,45 @@
+{
+  "synthetic_image_checks": [
+    {
+      "case": "static",
+      "status": "rejected"
+    },
+    {
+      "case": "straight",
+      "status": "rejected"
+    },
+    {
+      "case": "known_image_kink",
+      "fitted_time_s": 0.48580645161290326,
+      "true_time_s": 0.487
+    }
+  ],
+  "real_input_checks": [
+    {
+      "tag": "fuzhou_3_02_00",
+      "projection_roundtrip_error_px": 5.796914039811764e-13,
+      "minimum_covariance_eigenvalue_m2": 0.00038574942507151863,
+      "source_frames": [
+        312,
+        313,
+        315,
+        319,
+        320,
+        321,
+        323,
+        324,
+        325
+      ]
+    }
+  ],
+  "net_terminal_rejected": true,
+  "source_hashes": {
+    "badminton/depth9_ground.py": "7b013da0662aade39ae144a770febf725ff195eb2f1e517fcb67c285aac9e1ce",
+    "scripts/depth9_ground_verify.py": "550acc407262c7e11e2ec4a5dbd9339d38b18cb68111bb1b0d6cf0609af173fb",
+    "configs/depth9/ground.json": "ca6ec8f54b9a2dbf6af4c1f1a75d5ad7c4ab731697bf28c6fcf068a48224a423",
+    "configs/depth9/ground-kink.json": "f73bc39fb14bdda215ba5bb618ba955e796a926ec51351d06104b126efe04b43",
+    "results/depth9/ground/kink/fuzhou_3_02_00.json": "fb6b80e6592395b335f69c28dc667f9991476b528ca2d69f81198392f634f4a6",
+    "results/depth9/ground/kink/fuzhou_3_07_05.json": "59a1273ec52097a4ac57eaffafd25ec77f913aea4685dbaa1614f961b6d04ac8"
+  },
+  "scope": "Software and input-split checks, not independent 3D accuracy or calibrated uncertainty verification."
+}

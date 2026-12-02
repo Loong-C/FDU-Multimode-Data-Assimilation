@@ -1,0 +1,82 @@
+{
+  "rows": [
+    {
+      "duration_s": 0.0,
+      "use_anchor": false,
+      "path": "results/depth9/ground-dropout/fits/fuzhou_3_02_00-dropout-0.00-no-anchor.json",
+      "source_hash": "3306016d0bc730df1ccf0ae9ba7ccb6dd5c90d56dfa220bbeda0d811d8ead08b",
+      "elapsed_s": 4.917108900030144
+    },
+    {
+      "duration_s": 0.0,
+      "use_anchor": true,
+      "path": "results/depth9/ground-dropout/fits/fuzhou_3_02_00-dropout-0.00-anchor.json",
+      "source_hash": "3a4dcc560651069b67113913fb8fe5f5be5fea3a62787dbaf412bd0a66da17d3",
+      "elapsed_s": 5.059720600023866
+    },
+    {
+      "duration_s": 0.12,
+      "use_anchor": false,
+      "path": "results/depth9/ground-dropout/fits/fuzhou_3_02_00-dropout-0.12-no-anchor.json",
+      "source_hash": "140905769522b58a92c5c4d912faca69c32b85efcd3c6257234adcad4d7491b7",
+      "elapsed_s": 3.688672300078906
+    },
+    {
+      "duration_s": 0.12,
+      "use_anchor": true,
+      "path": "results/depth9/ground-dropout/fits/fuzhou_3_02_00-dropout-0.12-anchor.json",
+      "source_hash": "b3dbea222733ea0ec483f8c8bcbaf2f3efb53e76d11b7e3a5725b77a3f484902",
+      "elapsed_s": 3.863799300044775
+    },
+    {
+      "duration_s": 0.24,
+      "use_anchor": false,
+      "path": "results/depth9/ground-dropout/fits/fuzhou_3_02_00-dropout-0.24-no-anchor.json",
+      "source_hash": "79a666a1d87c2792db9dc01db00a50be2b1538375351f3f2b13766b0f32395cb",
+      "elapsed_s": 4.692866700002924
+    },
+    {
+      "duration_s": 0.24,
+      "use_anchor": true,
+      "path": "results/depth9/ground-dropout/fits/fuzhou_3_02_00-dropout-0.24-anchor.json",
+      "source_hash": "9d10ef7d0a7d4b595f42f78ee1f4f51b84469b61e9b8b51bc32d7f7aee730821",
+      "elapsed_s": 4.955500099924393
+    },
+    {
+      "duration_s": 0.36,
+      "use_anchor": false,
+      "path": "results/depth9/ground-dropout/fits/fuzhou_3_02_00-dropout-0.36-no-anchor.json",
+      "source_hash": "30768611b46d49de35fd02edec5503c267153bf2983d9c6a591e5883cb843113",
+      "elapsed_s": 4.711675100028515
+    },
+    {
+      "duration_s": 0.36,
+      "use_anchor": true,
+      "path": "results/depth9/ground-dropout/fits/fuzhou_3_02_00-dropout-0.36-anchor.json",
+      "source_hash": "254e2c77ec01423531795f417bda042de0466ed18375c5f1d39a095ab038bda7",
+      "elapsed_s": 4.663879900006577
+    },
+    {
+      "duration_s": 0.48,
+      "use_anchor": false,
+      "path": "results/depth9/ground-dropout/fits/fuzhou_3_02_00-dropout-0.48-no-anchor.json",
+      "source_hash": "a5ef03d7b6970d7f3ed6e81c56699a1be3c1f5b2ce9ff465632783c5308b9566",
+      "elapsed_s": 4.189373799948953
+    },
+    {
+      "duration_s": 0.48,
+      "use_anchor": true,
+      "path": "results/depth9/ground-dropout/fits/fuzhou_3_02_00-dropout-0.48-anchor.json",
+      "source_hash": "813f546ff57faa41979685f7193d500d14f51de2d1aed74196e159ee28a7a076",
+      "elapsed_s": 4.175888599944301
+    }
+  ],
+  "source_hashes": {
+    "scripts/depth9_ground_dropout_fit.py": "ff654ffa99a046dd2d2198b4737f68da09338c14c2f2589a5fc73105c7f58690",
+    "badminton/depth9_ground_dropout.py": "bde4e5a2f5d8f5853cbc8837ebd1058723ad675479c02469309bf482c81e2782",
+    "configs/depth9/ground-dropout.json": "799b91be3fda0e5e0937a5f2bcb0bf39da4afa603043d8c6fbfb17627bcf1a6e",
+    "badminton/depth2_broadcast_ground.py": "e916bb69743223e8515c81fa04a62223f29e01220b975c8cbc9b35b78341e20a"
+  },
+  "input_policy": "No original hidden UV reaches fitting. Both arms have identical dropout and all seed/associated-RGB frames removed. Same original manual terminal window; RGB time profile is not added as a second independent factor.",
+  "limitations": "Detector dropout with visible RGB is distinct from physical occlusion. Same-view heldout reprojection and differences from the unperturbed reconstruction are not independent 3D accuracy."
+}

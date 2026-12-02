@@ -1,0 +1,10 @@
+{
+  "parent": "configs/depth9/ground.json",
+  "gate_start": "first_incoming_sample",
+  "impact_search_half_window_s": 0.32,
+  "impact_minimum_points_per_side": 3,
+  "impact_polynomial_order": 2,
+  "impact_fixed_window": true,
+  "followup_reason": "The first development extraction lost two incoming RGB measurements at the white sideline and lacked three points on each side in a 0.17s local line model. Retain the complete incoming corridor and profile a continuous piecewise quadratic on the same fixed observation window at every candidate knot. This tests the missing incoming support and local curvature together; it is a disclosed development iteration, not held-out validation.",
+  "scope": "Same two development videos and same negative controls. No new manual spatial labels or terminal windows. Initial linear results remain separately archived."
+}

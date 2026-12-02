@@ -1,0 +1,22 @@
+{
+  "tag": "fuzhou_3_02_00",
+  "pixel_extraction_parent": "configs/depth9/ground.json",
+  "impact_parent": "configs/depth9/ground-kink.json",
+  "dropout_durations_s": [0.0, 0.12, 0.24, 0.36, 0.48],
+  "seed_points": 3,
+  "seed_maximum_span_s": 0.2,
+  "track_postterminal_s": 0.32,
+  "innovation_sd_px": 10.0,
+  "process_acceleration_px_s2": 100.0,
+  "maximum_innovation_px": 45.0,
+  "maximum_gap_s": 0.24,
+  "candidates_per_beam": 3,
+  "association_reward": 4.0,
+  "skip_cost": 1.0,
+  "beam_width": 16,
+  "maximum_impact_rmse_px": 3.0,
+  "negative_seed_shifts_px": [[-160, 0], [160, 0]],
+  "rgb_policy": "Whole-frame foreground candidates are extracted without reading any shuttle UV. All frame%4==2 are excluded from RGB and background. Only three early unhidden post-contact UV seed the causal RGB tracker. Subsequent original UV is unused even where not missing.",
+  "dropout_policy": "All original UV at t >= manual terminal - duration are set to NaN, including all post-terminal points at duration=0. The same missing mask is used for both 3D arms. RGB remains available: this models a shuttle-detector failure, not optical occlusion.",
+  "evaluation": "One historical development clip. Differences from the prior automatic anchor are self-consistency, not true location error. No new manual coordinates or sealed cases."
+}

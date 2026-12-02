@@ -1,0 +1,12 @@
+{
+  "tag": "fuzhou_3_02_00",
+  "anchor_source": "results/depth9/ground/kink/fuzhou_3_02_00.json",
+  "methods": ["full_pixels", "remove_reused_pixels", "automatic_impact_anchor"],
+  "model": "Frozen native rally forearm_tip, fixed drag 0.217, unchanged manual hit and terminal windows.",
+  "reuse": "Remove the complete anchor fit_frames_to_remove from original flight pixel factors, for both reduced-data control and anchor arm.",
+  "anchor_time": "Keep original manual terminal time and uncertainty; do not add the same RGB profile time as another independent factor.",
+  "ground_convention": "Existing ground_solver predicts first z=0 collision; the visual center uses z=0.025 with 0.025 m height uncertainty propagated into ground covariance. This is a working soft approximation, not a hard centimeter anchor.",
+  "challenge_amplitudes_px": [3],
+  "challenge_patterns": ["whole_translation", "short_translation"],
+  "scope": "Additional automatic image information on one development rally. No independent 3D truth. Compare fixed extracted anchor under changed flight pixels; separately report guide-reextraction sensitivity."
+}

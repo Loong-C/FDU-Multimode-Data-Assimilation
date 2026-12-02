@@ -1,0 +1,71 @@
+{
+  "rows": [
+    {
+      "duration_s": 0.0,
+      "arm": "original-pixels",
+      "path": "results/depth9/ground-dropout/pixel-fits/fuzhou_3_02_00-dropout-0.00-original-pixels.json",
+      "sha256": "19952cd6f32defe504c41d6d5c6ccdc2117f61df9395581137ab2f11e82d4f9b"
+    },
+    {
+      "duration_s": 0.0,
+      "arm": "RGB-pixels",
+      "path": "results/depth9/ground-dropout/pixel-fits/fuzhou_3_02_00-dropout-0.00-RGB-pixels.json",
+      "sha256": "a097276734976f7dea55ec1fb5287e95ef0aab42d4e204deacf75e51de04dc90"
+    },
+    {
+      "duration_s": 0.12,
+      "arm": "original-pixels",
+      "path": "results/depth9/ground-dropout/pixel-fits/fuzhou_3_02_00-dropout-0.12-original-pixels.json",
+      "sha256": "406eefbb40324a1628f42b8c1f6c9fc145b5ff1215cb33a83578f2fd3567444c"
+    },
+    {
+      "duration_s": 0.12,
+      "arm": "RGB-pixels",
+      "path": "results/depth9/ground-dropout/pixel-fits/fuzhou_3_02_00-dropout-0.12-RGB-pixels.json",
+      "sha256": "6cd739f5c193d190f3f2b35dfe302eb7b080b69e6a1ca46cbc4a94e3ec0dda3b"
+    },
+    {
+      "duration_s": 0.24,
+      "arm": "original-pixels",
+      "path": "results/depth9/ground-dropout/pixel-fits/fuzhou_3_02_00-dropout-0.24-original-pixels.json",
+      "sha256": "30fb635e51cf694d99e8db4a76156cb1e3cff9f05b1b3d851d426cbb13212936"
+    },
+    {
+      "duration_s": 0.24,
+      "arm": "RGB-pixels",
+      "path": "results/depth9/ground-dropout/pixel-fits/fuzhou_3_02_00-dropout-0.24-RGB-pixels.json",
+      "sha256": "5f31af0b7f0fb54065672561ea5a759003a1d13a9a4559d171a3cafe3f3170b4"
+    },
+    {
+      "duration_s": 0.36,
+      "arm": "original-pixels",
+      "path": "results/depth9/ground-dropout/pixel-fits/fuzhou_3_02_00-dropout-0.36-original-pixels.json",
+      "sha256": "9d5c0926e19065b09e79db2759aacd214d4919e2e3310936bcd6f6115bfe91aa"
+    },
+    {
+      "duration_s": 0.36,
+      "arm": "RGB-pixels",
+      "path": "results/depth9/ground-dropout/pixel-fits/fuzhou_3_02_00-dropout-0.36-RGB-pixels.json",
+      "sha256": "d6d1eec9964654640c0035e618a9f4cc69c04ba7fee6b8852b51db991b8cad62"
+    },
+    {
+      "duration_s": 0.48,
+      "arm": "original-pixels",
+      "path": "results/depth9/ground-dropout/pixel-fits/fuzhou_3_02_00-dropout-0.48-original-pixels.json",
+      "sha256": "b2adb74e7a4b9eafe077b3a4f37b81b55bc073d68c140a9ff739151ea6ae18d7"
+    },
+    {
+      "duration_s": 0.48,
+      "arm": "RGB-pixels",
+      "path": "results/depth9/ground-dropout/pixel-fits/fuzhou_3_02_00-dropout-0.48-RGB-pixels.json",
+      "sha256": "14121f3e527315ec5800f68024f7159eab9b3a2a02b703f177821ca8001d1cf4"
+    }
+  ],
+  "source_hashes": {
+    "scripts/depth9_ground_dropout_pixels.py": "aca6e8d9ed355067bf7c9d349ed8e76ae370730f83c9267bbbc96983283f16f2",
+    "configs/depth9/ground-dropout.json": "799b91be3fda0e5e0937a5f2bcb0bf39da4afa603043d8c6fbfb17627bcf1a6e",
+    "results/depth9/ground-dropout/extraction-summary.json": "d51a7294770ceafcf36e1392536737fd601b16eed1892640fd538d9130aa106e"
+  },
+  "policy": "Original pixels are hidden at the same cutoff in both arms. RGB arm replaces or restores one pixel factor per associated training frame strictly before manual terminal earliest. SD >=2.5 px. Still-visible seed pixels are retained. No RGB summary anchor is used; original native acceptance gate is unchanged.",
+  "development_iteration": "Added after the strict summary-deduplication arms rejected the final flight. All prior failures retained; this is an explicit same-development-video iteration, not held-out model selection."
+}

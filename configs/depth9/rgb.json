@@ -1,0 +1,16 @@
+{
+  "development": ["fuzhou_3_02_00", "fuzhou_3_07_05"],
+  "background_frames": 25,
+  "near_line_px": 10,
+  "roi_radius_px": 10,
+  "maximum_shift_px": 5,
+  "pixel_intensity_sd": 6,
+  "maximum_center_sd_px": 1.5,
+  "maximum_residual_ratio": 0.75,
+  "iterations": 50,
+  "weights": [0.5, 1.0],
+  "offsets_px": [1, 2, 3],
+  "scope": "Development-only image-centre remeasurement near automatically projected court/net lines; manual centers only score held-out frames. Compare raw centers and existing depth2 50-percent foreground correction. Keep raw missing observations missing.",
+  "hypothesis": "Fit a clipped Gaussian streak over the temporal median background, avoiding a positive-residual centroid pulled off a white line. A successful fit is not a guarantee of 1.2 px error.",
+  "candidate_selection": "No promotion from ROI-offset attenuation alone. Require same-frame held-out center accuracy and trajectory stability checks. Boundary-frame downweighting is a separate later factor."
+}

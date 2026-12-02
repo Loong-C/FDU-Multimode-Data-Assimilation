@@ -1,0 +1,190 @@
+{
+  "config": {
+    "development": [
+      "fuzhou_3_02_00",
+      "fuzhou_3_07_05"
+    ],
+    "background_samples": 25,
+    "background_end_margin_s": 0.3,
+    "preterminal_s": 0.55,
+    "postterminal_s": 1.5,
+    "incoming_fit_s": 0.35,
+    "incoming_guard_s": 0.04,
+    "positive_difference_threshold": 25,
+    "background_difference_floor": 12,
+    "static_ridge_dilate_px": 1,
+    "minimum_component_area_px": 2,
+    "maximum_component_area_px": 100,
+    "maximum_component_extent_px": 21,
+    "large_foreground_area_px": 180,
+    "gate_radius_px": 42,
+    "postimpact_forward_margin_px": 65,
+    "rest_association_px": 3,
+    "rest_minimum_frames": 8,
+    "rest_minimum_span_s": 0.35,
+    "rest_maximum_rms_px": 1.5,
+    "centroid_noise_floor_px": 1.2,
+    "impact_search_half_window_s": 0.17,
+    "impact_minimum_points_per_side": 3,
+    "impact_minimum_direction_change_deg": 40,
+    "impact_minimum_sse_improvement_fraction": 0.35,
+    "impact_pixel_sd_floor": 2.5,
+    "ground_point_height_m": 0.025,
+    "ground_point_height_sd_m": 0.025,
+    "minimum_ground_sd_m": 0.04,
+    "negative_control_roi_shifts_px": [
+      [
+        -160,
+        0
+      ],
+      [
+        160,
+        0
+      ]
+    ],
+    "input_policy": "Only automatic shuttle pixels from training frames guide extraction. RGB candidates also exclude frame%4==2. Manual terminal kind and window are permitted. No manual shuttle coordinates are loaded.",
+    "delivery_policy": "A persistent foreground cluster alone is rest evidence, not an impact anchor. Ground anchors require an automatically associated incoming/outgoing image-motion kink within the supplied terminal window; a rest point is never substituted for first impact. Heights/noise floors are declared working uncertainty, not calibrated guarantees.",
+    "scope": "Two historical Fuzhou development videos only; independent tests remain sealed."
+  },
+  "clips": [
+    {
+      "tag": "fuzhou_3_02_00",
+      "terminal": {
+        "kind": "ground",
+        "time_s": 12.76,
+        "source": "unmarked video review plus ShuttleSet terminal category, no landing coordinates",
+        "sigma_s": 0.06
+      },
+      "variants": [
+        {
+          "shift_px": [
+            0,
+            0
+          ],
+          "persistent_count": 0,
+          "impact": {
+            "status": "rejected",
+            "reason": "insufficient_observations_on_both_sides",
+            "associated_frames": [
+              315,
+              319,
+              320,
+              321,
+              323,
+              324,
+              325,
+              327,
+              328,
+              329,
+              331,
+              332,
+              333,
+              335,
+              336,
+              337,
+              339,
+              340,
+              341,
+              343,
+              344,
+              345,
+              347,
+              348,
+              349,
+              351
+            ]
+          },
+          "anchor": null
+        },
+        {
+          "shift_px": [
+            -160,
+            0
+          ],
+          "persistent_count": 0,
+          "impact": {
+            "status": "rejected",
+            "reason": "too_few_RGB_associations",
+            "associated_frames": []
+          },
+          "anchor": null
+        },
+        {
+          "shift_px": [
+            160,
+            0
+          ],
+          "persistent_count": 0,
+          "impact": {
+            "status": "rejected",
+            "reason": "too_few_RGB_associations",
+            "associated_frames": []
+          },
+          "anchor": null
+        }
+      ]
+    },
+    {
+      "tag": "fuzhou_3_07_05",
+      "terminal": {
+        "kind": "net",
+        "time_s": 5.0,
+        "source": "unmarked video review plus ShuttleSet terminal category, no landing coordinates",
+        "sigma_s": 0.1
+      },
+      "variants": [
+        {
+          "shift_px": [
+            0,
+            0
+          ],
+          "persistent_count": 0,
+          "impact": {
+            "status": "rejected",
+            "reason": "too_few_RGB_associations",
+            "associated_frames": [
+              123,
+              124,
+              125,
+              127
+            ]
+          },
+          "anchor": null
+        },
+        {
+          "shift_px": [
+            -160,
+            0
+          ],
+          "persistent_count": 1,
+          "impact": {
+            "status": "rejected",
+            "reason": "too_few_RGB_associations",
+            "associated_frames": []
+          },
+          "anchor": null
+        },
+        {
+          "shift_px": [
+            160,
+            0
+          ],
+          "persistent_count": 0,
+          "impact": {
+            "status": "rejected",
+            "reason": "too_few_RGB_associations",
+            "associated_frames": []
+          },
+          "anchor": null
+        }
+      ]
+    }
+  ],
+  "source_hashes": {
+    "configs/depth9/ground.json": "ca6ec8f54b9a2dbf6af4c1f1a75d5ad7c4ab731697bf28c6fcf068a48224a423",
+    "badminton/depth9_ground.py": "7b013da0662aade39ae144a770febf725ff195eb2f1e517fcb67c285aac9e1ce",
+    "scripts/depth9_ground.py": "0a2d52276397c56f8abcd81407aad770b43b02745f0a90d6095ffebab2eaa998",
+    "scripts/depth2_broadcast_features.py": "347a0cfb19bb80fc259d8d7bedd96d77d4c24e8fae04cf4acce3d19a65e7dd8c",
+    "badminton/video_court.py": "f7d1cf489d5c5601b653c7c7b4c7fe8525c1f24f78dad4d3b10a8f737fc937b0"
+  }
+}

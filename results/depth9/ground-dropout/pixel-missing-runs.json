@@ -1,0 +1,41 @@
+{
+  "rows": [
+    {
+      "duration_s": 0.0,
+      "arm": "RGB-missing-only",
+      "path": "results/depth9/ground-dropout/pixel-fits/fuzhou_3_02_00-dropout-0.00-RGB-missing-only.json",
+      "sha256": "81c299bed1a67a69e91364e0f20f6d1482206b13358d52b466d0ae8d5ab5bea7"
+    },
+    {
+      "duration_s": 0.12,
+      "arm": "RGB-missing-only",
+      "path": "results/depth9/ground-dropout/pixel-fits/fuzhou_3_02_00-dropout-0.12-RGB-missing-only.json",
+      "sha256": "d5ff4f563d4c9def538233d1e3fcb5d75b597aef49a12740e0abf0c0826421e7"
+    },
+    {
+      "duration_s": 0.24,
+      "arm": "RGB-missing-only",
+      "path": "results/depth9/ground-dropout/pixel-fits/fuzhou_3_02_00-dropout-0.24-RGB-missing-only.json",
+      "sha256": "b01d78d4b1c0d88ae455793157ae24e8198117156aeb55fea253a84a0922027c"
+    },
+    {
+      "duration_s": 0.36,
+      "arm": "RGB-missing-only",
+      "path": "results/depth9/ground-dropout/pixel-fits/fuzhou_3_02_00-dropout-0.36-RGB-missing-only.json",
+      "sha256": "b8c72d9d1c65328bc1b2b84738b08c77e3e2ac7729a904329a4eefd0b2455ad6"
+    },
+    {
+      "duration_s": 0.48,
+      "arm": "RGB-missing-only",
+      "path": "results/depth9/ground-dropout/pixel-fits/fuzhou_3_02_00-dropout-0.48-RGB-missing-only.json",
+      "sha256": "ce23fbba9c4d5e1f26562631cf87d7af35b6a49745907bae57cf4f4de30380d6"
+    }
+  ],
+  "source_hashes": {
+    "scripts/depth9_ground_dropout_missing.py": "8a064a292342994e3be62da0a46dbc9d0ed9c7c965eec9beeb4a12061b0ce2cb",
+    "configs/depth9/ground-dropout.json": "799b91be3fda0e5e0937a5f2bcb0bf39da4afa603043d8c6fbfb17627bcf1a6e",
+    "results/depth9/ground-dropout/extraction-summary.json": "d51a7294770ceafcf36e1392536737fd601b16eed1892640fd538d9130aa106e"
+  },
+  "policy": "Original pixels use the same cutoff as the prior pixel arms. Only missing original UV are filled from independently associated RGB strictly before manual terminal earliest; visible original UV and seed pixels are preserved. SD >=2.5 px. No summary anchor; unchanged native acceptance gate.",
+  "development_iteration": "Added after replacing visible pixels worsened short-dropout heldout predictions. All prior failures retained; this is an explicit same-development-video iteration, not independent model selection."
+}

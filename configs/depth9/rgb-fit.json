@@ -1,0 +1,11 @@
+{
+  "development": ["fuzhou_3_02_00", "fuzhou_3_07_05"],
+  "methods": ["raw", "old_rgb_half", "streak_0.5", "streak_1", "old_rgb_half_boundary", "streak_0.5_boundary"],
+  "boundary_radius_frames": 1,
+  "boundary_pixel_sd_multiplier": 2.0,
+  "solver": "Frozen fit_rally with forearm_tip body evidence, fixed drag and unchanged manual events; extra terminal/shadow anchors are not included in this isolation test.",
+  "challenge_methods": ["old_rgb_half", "streak_0.5", "streak_0.5_boundary"],
+  "challenge_amplitudes_px": [1, 2, 3],
+  "challenge_patterns": ["whole_translation", "short_translation"],
+  "scope": "Two development videos only. Pixel remeasurement is repeated after each ROI perturbation; physical parameters are cold fitted. No claim of worst-direction or metric accuracy from this real monocular comparison."
+}

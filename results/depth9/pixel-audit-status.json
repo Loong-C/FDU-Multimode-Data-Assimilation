@@ -1,0 +1,50 @@
+{
+  "audits": [
+    {
+      "seed": 87001,
+      "estimator_version": "v1",
+      "status": "ok",
+      "planned_columns": 98,
+      "failed_columns": 0,
+      "failures": [],
+      "completed_finite_refits": 6,
+      "largest_halving_relative_change": 0.00023726729683052326
+    },
+    {
+      "seed": 87012,
+      "estimator_version": "v1",
+      "status": "ok",
+      "planned_columns": 106,
+      "failed_columns": 0,
+      "failures": [],
+      "completed_finite_refits": 6,
+      "largest_halving_relative_change": 9.984086623205682e-05
+    },
+    {
+      "seed": 87018,
+      "estimator_version": "v1",
+      "status": "derivative_incomplete",
+      "planned_columns": 98,
+      "failed_columns": 1,
+      "failures": [
+        {
+          "column": 91,
+          "error": "Endpoint solution violates native continuity or launch-state bounds"
+        }
+      ],
+      "completed_finite_refits": 0,
+      "largest_halving_relative_change": 0.005973390862788619
+    },
+    {
+      "seed": 87018,
+      "estimator_version": "v2",
+      "status": "ok",
+      "planned_columns": 98,
+      "failed_columns": 0,
+      "failures": [],
+      "completed_finite_refits": 6,
+      "largest_halving_relative_change": 0.005973390862788619
+    }
+  ],
+  "note": "Failed derivative runs remain listed. Missing directions are not zero sensitivity or passed cases."
+}

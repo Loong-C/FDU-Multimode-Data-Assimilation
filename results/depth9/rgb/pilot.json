@@ -1,0 +1,3669 @@
+{
+  "config": {
+    "development": [
+      "fuzhou_3_02_00",
+      "fuzhou_3_07_05"
+    ],
+    "background_frames": 25,
+    "near_line_px": 10,
+    "roi_radius_px": 10,
+    "maximum_shift_px": 5,
+    "pixel_intensity_sd": 6,
+    "maximum_center_sd_px": 1.5,
+    "maximum_residual_ratio": 0.75,
+    "iterations": 50,
+    "weights": [
+      0.5,
+      1.0
+    ],
+    "offsets_px": [
+      1,
+      2,
+      3
+    ],
+    "scope": "Development-only image-centre remeasurement near automatically projected court/net lines; manual centers only score held-out frames. Compare raw centers and existing depth2 50-percent foreground correction. Keep raw missing observations missing.",
+    "hypothesis": "Fit a clipped Gaussian streak over the temporal median background, avoiding a positive-residual centroid pulled off a white line. A successful fit is not a guarantee of 1.2 px error.",
+    "candidate_selection": "No promotion from ROI-offset attenuation alone. Require same-frame held-out center accuracy and trajectory stability checks. Boundary-frame downweighting is a separate later factor."
+  },
+  "rows": [
+    {
+      "tag": "fuzhou_3_02_00",
+      "scores": [
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "raw",
+          "subset": "all_common",
+          "available": 56,
+          "planned": 56,
+          "sse": 307.0,
+          "p90_px": 3.1622776601683795,
+          "maximum_error_px": 7.280109889280518
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "raw",
+          "subset": "near_line_common",
+          "available": 14,
+          "planned": 56,
+          "sse": 115.0,
+          "p90_px": 3.834857235982877,
+          "maximum_error_px": 7.280109889280518
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "old_rgb_half",
+          "subset": "all_common",
+          "available": 56,
+          "planned": 56,
+          "sse": 239.92243541463364,
+          "p90_px": 2.8638167816986764,
+          "maximum_error_px": 8.014831084633416
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "old_rgb_half",
+          "subset": "near_line_common",
+          "available": 14,
+          "planned": 56,
+          "sse": 102.49831056062024,
+          "p90_px": 3.247959276034977,
+          "maximum_error_px": 8.014831084633416
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "streak_0.5",
+          "subset": "all_common",
+          "available": 56,
+          "planned": 56,
+          "sse": 233.03757652579466,
+          "p90_px": 2.7646561517940365,
+          "maximum_error_px": 8.014831084633416
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "streak_0.5",
+          "subset": "near_line_common",
+          "available": 14,
+          "planned": 56,
+          "sse": 95.61345167178125,
+          "p90_px": 3.0520610859525306,
+          "maximum_error_px": 8.014831084633416
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "streak_1",
+          "subset": "all_common",
+          "available": 56,
+          "planned": 56,
+          "sse": 229.9542217296196,
+          "p90_px": 2.694729708584452,
+          "maximum_error_px": 8.014831084633416
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "streak_1",
+          "subset": "near_line_common",
+          "available": 14,
+          "planned": 56,
+          "sse": 92.53009687560619,
+          "p90_px": 2.9051878844655854,
+          "maximum_error_px": 8.014831084633416
+        }
+      ],
+      "perturbations": [
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "raw",
+          "input_offset_px": [
+            -1.0,
+            0.0
+          ],
+          "paired": 184,
+          "output_rms_px": 1.0,
+          "output_p90_px": 1.0,
+          "maximum_output_change_px": 1.0
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "raw",
+          "input_offset_px": [
+            0.0,
+            -1.0
+          ],
+          "paired": 184,
+          "output_rms_px": 1.0,
+          "output_p90_px": 1.0,
+          "maximum_output_change_px": 1.0
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "raw",
+          "input_offset_px": [
+            1.0,
+            0.0
+          ],
+          "paired": 184,
+          "output_rms_px": 1.0,
+          "output_p90_px": 1.0,
+          "maximum_output_change_px": 1.0
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "raw",
+          "input_offset_px": [
+            0.0,
+            1.0
+          ],
+          "paired": 184,
+          "output_rms_px": 1.0,
+          "output_p90_px": 1.0,
+          "maximum_output_change_px": 1.0
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "raw",
+          "input_offset_px": [
+            -2.0,
+            0.0
+          ],
+          "paired": 184,
+          "output_rms_px": 2.0,
+          "output_p90_px": 2.0,
+          "maximum_output_change_px": 2.0
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "raw",
+          "input_offset_px": [
+            0.0,
+            -2.0
+          ],
+          "paired": 184,
+          "output_rms_px": 2.0,
+          "output_p90_px": 2.0,
+          "maximum_output_change_px": 2.0
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "raw",
+          "input_offset_px": [
+            2.0,
+            0.0
+          ],
+          "paired": 184,
+          "output_rms_px": 2.0,
+          "output_p90_px": 2.0,
+          "maximum_output_change_px": 2.0
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "raw",
+          "input_offset_px": [
+            0.0,
+            2.0
+          ],
+          "paired": 184,
+          "output_rms_px": 2.0,
+          "output_p90_px": 2.0,
+          "maximum_output_change_px": 2.0
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "raw",
+          "input_offset_px": [
+            -3.0,
+            0.0
+          ],
+          "paired": 184,
+          "output_rms_px": 3.0,
+          "output_p90_px": 3.0,
+          "maximum_output_change_px": 3.0
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "raw",
+          "input_offset_px": [
+            0.0,
+            -3.0
+          ],
+          "paired": 184,
+          "output_rms_px": 3.0,
+          "output_p90_px": 3.0,
+          "maximum_output_change_px": 3.0
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "raw",
+          "input_offset_px": [
+            3.0,
+            0.0
+          ],
+          "paired": 184,
+          "output_rms_px": 3.0,
+          "output_p90_px": 3.0,
+          "maximum_output_change_px": 3.0
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "raw",
+          "input_offset_px": [
+            0.0,
+            3.0
+          ],
+          "paired": 184,
+          "output_rms_px": 3.0,
+          "output_p90_px": 3.0,
+          "maximum_output_change_px": 3.0
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "old_rgb_half",
+          "input_offset_px": [
+            -1.0,
+            0.0
+          ],
+          "paired": 184,
+          "output_rms_px": 0.5811616153129142,
+          "output_p90_px": 0.5930345879221777,
+          "maximum_output_change_px": 2.4142540555099385
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "old_rgb_half",
+          "input_offset_px": [
+            0.0,
+            -1.0
+          ],
+          "paired": 184,
+          "output_rms_px": 0.5965660087544051,
+          "output_p90_px": 0.7138786438153208,
+          "maximum_output_change_px": 2.675404535261209
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "old_rgb_half",
+          "input_offset_px": [
+            1.0,
+            0.0
+          ],
+          "paired": 184,
+          "output_rms_px": 0.5934823651695915,
+          "output_p90_px": 0.5992857934299726,
+          "maximum_output_change_px": 2.7051104593426953
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "old_rgb_half",
+          "input_offset_px": [
+            0.0,
+            1.0
+          ],
+          "paired": 184,
+          "output_rms_px": 0.6019234959209273,
+          "output_p90_px": 0.7379548883497292,
+          "maximum_output_change_px": 2.4097886762141285
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "old_rgb_half",
+          "input_offset_px": [
+            -2.0,
+            0.0
+          ],
+          "paired": 184,
+          "output_rms_px": 1.1215251556730983,
+          "output_p90_px": 1.2322140061771507,
+          "maximum_output_change_px": 2.8241052556506965
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "old_rgb_half",
+          "input_offset_px": [
+            0.0,
+            -2.0
+          ],
+          "paired": 184,
+          "output_rms_px": 1.172998746230411,
+          "output_p90_px": 1.4900347418834115,
+          "maximum_output_change_px": 3.078782567342317
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "old_rgb_half",
+          "input_offset_px": [
+            2.0,
+            0.0
+          ],
+          "paired": 184,
+          "output_rms_px": 1.1821008708574363,
+          "output_p90_px": 1.1998608918034568,
+          "maximum_output_change_px": 5.0736495923830605
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "old_rgb_half",
+          "input_offset_px": [
+            0.0,
+            2.0
+          ],
+          "paired": 184,
+          "output_rms_px": 1.2056028959452303,
+          "output_p90_px": 1.4018832233879042,
+          "maximum_output_change_px": 3.634979327502976
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "old_rgb_half",
+          "input_offset_px": [
+            -3.0,
+            0.0
+          ],
+          "paired": 184,
+          "output_rms_px": 1.6718997565615001,
+          "output_p90_px": 1.8974688228930683,
+          "maximum_output_change_px": 3.0
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "old_rgb_half",
+          "input_offset_px": [
+            0.0,
+            -3.0
+          ],
+          "paired": 184,
+          "output_rms_px": 1.7157861974238233,
+          "output_p90_px": 2.205310634287786,
+          "maximum_output_change_px": 3.557012573790864
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "old_rgb_half",
+          "input_offset_px": [
+            3.0,
+            0.0
+          ],
+          "paired": 184,
+          "output_rms_px": 1.7369268520719907,
+          "output_p90_px": 1.8354975108218698,
+          "maximum_output_change_px": 6.05285559477925
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "old_rgb_half",
+          "input_offset_px": [
+            0.0,
+            3.0
+          ],
+          "paired": 184,
+          "output_rms_px": 1.7450007194081705,
+          "output_p90_px": 2.0115143181842314,
+          "maximum_output_change_px": 4.414757625130757
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "streak_0.5",
+          "input_offset_px": [
+            -1.0,
+            0.0
+          ],
+          "paired": 184,
+          "output_rms_px": 0.5485931276546356,
+          "output_p90_px": 0.5930345879221777,
+          "maximum_output_change_px": 2.4142540555099385
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "streak_0.5",
+          "input_offset_px": [
+            0.0,
+            -1.0
+          ],
+          "paired": 184,
+          "output_rms_px": 0.5675086248924301,
+          "output_p90_px": 0.7138786438153208,
+          "maximum_output_change_px": 2.675404535261209
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "streak_0.5",
+          "input_offset_px": [
+            1.0,
+            0.0
+          ],
+          "paired": 184,
+          "output_rms_px": 0.5348570235000175,
+          "output_p90_px": 0.5842141414325746,
+          "maximum_output_change_px": 1.3523623684360777
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "streak_0.5",
+          "input_offset_px": [
+            0.0,
+            1.0
+          ],
+          "paired": 184,
+          "output_rms_px": 0.5740372858426852,
+          "output_p90_px": 0.7576463424568728,
+          "maximum_output_change_px": 2.4097886762141285
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "streak_0.5",
+          "input_offset_px": [
+            -2.0,
+            0.0
+          ],
+          "paired": 184,
+          "output_rms_px": 1.0552919261940177,
+          "output_p90_px": 1.2322140061771507,
+          "maximum_output_change_px": 2.8241052556506965
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "streak_0.5",
+          "input_offset_px": [
+            0.0,
+            -2.0
+          ],
+          "paired": 184,
+          "output_rms_px": 1.1098200757469054,
+          "output_p90_px": 1.4900347418834115,
+          "maximum_output_change_px": 3.078782567342317
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "streak_0.5",
+          "input_offset_px": [
+            2.0,
+            0.0
+          ],
+          "paired": 184,
+          "output_rms_px": 1.1009689243123695,
+          "output_p90_px": 1.1998608918034568,
+          "maximum_output_change_px": 5.0736495923830605
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "streak_0.5",
+          "input_offset_px": [
+            0.0,
+            2.0
+          ],
+          "paired": 184,
+          "output_rms_px": 1.1369878807499512,
+          "output_p90_px": 1.4526660235041624,
+          "maximum_output_change_px": 3.634979327502976
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "streak_0.5",
+          "input_offset_px": [
+            -3.0,
+            0.0
+          ],
+          "paired": 184,
+          "output_rms_px": 1.575951412806128,
+          "output_p90_px": 1.8974688228930683,
+          "maximum_output_change_px": 3.0
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "streak_0.5",
+          "input_offset_px": [
+            0.0,
+            -3.0
+          ],
+          "paired": 184,
+          "output_rms_px": 1.6263662898207805,
+          "output_p90_px": 2.2490426587213515,
+          "maximum_output_change_px": 3.557012573790864
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "streak_0.5",
+          "input_offset_px": [
+            3.0,
+            0.0
+          ],
+          "paired": 184,
+          "output_rms_px": 1.633338409527059,
+          "output_p90_px": 1.8354975108218698,
+          "maximum_output_change_px": 6.05285559477925
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "streak_0.5",
+          "input_offset_px": [
+            0.0,
+            3.0
+          ],
+          "paired": 184,
+          "output_rms_px": 1.6313970203962238,
+          "output_p90_px": 2.044619577763079,
+          "maximum_output_change_px": 3.5355339059327378
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "streak_1",
+          "input_offset_px": [
+            -1.0,
+            0.0
+          ],
+          "paired": 184,
+          "output_rms_px": 0.5372714548317532,
+          "output_p90_px": 0.5930345879221777,
+          "maximum_output_change_px": 2.4142540555099385
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "streak_1",
+          "input_offset_px": [
+            0.0,
+            -1.0
+          ],
+          "paired": 184,
+          "output_rms_px": 0.5672758909664176,
+          "output_p90_px": 0.7600773799288204,
+          "maximum_output_change_px": 2.675404535261209
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "streak_1",
+          "input_offset_px": [
+            1.0,
+            0.0
+          ],
+          "paired": 184,
+          "output_rms_px": 0.5138453958022605,
+          "output_p90_px": 0.5542750744569296,
+          "maximum_output_change_px": 1.307219130047397
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "streak_1",
+          "input_offset_px": [
+            0.0,
+            1.0
+          ],
+          "paired": 184,
+          "output_rms_px": 0.5688856523968601,
+          "output_p90_px": 0.7576463424568728,
+          "maximum_output_change_px": 2.4097886762141285
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "streak_1",
+          "input_offset_px": [
+            -2.0,
+            0.0
+          ],
+          "paired": 184,
+          "output_rms_px": 1.0318174304548966,
+          "output_p90_px": 1.2322140061771507,
+          "maximum_output_change_px": 2.8241052556506965
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "streak_1",
+          "input_offset_px": [
+            0.0,
+            -2.0
+          ],
+          "paired": 184,
+          "output_rms_px": 1.0957137527175096,
+          "output_p90_px": 1.4900347418834115,
+          "maximum_output_change_px": 3.078782567342317
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "streak_1",
+          "input_offset_px": [
+            2.0,
+            0.0
+          ],
+          "paired": 184,
+          "output_rms_px": 1.072539508962192,
+          "output_p90_px": 1.1797513348568802,
+          "maximum_output_change_px": 5.0736495923830605
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "streak_1",
+          "input_offset_px": [
+            0.0,
+            2.0
+          ],
+          "paired": 184,
+          "output_rms_px": 1.1207855209933404,
+          "output_p90_px": 1.4941525716966977,
+          "maximum_output_change_px": 3.634979327502976
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "streak_1",
+          "input_offset_px": [
+            -3.0,
+            0.0
+          ],
+          "paired": 184,
+          "output_rms_px": 1.5433613686153849,
+          "output_p90_px": 1.9301640428925837,
+          "maximum_output_change_px": 3.0
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "streak_1",
+          "input_offset_px": [
+            0.0,
+            -3.0
+          ],
+          "paired": 184,
+          "output_rms_px": 1.6073245634828404,
+          "output_p90_px": 2.2490426587213515,
+          "maximum_output_change_px": 3.557012573790864
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "streak_1",
+          "input_offset_px": [
+            3.0,
+            0.0
+          ],
+          "paired": 184,
+          "output_rms_px": 1.601668648182894,
+          "output_p90_px": 1.8354975108218698,
+          "maximum_output_change_px": 6.05285559477925
+        },
+        {
+          "tag": "fuzhou_3_02_00",
+          "method": "streak_1",
+          "input_offset_px": [
+            0.0,
+            3.0
+          ],
+          "paired": 184,
+          "output_rms_px": 1.601554715431696,
+          "output_p90_px": 2.044619577763079,
+          "maximum_output_change_px": 3.5355339059327378
+        }
+      ],
+      "statuses": [
+        {
+          "frame": 6,
+          "line_distance_px": 10.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            699.8471746759853,
+            297.0542109139601
+          ],
+          "fitted_scales_px": [
+            1.4395311505946786,
+            1.307568141070429
+          ],
+          "local_center_sd_px": 0.06418816741006526,
+          "residual_ratio": 0.9737899538909487,
+          "parameter_boundary": false,
+          "nfev": 18
+        },
+        {
+          "frame": 7,
+          "line_distance_px": 7.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            701.6701452626049,
+            298.42233614306394
+          ],
+          "fitted_scales_px": [
+            2.858564691008899,
+            2.0544029272726934
+          ],
+          "local_center_sd_px": 0.14130517144480922,
+          "residual_ratio": 0.9401251604395457,
+          "parameter_boundary": false,
+          "nfev": 25
+        },
+        {
+          "frame": 8,
+          "line_distance_px": 0.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            709.2939968482314,
+            311.03730411260113
+          ],
+          "fitted_scales_px": [
+            5.73338486090674,
+            2.99999999999971
+          ],
+          "local_center_sd_px": 0.48218278853281576,
+          "residual_ratio": 0.8666171833409877,
+          "parameter_boundary": true,
+          "nfev": 25
+        },
+        {
+          "frame": 9,
+          "line_distance_px": 1.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            706.381611843463,
+            309.651830173162
+          ],
+          "fitted_scales_px": [
+            0.8537555900642456,
+            2.308444669153653
+          ],
+          "local_center_sd_px": 0.18181571859954407,
+          "residual_ratio": 0.9342861768592254,
+          "parameter_boundary": false,
+          "nfev": 22
+        },
+        {
+          "frame": 10,
+          "line_distance_px": 6.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            706.948806524349,
+            316.1432039874978
+          ],
+          "fitted_scales_px": [
+            1.8805243263005549,
+            2.5428313583937605
+          ],
+          "local_center_sd_px": 0.14860500545111907,
+          "residual_ratio": 0.8552429243105578,
+          "parameter_boundary": false,
+          "nfev": 14
+        },
+        {
+          "frame": 11,
+          "line_distance_px": 4.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            705.7734088636761,
+            318.9087446791625
+          ],
+          "fitted_scales_px": [
+            5.705049351959269,
+            2.9999999999999996
+          ],
+          "local_center_sd_px": 0.4553935039828287,
+          "residual_ratio": 0.8766533600167598,
+          "parameter_boundary": true,
+          "nfev": 15
+        },
+        {
+          "frame": 42,
+          "line_distance_px": 0.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            441.6263991017298,
+            325.01943579071735
+          ],
+          "fitted_scales_px": [
+            2.2251502328865813,
+            1.6297075301422652
+          ],
+          "local_center_sd_px": 0.29768535442982974,
+          "residual_ratio": 0.6999194953729692,
+          "parameter_boundary": false,
+          "nfev": 10
+        },
+        {
+          "frame": 43,
+          "line_distance_px": 0.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            443.44910703928366,
+            310.910735169748
+          ],
+          "fitted_scales_px": [
+            2.460696079329591,
+            2.698805826239885
+          ],
+          "local_center_sd_px": 0.2530169059754111,
+          "residual_ratio": 0.6492978562387401,
+          "parameter_boundary": false,
+          "nfev": 10
+        },
+        {
+          "frame": 44,
+          "line_distance_px": 8.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            446.27321720291184,
+            300.4972946314617
+          ],
+          "fitted_scales_px": [
+            1.0498735614926786,
+            2.0733392370757784
+          ],
+          "local_center_sd_px": 0.14756111900100527,
+          "residual_ratio": 0.7187247176944286,
+          "parameter_boundary": false,
+          "nfev": 20
+        },
+        {
+          "frame": 65,
+          "line_distance_px": 3.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            449.925292016948,
+            304.0190305097344
+          ],
+          "fitted_scales_px": [
+            2.6243921970739708,
+            1.1581888826952156
+          ],
+          "local_center_sd_px": 0.10570168823471669,
+          "residual_ratio": 0.6911558132515592,
+          "parameter_boundary": false,
+          "nfev": 15
+        },
+        {
+          "frame": 66,
+          "line_distance_px": 0.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            448.58645300410524,
+            310.9449765597473
+          ],
+          "fitted_scales_px": [
+            1.7581975270471513,
+            1.096765355532175
+          ],
+          "local_center_sd_px": 0.13132888370407544,
+          "residual_ratio": 0.6723880602629242,
+          "parameter_boundary": false,
+          "nfev": 14
+        },
+        {
+          "frame": 67,
+          "line_distance_px": 2.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            446.6390932403523,
+            318.9017840237722
+          ],
+          "fitted_scales_px": [
+            2.2269900162701353,
+            1.0703735593612063
+          ],
+          "local_center_sd_px": 0.10526646768198872,
+          "residual_ratio": 0.6965666429210966,
+          "parameter_boundary": false,
+          "nfev": 11
+        },
+        {
+          "frame": 68,
+          "line_distance_px": 1.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            445.4106527161917,
+            326.8284722292949
+          ],
+          "fitted_scales_px": [
+            2.194819913981697,
+            1.1684008051639776
+          ],
+          "local_center_sd_px": 0.10876183202523064,
+          "residual_ratio": 0.6328170224340339,
+          "parameter_boundary": false,
+          "nfev": 12
+        },
+        {
+          "frame": 69,
+          "line_distance_px": 3.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            443.60866785775255,
+            337.8193046181896
+          ],
+          "fitted_scales_px": [
+            2.608351450930735,
+            1.153214621222844
+          ],
+          "local_center_sd_px": 0.11823956733142224,
+          "residual_ratio": 0.42165066309239185,
+          "parameter_boundary": false,
+          "nfev": 21
+        },
+        {
+          "frame": 70,
+          "line_distance_px": 4.196899890899658,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            441.62071824176826,
+            349.03733423392856
+          ],
+          "fitted_scales_px": [
+            3.013298857980071,
+            1.1923528501728367
+          ],
+          "local_center_sd_px": 0.11800993791125905,
+          "residual_ratio": 0.3913946134728257,
+          "parameter_boundary": false,
+          "nfev": 19
+        },
+        {
+          "frame": 71,
+          "line_distance_px": 6.393799781799316,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            440.4671758695851,
+            359.9898088653349
+          ],
+          "fitted_scales_px": [
+            2.893018674343662,
+            1.319945948133
+          ],
+          "local_center_sd_px": 0.15072058166710878,
+          "residual_ratio": 0.3794258308113628,
+          "parameter_boundary": false,
+          "nfev": 10
+        },
+        {
+          "frame": 72,
+          "line_distance_px": 7.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            438.47333138925245,
+            373.51753421031265
+          ],
+          "fitted_scales_px": [
+            3.490179197227921,
+            1.448507153428195
+          ],
+          "local_center_sd_px": 0.14953609820154598,
+          "residual_ratio": 0.27824952969763117,
+          "parameter_boundary": false,
+          "nfev": 12
+        },
+        {
+          "frame": 73,
+          "line_distance_px": 7.590699672698975,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            436.75118883917685,
+            387.0157889806434
+          ],
+          "fitted_scales_px": [
+            1.9714396336229307,
+            1.0469619164402284
+          ],
+          "local_center_sd_px": 0.12699413963031056,
+          "residual_ratio": 0.4592589471584727,
+          "parameter_boundary": false,
+          "nfev": 11
+        },
+        {
+          "frame": 74,
+          "line_distance_px": 6.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            434.6699576067359,
+            401.79418517796654
+          ],
+          "fitted_scales_px": [
+            3.047842315094752,
+            1.0793255413367775
+          ],
+          "local_center_sd_px": 0.4165873627519455,
+          "residual_ratio": 0.595666713507647,
+          "parameter_boundary": false,
+          "nfev": 17
+        },
+        {
+          "frame": 76,
+          "line_distance_px": 7.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            433.1129293235497,
+            400.3634043167159
+          ],
+          "fitted_scales_px": [
+            5.999999999999998,
+            1.525874543156734
+          ],
+          "local_center_sd_px": 0.8900946622266491,
+          "residual_ratio": 0.5716015109608448,
+          "parameter_boundary": true,
+          "nfev": 12
+        },
+        {
+          "frame": 77,
+          "line_distance_px": 5.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            434.0603712513397,
+            376.708019050245
+          ],
+          "fitted_scales_px": [
+            3.277017559082215,
+            0.8739234205881652
+          ],
+          "local_center_sd_px": 0.1775881566701054,
+          "residual_ratio": 0.24153109250915716,
+          "parameter_boundary": false,
+          "nfev": 10
+        },
+        {
+          "frame": 78,
+          "line_distance_px": 3.59689998626709,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            437.03465817773616,
+            361.9681249342016
+          ],
+          "fitted_scales_px": [
+            2.7359849848165547,
+            1.255567524862277
+          ],
+          "local_center_sd_px": 0.1784118812308993,
+          "residual_ratio": 0.4460368973955069,
+          "parameter_boundary": false,
+          "nfev": 11
+        },
+        {
+          "frame": 79,
+          "line_distance_px": 3.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            441.54441650559716,
+            346.81921792486094
+          ],
+          "fitted_scales_px": [
+            2.8009610597810495,
+            1.7796376069604938
+          ],
+          "local_center_sd_px": 0.45461778087940385,
+          "residual_ratio": 0.6148729970203598,
+          "parameter_boundary": false,
+          "nfev": 18
+        },
+        {
+          "frame": 80,
+          "line_distance_px": 3.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            443.0329830402641,
+            335.179142300303
+          ],
+          "fitted_scales_px": [
+            1.9501960873752797,
+            2.117713136650132
+          ],
+          "local_center_sd_px": 0.23194214237883748,
+          "residual_ratio": 0.535501731344844,
+          "parameter_boundary": false,
+          "nfev": 21
+        },
+        {
+          "frame": 81,
+          "line_distance_px": 4.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            444.0221311664509,
+            328.85126588531233
+          ],
+          "fitted_scales_px": [
+            2.401118038699369,
+            2.174632051201906
+          ],
+          "local_center_sd_px": 0.21658045450895333,
+          "residual_ratio": 0.7417265901839041,
+          "parameter_boundary": false,
+          "nfev": 21
+        },
+        {
+          "frame": 82,
+          "line_distance_px": 0.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            444.9575586684076,
+            324.79777712821465
+          ],
+          "fitted_scales_px": [
+            1.4503360020978902,
+            1.749516724483513
+          ],
+          "local_center_sd_px": 0.11781620625624456,
+          "residual_ratio": 0.9050954742944426,
+          "parameter_boundary": false,
+          "nfev": 25
+        },
+        {
+          "frame": 83,
+          "line_distance_px": 2.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            446.27339324946735,
+            321.08123215460296
+          ],
+          "fitted_scales_px": [
+            0.7497368515905121,
+            1.068717792435286
+          ],
+          "local_center_sd_px": 0.1263567158609203,
+          "residual_ratio": 0.8211161354473099,
+          "parameter_boundary": false,
+          "nfev": 19
+        },
+        {
+          "frame": 84,
+          "line_distance_px": 2.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            445.9466342777899,
+            318.2287566957767
+          ],
+          "fitted_scales_px": [
+            2.6172944596166645,
+            1.3669289620268585
+          ],
+          "local_center_sd_px": 0.16389321156942976,
+          "residual_ratio": 0.8237618014882868,
+          "parameter_boundary": false,
+          "nfev": 19
+        },
+        {
+          "frame": 85,
+          "line_distance_px": 1.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            446.4887451386463,
+            315.05553788472866
+          ],
+          "fitted_scales_px": [
+            1.5785315825802406,
+            2.0943114150595883
+          ],
+          "local_center_sd_px": 0.20444204613279102,
+          "residual_ratio": 0.8908375865483763,
+          "parameter_boundary": false,
+          "nfev": 14
+        },
+        {
+          "frame": 86,
+          "line_distance_px": 3.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            447.73631959070667,
+            315.09273296058427
+          ],
+          "fitted_scales_px": [
+            1.8150733579559135,
+            2.2301516671452513
+          ],
+          "local_center_sd_px": 0.232854800859529,
+          "residual_ratio": 0.9210766387575371,
+          "parameter_boundary": false,
+          "nfev": 23
+        },
+        {
+          "frame": 87,
+          "line_distance_px": 3.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            448.90175743272584,
+            313.4159304264106
+          ],
+          "fitted_scales_px": [
+            1.4591719699478334,
+            1.252565594010174
+          ],
+          "local_center_sd_px": 0.12649915343388476,
+          "residual_ratio": 0.80464828487273,
+          "parameter_boundary": false,
+          "nfev": 24
+        },
+        {
+          "frame": 88,
+          "line_distance_px": 5.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            449.3753650189102,
+            316.47085791599176
+          ],
+          "fitted_scales_px": [
+            1.5954986792855306,
+            1.725092603728769
+          ],
+          "local_center_sd_px": 0.12874824499755785,
+          "residual_ratio": 0.7242959118026493,
+          "parameter_boundary": false,
+          "nfev": 19
+        },
+        {
+          "frame": 89,
+          "line_distance_px": 2.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            450.3650213978234,
+            319.94414118398174
+          ],
+          "fitted_scales_px": [
+            1.6220360058257546,
+            2.2759877795556953
+          ],
+          "local_center_sd_px": 0.21369624691342015,
+          "residual_ratio": 0.7688753445476197,
+          "parameter_boundary": false,
+          "nfev": 20
+        },
+        {
+          "frame": 90,
+          "line_distance_px": 0.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            445.6186640361609,
+            319.5331662790077
+          ],
+          "fitted_scales_px": [
+            0.6000000000000001,
+            0.6000000000000001
+          ],
+          "local_center_sd_px": 0.7019002027573619,
+          "residual_ratio": 0.9939044628947359,
+          "parameter_boundary": true,
+          "nfev": 13
+        },
+        {
+          "frame": 91,
+          "line_distance_px": 4.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            452.7704817144389,
+            330.17481313114394
+          ],
+          "fitted_scales_px": [
+            2.0684897986018065,
+            2.015955806788334
+          ],
+          "local_center_sd_px": 0.1385842554708984,
+          "residual_ratio": 0.4147852367510999,
+          "parameter_boundary": false,
+          "nfev": 14
+        },
+        {
+          "frame": 99,
+          "line_distance_px": 1.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            457.5230896119604,
+            328.6561079593762
+          ],
+          "fitted_scales_px": [
+            0.9342273286258567,
+            1.395191873565956
+          ],
+          "local_center_sd_px": 0.16918047301373546,
+          "residual_ratio": 0.6549926849493771,
+          "parameter_boundary": false,
+          "nfev": 21
+        },
+        {
+          "frame": 100,
+          "line_distance_px": 5.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            458.7332030308752,
+            319.78943697703625
+          ],
+          "fitted_scales_px": [
+            2.1408645130716963,
+            1.153832226258235
+          ],
+          "local_center_sd_px": 0.13061288610680258,
+          "residual_ratio": 0.5663693789467534,
+          "parameter_boundary": false,
+          "nfev": 9
+        },
+        {
+          "frame": 101,
+          "line_distance_px": 0.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            459.8360329476634,
+            309.9192180504869
+          ],
+          "fitted_scales_px": [
+            0.7203797205251818,
+            1.2604134827913849
+          ],
+          "local_center_sd_px": 0.12783077464342854,
+          "residual_ratio": 0.5466453359238536,
+          "parameter_boundary": false,
+          "nfev": 19
+        },
+        {
+          "frame": 102,
+          "line_distance_px": 6.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            462.43602706859224,
+            302.49711644112426
+          ],
+          "fitted_scales_px": [
+            1.376805941908038,
+            1.7052681271765058
+          ],
+          "local_center_sd_px": 0.11130734974215824,
+          "residual_ratio": 0.5282262977092503,
+          "parameter_boundary": false,
+          "nfev": 9
+        },
+        {
+          "frame": 109,
+          "line_distance_px": 8.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            453.76453591737913,
+            301.01232428560786
+          ],
+          "fitted_scales_px": [
+            1.8606874017983779,
+            1.2008331593016492
+          ],
+          "local_center_sd_px": 0.0671435761574072,
+          "residual_ratio": 0.8503012736531742,
+          "parameter_boundary": false,
+          "nfev": 14
+        },
+        {
+          "frame": 110,
+          "line_distance_px": 3.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            453.94803857119814,
+            306.3001065498837
+          ],
+          "fitted_scales_px": [
+            1.488354694458885,
+            1.3442015197832682
+          ],
+          "local_center_sd_px": 0.08223259323815582,
+          "residual_ratio": 0.716028905955925,
+          "parameter_boundary": false,
+          "nfev": 11
+        },
+        {
+          "frame": 111,
+          "line_distance_px": 2.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            453.5068644602064,
+            313.254143233439
+          ],
+          "fitted_scales_px": [
+            2.5030591977297054,
+            1.2649855532081484
+          ],
+          "local_center_sd_px": 0.1059756717288819,
+          "residual_ratio": 0.6216335195708712,
+          "parameter_boundary": false,
+          "nfev": 18
+        },
+        {
+          "frame": 112,
+          "line_distance_px": 2.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            453.49806726448224,
+            319.7981769452581
+          ],
+          "fitted_scales_px": [
+            2.0253373386096567,
+            1.198375398546984
+          ],
+          "local_center_sd_px": 0.06838864615075803,
+          "residual_ratio": 0.45562486865761886,
+          "parameter_boundary": false,
+          "nfev": 10
+        },
+        {
+          "frame": 113,
+          "line_distance_px": 4.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            453.00959848695896,
+            328.25487623290326
+          ],
+          "fitted_scales_px": [
+            3.377319525316467,
+            1.103620444535471
+          ],
+          "local_center_sd_px": 0.14342612477011246,
+          "residual_ratio": 0.5660407524515643,
+          "parameter_boundary": false,
+          "nfev": 12
+        },
+        {
+          "frame": 163,
+          "line_distance_px": 5.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            546.4155465437402,
+            302.1704806256304
+          ],
+          "fitted_scales_px": [
+            3.710711951893023,
+            1.4794131372469441
+          ],
+          "local_center_sd_px": 0.113934107711228,
+          "residual_ratio": 0.817657375864913,
+          "parameter_boundary": false,
+          "nfev": 9
+        },
+        {
+          "frame": 164,
+          "line_distance_px": 5.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            551.2646326386547,
+            315.5877740526572
+          ],
+          "fitted_scales_px": [
+            3.1061990161688118,
+            1.6039606737201564
+          ],
+          "local_center_sd_px": 0.12719027199454477,
+          "residual_ratio": 0.8372705104469161,
+          "parameter_boundary": false,
+          "nfev": 12
+        },
+        {
+          "frame": 165,
+          "line_distance_px": 3.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            555.8972262668718,
+            330.1310632375398
+          ],
+          "fitted_scales_px": [
+            2.9679499881568967,
+            1.4564420347591467
+          ],
+          "local_center_sd_px": 0.1271587637271837,
+          "residual_ratio": 0.7499968137799868,
+          "parameter_boundary": false,
+          "nfev": 15
+        },
+        {
+          "frame": 173,
+          "line_distance_px": 6.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            627.2384407863674,
+            349.99999999197433
+          ],
+          "fitted_scales_px": [
+            2.5850893288201524,
+            2.2054553032214024
+          ],
+          "local_center_sd_px": 0.40373831706466845,
+          "residual_ratio": 0.930670606401645,
+          "parameter_boundary": true,
+          "nfev": 31
+        },
+        {
+          "frame": 174,
+          "line_distance_px": 4.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            642.5174457721888,
+            333.8567815031716
+          ],
+          "fitted_scales_px": [
+            2.4687591059407548,
+            1.5787495081761853
+          ],
+          "local_center_sd_px": 0.14337609929355805,
+          "residual_ratio": 0.7048663288859701,
+          "parameter_boundary": false,
+          "nfev": 10
+        },
+        {
+          "frame": 178,
+          "line_distance_px": 1.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            692.4031842662481,
+            309.7415898696112
+          ],
+          "fitted_scales_px": [
+            2.4950731652366835,
+            1.2013267929924436
+          ],
+          "local_center_sd_px": 0.4129436817352659,
+          "residual_ratio": 0.6447413715719098,
+          "parameter_boundary": false,
+          "nfev": 16
+        },
+        {
+          "frame": 179,
+          "line_distance_px": 2.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            701.3106983615205,
+            305.55609601991915
+          ],
+          "fitted_scales_px": [
+            1.571027554162678,
+            1.1602705129766246
+          ],
+          "local_center_sd_px": 0.20910059939138678,
+          "residual_ratio": 0.46662899930305257,
+          "parameter_boundary": false,
+          "nfev": 13
+        },
+        {
+          "frame": 180,
+          "line_distance_px": 2.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            711.4922370090832,
+            305.4671053202492
+          ],
+          "fitted_scales_px": [
+            2.4045824472716975,
+            1.5754787435416655
+          ],
+          "local_center_sd_px": 0.17300876193082226,
+          "residual_ratio": 0.3323102469726159,
+          "parameter_boundary": false,
+          "nfev": 12
+        },
+        {
+          "frame": 181,
+          "line_distance_px": 2.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            721.4004609231796,
+            305.6260457775453
+          ],
+          "fitted_scales_px": [
+            1.568924085592097,
+            1.5233574065162616
+          ],
+          "local_center_sd_px": 0.1691399227701412,
+          "residual_ratio": 0.32850374288562917,
+          "parameter_boundary": false,
+          "nfev": 11
+        },
+        {
+          "frame": 182,
+          "line_distance_px": 2.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            729.5522531483058,
+            305.04400326789556
+          ],
+          "fitted_scales_px": [
+            1.5308939338614578,
+            0.9192373666507353
+          ],
+          "local_center_sd_px": 0.16167812952484045,
+          "residual_ratio": 0.28915869972312314,
+          "parameter_boundary": false,
+          "nfev": 11
+        },
+        {
+          "frame": 184,
+          "line_distance_px": 3.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            744.7438128490435,
+            312.7193002717484
+          ],
+          "fitted_scales_px": [
+            1.8169255678338427,
+            2.3334984722912715
+          ],
+          "local_center_sd_px": 0.17612375056816926,
+          "residual_ratio": 0.3751743909162691,
+          "parameter_boundary": false,
+          "nfev": 9
+        },
+        {
+          "frame": 185,
+          "line_distance_px": 1.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            753.6361724256053,
+            318.2716775455459
+          ],
+          "fitted_scales_px": [
+            2.3656198512264495,
+            1.7163660302499517
+          ],
+          "local_center_sd_px": 0.2605065894721516,
+          "residual_ratio": 0.4980895440304512,
+          "parameter_boundary": false,
+          "nfev": 12
+        },
+        {
+          "frame": 186,
+          "line_distance_px": 0.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            756.7400888945883,
+            322.28332050782564
+          ],
+          "fitted_scales_px": [
+            0.9631245929866625,
+            1.1763786361503337
+          ],
+          "local_center_sd_px": 0.2141194406877598,
+          "residual_ratio": 0.9425494157743637,
+          "parameter_boundary": false,
+          "nfev": 34
+        },
+        {
+          "frame": 187,
+          "line_distance_px": 4.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            764.5380438229987,
+            330.2865760762985
+          ],
+          "fitted_scales_px": [
+            2.152896145449054,
+            1.8289385034712486
+          ],
+          "local_center_sd_px": 0.16574554140465736,
+          "residual_ratio": 0.40759817799854403,
+          "parameter_boundary": false,
+          "nfev": 12
+        },
+        {
+          "frame": 239,
+          "line_distance_px": 4.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            742.6300579898815,
+            330.80354512373634
+          ],
+          "fitted_scales_px": [
+            2.1904305544915754,
+            2.099028577453346
+          ],
+          "local_center_sd_px": 0.1665266037985223,
+          "residual_ratio": 0.4045501671001082,
+          "parameter_boundary": false,
+          "nfev": 12
+        },
+        {
+          "frame": 245,
+          "line_distance_px": 4.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            745.4512998299039,
+            329.58104119228835
+          ],
+          "fitted_scales_px": [
+            1.6006729424054191,
+            1.6669420781049926
+          ],
+          "local_center_sd_px": 0.1687354984648635,
+          "residual_ratio": 0.36184413669769105,
+          "parameter_boundary": false,
+          "nfev": 13
+        },
+        {
+          "frame": 246,
+          "line_distance_px": 2.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            716.5338760089193,
+            308.55246135028085
+          ],
+          "fitted_scales_px": [
+            0.6000000029787677,
+            0.6000000006924232
+          ],
+          "local_center_sd_px": 0.5828770970576165,
+          "residual_ratio": 0.9996872923385912,
+          "parameter_boundary": true,
+          "nfev": 9
+        },
+        {
+          "frame": 308,
+          "line_distance_px": 6.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            736.2540385578621,
+            314.53460010470155
+          ],
+          "fitted_scales_px": [
+            2.8431305505201148,
+            1.2785847055617345
+          ],
+          "local_center_sd_px": 0.21282470593189523,
+          "residual_ratio": 0.3926051077455637,
+          "parameter_boundary": false,
+          "nfev": 10
+        },
+        {
+          "frame": 309,
+          "line_distance_px": 9.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            754.9245245372739,
+            333.7866583138261
+          ],
+          "fitted_scales_px": [
+            4.549877733547011,
+            1.229930101957964
+          ],
+          "local_center_sd_px": 0.22962699288452923,
+          "residual_ratio": 0.21801701789755273,
+          "parameter_boundary": false,
+          "nfev": 13
+        },
+        {
+          "frame": 312,
+          "line_distance_px": 9.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            807.2813956715993,
+            393.9809766404827
+          ],
+          "fitted_scales_px": [
+            3.8916857063356933,
+            0.9977723030634981
+          ],
+          "local_center_sd_px": 0.19654039750680324,
+          "residual_ratio": 0.5127043956984277,
+          "parameter_boundary": false,
+          "nfev": 14
+        },
+        {
+          "frame": 313,
+          "line_distance_px": 9.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            821.4792038312835,
+            413.07324411572387
+          ],
+          "fitted_scales_px": [
+            4.039084308744901,
+            1.0865380241309204
+          ],
+          "local_center_sd_px": 0.2449494412226108,
+          "residual_ratio": 0.22970978652587312,
+          "parameter_boundary": false,
+          "nfev": 11
+        },
+        {
+          "frame": 316,
+          "line_distance_px": 8.1968994140625,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            861.4345058898327,
+            475.3129552005803
+          ],
+          "fitted_scales_px": [
+            2.9223723464772724,
+            1.0345328948412762
+          ],
+          "local_center_sd_px": 0.6696449904896953,
+          "residual_ratio": 0.5869279500204166,
+          "parameter_boundary": false,
+          "nfev": 12
+        },
+        {
+          "frame": 319,
+          "line_distance_px": 4.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            891.8116150675728,
+            536.004914470296
+          ],
+          "fitted_scales_px": [
+            3.1258864951248655,
+            1.6839357269165816
+          ],
+          "local_center_sd_px": 0.22709438741608937,
+          "residual_ratio": 0.2529567712613978,
+          "parameter_boundary": false,
+          "nfev": 13
+        },
+        {
+          "frame": 320,
+          "line_distance_px": 8.393799781799316,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            898.8602100545668,
+            551.8506551434141
+          ],
+          "fitted_scales_px": [
+            2.132277032905513,
+            2.843063879981145
+          ],
+          "local_center_sd_px": 0.16637776459031464,
+          "residual_ratio": 0.41657243488462775,
+          "parameter_boundary": false,
+          "nfev": 10
+        },
+        {
+          "frame": 327,
+          "line_distance_px": 8.393799781799316,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            920.7403918124477,
+            533.644666401645
+          ],
+          "fitted_scales_px": [
+            1.3335504267958889,
+            1.5837417232939073
+          ],
+          "local_center_sd_px": 0.13324537251957272,
+          "residual_ratio": 0.5613806952290009,
+          "parameter_boundary": false,
+          "nfev": 11
+        },
+        {
+          "frame": 328,
+          "line_distance_px": 5.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            924.327945721304,
+            537.7818062397795
+          ],
+          "fitted_scales_px": [
+            1.8084501267532092,
+            0.8250085043738126
+          ],
+          "local_center_sd_px": 0.15888075330081078,
+          "residual_ratio": 0.7274214847112046,
+          "parameter_boundary": false,
+          "nfev": 13
+        },
+        {
+          "frame": 329,
+          "line_distance_px": 5.793799877166748,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            925.8953720623219,
+            540.6835859982407
+          ],
+          "fitted_scales_px": [
+            1.6344861719375168,
+            0.8939280955051407
+          ],
+          "local_center_sd_px": 0.14011312954662702,
+          "residual_ratio": 0.562029484007429,
+          "parameter_boundary": false,
+          "nfev": 10
+        },
+        {
+          "frame": 330,
+          "line_distance_px": 6.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            928.917528575243,
+            547.4981460309311
+          ],
+          "fitted_scales_px": [
+            1.7755629097345522,
+            0.9250568819720989
+          ],
+          "local_center_sd_px": 0.1940057022028966,
+          "residual_ratio": 0.6432190656622554,
+          "parameter_boundary": false,
+          "nfev": 14
+        },
+        {
+          "frame": 331,
+          "line_distance_px": 5.196899890899658,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            932.3877815867779,
+            554.8449749762282
+          ],
+          "fitted_scales_px": [
+            3.249194624109479,
+            0.6120986750870043
+          ],
+          "local_center_sd_px": 0.286274579194529,
+          "residual_ratio": 0.6873535810356697,
+          "parameter_boundary": false,
+          "nfev": 23
+        },
+        {
+          "frame": 332,
+          "line_distance_px": 4.996899604797363,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            933.5522697470315,
+            559.4541144685683
+          ],
+          "fitted_scales_px": [
+            1.616533509885283,
+            0.7401505778492204
+          ],
+          "local_center_sd_px": 0.17458750568480258,
+          "residual_ratio": 0.892205725184029,
+          "parameter_boundary": false,
+          "nfev": 14
+        },
+        {
+          "frame": 333,
+          "line_distance_px": 6.590699672698975,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            929.9498704128972,
+            557.1124919387573
+          ],
+          "fitted_scales_px": [
+            1.1225299925152978,
+            1.14054127194734
+          ],
+          "local_center_sd_px": 0.10886014529601142,
+          "residual_ratio": 0.8695537479596798,
+          "parameter_boundary": false,
+          "nfev": 33
+        },
+        {
+          "frame": 334,
+          "line_distance_px": 5.793799877166748,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            930.1401984744732,
+            557.0105606059161
+          ],
+          "fitted_scales_px": [
+            0.7513788926934094,
+            1.5946425625144423
+          ],
+          "local_center_sd_px": 0.0761089176182616,
+          "residual_ratio": 0.8078434772622199,
+          "parameter_boundary": false,
+          "nfev": 24
+        },
+        {
+          "frame": 335,
+          "line_distance_px": 5.196899890899658,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            930.3657907326153,
+            556.8829268079701
+          ],
+          "fitted_scales_px": [
+            0.8214883687116997,
+            1.5806261677412006
+          ],
+          "local_center_sd_px": 0.1168343304037165,
+          "residual_ratio": 0.7639998658619367,
+          "parameter_boundary": false,
+          "nfev": 22
+        },
+        {
+          "frame": 336,
+          "line_distance_px": 5.793799877166748,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            932.3752914890305,
+            556.5379414162215
+          ],
+          "fitted_scales_px": [
+            0.6000000000048916,
+            0.9979036193245918
+          ],
+          "local_center_sd_px": 0.18183637145668127,
+          "residual_ratio": 0.9074251992725458,
+          "parameter_boundary": true,
+          "nfev": 16
+        },
+        {
+          "frame": 337,
+          "line_distance_px": 5.196899890899658,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            931.0620703369236,
+            556.3983797877271
+          ],
+          "fitted_scales_px": [
+            1.7815423043000251,
+            0.9480007386835335
+          ],
+          "local_center_sd_px": 0.13818513736045662,
+          "residual_ratio": 0.7655300030524446,
+          "parameter_boundary": false,
+          "nfev": 20
+        },
+        {
+          "frame": 338,
+          "line_distance_px": 5.196899890899658,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            929.6563227319734,
+            555.809534023044
+          ],
+          "fitted_scales_px": [
+            1.9175974166000345,
+            1.2917668665835926
+          ],
+          "local_center_sd_px": 0.16251441612873685,
+          "residual_ratio": 0.709772140441595,
+          "parameter_boundary": false,
+          "nfev": 12
+        },
+        {
+          "frame": 339,
+          "line_distance_px": 8.1968994140625,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            928.6871028651643,
+            555.3436181198132
+          ],
+          "fitted_scales_px": [
+            2.0307169930956985,
+            1.4579982050316795
+          ],
+          "local_center_sd_px": 0.13618341012615892,
+          "residual_ratio": 0.7383442168458955,
+          "parameter_boundary": false,
+          "nfev": 19
+        },
+        {
+          "frame": 340,
+          "line_distance_px": 8.1968994140625,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            928.1540865638148,
+            555.5600321780905
+          ],
+          "fitted_scales_px": [
+            2.1073668263785197,
+            1.442711077227283
+          ],
+          "local_center_sd_px": 0.16353957209934836,
+          "residual_ratio": 0.731432220327029,
+          "parameter_boundary": false,
+          "nfev": 25
+        }
+      ],
+      "status_counts": {
+        "weak_or_misspecified_streak": 27,
+        "accepted": 55
+      },
+      "video_sha256": "439a0af8cb29ea50e249cdc9935850f1e25010f2893d6725055baaabd16cf658",
+      "background_frames": [
+        0,
+        15,
+        29,
+        44,
+        59,
+        74,
+        88,
+        103,
+        118,
+        132,
+        147,
+        162,
+        176,
+        191,
+        206,
+        221,
+        235,
+        250,
+        265,
+        279,
+        294,
+        309,
+        324,
+        338,
+        353
+      ],
+      "original_panel": 56,
+      "common_centers": 56,
+      "source_archive_sha256": "dbe391e491cc32bae156e2d20478bab8846ac6bcb33ebf278709b3aca7989b6b"
+    },
+    {
+      "tag": "fuzhou_3_07_05",
+      "scores": [
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "raw",
+          "subset": "all_common",
+          "available": 26,
+          "planned": 26,
+          "sse": 145.0,
+          "p90_px": 3.605551275463989,
+          "maximum_error_px": 4.242640687119285
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "raw",
+          "subset": "near_line_common",
+          "available": 8,
+          "planned": 26,
+          "sse": 46.0,
+          "p90_px": 3.7238858928247924,
+          "maximum_error_px": 4.0
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "old_rgb_half",
+          "subset": "all_common",
+          "available": 26,
+          "planned": 26,
+          "sse": 82.56280836191023,
+          "p90_px": 2.9208096264818897,
+          "maximum_error_px": 4.507278394028324
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "old_rgb_half",
+          "subset": "near_line_common",
+          "available": 8,
+          "planned": 26,
+          "sse": 30.477391332670667,
+          "p90_px": 2.77108069194845,
+          "maximum_error_px": 4.507278394028324
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "streak_0.5",
+          "subset": "all_common",
+          "available": 26,
+          "planned": 26,
+          "sse": 83.15801915169317,
+          "p90_px": 2.9208096264818897,
+          "maximum_error_px": 4.507278394028324
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "streak_0.5",
+          "subset": "near_line_common",
+          "available": 8,
+          "planned": 26,
+          "sse": 31.07260212245361,
+          "p90_px": 2.77108069194845,
+          "maximum_error_px": 4.507278394028324
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "streak_1",
+          "subset": "all_common",
+          "available": 26,
+          "planned": 26,
+          "sse": 88.93049698303045,
+          "p90_px": 2.9208096264818897,
+          "maximum_error_px": 4.507278394028324
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "streak_1",
+          "subset": "near_line_common",
+          "available": 8,
+          "planned": 26,
+          "sse": 36.845079953790886,
+          "p90_px": 2.874698096278212,
+          "maximum_error_px": 4.507278394028324
+        }
+      ],
+      "perturbations": [
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "raw",
+          "input_offset_px": [
+            -1.0,
+            0.0
+          ],
+          "paired": 84,
+          "output_rms_px": 1.0,
+          "output_p90_px": 1.0,
+          "maximum_output_change_px": 1.0
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "raw",
+          "input_offset_px": [
+            0.0,
+            -1.0
+          ],
+          "paired": 84,
+          "output_rms_px": 1.0,
+          "output_p90_px": 1.0,
+          "maximum_output_change_px": 1.0
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "raw",
+          "input_offset_px": [
+            1.0,
+            0.0
+          ],
+          "paired": 84,
+          "output_rms_px": 1.0,
+          "output_p90_px": 1.0,
+          "maximum_output_change_px": 1.0
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "raw",
+          "input_offset_px": [
+            0.0,
+            1.0
+          ],
+          "paired": 84,
+          "output_rms_px": 1.0,
+          "output_p90_px": 1.0,
+          "maximum_output_change_px": 1.0
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "raw",
+          "input_offset_px": [
+            -2.0,
+            0.0
+          ],
+          "paired": 84,
+          "output_rms_px": 2.0,
+          "output_p90_px": 2.0,
+          "maximum_output_change_px": 2.0
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "raw",
+          "input_offset_px": [
+            0.0,
+            -2.0
+          ],
+          "paired": 84,
+          "output_rms_px": 2.0,
+          "output_p90_px": 2.0,
+          "maximum_output_change_px": 2.0
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "raw",
+          "input_offset_px": [
+            2.0,
+            0.0
+          ],
+          "paired": 84,
+          "output_rms_px": 2.0,
+          "output_p90_px": 2.0,
+          "maximum_output_change_px": 2.0
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "raw",
+          "input_offset_px": [
+            0.0,
+            2.0
+          ],
+          "paired": 84,
+          "output_rms_px": 2.0,
+          "output_p90_px": 2.0,
+          "maximum_output_change_px": 2.0
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "raw",
+          "input_offset_px": [
+            -3.0,
+            0.0
+          ],
+          "paired": 84,
+          "output_rms_px": 3.0,
+          "output_p90_px": 3.0,
+          "maximum_output_change_px": 3.0
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "raw",
+          "input_offset_px": [
+            0.0,
+            -3.0
+          ],
+          "paired": 84,
+          "output_rms_px": 3.0,
+          "output_p90_px": 3.0,
+          "maximum_output_change_px": 3.0
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "raw",
+          "input_offset_px": [
+            3.0,
+            0.0
+          ],
+          "paired": 84,
+          "output_rms_px": 3.0,
+          "output_p90_px": 3.0,
+          "maximum_output_change_px": 3.0
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "raw",
+          "input_offset_px": [
+            0.0,
+            3.0
+          ],
+          "paired": 84,
+          "output_rms_px": 3.0,
+          "output_p90_px": 3.0,
+          "maximum_output_change_px": 3.0
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "old_rgb_half",
+          "input_offset_px": [
+            -1.0,
+            0.0
+          ],
+          "paired": 84,
+          "output_rms_px": 0.7102851381310679,
+          "output_p90_px": 0.5820485011290897,
+          "maximum_output_change_px": 4.229729264051409
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "old_rgb_half",
+          "input_offset_px": [
+            0.0,
+            -1.0
+          ],
+          "paired": 84,
+          "output_rms_px": 0.8765747583745953,
+          "output_p90_px": 0.6964802677953402,
+          "maximum_output_change_px": 3.9996180982408993
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "old_rgb_half",
+          "input_offset_px": [
+            1.0,
+            0.0
+          ],
+          "paired": 84,
+          "output_rms_px": 0.5697812213473006,
+          "output_p90_px": 0.6044290796385222,
+          "maximum_output_change_px": 1.4844007944339863
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "old_rgb_half",
+          "input_offset_px": [
+            0.0,
+            1.0
+          ],
+          "paired": 84,
+          "output_rms_px": 0.7382707040898838,
+          "output_p90_px": 0.7007021508177043,
+          "maximum_output_change_px": 3.55496013442656
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "old_rgb_half",
+          "input_offset_px": [
+            -2.0,
+            0.0
+          ],
+          "paired": 84,
+          "output_rms_px": 1.3281274045854066,
+          "output_p90_px": 1.292459535507649,
+          "maximum_output_change_px": 5.345028926692268
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "old_rgb_half",
+          "input_offset_px": [
+            0.0,
+            -2.0
+          ],
+          "paired": 84,
+          "output_rms_px": 1.2154657933995703,
+          "output_p90_px": 1.2218040430259292,
+          "maximum_output_change_px": 4.138236339311712
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "old_rgb_half",
+          "input_offset_px": [
+            2.0,
+            0.0
+          ],
+          "paired": 84,
+          "output_rms_px": 1.2691444162358847,
+          "output_p90_px": 1.2877662893868411,
+          "maximum_output_change_px": 5.834543441218525
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "old_rgb_half",
+          "input_offset_px": [
+            0.0,
+            2.0
+          ],
+          "paired": 84,
+          "output_rms_px": 1.2114647976564625,
+          "output_p90_px": 1.31864703514648,
+          "maximum_output_change_px": 3.4246563945237067
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "old_rgb_half",
+          "input_offset_px": [
+            -3.0,
+            0.0
+          ],
+          "paired": 84,
+          "output_rms_px": 1.866438790628741,
+          "output_p90_px": 1.9624479034804494,
+          "maximum_output_change_px": 5.803635146941888
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "old_rgb_half",
+          "input_offset_px": [
+            0.0,
+            -3.0
+          ],
+          "paired": 84,
+          "output_rms_px": 1.9627600984539326,
+          "output_p90_px": 2.7569449801912316,
+          "maximum_output_change_px": 5.062114182829147
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "old_rgb_half",
+          "input_offset_px": [
+            3.0,
+            0.0
+          ],
+          "paired": 84,
+          "output_rms_px": 1.8806248912187888,
+          "output_p90_px": 1.9087430800018648,
+          "maximum_output_change_px": 6.754656570502969
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "old_rgb_half",
+          "input_offset_px": [
+            0.0,
+            3.0
+          ],
+          "paired": 84,
+          "output_rms_px": 1.7089652263252384,
+          "output_p90_px": 1.9809116908759612,
+          "maximum_output_change_px": 3.268673510726541
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "streak_0.5",
+          "input_offset_px": [
+            -1.0,
+            0.0
+          ],
+          "paired": 84,
+          "output_rms_px": 0.6966862224742891,
+          "output_p90_px": 0.6037668037624107,
+          "maximum_output_change_px": 4.471660208378173
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "streak_0.5",
+          "input_offset_px": [
+            0.0,
+            -1.0
+          ],
+          "paired": 84,
+          "output_rms_px": 0.7711373843877087,
+          "output_p90_px": 0.6964802677953402,
+          "maximum_output_change_px": 3.9996180982408993
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "streak_0.5",
+          "input_offset_px": [
+            1.0,
+            0.0
+          ],
+          "paired": 84,
+          "output_rms_px": 0.517243660178996,
+          "output_p90_px": 0.5746491541599655,
+          "maximum_output_change_px": 1.4844007944339863
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "streak_0.5",
+          "input_offset_px": [
+            0.0,
+            1.0
+          ],
+          "paired": 84,
+          "output_rms_px": 0.6158085022194995,
+          "output_p90_px": 0.6858142611392977,
+          "maximum_output_change_px": 2.8694318785816906
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "streak_0.5",
+          "input_offset_px": [
+            -2.0,
+            0.0
+          ],
+          "paired": 84,
+          "output_rms_px": 1.2727537501113264,
+          "output_p90_px": 1.292459535507649,
+          "maximum_output_change_px": 5.443989592263185
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "streak_0.5",
+          "input_offset_px": [
+            0.0,
+            -2.0
+          ],
+          "paired": 84,
+          "output_rms_px": 1.1038646505584997,
+          "output_p90_px": 1.2820998578534915,
+          "maximum_output_change_px": 4.138236339311712
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "streak_0.5",
+          "input_offset_px": [
+            2.0,
+            0.0
+          ],
+          "paired": 84,
+          "output_rms_px": 1.1765403666650514,
+          "output_p90_px": 1.20283125750659,
+          "maximum_output_change_px": 5.834543441218525
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "streak_0.5",
+          "input_offset_px": [
+            0.0,
+            2.0
+          ],
+          "paired": 84,
+          "output_rms_px": 1.082762225551985,
+          "output_p90_px": 1.2591823549654135,
+          "maximum_output_change_px": 2.763472697950368
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "streak_0.5",
+          "input_offset_px": [
+            -3.0,
+            0.0
+          ],
+          "paired": 84,
+          "output_rms_px": 1.8194183176134044,
+          "output_p90_px": 2.1546878840857744,
+          "maximum_output_change_px": 5.894189007726296
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "streak_0.5",
+          "input_offset_px": [
+            0.0,
+            -3.0
+          ],
+          "paired": 84,
+          "output_rms_px": 1.8768948511012928,
+          "output_p90_px": 2.317938333046152,
+          "maximum_output_change_px": 5.169568976749503
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "streak_0.5",
+          "input_offset_px": [
+            3.0,
+            0.0
+          ],
+          "paired": 84,
+          "output_rms_px": 1.75006766860082,
+          "output_p90_px": 1.9087430800018648,
+          "maximum_output_change_px": 6.754656570502969
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "streak_0.5",
+          "input_offset_px": [
+            0.0,
+            3.0
+          ],
+          "paired": 84,
+          "output_rms_px": 1.5685440248240368,
+          "output_p90_px": 1.8816758423889033,
+          "maximum_output_change_px": 3.268673510726541
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "streak_1",
+          "input_offset_px": [
+            -1.0,
+            0.0
+          ],
+          "paired": 84,
+          "output_rms_px": 0.7087706994198073,
+          "output_p90_px": 0.6345382902233369,
+          "maximum_output_change_px": 4.713593076916389
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "streak_1",
+          "input_offset_px": [
+            0.0,
+            -1.0
+          ],
+          "paired": 84,
+          "output_rms_px": 0.7327153188613996,
+          "output_p90_px": 0.6589455502575572,
+          "maximum_output_change_px": 3.9996180982408993
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "streak_1",
+          "input_offset_px": [
+            1.0,
+            0.0
+          ],
+          "paired": 84,
+          "output_rms_px": 0.49833490053047885,
+          "output_p90_px": 0.5746491541599655,
+          "maximum_output_change_px": 1.4844007944339863
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "streak_1",
+          "input_offset_px": [
+            0.0,
+            1.0
+          ],
+          "paired": 84,
+          "output_rms_px": 0.5700517075350795,
+          "output_p90_px": 0.604443464918464,
+          "maximum_output_change_px": 2.8694318785816906
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "streak_1",
+          "input_offset_px": [
+            -2.0,
+            0.0
+          ],
+          "paired": 84,
+          "output_rms_px": 1.2670830343996684,
+          "output_p90_px": 1.3181730510410583,
+          "maximum_output_change_px": 5.554130474637191
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "streak_1",
+          "input_offset_px": [
+            0.0,
+            -2.0
+          ],
+          "paired": 84,
+          "output_rms_px": 1.0764371712427259,
+          "output_p90_px": 1.2218040430259292,
+          "maximum_output_change_px": 4.138236339311712
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "streak_1",
+          "input_offset_px": [
+            2.0,
+            0.0
+          ],
+          "paired": 84,
+          "output_rms_px": 1.143951441375644,
+          "output_p90_px": 1.20283125750659,
+          "maximum_output_change_px": 5.834543441218525
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "streak_1",
+          "input_offset_px": [
+            0.0,
+            2.0
+          ],
+          "paired": 84,
+          "output_rms_px": 1.0429202832290851,
+          "output_p90_px": 1.2591823549654135,
+          "maximum_output_change_px": 2.763472697950368
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "streak_1",
+          "input_offset_px": [
+            -3.0,
+            0.0
+          ],
+          "paired": 84,
+          "output_rms_px": 1.8449863927962982,
+          "output_p90_px": 2.7766365067408394,
+          "maximum_output_change_px": 5.995364992551721
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "streak_1",
+          "input_offset_px": [
+            0.0,
+            -3.0
+          ],
+          "paired": 84,
+          "output_rms_px": 1.8875980704297708,
+          "output_p90_px": 2.9821152323022653,
+          "maximum_output_change_px": 5.364271953858335
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "streak_1",
+          "input_offset_px": [
+            3.0,
+            0.0
+          ],
+          "paired": 84,
+          "output_rms_px": 1.7043282630160166,
+          "output_p90_px": 1.9087430800018648,
+          "maximum_output_change_px": 6.754656570502969
+        },
+        {
+          "tag": "fuzhou_3_07_05",
+          "method": "streak_1",
+          "input_offset_px": [
+            0.0,
+            3.0
+          ],
+          "paired": 84,
+          "output_rms_px": 1.521936565283037,
+          "output_p90_px": 1.9172930151372976,
+          "maximum_output_change_px": 3.268673510726541
+        }
+      ],
+      "statuses": [
+        {
+          "frame": 58,
+          "line_distance_px": 5.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            589.5473278675289,
+            299.5387660352625
+          ],
+          "fitted_scales_px": [
+            2.7435484979589035,
+            1.590768751003371
+          ],
+          "local_center_sd_px": 0.1366074227196892,
+          "residual_ratio": 0.6205146703842855,
+          "parameter_boundary": false,
+          "nfev": 10
+        },
+        {
+          "frame": 59,
+          "line_distance_px": 6.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            596.751337166391,
+            312.79628870552307
+          ],
+          "fitted_scales_px": [
+            2.9604737982694522,
+            1.4072841430601561
+          ],
+          "local_center_sd_px": 0.1664780859531674,
+          "residual_ratio": 0.8338079636172187,
+          "parameter_boundary": false,
+          "nfev": 13
+        },
+        {
+          "frame": 60,
+          "line_distance_px": 3.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            606.8637468499854,
+            334.99999999999994
+          ],
+          "fitted_scales_px": [
+            0.7797598445562077,
+            1.9775163601653576
+          ],
+          "local_center_sd_px": 0.09269487185349617,
+          "residual_ratio": 0.9627195949678191,
+          "parameter_boundary": true,
+          "nfev": 15
+        },
+        {
+          "frame": 64,
+          "line_distance_px": 10.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            627.6323365092186,
+            386.8358286923073
+          ],
+          "fitted_scales_px": [
+            1.9863467411697424,
+            2.806357341466094
+          ],
+          "local_center_sd_px": 0.27410263873621393,
+          "residual_ratio": 0.22950032938913148,
+          "parameter_boundary": false,
+          "nfev": 11
+        },
+        {
+          "frame": 72,
+          "line_distance_px": 0.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            562.2807985064256,
+            321.2831345724188
+          ],
+          "fitted_scales_px": [
+            1.1680818469839847,
+            1.3451382821256526
+          ],
+          "local_center_sd_px": 0.2476700917021351,
+          "residual_ratio": 0.9128567515829689,
+          "parameter_boundary": false,
+          "nfev": 28
+        },
+        {
+          "frame": 73,
+          "line_distance_px": 6.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            550.9398717110547,
+            314.0081613151434
+          ],
+          "fitted_scales_px": [
+            2.311846375288035,
+            1.4989174954160702
+          ],
+          "local_center_sd_px": 0.1566537933246661,
+          "residual_ratio": 0.5318624735243708,
+          "parameter_boundary": false,
+          "nfev": 11
+        },
+        {
+          "frame": 74,
+          "line_distance_px": 0.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            544.3402049592647,
+            310.7130575763489
+          ],
+          "fitted_scales_px": [
+            2.5777221818110623,
+            1.4434297907648592
+          ],
+          "local_center_sd_px": 0.24856024693681802,
+          "residual_ratio": 0.5742907305026967,
+          "parameter_boundary": false,
+          "nfev": 13
+        },
+        {
+          "frame": 75,
+          "line_distance_px": 2.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            535.7140049092741,
+            306.0669562072452
+          ],
+          "fitted_scales_px": [
+            2.152866851895728,
+            1.3510619175098588
+          ],
+          "local_center_sd_px": 0.171289845462547,
+          "residual_ratio": 0.6206924651742064,
+          "parameter_boundary": false,
+          "nfev": 14
+        },
+        {
+          "frame": 76,
+          "line_distance_px": 7.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            529.3276103142883,
+            302.47050570626453
+          ],
+          "fitted_scales_px": [
+            1.4112949830772188,
+            2.2206420809744603
+          ],
+          "local_center_sd_px": 0.22036712187562438,
+          "residual_ratio": 0.6322797154769152,
+          "parameter_boundary": false,
+          "nfev": 15
+        },
+        {
+          "frame": 77,
+          "line_distance_px": 7.990699768066406,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            522.0588954946795,
+            301.37838387454246
+          ],
+          "fitted_scales_px": [
+            2.510578807842443,
+            1.5690989827227013
+          ],
+          "local_center_sd_px": 0.21031476290450987,
+          "residual_ratio": 0.610399896808547,
+          "parameter_boundary": false,
+          "nfev": 14
+        },
+        {
+          "frame": 78,
+          "line_distance_px": 8.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            515.625964382919,
+            301.0226809053955
+          ],
+          "fitted_scales_px": [
+            1.9049920936022255,
+            1.287528785039633
+          ],
+          "local_center_sd_px": 0.1752862683145098,
+          "residual_ratio": 0.6581361149972679,
+          "parameter_boundary": false,
+          "nfev": 15
+        },
+        {
+          "frame": 79,
+          "line_distance_px": 6.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            509.72621768812905,
+            302.78402612548473
+          ],
+          "fitted_scales_px": [
+            1.7027974072584733,
+            1.976506449134132
+          ],
+          "local_center_sd_px": 0.17408606362480797,
+          "residual_ratio": 0.6050414153112251,
+          "parameter_boundary": false,
+          "nfev": 19
+        },
+        {
+          "frame": 80,
+          "line_distance_px": 3.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            504.70051192335933,
+            305.2341658067216
+          ],
+          "fitted_scales_px": [
+            1.4332097978418232,
+            1.8503319899743658
+          ],
+          "local_center_sd_px": 0.19211962804743163,
+          "residual_ratio": 0.7986404224802792,
+          "parameter_boundary": false,
+          "nfev": 19
+        },
+        {
+          "frame": 81,
+          "line_distance_px": 0.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            501.29615618472457,
+            310.23020726630574
+          ],
+          "fitted_scales_px": [
+            1.1776331248357392,
+            0.838316515268619
+          ],
+          "local_center_sd_px": 0.08592603884462602,
+          "residual_ratio": 0.6982583692392033,
+          "parameter_boundary": false,
+          "nfev": 13
+        },
+        {
+          "frame": 82,
+          "line_distance_px": 5.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            494.91503002712443,
+            313.55554771764844
+          ],
+          "fitted_scales_px": [
+            1.53111076995403,
+            1.6980960800899052
+          ],
+          "local_center_sd_px": 0.14291958634047922,
+          "residual_ratio": 0.5552849544674676,
+          "parameter_boundary": false,
+          "nfev": 21
+        },
+        {
+          "frame": 83,
+          "line_distance_px": 2.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            491.69705624823854,
+            320.7457714916652
+          ],
+          "fitted_scales_px": [
+            0.9323837721890019,
+            1.3338042970235224
+          ],
+          "local_center_sd_px": 0.14055671866837202,
+          "residual_ratio": 0.6874331686176843,
+          "parameter_boundary": false,
+          "nfev": 26
+        },
+        {
+          "frame": 84,
+          "line_distance_px": 0.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            485.5990272869001,
+            328.5148567359453
+          ],
+          "fitted_scales_px": [
+            1.427325439708049,
+            1.9879519347745036
+          ],
+          "local_center_sd_px": 0.18033569789197718,
+          "residual_ratio": 0.47901459231590954,
+          "parameter_boundary": false,
+          "nfev": 13
+        },
+        {
+          "frame": 85,
+          "line_distance_px": 8.787599563598633,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            482.2685944446954,
+            335.0458545240953
+          ],
+          "fitted_scales_px": [
+            2.353714838352325,
+            1.757045078216609
+          ],
+          "local_center_sd_px": 0.11911913056639635,
+          "residual_ratio": 0.35322544294942454,
+          "parameter_boundary": false,
+          "nfev": 8
+        },
+        {
+          "frame": 93,
+          "line_distance_px": 6.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            462.8369649269726,
+            333.5346182731039
+          ],
+          "fitted_scales_px": [
+            2.122199069256586,
+            2.059152991906108
+          ],
+          "local_center_sd_px": 0.12943169190444404,
+          "residual_ratio": 0.27130731985900775,
+          "parameter_boundary": false,
+          "nfev": 7
+        },
+        {
+          "frame": 94,
+          "line_distance_px": 1.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            464.38915718816145,
+            328.2657998364118
+          ],
+          "fitted_scales_px": [
+            0.9428732745994198,
+            0.9282643209995991
+          ],
+          "local_center_sd_px": 0.18833954880759982,
+          "residual_ratio": 0.7616758951432941,
+          "parameter_boundary": false,
+          "nfev": 14
+        },
+        {
+          "frame": 95,
+          "line_distance_px": 5.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            463.3509853412731,
+            317.49008550773885
+          ],
+          "fitted_scales_px": [
+            1.1705527674519645,
+            1.7824524371680985
+          ],
+          "local_center_sd_px": 0.09288200197593495,
+          "residual_ratio": 0.6156422677311744,
+          "parameter_boundary": false,
+          "nfev": 13
+        },
+        {
+          "frame": 96,
+          "line_distance_px": 0.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            462.2404296315565,
+            312.31634686608567
+          ],
+          "fitted_scales_px": [
+            1.8038633227740386,
+            0.9366333473958813
+          ],
+          "local_center_sd_px": 0.10279064271042103,
+          "residual_ratio": 0.7252158376080595,
+          "parameter_boundary": false,
+          "nfev": 14
+        },
+        {
+          "frame": 97,
+          "line_distance_px": 6.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            464.54279938683516,
+            303.85706859940075
+          ],
+          "fitted_scales_px": [
+            1.8560303599771297,
+            1.33045248205257
+          ],
+          "local_center_sd_px": 0.07555988765176885,
+          "residual_ratio": 0.6349170983280239,
+          "parameter_boundary": false,
+          "nfev": 20
+        },
+        {
+          "frame": 98,
+          "line_distance_px": 8.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            465.27762401373303,
+            298.95934608465865
+          ],
+          "fitted_scales_px": [
+            1.957920909326001,
+            1.202958782424349
+          ],
+          "local_center_sd_px": 0.08890080305046245,
+          "residual_ratio": 0.8082161433191458,
+          "parameter_boundary": false,
+          "nfev": 21
+        },
+        {
+          "frame": 99,
+          "line_distance_px": 8.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            465.31840481574153,
+            297.7546482588875
+          ],
+          "fitted_scales_px": [
+            1.46896044099607,
+            0.930452557255464
+          ],
+          "local_center_sd_px": 0.07978236094150477,
+          "residual_ratio": 0.8353606157406899,
+          "parameter_boundary": true,
+          "nfev": 20
+        },
+        {
+          "frame": 101,
+          "line_distance_px": 8.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            464.93562354080046,
+            298.26499140294766
+          ],
+          "fitted_scales_px": [
+            1.6892429535877602,
+            1.5191842289904542
+          ],
+          "local_center_sd_px": 0.08250600841174348,
+          "residual_ratio": 0.8552006457464926,
+          "parameter_boundary": false,
+          "nfev": 15
+        },
+        {
+          "frame": 102,
+          "line_distance_px": 8.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            464.6279720844868,
+            300.974998564088
+          ],
+          "fitted_scales_px": [
+            1.6250460119293872,
+            1.6597359320926455
+          ],
+          "local_center_sd_px": 0.07731478856814732,
+          "residual_ratio": 0.6861484337919989,
+          "parameter_boundary": false,
+          "nfev": 17
+        },
+        {
+          "frame": 103,
+          "line_distance_px": 3.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            464.21755606879213,
+            305.18697033103285
+          ],
+          "fitted_scales_px": [
+            1.7386306762360122,
+            1.6815403773288908
+          ],
+          "local_center_sd_px": 0.07521813790170671,
+          "residual_ratio": 0.5303377274103662,
+          "parameter_boundary": false,
+          "nfev": 12
+        },
+        {
+          "frame": 104,
+          "line_distance_px": 0.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            464.32325753305895,
+            310.0181253846604
+          ],
+          "fitted_scales_px": [
+            2.000394788048337,
+            1.4588092493248996
+          ],
+          "local_center_sd_px": 0.10361304834226585,
+          "residual_ratio": 0.608324091521572,
+          "parameter_boundary": false,
+          "nfev": 9
+        },
+        {
+          "frame": 105,
+          "line_distance_px": 5.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            463.6564794796142,
+            316.33670838700584
+          ],
+          "fitted_scales_px": [
+            1.7743554788103884,
+            1.3545427976441078
+          ],
+          "local_center_sd_px": 0.07518823248182815,
+          "residual_ratio": 0.4685946765418034,
+          "parameter_boundary": false,
+          "nfev": 14
+        },
+        {
+          "frame": 106,
+          "line_distance_px": 0.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            465.54797717827,
+            321.01467608026263
+          ],
+          "fitted_scales_px": [
+            0.8968634910505912,
+            1.3948944758092965
+          ],
+          "local_center_sd_px": 0.1726861916167633,
+          "residual_ratio": 0.7616626889139342,
+          "parameter_boundary": false,
+          "nfev": 24
+        },
+        {
+          "frame": 107,
+          "line_distance_px": 0.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            465.3066788053464,
+            326.1134473225791
+          ],
+          "fitted_scales_px": [
+            1.3924064306847623,
+            1.5677912314954168
+          ],
+          "local_center_sd_px": 0.08922437922534399,
+          "residual_ratio": 0.6794482319487857,
+          "parameter_boundary": false,
+          "nfev": 22
+        },
+        {
+          "frame": 108,
+          "line_distance_px": 6.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            465.1490588495319,
+            333.3222036047495
+          ],
+          "fitted_scales_px": [
+            1.6005145928768254,
+            1.69071456076501
+          ],
+          "local_center_sd_px": 0.12002415811278164,
+          "residual_ratio": 0.5230377250378244,
+          "parameter_boundary": false,
+          "nfev": 12
+        },
+        {
+          "frame": 115,
+          "line_distance_px": 4.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            466.7050529639157,
+            402.2710504776713
+          ],
+          "fitted_scales_px": [
+            1.6995683936702073,
+            1.4464512878570837
+          ],
+          "local_center_sd_px": 0.22631422609151386,
+          "residual_ratio": 0.5065539948502031,
+          "parameter_boundary": false,
+          "nfev": 29
+        },
+        {
+          "frame": 116,
+          "line_distance_px": 9.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            466.72120099929765,
+            417.64407903250935
+          ],
+          "fitted_scales_px": [
+            1.3597975861055842,
+            1.6975368072290764
+          ],
+          "local_center_sd_px": 0.3148674763860894,
+          "residual_ratio": 0.41345890797844237,
+          "parameter_boundary": false,
+          "nfev": 12
+        },
+        {
+          "frame": 121,
+          "line_distance_px": 8.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            560.5240118994482,
+            337.04256163303324
+          ],
+          "fitted_scales_px": [
+            3.929360647938699,
+            1.3908844455744842
+          ],
+          "local_center_sd_px": 0.1158457799972709,
+          "residual_ratio": 0.9793349549753743,
+          "parameter_boundary": false,
+          "nfev": 46
+        },
+        {
+          "frame": 122,
+          "line_distance_px": 0.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            573.515497965471,
+            327.05518017602816
+          ],
+          "fitted_scales_px": [
+            1.4015081417494883,
+            1.78768638553482
+          ],
+          "local_center_sd_px": 0.1327094309025123,
+          "residual_ratio": 0.9393065738504058,
+          "parameter_boundary": false,
+          "nfev": 20
+        },
+        {
+          "frame": 123,
+          "line_distance_px": 0.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            582.410465775893,
+            326.3029859200493
+          ],
+          "fitted_scales_px": [
+            2.1009076480329005,
+            1.322740037876372
+          ],
+          "local_center_sd_px": 0.12739176221400172,
+          "residual_ratio": 0.7462678470987464,
+          "parameter_boundary": false,
+          "nfev": 8
+        },
+        {
+          "frame": 124,
+          "line_distance_px": 0.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            587.6314972632372,
+            326.25315613974715
+          ],
+          "fitted_scales_px": [
+            1.9457591266023009,
+            1.3827907739554302
+          ],
+          "local_center_sd_px": 0.12390472788964416,
+          "residual_ratio": 0.6458977465742297,
+          "parameter_boundary": false,
+          "nfev": 11
+        },
+        {
+          "frame": 125,
+          "line_distance_px": 3.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            592.0656474615525,
+            329.3503246310934
+          ],
+          "fitted_scales_px": [
+            1.9353413334763923,
+            1.6768339816994413
+          ],
+          "local_center_sd_px": 0.11707155910171467,
+          "residual_ratio": 0.492200260006121,
+          "parameter_boundary": false,
+          "nfev": 8
+        },
+        {
+          "frame": 126,
+          "line_distance_px": 8.0,
+          "reason": "accepted",
+          "accepted": true,
+          "candidate_uv": [
+            596.6409671872805,
+            335.07851095880034
+          ],
+          "fitted_scales_px": [
+            2.2065207679098506,
+            1.8382043884794301
+          ],
+          "local_center_sd_px": 0.13157336194766353,
+          "residual_ratio": 0.713548086219444,
+          "parameter_boundary": false,
+          "nfev": 8
+        },
+        {
+          "frame": 132,
+          "line_distance_px": 10.0,
+          "reason": "weak_or_misspecified_streak",
+          "accepted": false,
+          "candidate_uv": [
+            627.4990317049775,
+            381.4115731683799
+          ],
+          "fitted_scales_px": [
+            1.9767492102506625,
+            1.914670676236347
+          ],
+          "local_center_sd_px": 0.163681070410322,
+          "residual_ratio": 0.8587942957935828,
+          "parameter_boundary": false,
+          "nfev": 8
+        }
+      ],
+      "status_counts": {
+        "accepted": 30,
+        "weak_or_misspecified_streak": 12
+      },
+      "video_sha256": "949ff5be9c3605e0cd6b5b455acd68935d0b50f9d734a0b5daa0ec80051d461b",
+      "background_frames": [
+        0,
+        7,
+        14,
+        21,
+        28,
+        35,
+        42,
+        48,
+        55,
+        62,
+        69,
+        76,
+        83,
+        90,
+        97,
+        104,
+        111,
+        118,
+        124,
+        131,
+        138,
+        145,
+        152,
+        159,
+        166
+      ],
+      "original_panel": 26,
+      "common_centers": 26,
+      "source_archive_sha256": "f2b187086099440b1c1bad76f37a144f31fe7ab8877f5e89ae3031c5fbc20135"
+    }
+  ],
+  "source_hashes": {
+    "configs/depth9/rgb.json": "a63416eb9b0df44c41066e4513d37142d9902b159181e1d1788d73353d229b2f",
+    "scripts/depth9_rgb.py": "e6921bb29f342a436ce245ef9f2dbaabe653d581dfcb77911d33c63a97ad66ee",
+    "badminton/depth9_rgb.py": "4284f8cf051363fac248477ddbc775a2132f163eed008eb7f3b7d76f5cf33380",
+    "scripts/depth2_broadcast_rgb.py": "8a9959f7e214b7383894367d2ed5c89910c2d4372548fec09e1245bd6163c145"
+  },
+  "scope": "Image-remeasurement development study only; no metric truth or 1.2 px guarantee, no trajectory-stability claim."
+}

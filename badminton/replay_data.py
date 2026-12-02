@@ -309,6 +309,8 @@ def broadcast_samples(*, include_depth2=False):
         if include_depth2:
             from .depth2_broadcast_replay import variants as body_variants
             variants.extend(body_variants(sample))
+            from .depth9_replay import variants as depth9_variants
+            variants.extend(depth9_variants(sample))
             if tag=="yonex":
                 sample["label"]="Yonex · 灰色场地标定对照"
                 sample["description"]="原流程拒绝灰色场地。深度研究版本用多帧亮线恢复相机并保留原版拒绝记录。"

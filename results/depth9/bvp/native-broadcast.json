@@ -1,0 +1,172 @@
+{
+  "rows": [
+    {
+      "tag": "fuzhou_3_02_00",
+      "compared_frames": 320,
+      "maximum_coordinate_difference_m": 0.0,
+      "path_rms_difference_m": 0.0,
+      "numpy": {
+        "elapsed_s": 70.26950470008887,
+        "audit": {
+          "branches": [
+            {
+              "correlated": false,
+              "endpoint_success": true,
+              "endpoint_nfev": 129,
+              "residual_calls": 3224,
+              "shooting_iterations": 10453,
+              "sparse_columns": 59,
+              "sparsity_fraction": 0.12627827389992508,
+              "native_endpoint_max_error_m": 2.5149180699875622e-12,
+              "maximum_native_residual_difference": 0.0031687363356998066,
+              "native_refinement_nfev": 4,
+              "native_refinement_parameter_change": 0.0052872407960905775,
+              "final_cost": 174.3888069366226
+            }
+          ],
+          "clock_count": 14,
+          "clock_rule": "same MAP fallback as frozen implementation",
+          "posterior_measure": "Original first-position/outgoing-velocity coordinates; no endpoint-space Jacobian prior substituted",
+          "elapsed_s": 70.26949940004852
+        },
+        "statuses": [
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok"
+        ]
+      },
+      "native": {
+        "elapsed_s": 22.38195219996851,
+        "audit": {
+          "branches": [
+            {
+              "correlated": false,
+              "endpoint_success": true,
+              "endpoint_nfev": 129,
+              "residual_calls": 3224,
+              "shooting_iterations": 10453,
+              "sparse_columns": 59,
+              "sparsity_fraction": 0.12627827389992508,
+              "native_endpoint_max_error_m": 2.5149180699875622e-12,
+              "maximum_native_residual_difference": 0.0031687363356998066,
+              "native_refinement_nfev": 4,
+              "native_refinement_parameter_change": 0.0052872407960905775,
+              "final_cost": 174.3888069366226
+            }
+          ],
+          "clock_count": 14,
+          "clock_rule": "same MAP fallback as frozen implementation",
+          "posterior_measure": "Original first-position/outgoing-velocity coordinates; no endpoint-space Jacobian prior substituted",
+          "elapsed_s": 22.381942500011064
+        },
+        "statuses": [
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok"
+        ]
+      }
+    },
+    {
+      "tag": "fuzhou_3_07_05",
+      "compared_frames": 126,
+      "maximum_coordinate_difference_m": 0.0,
+      "path_rms_difference_m": 0.0,
+      "numpy": {
+        "elapsed_s": 8.041292399982922,
+        "audit": {
+          "branches": [
+            {
+              "correlated": false,
+              "endpoint_success": true,
+              "endpoint_nfev": 24,
+              "residual_calls": 505,
+              "shooting_iterations": 1598,
+              "sparse_columns": 27,
+              "sparsity_fraction": 0.26917628010524186,
+              "native_endpoint_max_error_m": 1.6683289178511047e-12,
+              "maximum_native_residual_difference": 0.005861439573440541,
+              "native_refinement_nfev": 5,
+              "native_refinement_parameter_change": 0.004617572698515173,
+              "final_cost": 102.80490765735902
+            }
+          ],
+          "clock_count": 6,
+          "clock_rule": "same MAP fallback as frozen implementation",
+          "posterior_measure": "Original first-position/outgoing-velocity coordinates; no endpoint-space Jacobian prior substituted",
+          "elapsed_s": 8.041278599994257
+        },
+        "statuses": [
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok"
+        ]
+      },
+      "native": {
+        "elapsed_s": 3.359448799979873,
+        "audit": {
+          "branches": [
+            {
+              "correlated": false,
+              "endpoint_success": true,
+              "endpoint_nfev": 24,
+              "residual_calls": 505,
+              "shooting_iterations": 1598,
+              "sparse_columns": 27,
+              "sparsity_fraction": 0.26917628010524186,
+              "native_endpoint_max_error_m": 1.6683289178511047e-12,
+              "maximum_native_residual_difference": 0.005861439573440541,
+              "native_refinement_nfev": 5,
+              "native_refinement_parameter_change": 0.004617572698515173,
+              "final_cost": 102.80490765735902
+            }
+          ],
+          "clock_count": 6,
+          "clock_rule": "same MAP fallback as frozen implementation",
+          "posterior_measure": "Original first-position/outgoing-velocity coordinates; no endpoint-space Jacobian prior substituted",
+          "elapsed_s": 3.3594421999296173
+        },
+        "statuses": [
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok"
+        ]
+      }
+    }
+  ],
+  "source_hashes": {
+    "scripts/depth9_bvp_native_broadcast.py": "cfe9184aa565234ad68b560f964471aae8d9a18e6bdc9ea56efb61b0d607aa76",
+    "badminton/bvp_flight_native.py": "7bda10cea304ecb178cf1e361b5c420a6de54da16b80ea76b943216d82b6079f",
+    "badminton/bvp_native.cpp": "28dca4c844c4f31a9737f4c05ef38c5b1962d32f24892c23563445a8bd673342",
+    "badminton/bvp_flight.py": "73f33ba31f820e43e0200662e47da3343a392eadb7abc71b7c3783652dfe3bec",
+    "badminton/bvp_rally.py": "8f5ced2a957f7c22e3980f5e4bddb011b0791f58b63c8329ef543e4fa5a706e2"
+  },
+  "scope": "Sequential paired runs in an isolated single-thread process on two existing development videos. Other research processes may compete for CPU; timings are indicative, not a general hardware-independent benchmark."
+}

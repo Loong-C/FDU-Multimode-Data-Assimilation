@@ -1,0 +1,46 @@
+{
+  "source_hashes": {
+    "scripts/depth9_rgb_local_followup.py": "66aa74e441d94fbbbada3dff975d5d72606ebf3af6a2622da27be0a08df185c4",
+    "scripts/depth9_rgb_verify.py": "71bf3cbbab425062d59daa5c1a87cc50989f222e14fc234be481ad54d652e782",
+    "scripts/depth9_rgb_fit.py": "388bcf326b1fe223226cb2061c8703f859ba3b663f0c0d5a9f22d4ed781280db",
+    "badminton/depth9_rgb.py": "4284f8cf051363fac248477ddbc775a2132f163eed008eb7f3b7d76f5cf33380",
+    "configs/depth9/rgb.json": "a63416eb9b0df44c41066e4513d37142d9902b159181e1d1788d73353d229b2f",
+    "configs/depth9/rgb-fit.json": "3bda304b6aec28a5e63aece62a4f712be0a0c8b8297ed42c50e11bcb8c202c88",
+    "badminton/rally.py": "103a7e926780288dc847a9d23e9875cc3e1f78e50be4233cf13045ecb3c3ea86",
+    "badminton/depth2_broadcast_pose.py": "43b76ac8e54c8db6101b69d8b8eb03e823944d01be3fe5737baef18337d6d8d3"
+  },
+  "original_fit_config": {
+    "development": [
+      "fuzhou_3_02_00",
+      "fuzhou_3_07_05"
+    ],
+    "methods": [
+      "raw",
+      "old_rgb_half",
+      "streak_0.5",
+      "streak_1",
+      "old_rgb_half_boundary",
+      "streak_0.5_boundary"
+    ],
+    "boundary_radius_frames": 1,
+    "boundary_pixel_sd_multiplier": 2.0,
+    "solver": "Frozen fit_rally with forearm_tip body evidence, fixed drag and unchanged manual events; extra terminal/shadow anchors are not included in this isolation test.",
+    "challenge_methods": [
+      "old_rgb_half",
+      "streak_0.5",
+      "streak_0.5_boundary"
+    ],
+    "challenge_amplitudes_px": [
+      1,
+      2,
+      3
+    ],
+    "challenge_patterns": [
+      "whole_translation",
+      "short_translation"
+    ],
+    "scope": "Two development videos only. Pixel remeasurement is repeated after each ROI perturbation; physical parameters are cold fitted. No claim of worst-direction or metric accuracy from this real monocular comparison."
+  },
+  "design": "Same three methods, two development clips, signed x/y shifts of 1/2/3 px on the same selected short training segment. Recompute all native-frame orientation dependencies from the changed raw training centers. Keep background, image content, body features, manual events, camera and drag fixed. Cold-fit every condition.",
+  "scope": "Repair the short-segment dependency in the development experiment. Neither an independent test nor a worst-direction robustness certificate."
+}

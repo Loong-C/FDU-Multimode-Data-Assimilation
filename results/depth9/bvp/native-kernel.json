@@ -1,0 +1,67 @@
+{
+  "rows": [
+    {
+      "shots": 3,
+      "batch": 12,
+      "maximum_grid_coordinate_difference": 0.0,
+      "solved_velocity_difference_m_s": 0.0,
+      "solved_grid_difference": 0.0,
+      "numpy_seconds": 0.0035806250001769514,
+      "native_seconds": 6.518700043670833e-05,
+      "speed_ratio": 54.928512988620625
+    },
+    {
+      "shots": 6,
+      "batch": 24,
+      "maximum_grid_coordinate_difference": 0.0,
+      "solved_velocity_difference_m_s": 0.0,
+      "solved_grid_difference": 0.0,
+      "numpy_seconds": 0.004069729999173433,
+      "native_seconds": 0.00024565799976699053,
+      "speed_ratio": 16.56664958207597
+    },
+    {
+      "shots": 14,
+      "batch": 56,
+      "maximum_grid_coordinate_difference": 0.0,
+      "solved_velocity_difference_m_s": 0.0,
+      "solved_grid_difference": 0.0,
+      "numpy_seconds": 0.007429099000291899,
+      "native_seconds": 0.00012924299924634396,
+      "speed_ratio": 57.481635706485314
+    },
+    {
+      "shots": 22,
+      "batch": 88,
+      "maximum_grid_coordinate_difference": 0.0,
+      "solved_velocity_difference_m_s": 0.0,
+      "solved_grid_difference": 0.0,
+      "numpy_seconds": 0.004691967000253499,
+      "native_seconds": 0.00021688599954359234,
+      "speed_ratio": 21.63333276526432
+    }
+  ],
+  "compiler_command": [
+    "D:\\Program Files\\mingw64\\bin\\g++.EXE",
+    "-std=c++17",
+    "-O3",
+    "-shared",
+    "-fno-fast-math",
+    "-ffp-contract=off",
+    "-static-libgcc",
+    "-static-libstdc++",
+    "F:\\Personal\\Code\\badminton\\badminton\\bvp_native.cpp",
+    "-o",
+    "F:\\Personal\\Code\\badminton\\artifacts\\depth9-native\\bvp-28dca4c844c4f31a.dll"
+  ],
+  "binary_sha256": "86916e2021292ee47dc0045796f059b74f8b9623e8ff8244417f90dbdbf25e05",
+  "numba_available": false,
+  "numba_failure": "Installed extension targets NumPy 1.x; import fails under current NumPy 2.0.2. Shared environment was not modified.",
+  "source_hashes": {
+    "badminton/bvp_native.cpp": "28dca4c844c4f31a9737f4c05ef38c5b1962d32f24892c23563445a8bd673342",
+    "badminton/bvp_flight_native.py": "7bda10cea304ecb178cf1e361b5c420a6de54da16b80ea76b943216d82b6079f",
+    "scripts/depth9_bvp_native.py": "619fc5f9c2a7975aa8f3fe2f0802403d243e140a364909db046f81aad530f183",
+    "badminton/bvp_flight.py": "73f33ba31f820e43e0200662e47da3343a392eadb7abc71b7c3783652dfe3bec",
+    "badminton/bvp_rally.py": "8f5ced2a957f7c22e3980f5e4bddb011b0791f58b63c8329ef543e4fa5a706e2"
+  }
+}

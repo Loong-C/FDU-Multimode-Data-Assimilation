@@ -1,0 +1,13 @@
+{
+  "development_seeds": [87001, 87024],
+  "pilot_seeds": [87001, 87012, 87018],
+  "scenarios": ["manual_clean", "combined"],
+  "methods": ["baseline", "feet_posture_white", "bvp_mixture", "bvp_mixture_net"],
+  "steps": 64,
+  "maximum_endpoint_evaluations": 180,
+  "native_polish_max_evaluations": 16,
+  "fixed_drag": 0.217,
+  "net_information": "Only bvp_mixture_net adds the two independently confirmed ordinary-return facts. It reuses the historical rally_passage soft factor, so is a separate evidence ablation and does not claim hard 100% passage.",
+  "posterior_measure": "Optimize in endpoint coordinates, refine the original residual, and perform branch evidence and bounded-clock mean calculations in the original first-position/outgoing-velocity coordinates. This preserves the frozen prior rather than silently assigning an endpoint-uniform prior.",
+  "scope": "Same ordinary monocular inputs, no generated spatial observations, no sealed calibration/test data. Pure reparameterization is expected to preserve identifiable content. Raw failed and partial fits remain in every denominator."
+}

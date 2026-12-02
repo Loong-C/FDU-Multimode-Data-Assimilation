@@ -1,0 +1,88 @@
+{
+  "rows": [
+    {
+      "seed": 87001,
+      "native_roundtrip_max_parameter_error": 1.2647660696529783e-11,
+      "native_endpoint_error_m": [
+        2.443913343893593e-13,
+        2.782311047581756e-13,
+        7.166813309865064e-13
+      ],
+      "maximum_batch_interpolated_vs_independent_coordinate_error_m": 1.680803641179729e-05,
+      "maximum_derivative_outside_sparse_pattern": 0.0,
+      "clock_edge_checks": [
+        {
+          "fraction": 0.02,
+          "maximum_derivative_outside_sparse_pattern": 0.0
+        },
+        {
+          "fraction": 0.98,
+          "maximum_derivative_outside_sparse_pattern": 0.0
+        }
+      ],
+      "original_scaled_condition_number": 5778.880730537418,
+      "endpoint_scaled_condition_number": 813.3613394852072,
+      "log_abs_scaled_coordinate_determinant": -7.34304877690343,
+      "spurious_log_mass_change_if_endpoint_volume_is_used": 7.34304877690343,
+      "covariance_transport_relative_error": 1.1402583951798055e-13
+    },
+    {
+      "seed": 87012,
+      "native_roundtrip_max_parameter_error": 3.817035576503258e-11,
+      "native_endpoint_error_m": [
+        2.5247356087318824e-12,
+        1.964136366048602e-12,
+        8.16860101176246e-13
+      ],
+      "maximum_batch_interpolated_vs_independent_coordinate_error_m": 2.2003788108904132e-05,
+      "maximum_derivative_outside_sparse_pattern": 0.0,
+      "clock_edge_checks": [
+        {
+          "fraction": 0.02,
+          "maximum_derivative_outside_sparse_pattern": 0.0
+        },
+        {
+          "fraction": 0.98,
+          "maximum_derivative_outside_sparse_pattern": 0.0
+        }
+      ],
+      "original_scaled_condition_number": 2437.175579817889,
+      "endpoint_scaled_condition_number": 365.59724429031843,
+      "log_abs_scaled_coordinate_determinant": -7.575549187721429,
+      "spurious_log_mass_change_if_endpoint_volume_is_used": 7.575549187721428,
+      "covariance_transport_relative_error": 5.743693696175132e-14
+    },
+    {
+      "seed": 87018,
+      "native_roundtrip_max_parameter_error": 4.916955731459893e-12,
+      "native_endpoint_error_m": [
+        9.850214079381021e-13,
+        2.3939920083298296e-13,
+        4.3529017471678925e-13
+      ],
+      "maximum_batch_interpolated_vs_independent_coordinate_error_m": 9.45776851635216e-06,
+      "maximum_derivative_outside_sparse_pattern": 0.0,
+      "clock_edge_checks": [
+        {
+          "fraction": 0.02,
+          "maximum_derivative_outside_sparse_pattern": 0.0
+        },
+        {
+          "fraction": 0.98,
+          "maximum_derivative_outside_sparse_pattern": 0.0
+        }
+      ],
+      "original_scaled_condition_number": 3566.970125474519,
+      "endpoint_scaled_condition_number": 485.540382252782,
+      "log_abs_scaled_coordinate_determinant": -7.922565266751569,
+      "spurious_log_mass_change_if_endpoint_volume_is_used": 7.922565266751562,
+      "covariance_transport_relative_error": 3.4858443869715455e-14
+    }
+  ],
+  "source_hashes": {
+    "scripts/depth9_bvp_verify.py": "5a32a630aff81caf8ebf6cb55a28ed919f40778e53247447606270a8cc51696e",
+    "badminton/bvp_flight.py": "73f33ba31f820e43e0200662e47da3343a392eadb7abc71b7c3783652dfe3bec",
+    "badminton/bvp_rally.py": "8f5ced2a957f7c22e3980f5e4bddb011b0791f58b63c8329ef543e4fa5a706e2"
+  },
+  "statement": "All uncertainty masses are evaluated after returning to the frozen launch-state coordinates. Better endpoint condition numbers are numerical properties, not added observational information."
+}
