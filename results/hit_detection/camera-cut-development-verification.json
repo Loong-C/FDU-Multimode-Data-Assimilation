@@ -1,0 +1,1074 @@
+{
+  "model_sha256": "6c77beb994cc273145c2cbc872846a7e3fa5b29b6afa8c5c2cc2650181c4fed4",
+  "code": {
+    "source_lf_sha256": {
+      "badminton/event_scores.py": "e52ba3dfd450d3a297c18f9523b768f795f1ab46655c4ae8079e972d0ae9133e",
+      "badminton/hit_detector.py": "9d03e8685f68268969111f981252d9bd2263564cc8624e30ebd8b4863c238be2",
+      "badminton/hit_kinematics.py": "1d6518a17248e7d50c451d44d364eb9a3acb9c44619ffb851d7d58e2d72712f6",
+      "badminton/hit_multimodal.py": "7d3bf023145f0dbede1b01569edb01517a96b6cdc1d423fff920e1a76036301c",
+      "badminton/hit_rally_model.py": "1588e1151dc230d47c235241cdcbf7fd35e175082c6d62127352a0e1b5f03cf7",
+      "badminton/hit_tcn.py": "34d75cdd555d9ed8d474c9947ec1ce2598b990f3d595587a5d8d732460d5ff24",
+      "badminton/hit_timing.py": "b38660044659e3c391b43639a383c4af4d4328c98aabb161b4ed324094382b46",
+      "badminton/hit_video.py": "d80e381f07694d15384bdf13d10db07abc2d893510c2b459ccca89acad1556c3",
+      "badminton/hit_wrist.py": "2d3a008c0f369685cdbe4cba32a1ba50b29cbd257a3d5eb83605e72d48bff848",
+      "badminton/reconstruct.py": "aa8024c0fcac7875e7899cd57afd7e34a97ad5b0c9a3037de02748ce6e1baca4",
+      "badminton/video_players.py": "91eaf29c05655d28c69c95860770b53ee280736b4203663a7a89f89043f71b64",
+      "badminton/video_rally.py": "8f11096758ae290c46fb47c44cdf76b0022f7aeb53cd8c5e470e241e4d5bac88",
+      "badminton/video_shuttle.py": "4a5c82b8f1dcc16eccc6f4794b5279e3d79a986f5311754277ef294849543c97",
+      "results/hit_detection/raw-timing-calibration.json": "b649a58476643d6daa5146230fc3e990230c76f40833b5e9837c0421c781eeeb",
+      "scripts/evaluate_hit_native.py": "82fbce8094931a7cc4116a34343e154718857a84e8b655a567cc9f6fb2f040c7",
+      "scripts/evaluate_hit_timing.py": "12576526edbe3c8aa2eaa446ddcd006fc330491dd7fcdef07ef54934f63633d4",
+      "scripts/stage7_fetch_tracknet.py": "c883c3f3162556fa18833f8a09638c55c8d350b600682f9b95486294eca80437",
+      "scripts/stage75_real.py": "4177526471e33a7234edca72550957416d9a4c11077e909b1857c39784f29d5d"
+    },
+    "code_sha256": "61e26e4f816b5c835a10ca8fc562c4b816ef98c79ff68b26880463b26be2a4c4"
+  },
+  "clips": {
+    "1_03_02": {
+      "video_sha256": "a1a98a4a7a0a07f1b63ed3bbbdb4a7e812743ce3852415af0a261d2ae253e304",
+      "pose": {
+        "frames": [
+          4,
+          21,
+          43,
+          55,
+          78,
+          90,
+          121,
+          146,
+          158,
+          181,
+          211,
+          246,
+          265,
+          284,
+          300,
+          321
+        ],
+        "scores": {
+          "original": {
+            "50ms": [
+              12,
+              4,
+              4
+            ],
+            "100ms": [
+              16,
+              0,
+              0
+            ]
+          },
+          "reviewed": {
+            "50ms": [
+              12,
+              4,
+              4
+            ],
+            "100ms": [
+              16,
+              0,
+              0
+            ]
+          }
+        },
+        "source_frames": 358,
+        "cut_frames": 0,
+        "player_cues_sha256": "1acf07648b3e9383e9669d4b59ed9a4128fc3c23f64fdfd101d3e5d4b9a2b62e",
+        "matches_published_frames": true,
+        "wrist_additions": [],
+        "prediction_sha256": "7ef3c74149013fd17a2b6a4273e5a401c4f1c136e167b77d40f1ca075be44ce8",
+        "source_clock": "decoded PTS relative to first frame"
+      },
+      "multimodal": {
+        "frames": [
+          4,
+          21,
+          45,
+          55,
+          77,
+          90,
+          121,
+          146,
+          158,
+          181,
+          211,
+          246,
+          265,
+          284,
+          300,
+          321
+        ],
+        "scores": {
+          "original": {
+            "50ms": [
+              14,
+              2,
+              2
+            ],
+            "100ms": [
+              16,
+              0,
+              0
+            ]
+          },
+          "reviewed": {
+            "50ms": [
+              14,
+              2,
+              2
+            ],
+            "100ms": [
+              16,
+              0,
+              0
+            ]
+          }
+        },
+        "source_frames": 358,
+        "cut_frames": 0,
+        "player_cues_sha256": "1acf07648b3e9383e9669d4b59ed9a4128fc3c23f64fdfd101d3e5d4b9a2b62e",
+        "prediction_sha256": "967335fa84a21405bdcac0443164782933cd0247a859aff2edb2394ddf6268cb",
+        "source_clock": "decoded PTS relative to first frame"
+      }
+    },
+    "2_02_05": {
+      "video_sha256": "608aa78c323fac1441af223d381334e7778915e276c0da4644bcaa95aa3a6995",
+      "pose": {
+        "frames": [
+          21,
+          39,
+          58,
+          80,
+          120,
+          133,
+          147,
+          168,
+          190,
+          211,
+          237,
+          283,
+          296,
+          320,
+          343,
+          368,
+          392,
+          430
+        ],
+        "scores": {
+          "original": {
+            "50ms": [
+              13,
+              5,
+              5
+            ],
+            "100ms": [
+              18,
+              0,
+              0
+            ]
+          },
+          "reviewed": {
+            "50ms": [
+              13,
+              5,
+              5
+            ],
+            "100ms": [
+              18,
+              0,
+              0
+            ]
+          }
+        },
+        "source_frames": 476,
+        "cut_frames": 1,
+        "player_cues_sha256": "1ae1f5a2c57567f147a43cf8db1d6a9eeb53a3ddd2996a92b9bd3d2f76bd68f1",
+        "matches_published_frames": true,
+        "wrist_additions": [],
+        "prediction_sha256": "8f7397c2568c59f9c2b02ab1273baf733edf3310ec22eece7b88a94182f5e472",
+        "source_clock": "decoded PTS relative to first frame"
+      },
+      "multimodal": {
+        "frames": [
+          21,
+          39,
+          58,
+          80,
+          120,
+          133,
+          147,
+          168,
+          190,
+          211,
+          237,
+          283,
+          296,
+          320,
+          343,
+          368,
+          392,
+          428
+        ],
+        "scores": {
+          "original": {
+            "50ms": [
+              13,
+              5,
+              5
+            ],
+            "100ms": [
+              18,
+              0,
+              0
+            ]
+          },
+          "reviewed": {
+            "50ms": [
+              13,
+              5,
+              5
+            ],
+            "100ms": [
+              18,
+              0,
+              0
+            ]
+          }
+        },
+        "source_frames": 476,
+        "cut_frames": 1,
+        "player_cues_sha256": "1ae1f5a2c57567f147a43cf8db1d6a9eeb53a3ddd2996a92b9bd3d2f76bd68f1",
+        "prediction_sha256": "055a86bb35177c073cb51458f183100cb05da38891bd9af8b73433407f2417f2",
+        "source_clock": "decoded PTS relative to first frame"
+      }
+    },
+    "3_18_17": {
+      "video_sha256": "828b5b89224a242c36b4c6c5d7618a29384e8c7d59769f35e9569df34ada42db",
+      "pose": {
+        "frames": [
+          20,
+          46,
+          62,
+          79,
+          99,
+          111,
+          132,
+          153,
+          186,
+          199,
+          220,
+          244,
+          267,
+          303,
+          326,
+          351,
+          386,
+          414,
+          427,
+          453,
+          488,
+          509,
+          518,
+          527
+        ],
+        "scores": {
+          "original": {
+            "50ms": [
+              18,
+              6,
+              6
+            ],
+            "100ms": [
+              22,
+              2,
+              2
+            ]
+          },
+          "reviewed": {
+            "50ms": [
+              20,
+              4,
+              4
+            ],
+            "100ms": [
+              24,
+              0,
+              0
+            ]
+          }
+        },
+        "source_frames": 556,
+        "cut_frames": 0,
+        "player_cues_sha256": "cd4f5bdb776ff0858dd8dec4db38bcb2494546a66891ae54fe5aa84da5727a99",
+        "matches_published_frames": true,
+        "wrist_additions": [
+          527
+        ],
+        "prediction_sha256": "733d77814d445fd8227c4bb0a2436a403b614a507c25d65a34ee50b0c146b3a3",
+        "source_clock": "decoded PTS relative to first frame"
+      },
+      "multimodal": {
+        "frames": [
+          20,
+          46,
+          62,
+          79,
+          99,
+          111,
+          132,
+          153,
+          186,
+          199,
+          220,
+          244,
+          267,
+          303,
+          326,
+          351,
+          386,
+          414,
+          427,
+          453,
+          488,
+          509,
+          518
+        ],
+        "scores": {
+          "original": {
+            "50ms": [
+              17,
+              6,
+              7
+            ],
+            "100ms": [
+              21,
+              2,
+              3
+            ]
+          },
+          "reviewed": {
+            "50ms": [
+              19,
+              4,
+              5
+            ],
+            "100ms": [
+              23,
+              0,
+              1
+            ]
+          }
+        },
+        "source_frames": 556,
+        "cut_frames": 0,
+        "player_cues_sha256": "cd4f5bdb776ff0858dd8dec4db38bcb2494546a66891ae54fe5aa84da5727a99",
+        "prediction_sha256": "fe2e38aa46a63967a96969bd1d62716ba4018ce3ac0d57cebc7d327afd7e54f4",
+        "source_clock": "decoded PTS relative to first frame"
+      }
+    },
+    "match1_1_01_00": {
+      "video_sha256": "81d967be45e1d8471bffe4e1cb2eec435f785fdc88756ae9c7b75e964d51a1a4",
+      "pose": {
+        "frames": [
+          329,
+          384,
+          404,
+          435,
+          464,
+          491,
+          514,
+          540,
+          568,
+          590
+        ],
+        "scores": {
+          "original": {
+            "50ms": [
+              9,
+              1,
+              0
+            ],
+            "100ms": [
+              9,
+              1,
+              0
+            ]
+          },
+          "reviewed": {
+            "50ms": [
+              10,
+              0,
+              0
+            ],
+            "100ms": [
+              10,
+              0,
+              0
+            ]
+          }
+        },
+        "source_frames": 651,
+        "cut_frames": 0,
+        "player_cues_sha256": "60eaee9d654a0493d3aafb2652be036e607c4b03cbd22fecefd68598a5a9cb69",
+        "matches_published_frames": true,
+        "wrist_additions": [],
+        "prediction_sha256": "36c6b8ad0b1b47cfaf4e157b9c0aefe160899e397ca244ebb9d2951db6000441",
+        "source_clock": "decoded PTS relative to first frame"
+      },
+      "multimodal": {
+        "frames": [
+          329,
+          384,
+          404,
+          435,
+          464,
+          491,
+          514,
+          540,
+          568,
+          590
+        ],
+        "scores": {
+          "original": {
+            "50ms": [
+              9,
+              1,
+              0
+            ],
+            "100ms": [
+              9,
+              1,
+              0
+            ]
+          },
+          "reviewed": {
+            "50ms": [
+              10,
+              0,
+              0
+            ],
+            "100ms": [
+              10,
+              0,
+              0
+            ]
+          }
+        },
+        "source_frames": 651,
+        "cut_frames": 0,
+        "player_cues_sha256": "60eaee9d654a0493d3aafb2652be036e607c4b03cbd22fecefd68598a5a9cb69",
+        "prediction_sha256": "c6e486d092aa2f2003a926d470747e4ed96c60321ea37cb212e879757198f5a3",
+        "source_clock": "decoded PTS relative to first frame"
+      }
+    },
+    "match1_1_02_00": {
+      "video_sha256": "0a9b0c01c0b6b37db28d11eed3099b8f29c1a291f464f3dda0665be85a857da2",
+      "pose": {
+        "frames": [
+          13,
+          29,
+          51,
+          76,
+          104,
+          117,
+          142,
+          170,
+          200,
+          221,
+          246,
+          285,
+          310,
+          343,
+          368,
+          395,
+          430,
+          456
+        ],
+        "scores": {
+          "original": {
+            "50ms": [
+              18,
+              0,
+              0
+            ],
+            "100ms": [
+              18,
+              0,
+              0
+            ]
+          },
+          "reviewed": {
+            "50ms": [
+              18,
+              0,
+              0
+            ],
+            "100ms": [
+              18,
+              0,
+              0
+            ]
+          }
+        },
+        "source_frames": 500,
+        "cut_frames": 0,
+        "player_cues_sha256": "900e5fc9120f9a964ab408ae79ff63f872964c13c5b3098df2074d6feb4f53f6",
+        "matches_published_frames": true,
+        "wrist_additions": [],
+        "prediction_sha256": "116d9bfa613a7da3974debdfe0fe6b866e7c20506ddaf1dfa9bf46746404a672",
+        "source_clock": "decoded PTS relative to first frame"
+      },
+      "multimodal": {
+        "frames": [
+          13,
+          29,
+          51,
+          76,
+          104,
+          117,
+          142,
+          170,
+          200,
+          221,
+          246,
+          285,
+          310,
+          343,
+          368,
+          395,
+          430,
+          456
+        ],
+        "scores": {
+          "original": {
+            "50ms": [
+              18,
+              0,
+              0
+            ],
+            "100ms": [
+              18,
+              0,
+              0
+            ]
+          },
+          "reviewed": {
+            "50ms": [
+              18,
+              0,
+              0
+            ],
+            "100ms": [
+              18,
+              0,
+              0
+            ]
+          }
+        },
+        "source_frames": 500,
+        "cut_frames": 0,
+        "player_cues_sha256": "900e5fc9120f9a964ab408ae79ff63f872964c13c5b3098df2074d6feb4f53f6",
+        "prediction_sha256": "93cdc63bd582a8551f28d2b5849201cb2412d5fe4f326a06caefccc8edf5e35f",
+        "source_clock": "decoded PTS relative to first frame"
+      }
+    },
+    "fuzhou_3_02_00": {
+      "video_sha256": "439a0af8cb29ea50e249cdc9935850f1e25010f2893d6725055baaabd16cf658",
+      "pose": {
+        "frames": [
+          11,
+          39,
+          56,
+          75,
+          96,
+          119,
+          154,
+          170,
+          191,
+          222,
+          244,
+          274,
+          301
+        ],
+        "scores": {
+          "original": {
+            "50ms": [
+              13,
+              0,
+              0
+            ],
+            "100ms": [
+              13,
+              0,
+              0
+            ]
+          },
+          "reviewed": {
+            "50ms": [
+              13,
+              0,
+              0
+            ],
+            "100ms": [
+              13,
+              0,
+              0
+            ]
+          }
+        },
+        "source_frames": 354,
+        "cut_frames": 0,
+        "player_cues_sha256": "1557c3599a61d355f4082fd6bbaae262527f866913b457eda80e2e8278811725",
+        "matches_published_frames": true,
+        "wrist_additions": [
+          222
+        ],
+        "prediction_sha256": "c45027417ba3af56bda067c3ea1e437bcbebbbaea3fcc487ae85c67f123f628e",
+        "source_clock": "decoded PTS relative to first frame"
+      },
+      "multimodal": {
+        "frames": [
+          11,
+          39,
+          56,
+          75,
+          96,
+          119,
+          154,
+          170,
+          191,
+          244,
+          274,
+          301
+        ],
+        "scores": {
+          "original": {
+            "50ms": [
+              12,
+              0,
+              1
+            ],
+            "100ms": [
+              12,
+              0,
+              1
+            ]
+          },
+          "reviewed": {
+            "50ms": [
+              12,
+              0,
+              1
+            ],
+            "100ms": [
+              12,
+              0,
+              1
+            ]
+          }
+        },
+        "source_frames": 354,
+        "cut_frames": 0,
+        "player_cues_sha256": "1557c3599a61d355f4082fd6bbaae262527f866913b457eda80e2e8278811725",
+        "prediction_sha256": "515e07c0a6e056ad6c0e67deda25cf06bfac20d74c551c7555a8c55837d39c54",
+        "source_clock": "decoded PTS relative to first frame"
+      }
+    },
+    "fuzhou_3_07_05": {
+      "video_sha256": "949ff5be9c3605e0cd6b5b455acd68935d0b50f9d734a0b5daa0ec80051d461b",
+      "pose": {
+        "frames": [
+          19,
+          50,
+          66,
+          90,
+          116
+        ],
+        "scores": {
+          "original": {
+            "50ms": [
+              4,
+              1,
+              1
+            ],
+            "100ms": [
+              5,
+              0,
+              0
+            ]
+          },
+          "reviewed": {
+            "50ms": [
+              4,
+              1,
+              1
+            ],
+            "100ms": [
+              5,
+              0,
+              0
+            ]
+          }
+        },
+        "source_frames": 167,
+        "cut_frames": 0,
+        "player_cues_sha256": "0d6161b24e53e32ee47f445828131758d1e287edfa5b7a6a95791351e20ceb00",
+        "matches_published_frames": true,
+        "wrist_additions": [],
+        "prediction_sha256": "8f8940f511451dd563cb0a1cdf8b3444d545beffc6140d7d95b08135dcab1b9f",
+        "source_clock": "decoded PTS relative to first frame"
+      },
+      "multimodal": {
+        "frames": [
+          19,
+          50,
+          66,
+          90,
+          116
+        ],
+        "scores": {
+          "original": {
+            "50ms": [
+              4,
+              1,
+              1
+            ],
+            "100ms": [
+              5,
+              0,
+              0
+            ]
+          },
+          "reviewed": {
+            "50ms": [
+              4,
+              1,
+              1
+            ],
+            "100ms": [
+              5,
+              0,
+              0
+            ]
+          }
+        },
+        "source_frames": 167,
+        "cut_frames": 0,
+        "player_cues_sha256": "0d6161b24e53e32ee47f445828131758d1e287edfa5b7a6a95791351e20ceb00",
+        "prediction_sha256": "bbec3e2bbe90b5b2f654aff71a6024c03dafb311812b0cd243790caff8bdfa28",
+        "source_clock": "decoded PTS relative to first frame"
+      }
+    },
+    "bangkok_1_02_00": {
+      "video_sha256": "764947ee4424f82ea982fba454a15cca190e96d38fa7b78d9763d34b5775fb3c",
+      "pose": {
+        "frames": [
+          15,
+          79,
+          95,
+          118,
+          153,
+          179,
+          213,
+          237,
+          268,
+          300,
+          337,
+          366,
+          399,
+          426,
+          457,
+          476,
+          501,
+          528,
+          564,
+          582,
+          616,
+          634
+        ],
+        "scores": {
+          "original": {
+            "50ms": [
+              21,
+              1,
+              1
+            ],
+            "100ms": [
+              22,
+              0,
+              0
+            ]
+          },
+          "reviewed": {
+            "50ms": [
+              21,
+              1,
+              1
+            ],
+            "100ms": [
+              22,
+              0,
+              0
+            ]
+          }
+        },
+        "source_frames": 707,
+        "cut_frames": 0,
+        "player_cues_sha256": "e73bba8279dd86cf9291ac90f6fa3b0e8bc87706c04819eb34b637dcbb25aef9",
+        "matches_published_frames": true,
+        "wrist_additions": [],
+        "prediction_sha256": "f313de14c229d879436789fafd42b419b6caa3e00e7d0e4a63a9df908602c3ae",
+        "source_clock": "decoded PTS relative to first frame"
+      },
+      "multimodal": {
+        "frames": [
+          15,
+          79,
+          95,
+          118,
+          153,
+          179,
+          213,
+          237,
+          268,
+          300,
+          337,
+          366,
+          399,
+          426,
+          457,
+          476,
+          501,
+          528,
+          564,
+          582,
+          616,
+          634
+        ],
+        "scores": {
+          "original": {
+            "50ms": [
+              21,
+              1,
+              1
+            ],
+            "100ms": [
+              22,
+              0,
+              0
+            ]
+          },
+          "reviewed": {
+            "50ms": [
+              21,
+              1,
+              1
+            ],
+            "100ms": [
+              22,
+              0,
+              0
+            ]
+          }
+        },
+        "source_frames": 707,
+        "cut_frames": 0,
+        "player_cues_sha256": "e73bba8279dd86cf9291ac90f6fa3b0e8bc87706c04819eb34b637dcbb25aef9",
+        "prediction_sha256": "9ea71a003f03d9e9d4d323ee54965fe1e20399653dcea37009d8d7ea71c186ea",
+        "source_clock": "decoded PTS relative to first frame"
+      }
+    },
+    "bangkok_1_05_02": {
+      "video_sha256": "b7bdf045d61c147fa430cf6f5694515dd31f549a3eb4590b30b517cb5618d4e1",
+      "pose": {
+        "frames": [
+          0,
+          66,
+          80,
+          101,
+          130,
+          161,
+          174,
+          200,
+          221,
+          245,
+          284,
+          312,
+          347,
+          373,
+          403,
+          443,
+          468,
+          498,
+          537,
+          551,
+          573,
+          592,
+          618,
+          654,
+          684,
+          702
+        ],
+        "scores": {
+          "original": {
+            "50ms": [
+              25,
+              1,
+              1
+            ],
+            "100ms": [
+              26,
+              0,
+              0
+            ]
+          },
+          "reviewed": {
+            "50ms": [
+              25,
+              1,
+              1
+            ],
+            "100ms": [
+              26,
+              0,
+              0
+            ]
+          }
+        },
+        "source_frames": 779,
+        "cut_frames": 0,
+        "player_cues_sha256": "985ac6298dc1f347039b4248efcbf5c670e7e9bc82c6d086bd24a2d67996f74f",
+        "matches_published_frames": true,
+        "wrist_additions": [],
+        "prediction_sha256": "b44862ff55319c72fda4e37fef21429eaa1ecdf3c4e9327b2dc76fbcd59ae75d",
+        "source_clock": "decoded PTS relative to first frame"
+      },
+      "multimodal": {
+        "frames": [
+          0,
+          66,
+          80,
+          101,
+          130,
+          161,
+          174,
+          200,
+          221,
+          245,
+          284,
+          312,
+          347,
+          373,
+          403,
+          443,
+          468,
+          498,
+          537,
+          551,
+          573,
+          592,
+          618,
+          654,
+          684,
+          702
+        ],
+        "scores": {
+          "original": {
+            "50ms": [
+              25,
+              1,
+              1
+            ],
+            "100ms": [
+              26,
+              0,
+              0
+            ]
+          },
+          "reviewed": {
+            "50ms": [
+              25,
+              1,
+              1
+            ],
+            "100ms": [
+              26,
+              0,
+              0
+            ]
+          }
+        },
+        "source_frames": 779,
+        "cut_frames": 0,
+        "player_cues_sha256": "985ac6298dc1f347039b4248efcbf5c670e7e9bc82c6d086bd24a2d67996f74f",
+        "prediction_sha256": "fb22d5cd2ee5a888c6a715667a69c7a77ad6e043d80bdc0ed81e33c1e1d73f66",
+        "source_clock": "decoded PTS relative to first frame"
+      }
+    }
+  },
+  "totals": {
+    "pose": {
+      "original": {
+        "50ms": [
+          133,
+          19,
+          18
+        ],
+        "100ms": [
+          149,
+          3,
+          2
+        ]
+      },
+      "reviewed": {
+        "50ms": [
+          136,
+          16,
+          16
+        ],
+        "100ms": [
+          152,
+          0,
+          0
+        ]
+      }
+    },
+    "multimodal": {
+      "original": {
+        "50ms": [
+          133,
+          17,
+          18
+        ],
+        "100ms": [
+          147,
+          3,
+          4
+        ]
+      },
+      "reviewed": {
+        "50ms": [
+          136,
+          14,
+          16
+        ],
+        "100ms": [
+          150,
+          0,
+          2
+        ]
+      }
+    }
+  },
+  "runtime": {
+    "device_argument": "auto",
+    "network_device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 4060 Ti",
+    "torch": "2.11.0+cu128",
+    "cuda": "12.8",
+    "opencv": "5.0.0",
+    "media_pipe": "OpenCV DNN default CPU target",
+    "person_detector": "SSDLite on network_device",
+    "shuttle_cache": "Verified existing TrackNet CSV and heatmap bytes"
+  }
+}
