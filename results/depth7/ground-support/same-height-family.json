@@ -1,0 +1,406 @@
+{
+  "states": 13,
+  "pairs": 78,
+  "strict_fraction_toward_nominal": 0.0001,
+  "oracle_measured_simulator_heights_m": [
+    0.16046397164513454,
+    0.22292821564581558,
+    0.1576722648299168
+  ],
+  "original_truth_compatible_with_exact_height_and_reach": [
+    true,
+    true,
+    true
+  ],
+  "sensor_intervals_m": {
+    "ideal": [
+      [
+        0.0,
+        0.35
+      ],
+      [
+        0.1491346517710313,
+        0.3153487232970628
+      ],
+      [
+        0.07397304622380642,
+        0.21802128698459178
+      ]
+    ],
+    "step": [
+      [
+        0.0,
+        0.35
+      ],
+      [
+        0.18426046388951622,
+        0.35
+      ],
+      [
+        0.0,
+        0.35
+      ]
+    ]
+  },
+  "eligibility_counts": {
+    "unrestricted": {
+      "1": 30,
+      "2": 60,
+      "3": 75
+    },
+    "common_height_exists": {
+      "1": 30,
+      "2": 46,
+      "3": 46
+    },
+    "step_sensor_interval": {
+      "1": 18,
+      "2": 28,
+      "3": 28
+    },
+    "ideal_sensor_interval": {
+      "1": 6,
+      "2": 10,
+      "3": 10
+    },
+    "exact_simulator_heights": {
+      "1": 3,
+      "2": 3,
+      "3": 3
+    }
+  },
+  "best_at_each_budget": {
+    "unrestricted": {
+      "1": {
+        "members": [
+          "baseline/-1/1",
+          "baseline/-1/3"
+        ],
+        "separation_rms_m": 1.3630101954365417,
+        "minimax_lower_m": 0.6815050977182708,
+        "common_pixel_radius_px": 0.92713401240305,
+        "peak_difference_m": 2.2628829563765067,
+        "possible_common_heights_m": null
+      },
+      "2": {
+        "members": [
+          "baseline/-1/3",
+          "feet_posture_white/-1/1"
+        ],
+        "separation_rms_m": 3.231465060465876,
+        "minimax_lower_m": 1.615732530232938,
+        "common_pixel_radius_px": 1.9632498631463569,
+        "peak_difference_m": 5.2318479879197515,
+        "possible_common_heights_m": null
+      },
+      "3": {
+        "members": [
+          "baseline/-1/3",
+          "baseline/+1/3"
+        ],
+        "separation_rms_m": 3.8614887196390035,
+        "minimax_lower_m": 1.9307443598195018,
+        "common_pixel_radius_px": 2.790962556843651,
+        "peak_difference_m": 6.147348115701987,
+        "possible_common_heights_m": null
+      }
+    },
+    "common_height_exists": {
+      "1": {
+        "members": [
+          "baseline/-1/1",
+          "baseline/-1/3"
+        ],
+        "separation_rms_m": 1.3630101954365417,
+        "minimax_lower_m": 0.6815050977182708,
+        "common_pixel_radius_px": 0.92713401240305,
+        "peak_difference_m": 2.2628829563765067,
+        "possible_common_heights_m": [
+          [
+            0.190080077865591,
+            0.35
+          ],
+          [
+            0.3499562638862153,
+            0.35
+          ],
+          [
+            0.34995865768734336,
+            0.35
+          ]
+        ]
+      },
+      "2": {
+        "members": [
+          "nominal",
+          "feet_posture_white/+1/3"
+        ],
+        "separation_rms_m": 2.3932023020065456,
+        "minimax_lower_m": 1.1966011510032728,
+        "common_pixel_radius_px": 1.5254621158426567,
+        "peak_difference_m": 3.9992092015832434,
+        "possible_common_heights_m": [
+          [
+            0.18695719740058786,
+            0.35
+          ],
+          [
+            0.3499559873231295,
+            0.35
+          ],
+          [
+            0.34995827223165915,
+            0.35
+          ]
+        ]
+      },
+      "3": {
+        "members": [
+          "nominal",
+          "feet_posture_white/+1/3"
+        ],
+        "separation_rms_m": 2.3932023020065456,
+        "minimax_lower_m": 1.1966011510032728,
+        "common_pixel_radius_px": 1.5254621158426567,
+        "peak_difference_m": 3.9992092015832434,
+        "possible_common_heights_m": [
+          [
+            0.18695719740058786,
+            0.35
+          ],
+          [
+            0.3499559873231295,
+            0.35
+          ],
+          [
+            0.34995827223165915,
+            0.35
+          ]
+        ]
+      }
+    },
+    "step_sensor_interval": {
+      "1": {
+        "members": [
+          "baseline/-1/1",
+          "baseline/-1/3"
+        ],
+        "separation_rms_m": 1.3630101954365417,
+        "minimax_lower_m": 0.6815050977182708,
+        "common_pixel_radius_px": 0.92713401240305,
+        "peak_difference_m": 2.2628829563765067,
+        "possible_common_heights_m": [
+          [
+            0.190080077865591,
+            0.35
+          ],
+          [
+            0.3499562638862153,
+            0.35
+          ],
+          [
+            0.34995865768734336,
+            0.35
+          ]
+        ]
+      },
+      "2": {
+        "members": [
+          "nominal",
+          "feet_posture_white/+1/3"
+        ],
+        "separation_rms_m": 2.3932023020065456,
+        "minimax_lower_m": 1.1966011510032728,
+        "common_pixel_radius_px": 1.5254621158426567,
+        "peak_difference_m": 3.9992092015832434,
+        "possible_common_heights_m": [
+          [
+            0.18695719740058786,
+            0.35
+          ],
+          [
+            0.3499559873231295,
+            0.35
+          ],
+          [
+            0.34995827223165915,
+            0.35
+          ]
+        ]
+      },
+      "3": {
+        "members": [
+          "nominal",
+          "feet_posture_white/+1/3"
+        ],
+        "separation_rms_m": 2.3932023020065456,
+        "minimax_lower_m": 1.1966011510032728,
+        "common_pixel_radius_px": 1.5254621158426567,
+        "peak_difference_m": 3.9992092015832434,
+        "possible_common_heights_m": [
+          [
+            0.18695719740058786,
+            0.35
+          ],
+          [
+            0.3499559873231295,
+            0.35
+          ],
+          [
+            0.34995827223165915,
+            0.35
+          ]
+        ]
+      }
+    },
+    "ideal_sensor_interval": {
+      "1": {
+        "members": [
+          "nominal",
+          "feet_posture_white/-1/1"
+        ],
+        "separation_rms_m": 0.9549426759647447,
+        "minimax_lower_m": 0.47747133798237235,
+        "common_pixel_radius_px": 0.5695489564261307,
+        "peak_difference_m": 1.5258893673969651,
+        "possible_common_heights_m": [
+          [
+            0.0,
+            0.35
+          ],
+          [
+            0.1491346517710313,
+            0.21770624293079177
+          ],
+          [
+            0.07397304622380642,
+            0.21802128698459178
+          ]
+        ]
+      },
+      "2": {
+        "members": [
+          "feet_posture_white/-1/1",
+          "feet_posture_white/+1/1"
+        ],
+        "separation_rms_m": 1.8844388046395273,
+        "minimax_lower_m": 0.9422194023197636,
+        "common_pixel_radius_px": 1.1064459943706997,
+        "peak_difference_m": 3.020967849267099,
+        "possible_common_heights_m": [
+          [
+            0.0,
+            0.35
+          ],
+          [
+            0.1491346517710313,
+            0.21770624293079177
+          ],
+          [
+            0.13995863529564428,
+            0.21802128698459178
+          ]
+        ]
+      },
+      "3": {
+        "members": [
+          "feet_posture_white/-1/1",
+          "feet_posture_white/+1/1"
+        ],
+        "separation_rms_m": 1.8844388046395273,
+        "minimax_lower_m": 0.9422194023197636,
+        "common_pixel_radius_px": 1.1064459943706997,
+        "peak_difference_m": 3.020967849267099,
+        "possible_common_heights_m": [
+          [
+            0.0,
+            0.35
+          ],
+          [
+            0.1491346517710313,
+            0.21770624293079177
+          ],
+          [
+            0.13995863529564428,
+            0.21802128698459178
+          ]
+        ]
+      }
+    },
+    "exact_simulator_heights": {
+      "1": {
+        "members": [
+          "nominal",
+          "feet_posture_white/+1/1"
+        ],
+        "separation_rms_m": 0.9295444405259873,
+        "minimax_lower_m": 0.46477222026299364,
+        "common_pixel_radius_px": 0.5610767824708488,
+        "peak_difference_m": 1.4950785130704232,
+        "possible_common_heights_m": [
+          [
+            0.16046397164513454,
+            0.16046397164513454
+          ],
+          [
+            0.22292821564581558,
+            0.22292821564581558
+          ],
+          [
+            0.1576722648299168,
+            0.1576722648299168
+          ]
+        ]
+      },
+      "2": {
+        "members": [
+          "nominal",
+          "feet_posture_white/+1/1"
+        ],
+        "separation_rms_m": 0.9295444405259873,
+        "minimax_lower_m": 0.46477222026299364,
+        "common_pixel_radius_px": 0.5610767824708488,
+        "peak_difference_m": 1.4950785130704232,
+        "possible_common_heights_m": [
+          [
+            0.16046397164513454,
+            0.16046397164513454
+          ],
+          [
+            0.22292821564581558,
+            0.22292821564581558
+          ],
+          [
+            0.1576722648299168,
+            0.1576722648299168
+          ]
+        ]
+      },
+      "3": {
+        "members": [
+          "nominal",
+          "feet_posture_white/+1/1"
+        ],
+        "separation_rms_m": 0.9295444405259873,
+        "minimax_lower_m": 0.46477222026299364,
+        "common_pixel_radius_px": 0.5610767824708488,
+        "peak_difference_m": 1.4950785130704232,
+        "possible_common_heights_m": [
+          [
+            0.16046397164513454,
+            0.16046397164513454
+          ],
+          [
+            0.22292821564581558,
+            0.22292821564581558
+          ],
+          [
+            0.1576722648299168,
+            0.1576722648299168
+          ]
+        ]
+      }
+    }
+  },
+  "scope": "Additional common metric height at each candidate's contact. No extra observed full-body motion, exact clock, hand or racket orientation. Synthetic support identities / exact heights are oracle controls. Finite-family strongest lower bounds, no upper bound."
+}

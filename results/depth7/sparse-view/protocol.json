@@ -1,0 +1,72 @@
+{
+  "config": {
+    "development_seeds": [
+      87001,
+      87012,
+      87018
+    ],
+    "scenarios": [
+      "manual_clean",
+      "combined"
+    ],
+    "second_camera": {
+      "center_m": [
+        -29,
+        -13,
+        9
+      ],
+      "target_m": [
+        0,
+        0,
+        2
+      ],
+      "focal_px": 1800,
+      "image_size": [
+        1280,
+        720
+      ]
+    },
+    "pixel_sd": 1.0,
+    "clock_sd_s": [
+      0.0,
+      0.005,
+      0.02
+    ],
+    "packet_sizes": [
+      1,
+      2,
+      3
+    ],
+    "noise_seed_suffix": 711057,
+    "challenge_seeds": [
+      87001,
+      87012,
+      87018
+    ],
+    "challenge_scenario": "manual_clean",
+    "direction_sources": [
+      "baseline",
+      "feet_posture_white"
+    ],
+    "amplitude_px": 3,
+    "statement": "Synthetic additional independent second-view measurements only. No NYCU test image is used for fitting, selection or calibration. Calibration and packet associations are assumed known. Each camera clock offset is common to its entire sparse packet. Development-only observation-value study; not an original-input acceptance result."
+  },
+  "seeds": [
+    87001,
+    87012,
+    87018
+  ],
+  "scenarios": [
+    "manual_clean",
+    "combined"
+  ],
+  "source_hashes": {
+    "badminton/depth7_sparse_view.py": "454f6fa1e3d27d3b9c15239ca8853d3841eb501e704f50e278adbfe62fdc2511",
+    "scripts/depth7_sparse_view.py": "37624051033df33e68dd719c3f8254cbe47391d2a137eef4486d2e8e29dd2e60",
+    "configs/depth7/sparse-view.json": "749b1560bbd572185e13f0346d676ddc5a4ef4e85eb0633859b677dc57b0a697",
+    "badminton/depth2_rally.py": "005fdfeac743d70195a3f9d685d9c4e9621edf58c676668f4ae7c04bc8bf7e27",
+    "badminton/depth3_rally.py": "a53bcd6ac7191491b6333cf570682d1259e578fd5a8e25bf81080ab255ce778f",
+    "badminton/depth2_cases.py": "f046fe511ed30780828892bad2c14c9345e4dc4fb2786f002cbbe20b0df32868"
+  },
+  "perturbation": "Both archived mono directions and signs at 3 px. Refit from cold; packet and its selected times held fixed."
+}

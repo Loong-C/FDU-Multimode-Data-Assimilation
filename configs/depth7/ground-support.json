@@ -1,0 +1,34 @@
+{
+  "pilot_seeds": [87001, 87002, 87003, 87004, 87005, 87006],
+  "full_development_seeds_if_promising": [87001, 87024],
+  "scenarios": ["manual_clean", "combined"],
+  "challenge_seeds": [87001, 87012, 87018],
+  "challenge_sources": ["baseline", "feet_posture_white"],
+  "challenge_px": 3,
+  "methods": ["selected", "reach_broad", "reach_ideal_support", "reach_step_support"],
+  "support_times_abs_s": [0.27, 0.41],
+  "observation_extent": "No support sample before the existing rally clock starts or after the last exposure. The initial contact therefore lacks a bracketing pair in both arms.",
+  "simulation": {
+    "support_ground_label": "Oracle only for both surrounding endpoints. A ground support mark can belong to another shoe; no actual elevation or contact point passed to the estimator.",
+    "horizontal_player_acceleration_sd_m_s2": 2.5,
+    "independent_stance_offset_sd_m": 0.13,
+    "common_stance_offset_sd_m": 0.08,
+    "large_shoe_switch_probability": 0.18,
+    "large_shoe_switch_sd_m": 0.32,
+    "support_pixel_sd": 3.0,
+    "pair_missing_probability": 0.20,
+    "ideal": "Constant horizontal velocity, identical material point at both ground supports, correctly paired, 1.5 px noise. Additional idealised ground-label/motion oracle."
+  },
+  "estimator": {
+    "nominal_hit_foot_pixel_sd": 3.0,
+    "horizontal_proxy_drift_sd_m": 0.18,
+    "acceleration_sd_m_s2": 2.5,
+    "interval_multiplier": 1.96,
+    "foot_height_bounds_m": [0.0, 0.35],
+    "shoulder_height_m": 1.4,
+    "contact_reach_m": 1.5,
+    "soft_excess_sd_m": 0.14,
+    "empty_sensor_interval": "Use broad interval, retain the fitted trajectory and report evidence disagreement"
+  },
+  "gate": "Check first six development seeds and both signed 3px directions on each of the three archived stress seeds. Extend without retuning only if ordinary accuracy or worst strong-direction response improves. Preserve any loss of common coverage."
+}

@@ -1,0 +1,14 @@
+{
+  "development_seeds": [87001, 87012, 87018],
+  "scenarios": ["manual_clean", "combined"],
+  "second_camera": {"center_m": [-29, -13, 9], "target_m": [0, 0, 2], "focal_px": 1800, "image_size": [1280, 720]},
+  "pixel_sd": 1.0,
+  "clock_sd_s": [0.0, 0.005, 0.02],
+  "packet_sizes": [1, 2, 3],
+  "noise_seed_suffix": 711057,
+  "challenge_seeds": [87001, 87012, 87018],
+  "challenge_scenario": "manual_clean",
+  "direction_sources": ["baseline", "feet_posture_white"],
+  "amplitude_px": 3,
+  "statement": "Synthetic additional independent second-view measurements only. No NYCU test image is used for fitting, selection or calibration. Calibration and packet associations are assumed known. Each camera clock offset is common to its entire sparse packet. Development-only observation-value study; not an original-input acceptance result."
+}
