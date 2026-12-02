@@ -1,0 +1,14 @@
+{
+  "seeds": [87001, 87012, 87018],
+  "scenarios": ["manual_clean", "combined"],
+  "clock_sd_s": 0.005,
+  "packet_size": 3,
+  "starts": ["mean", "worst", "exchange"],
+  "maximum_exchanges_per_start": 30,
+  "relative_improvement_tolerance": 1e-9,
+  "residual_pixel_difference_step": 0.001,
+  "objective": "Maximum over native times of the sum of the 3x2 pixel-block operator norms of the working Gauss-Newton response, allowing each left and selected right ball center a unit Euclidean displacement.",
+  "motivation": "Both greedy and exchange minimization of the worst local covariance failed stronger full-estimator bounded pixel challenges. The new criterion explicitly targets coherent bounded errors, using only the nominal monocular fit before acquiring extra images.",
+  "limitations": "This is a design surrogate. It fixes noise-branch weights and residual Jacobians, uses an unconstrained Gauss-Newton response, and excludes bounded-clock integration and nonlinear reoptimization effects. Its bound is not a certificate for the actual estimator.",
+  "scope": "Development-only additional-information oracle experiment. No new held-out seeds and no NYCU right test image. Same three extra images, per-exposure noise draws, candidate frames and common clock draw as prior depth8 designs."
+}

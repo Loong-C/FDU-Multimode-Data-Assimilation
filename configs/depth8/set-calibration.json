@@ -1,0 +1,12 @@
+{
+  "geometry_seed": 87001,
+  "scenario": "manual_clean",
+  "replicates": 20000,
+  "random_seed": 830813,
+  "confidence_level": 0.95,
+  "actual_bounded_error_px": 3,
+  "assumed_budgets_px": [0, 1, 2, 3],
+  "error_direction": "Along each generated Gaussian noise vector. This oracle adversary maximizes each pixel excess at the true trajectory; it is not a claim about actual detector-error frequencies.",
+  "selection": "Compare all scheduled exposures with the original holdout/time guards and freshly evaluated pixel-dependent visibility. Use 2*Nscheduled degrees of freedom in both cases.",
+  "scope": "Conditional coverage check at one fixed development geometry. No fitting, no new calibration/test trajectories, no statement about model mismatch or coverage of finite witness envelopes."
+}

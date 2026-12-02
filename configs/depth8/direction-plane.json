@@ -1,0 +1,11 @@
+{
+  "seed": 87001,
+  "scenario": "manual_clean",
+  "designs": ["mean", "bounded"],
+  "sources": ["left_only", "both_views"],
+  "angles_degrees": [0, 22.5, 45, 67.5, 90, 112.5, 135, 157.5, 180, 202.5, 225, 247.5, 270, 292.5, 315, 337.5],
+  "amplitude_px": 3,
+  "normalization": "For each ball center separately, normalize cos(angle)*path_direction + sin(angle)*point_direction to unit Euclidean length; leave zero blocks at zero.",
+  "motivation": "The locally strongest single-point direction had a smaller finite 3 px response than the whole-path direction. Search the plane they span, without reference truth, to check sensitivity to this nonlinear behavior.",
+  "scope": "Finite development challenge search, not a nonlinear global upper bound or an independent test set."
+}

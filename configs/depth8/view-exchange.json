@@ -1,0 +1,13 @@
+{
+  "parent": "configs/depth8/view-design.json",
+  "seeds": [87001, 87012, 87018],
+  "scenarios": ["manual_clean", "combined"],
+  "clock_sd_s": 0.005,
+  "packet_size": 3,
+  "starts": ["mean", "worst"],
+  "maximum_exchanges_per_start": 50,
+  "relative_improvement_tolerance": 1e-10,
+  "selection": "Best one-frame replacement repeatedly minimizes the maximum native-time trace covariance; choose the better final set from the two archived greedy starts.",
+  "motivation": "The first development pilot showed greedy worst-time selection could finish with a worse worst-time objective than greedy mean selection. This follow-up changes only the discrete search, without using truth or extra images to select times.",
+  "scope": "Development follow-up, additional-information oracle experiment. Local variance and finite exchange search do not certify finite nonlinear robustness."
+}

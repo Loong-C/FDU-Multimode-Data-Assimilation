@@ -1,0 +1,126 @@
+{
+  "config": {
+    "geometry_seed": 87001,
+    "scenario": "manual_clean",
+    "replicates": 20000,
+    "random_seed": 830813,
+    "confidence_level": 0.95,
+    "actual_bounded_error_px": 3,
+    "assumed_budgets_px": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "error_direction": "Along each generated Gaussian noise vector. This oracle adversary maximizes each pixel excess at the true trajectory; it is not a claim about actual detector-error frequencies.",
+    "selection": "Compare all scheduled exposures with the original holdout/time guards and freshly evaluated pixel-dependent visibility. Use 2*Nscheduled degrees of freedom in both cases.",
+    "scope": "Conditional coverage check at one fixed development geometry. No fitting, no new calibration/test trajectories, no statement about model mismatch or coverage of finite witness envelopes."
+  },
+  "rows": [
+    {
+      "assumed_budget_px": 0,
+      "selection": "complete_acquisition",
+      "covered": 0,
+      "total": 20000,
+      "coverage": 0.0,
+      "binomial_95_interval": [
+        0.0,
+        0.0001844269639618992
+      ],
+      "mean_statistic_ratio": 9.386339711489397
+    },
+    {
+      "assumed_budget_px": 0,
+      "selection": "visibility_selected_fit",
+      "covered": 0,
+      "total": 20000,
+      "coverage": 0.0,
+      "binomial_95_interval": [
+        0.0,
+        0.0001844269639618992
+      ],
+      "mean_statistic_ratio": 7.296297860369183
+    },
+    {
+      "assumed_budget_px": 1,
+      "selection": "complete_acquisition",
+      "covered": 0,
+      "total": 20000,
+      "coverage": 0.0,
+      "binomial_95_interval": [
+        0.0,
+        0.0001844269639618992
+      ],
+      "mean_statistic_ratio": 5.407698790443296
+    },
+    {
+      "assumed_budget_px": 1,
+      "selection": "visibility_selected_fit",
+      "covered": 0,
+      "total": 20000,
+      "coverage": 0.0,
+      "binomial_95_interval": [
+        0.0,
+        0.0001844269639618992
+      ],
+      "mean_statistic_ratio": 4.197569773205433
+    },
+    {
+      "assumed_budget_px": 2,
+      "selection": "complete_acquisition",
+      "covered": 0,
+      "total": 20000,
+      "coverage": 0.0,
+      "binomial_95_interval": [
+        0.0,
+        0.0001844269639618992
+      ],
+      "mean_statistic_ratio": 2.5535732576202492
+    },
+    {
+      "assumed_budget_px": 2,
+      "selection": "visibility_selected_fit",
+      "covered": 0,
+      "total": 20000,
+      "coverage": 0.0,
+      "binomial_95_interval": [
+        0.0,
+        0.0001844269639618992
+      ],
+      "mean_statistic_ratio": 1.9758742449834092
+    },
+    {
+      "assumed_budget_px": 3,
+      "selection": "complete_acquisition",
+      "covered": 18979,
+      "total": 20000,
+      "coverage": 0.94895,
+      "binomial_95_interval": [
+        0.9458087369875028,
+        0.9519599256507078
+      ],
+      "mean_statistic_ratio": 0.8239631130202595
+    },
+    {
+      "assumed_budget_px": 3,
+      "selection": "visibility_selected_fit",
+      "covered": 19997,
+      "total": 20000,
+      "coverage": 0.99985,
+      "binomial_95_interval": [
+        0.9995616995466063,
+        0.9999690653255547
+      ],
+      "mean_statistic_ratio": 0.6312112757031118
+    }
+  ],
+  "scheduled_frames": 64,
+  "threshold": 155.40472085148204,
+  "selected_frames_min": 49,
+  "selected_frames_max": 49,
+  "source_hashes": {
+    "configs/depth8/set-calibration.json": "8d2f701efcced9355bc0be7c046c07f4e89c12b7faa4a8f61d59293460bb48a7",
+    "scripts/depth8_set_calibration.py": "8fb88281d6608430757e2438566d5937f00f030168c0aadf1ad03ee384c4dd05",
+    "badminton/depth2_cases.py": "f046fe511ed30780828892bad2c14c9345e4dc4fb2786f002cbbe20b0df32868"
+  }
+}

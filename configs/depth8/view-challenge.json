@@ -1,0 +1,12 @@
+{
+  "seed": 87001,
+  "scenario": "manual_clean",
+  "designs": ["mean", "worst", "exchange"],
+  "finite_difference_step_px": 0.1,
+  "halving_columns_modulus": 17,
+  "sources": ["left_only", "both_views"],
+  "objectives": ["path_rms", "maximum_point"],
+  "amplitudes_px": [1, 2, 3],
+  "signs": [-1, 1],
+  "statement": "Use the full cold-estimator derivative for each already-selected three-frame design. Search separately for maximum whole-path RMS and maximum individual native-time displacement. Confirm both signs with cold nonlinear refits. Extra images and their times are fixed after acquisition. Reuse the independently checked depth7 mean-design Jacobian; compute new ones for the other designs. Local bounds do not bound finite nonlinear shifts."
+}

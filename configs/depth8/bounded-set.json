@@ -1,0 +1,13 @@
+{
+  "development_seeds": [87001, 87024],
+  "scenario": "manual_clean",
+  "confidence_level": 0.95,
+  "bounded_pixel_error_px": [0, 1, 2, 3],
+  "challenge_seeds": [87001, 87012, 87018],
+  "challenge_sources": ["baseline", "feet_posture_white"],
+  "challenge_signs": [-1, 1],
+  "challenge_amplitude_px": 3,
+  "threshold_degrees_of_freedom": "Twice every scheduled native frame, including withheld/missing ones, to remain conservative under pixel-dependent visibility selection.",
+  "assumptions": "Correct known camera, correct fixed quadratic drag, exact event count, true event times within provided windows, independent isotropic Gaussian localization with the stated covariance, plus an arbitrary per-center additive vector of bounded Euclidean length.",
+  "witnesses": "Previously archived 13 continuous body/net-feasible candidates of 87001, not selected with true states. A finite witness envelope is an inner subset of the confidence region and is not a certified confidence interval."
+}

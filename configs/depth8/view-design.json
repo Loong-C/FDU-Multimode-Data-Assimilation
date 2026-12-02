@@ -1,0 +1,10 @@
+{
+  "seeds": [87001, 87012, 87018],
+  "scenarios": ["manual_clean", "combined"],
+  "clock_sd_s": 0.005,
+  "packet_size": 3,
+  "second_view": "Same calibrated camera, same per-exposure noise and same clock draws as depth7/sparse-view.json.",
+  "designs": ["mean", "worst"],
+  "criterion": "Greedily minimize either mean or maximum per-exposure trace of the local 3D position covariance. Preserve the exact same candidate-frame set and clock nuisance.",
+  "scope": "Additional-information oracle experiment, no new test seeds. Worst local variance is not a finite nonlinear robustness bound."
+}
