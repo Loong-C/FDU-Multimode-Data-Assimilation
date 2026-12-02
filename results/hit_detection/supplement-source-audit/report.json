@@ -1,0 +1,274 @@
+{
+  "created_utc": "2026-12-02T14:46:22.253072+00:00",
+  "scope": "Read-only local availability audit plus official-source metadata and one bounded public sample download. No new v3, test, or legacy hit predictions; no production/reference edits.",
+  "disposition": "Additional audio-bearing research data exists. The downloaded sample is on hold because its source timestamps are non-monotonic; no new closeup-positive dataset was verified.",
+  "local_inventory": {
+    "artifact": "local-stream-audit.json",
+    "files_audited_outside_22_development_mp4": 221,
+    "audio_bearing_files": 4,
+    "summary": "Four BFMD demos have audio; Petronas was already Stage7C development, the other three are historical legacy and excluded from new tuning. One old Bangkok MP4 and 216 NYCU AVI have no audio. NYCU flight-start/Event is not contact ground truth. No fresh local independent closeup/contact pool was established.",
+    "prior_audio_history": [
+      "docs/stage7c.md",
+      "results/stage7c/audio/development.json"
+    ]
+  },
+  "small_public_sample": {
+    "source": "https://github.com/kwyoke/Badminton-hit-detection",
+    "public_folder": "https://drive.google.com/drive/folders/13Ja-lZCNNbWelWcb3oP4L4if8khqTfUo",
+    "download_and_file_integrity": "sample-provenance.json",
+    "access": "Public HTTP 206 ranges succeeded without login or user cookies; ZIP member CRCs passed.",
+    "publisher_annotation_semantics": "Official README describes ground-truth hit detections with no-hit / near-player / far-player classes. This CSV contains isolated nonzero player_hit rows rather than continuous action intervals. Exact backhand numeric semantics were not verified.",
+    "publisher_training_window_semantics": "The upstream GRU training target uses a hit in the last 6 of a 14-frame input. That target construction is separate from the sparse raw CSV hit rows and must not be confused with a contact timestamp.",
+    "label_summary": {
+      "columns": [
+        "frame",
+        "player_hit",
+        "rally_bound",
+        "backhand"
+      ],
+      "rows": 282,
+      "frame_indices_contiguous_0_based": true,
+      "nonzero_hit_frames": [
+        8,
+        44,
+        80,
+        117,
+        151,
+        189,
+        216
+      ],
+      "zeros": 275,
+      "nonzero_rally_bound": [
+        {
+          "frame": 238,
+          "value": 2
+        }
+      ],
+      "first_last_hit_not_file_boundaries": true,
+      "caveat": "The video is publisher rally-cropped. Label/row availability and boundary metadata are supervision only; incomplete beginning prevents evaluation of full serve coverage."
+    },
+    "validation": {
+      "decoded_frames": 282,
+      "first_video_clock_s": 0.0,
+      "last_video_clock_s": 11.4,
+      "strictly_increasing_clock": false,
+      "frame_interval_min_median_max_s": [
+        -0.040000000000000924,
+        0.040000000000000036,
+        0.12000000000000277
+      ],
+      "label_rows": 282,
+      "frame_numbers_match_native_0_based": true,
+      "columns": [
+        "frame",
+        "player_hit",
+        "rally_bound",
+        "backhand"
+      ],
+      "nonzero_player_hit_rows": 7,
+      "player_hit_values": [
+        "0",
+        "1",
+        "2"
+      ],
+      "audio_decodes": true,
+      "audio_mono_16k_samples": 180187,
+      "audio_duration_s": 11.2616875,
+      "audio_rms_dbfs": -16.542136288409953,
+      "audio_peak": 0.91851806640625,
+      "silence_sample_fraction_abs_below_1e_4": 0.002414158624096078,
+      "max_adjacent_thumbnail_mad": 0.10684209962277091,
+      "hit_predictions_run": false
+    },
+    "pixel_review": "sample-pixel-review.json",
+    "clock": {
+      "artifact": "sample-native-clock.json",
+      "time_base": "1/90000",
+      "source_pts_strictly_increasing": false,
+      "decoded_frames": 282,
+      "delta_s_counts": {
+        "-0.04": 1,
+        "0.0": 1,
+        "0.04": 275,
+        "0.08": 1,
+        "0.12": 3
+      },
+      "non_40ms_steps": [
+        {
+          "previous_frame": 0,
+          "frame": 1,
+          "previous_pts_time_s": 0.0,
+          "pts_time_s": 0.12,
+          "delta_s": 0.12
+        },
+        {
+          "previous_frame": 123,
+          "frame": 124,
+          "previous_pts_time_s": 5.0,
+          "pts_time_s": 5.0,
+          "delta_s": 0.0
+        },
+        {
+          "previous_frame": 124,
+          "frame": 125,
+          "previous_pts_time_s": 5.0,
+          "pts_time_s": 5.08,
+          "delta_s": 0.08
+        },
+        {
+          "previous_frame": 247,
+          "frame": 248,
+          "previous_pts_time_s": 9.96,
+          "pts_time_s": 9.92,
+          "delta_s": -0.04
+        },
+        {
+          "previous_frame": 248,
+          "frame": 249,
+          "previous_pts_time_s": 9.92,
+          "pts_time_s": 10.04,
+          "delta_s": 0.12
+        },
+        {
+          "previous_frame": 280,
+          "frame": 281,
+          "previous_pts_time_s": 11.28,
+          "pts_time_s": 11.4,
+          "delta_s": 0.12
+        }
+      ],
+      "verification": "OpenCV source timestamps and FFmpeg -copyts showinfo / passthrough agree; ZIP CRC was valid. This is not evidence of download truncation.",
+      "training_allowed": false,
+      "average_fps_accuracy_allowed": false,
+      "audio_visual_lag_established": false
+    },
+    "identity_and_split": "Unknown amateur match/player identity; no claim of independent full-match or full-pipeline isolation. Future training candidate, not replacement for frozen unseen v3.",
+    "license": "Author public research release; no explicit dataset license was found in inspected README/repository root and two ZIP indices. Broad commercial/redistribution rights are not established."
+  },
+  "official_sources": [
+    {
+      "name": "kwyoke Badminton-hit-detection",
+      "url": "https://github.com/kwyoke/Badminton-hit-detection",
+      "access": "Official Drive ranges verified. Only one amateur singles MP4+CSV fetched.",
+      "archives": [
+        {
+          "name": "am_singles.zip",
+          "bytes": 85308720,
+          "drive_id": "1oXeQhJmD5UfBElHVwIsgwlLZ6kFJuZTh"
+        },
+        {
+          "name": "am_doubles.zip",
+          "bytes": 57470277,
+          "drive_id": "14FOLegDDxgJi5WWeBs0Ok8VQvdZYbZJx"
+        },
+        {
+          "name": "pro.zip",
+          "bytes": 59297271,
+          "drive_id": "17H4p4e5nDutJzGWt2dqurrRzVXsfoOE1"
+        }
+      ],
+      "overlap": "Professional part derives from TrackNetV2; do not assume upstream or match isolation. Amateur identities are not established."
+    },
+    {
+      "name": "ShuttleSet",
+      "url": "https://github.com/wywyWang/CoachAI-Projects/blob/main/ShuttleSet/README.md",
+      "index": "https://raw.githubusercontent.com/wywyWang/CoachAI-Projects/main/ShuttleSet/set/match.csv",
+      "semantics": "Sparse per-stroke hitting time and frame_num; source video clock/version must be matched.",
+      "video_access": "Inspected 44-match index has 43 YouTube links and one blank; no official direct native MP4 mirror was verified. No login/cookie route attempted.",
+      "overlap": "Existing Fuzhou raw training match is included; other TrackNet and frozen v3 match overlaps require identity joins before selecting data."
+    },
+    {
+      "name": "ShuttleSet22",
+      "url": "https://github.com/wywyWang/CoachAI-Projects/tree/main/CoachAI-Challenge-IJCAI2023/ShuttleSet22",
+      "semantics": "Hitting time / frame_num stroke metadata.",
+      "video_access": "No direct native video mirror verified in the inspected official release; no video fetched.",
+      "overlap": "2022 match identities need to be joined against all existing split/source manifests before use."
+    },
+    {
+      "name": "BadmintonDB",
+      "url": "https://github.com/kwban/badminton-db",
+      "semantics": "EAF/JSON stroke action begin/end intervals plus Camera/Visibility/Error tiers; not certified instantaneous contact labels.",
+      "video_access": "Nine official YouTube match links; repository contains annotations rather than direct native MP4. No video fetched.",
+      "overlap": "Ginting/Momota 2018-2019 includes possible known-source matches; compare full event identities."
+    },
+    {
+      "name": "Fine-Badminton Beihang 2026 temporal-action dataset",
+      "url": "https://zenodo.org/records/20292976",
+      "paper": "https://arxiv.org/html/2605.23355v1",
+      "archive_url": "https://zenodo.org/api/records/20292976/files/Fine-Badminton.zip/content",
+      "archive_bytes": 6455837331,
+      "archive_md5": "md5:cb3fcaca0ae9b08c564ac2a19ae4e7a0",
+      "range_metadata_download_bytes": 137794,
+      "video_downloaded": false,
+      "member_index": "fine-badminton-zip-index.json",
+      "range_audit": "fine-badminton-metadata-audit.json",
+      "video_members": 10,
+      "all_video_members_deflate8": true,
+      "small_rally_video_member_found": false,
+      "range_limitation": "A member can be range-fetched independently, but DEFLATE requires decompression from its start; archive byte ranges do not provide arbitrary MP4 time seeking.",
+      "smallest_three_identity_named_members": [
+        {
+          "name": "videos/[4K50FPS] BEST MS MATCH！Lin Dan vs Lee Chong Wei _ 2011 World Championships.mp4",
+          "compressed_bytes": 231130119,
+          "uncompressed_bytes": 231500744,
+          "compression": 8,
+          "crc32": "99605fbb",
+          "header_offset": 2446718856,
+          "record_end": 2677849189
+        },
+        {
+          "name": "videos/SF - 2014 China Open -  Lin Dan vs Chou Tien Chen.mp4",
+          "compressed_bytes": 393310256,
+          "uncompressed_bytes": 394242706,
+          "compression": 8,
+          "crc32": "199560f2",
+          "header_offset": 4629856267,
+          "record_end": 5023166633
+        },
+        {
+          "name": "videos/2011 OSIM BWF World Superseries Finals-MS-MS - Group A-Chong Wei Lee vs. Peter Hoeg Gade.mp4",
+          "compressed_bytes": 502025275,
+          "uncompressed_bytes": 502723575,
+          "compression": 8,
+          "crc32": "d8af942b",
+          "header_offset": 76029,
+          "record_end": 502101433
+        }
+      ],
+      "annotation_semantics": "Each action starts with stroke initiation and ends when racket-shuttle interaction plus immediate follow-through is complete. CSV start/end/label/location has no instantaneous contact column.",
+      "inspected_annotation": {
+        "file": "fine-badminton-2011 OSIM BWF World Superseries Finals-MS-MS - Group A-Chong Wei Lee vs. Peter Hoeg Gade_dataframe.csv",
+        "sha256": "6443f337cb30b27e26851b5c18d23a49a41cd31c0cb5a25f246757cd2563ef10",
+        "rows": 549,
+        "columns": [
+          "start",
+          "end",
+          "label",
+          "location"
+        ],
+        "inclusive_duration_frames_min_median_max": [
+          5,
+          23,
+          59
+        ]
+      },
+      "audio_closeup": "Unverified: no MP4 member downloaded.",
+      "identity_overlap": "Named 2010/2011/2014/2017/2018 matches are candidates only. Exact overlap with all historical material and generic pretrained video corpora is not certified.",
+      "license": "Deposit metadata says CC BY 4.0; packaged README/LICENSE say CC BY-NC 4.0 and README restricts substantial redistribution. Record the discrepancy; broad rights are not assumed."
+    },
+    {
+      "name": "FineBadminton MM25 (separate dataset)",
+      "url": "https://ilearn-lab.github.io/MM25-FineBadminton/",
+      "paper": "https://arxiv.org/html/2508.07554v1",
+      "semantics": "Stroke/rally semantic benchmark; exact new contact-label/video clocks have not been inspected.",
+      "video_access": "Public website/JS lists benchmark/video paths; no concrete video payload fetched in this audit.",
+      "overlap": "Paper uses TrackNetV3 and VideoMAE during dataset construction before human refinement. Cannot count as upstream-isolated by default."
+    }
+  ],
+  "next_evidence_needed": [
+    "Resolve sample source decode order versus monotonic A/V timeline before training or timing evaluation; preserve original bytes and original PTS.",
+    "Use only audio-only exploratory peaks initially; establish racket-specific transients and lag with source-pixel evidence before any supervision.",
+    "For additional data choose by declared source/match rule before model results, verify full-match identity and all upstream overlap, then audit actual visible contacts and no-contact periods.",
+    "A small public audio-bearing sample demonstrates availability, not expected generalization or attainable 100-percent accuracy."
+  ]
+}

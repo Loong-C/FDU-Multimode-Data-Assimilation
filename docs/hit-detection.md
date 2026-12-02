@@ -50,6 +50,12 @@
 
 可选逐帧归一化现使用独立模型版本 3，必须带 `norm_scope=frame`；历史版本 2 保持 `temporal`，不兼容的版本/标记组合会被拒绝。训练新增 `--norm-scope frame`，微调时只改变学生，提供辅助软目标的父模型不变。71 项回归通过；三个历史权重在 18360 帧上的所有头输出及 596 个事件与改动前逐值相同。公开视频与 BFMD 入口均识别新版本，输出记录版本与 scope，旧权重仍可按原方式使用。[兼容性实测](../results/hit_detection/norm-scope-v2-compatibility.json)
 
+逐帧归一化的六轮配对训练已完成产物评估。原九片在 ±100 ms 下为 152/1/0，新增六片两档均为 61/1/1；完整 15 片仍有两次多报和一次漏拍。两场 BFMD 验证完整时钟的 ±100 ms 从 1273/64/125 变为 1276/62/122，但 ±50 ms 从 1201/136/197 退到 1192/146/206。102 个固定裁剪窗口的增强球心结果改善到 198/17/15（±100 ms），边缘误报仍在。训练保存后仍异常退出，独立权重校验与正式推理正常退出；不将产物可用等同于训练进程正常结束。未替换默认权重，也未打开新测试池。[完整对照与执行证据](../results/hit_detection/promoted-frame-development.md)
+
+三个福州完整回合另完成全部 58 拍的源像素复核：28 拍可给代表帧，30 拍仅能给保守区间；19 个旧帧在复核区间外，全部属于此前按回合偏移生成的标签。这是有历史错误暴露的开发审定，原参考和旧成绩保留，当前配对训练未使用新建议。主代理二次核验 21 项，覆盖全部 19 个区间外旧帧，并非两人都审了全部 58 拍。[完整证据、范围与复现](../results/hit_detection/fuzhou-reference-review/README.md)
+
+继续开发不依赖用户提供原视频。已审计现有媒体及一个公开小样：本地多数新媒体没有拍声或精确触拍标签，小样有音轨和七个触拍标签，但原始时间戳存在重复及倒退，暂不纳入训练或时间精度评分。源字节、逐帧时钟和像素支持区间分别保留。[补充数据审计](../results/hit_detection/supplement-source-audit/findings.md)
+
 ```powershell
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_v2.npz --mode multimodal --output hits-v2.json
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_raw.npz --mode pose --output hits-pose.json

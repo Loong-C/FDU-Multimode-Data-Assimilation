@@ -1,0 +1,2679 @@
+{
+  "schema_version": 1,
+  "created_at_utc": "2026-12-02T14:51:27.460000+00:00",
+  "status": "review proposal only; existing reference and training supervision unchanged",
+  "scope": "Complete source-pixel timing review of all original 58 contacts in three existing development Fuzhou clips, not a search for only model errors.",
+  "blinding": {
+    "blind": false,
+    "prior_knowledge": "Reviewer had historical model error exposure, including 1_03_02 f76 versus f79, 3_18_17 f450/f506/f519 uncertainty. Original reference locations were used to select neighborhoods.",
+    "new_model_frame_predictions_read": false,
+    "automatic_ball_or_contact_predictions_used_as_evidence": false,
+    "bfmd_test_legacy_or_new_v3_opened": false
+  },
+  "method": {
+    "initial_neighborhood": "Every original frame plus/minus 5 consecutive decoded frames; clip start limits 1_03_02 #1 to f0–7.",
+    "image_source": "Unaltered original MP4 pixels cropped for visibility, JPEG quality 97; auxiliary header contains publisher manual ball CSV coordinates and visibility.",
+    "contact_interval": "Inclusive zero-based source-frame uncertainty bracket, the narrowest judged reliable after this review; not an exact subframe contact timestamp.",
+    "representative": "A defensible closest source frame when visible ball/racket proximity and before/after motion support it. A representative within a two/three-frame bracket is not a claim of exact continuous-time impact. Null means interval-only; do not force a hard point label.",
+    "absence_of_direct_collision": "For occluded/blurred contacts, existence may be confirmed from motion and rally context while timing remains interval-only. Publisher manual coordinates are auxiliary, not ground truth for precise contact."
+  },
+  "preservation": {
+    "changes_to_frozen_references": false,
+    "changes_to_training_targets": false,
+    "model_rescoring_performed": false
+  },
+  "secondary_review_scope": {
+    "root_reviewed_contacts": 21,
+    "root_did_not_review_all_58": true,
+    "scope": "Only the explicitly listed 4 + 7 + 10 contacts were second-reviewed by root; all58 were first-reviewed by evaluation_audit. This review was not blind."
+  },
+  "source_reference_files": [
+    {
+      "path": "configs/fuzhou2019.json",
+      "sha256": "96b3ad3a357fcd6c842addbacf81f9ab29153e1422ee7fccc7de3c0d5b34a574"
+    },
+    {
+      "path": "data/raw/shuttleset/set1.csv",
+      "sha256": "e3a5670375aef168e6fa006d3de43d74e936f11d2e54c144603ae863c45502e0"
+    },
+    {
+      "path": "data/raw/shuttleset/set2.csv",
+      "sha256": "e41592803d405a79757f1d620a5f715fc070114bcf15a1b890b57cc3fce2cd5e"
+    },
+    {
+      "path": "data/raw/shuttleset/set3.csv",
+      "sha256": "856d0fd18657a94e09f6563690df7aae301a0ae8ec45745112419ceb89ae4b8a"
+    }
+  ],
+  "reproducibility": {
+    "frame_extraction_command": "D:/Users/hp/anaconda3/python.exe -m data.work.fuzhou_full_reference_review.contact_sheets",
+    "proposal_assembly_command": "D:/Users/hp/anaconda3/python.exe -m data.work.fuzhou_full_reference_review.assemble_proposal",
+    "reference_extraction_dependencies": {
+      "scripts/prepare_stage1.py": "b9cf0ef7cc63dcf4e971b6a8530e0f5e96ffe2afbe8dc84f0b40b997122f9cbb",
+      "scripts/fetch_tracknetv3.py": "8882439171e650acb6c47b602818b018a23f679f39dfab936e726a58fa98e9cd"
+    },
+    "expanded_sheet_commands": [
+      "D:/Users/hp/anaconda3/python.exe -m data.work.fuzhou_full_reference_review.contact_sheets --tag 2_02_05 --shot 12 --crop 480 100 880 650",
+      "D:/Users/hp/anaconda3/python.exe -m data.work.fuzhou_full_reference_review.contact_sheets --tag 2_02_05 --shot 18 --radius 9 --crop 270 100 670 660",
+      "D:/Users/hp/anaconda3/python.exe -m data.work.fuzhou_full_reference_review.contact_sheets --tag 3_18_17 --shot 9 --radius 10 --crop 520 100 1000 700"
+    ],
+    "local_inputs": {
+      "contact_sheets.py": "0acd9bb05435ebbc10e69a4fd5e82473441c5190c2dd693c64773702d0065b3a",
+      "assemble_proposal.py": "b7c8fbb2aaf12549fd09ce797f2cbbe73a22775b3b70f1239c6d1d7e7fbc0d62",
+      "review-notes.json": "21cc7aa1e903b9942a7bbe85bc69d211acfa9acb9aca3de8864b03f160ea1c46",
+      "sources.json": "ecc66a1b6453bc45f50486205325e58fdb325b06b27dad3a9da89b7a313d9909",
+      "secondary-review.json": "800f780e76efa3af1e8d2eb5990849ae5e857a2f4f844ed52ad6f51df0bd6790"
+    }
+  },
+  "summary": {
+    "original_contacts": 58,
+    "confirmed_contacts": 58,
+    "reliable_representatives": 28,
+    "interval_only_contacts": 30,
+    "original_frames_inside_intervals": 39,
+    "original_frames_outside_intervals": 19,
+    "interval_width_histogram_frames": {
+      "1": 2,
+      "2": 38,
+      "3": 14,
+      "4": 4
+    },
+    "by_original_timing_method": {
+      "video_review": {
+        "count": 16,
+        "outside": 0
+      },
+      "rally_offset": {
+        "count": 42,
+        "outside": 19
+      }
+    }
+  },
+  "clips": [
+    {
+      "tag": "1_03_02",
+      "video": "data\\raw\\tracknetv3\\Professional\\match4\\video\\1_03_02.mp4",
+      "video_sha256": "a1a98a4a7a0a07f1b63ed3bbbdb4a7e812743ce3852415af0a261d2ae253e304",
+      "publisher_manual_csv": "data\\raw\\tracknetv3\\Professional\\match4\\csv\\1_03_02_ball.csv",
+      "publisher_manual_csv_sha256": "fcf69412bdbf5aab15d54c07c44fe964e51796114b860d3dbbb6402d14b28c74",
+      "fps": 25.0,
+      "decoded_frames": 358,
+      "contacts": [
+        {
+          "shot_index": 1,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "near",
+          "original_frame": 2,
+          "original_timing_method": "video_review",
+          "original_mapped_shuttleset_frame": -2,
+          "minimum_reliable_contact_interval_inclusive": [
+            1,
+            4
+          ],
+          "representative_frame": null,
+          "representative_reliable": false,
+          "interval_only": true,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Serve exists: near player's release and short racket movement precede the first visible outgoing shuttle at f6. Contact itself is hidden; f1–4 is the smallest reliable action bracket from available clip start.",
+          "inspected_base_frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\1_03_02\\contact-01-old-0002-r5.jpg",
+              "sha256": "6ca62544d28af10e3c05dcac59809fd0b9ae4b3c1702b55ae9e4fee7208a56c0"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 2,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "far",
+          "original_frame": 22,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 22,
+          "minimum_reliable_contact_interval_inclusive": [
+            21,
+            22
+          ],
+          "representative_frame": null,
+          "representative_reliable": false,
+          "interval_only": true,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Incoming shuttle visible through f20; far forehand push occurs during the f21–22 visibility gap; f23 is outgoing.",
+          "inspected_base_frames": [
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\1_03_02\\contact-02-old-0022-r5.jpg",
+              "sha256": "068fdf823ac27550dbf640c6eb483a73f3f2206e9f32d389e085a223b6ecfcce"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 3,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "near",
+          "original_frame": 45,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 45,
+          "minimum_reliable_contact_interval_inclusive": [
+            42,
+            45
+          ],
+          "representative_frame": null,
+          "representative_reliable": false,
+          "interval_only": true,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Near overhead stroke and clear follow-through are visible, but the shuttle is absent in the contact region through f47. The racket sweep brackets f42–45; precise single frame is unresolved.",
+          "inspected_base_frames": [
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\1_03_02\\contact-03-old-0045-r5.jpg",
+              "sha256": "c57bdf0ecb6a9ec5966a972296cd0a6214a28782056600c2ba350295b4f4e140"
+            }
+          ],
+          "secondary_review": {
+            "status": "root independently inspected source sheet",
+            "interval_inclusive": [
+              42,
+              45
+            ],
+            "representative_frame": null,
+            "note": "No ball-racket collision pixels; do not use prediction to choose 43 or 45."
+          }
+        },
+        {
+          "shot_index": 4,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "far",
+          "original_frame": 54,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 54,
+          "minimum_reliable_contact_interval_inclusive": [
+            54,
+            55
+          ],
+          "representative_frame": 55,
+          "representative_reliable": true,
+          "interval_only": false,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Far right-handed defensive return reaches the descending shuttle at f54–55; f56 has a new upward/rightward departure.",
+          "inspected_base_frames": [
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\1_03_02\\contact-04-old-0054-r5.jpg",
+              "sha256": "33af67e2e3afc89b835739086dcb97c23e1f0da25ef06beaee6b64a741f04ac4"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 5,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "near",
+          "original_frame": 76,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 76,
+          "minimum_reliable_contact_interval_inclusive": [
+            78,
+            80
+          ],
+          "representative_frame": null,
+          "representative_reliable": false,
+          "interval_only": true,
+          "original_frame_in_interval": false,
+          "original_distance_to_interval_frames": 2,
+          "source_pixel_evidence": "Near jump smash: f76 still has the racket behind the striking position, arm extension occurs f78–80 and outgoing ball reappears f81. Ball is hidden during contact; do not force a point.",
+          "inspected_base_frames": [
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\1_03_02\\contact-05-old-0076-r5.jpg",
+              "sha256": "4519f3c0130c954e9919b3039fa359563273bed122c82c477a4d1dca6b1b94cb"
+            }
+          ],
+          "secondary_review": {
+            "status": "root independently inspected source sheet",
+            "interval_inclusive": [
+              78,
+              80
+            ],
+            "representative_frame": null,
+            "note": "Old76 is still racket preparation; no reliable single frame."
+          }
+        },
+        {
+          "shot_index": 6,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "far",
+          "original_frame": 91,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 91,
+          "minimum_reliable_contact_interval_inclusive": [
+            90,
+            91
+          ],
+          "representative_frame": 90,
+          "representative_reliable": true,
+          "interval_only": false,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Far lift: ball and forward racket meet near f90; f91 has already reversed upward/leftward.",
+          "inspected_base_frames": [
+            86,
+            87,
+            88,
+            89,
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\1_03_02\\contact-06-old-0091-r5.jpg",
+              "sha256": "4db37630101e945391f536b74ebf6ac77fdfb10784e3765ddcdc5154c3e595b6"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 7,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "near",
+          "original_frame": 121,
+          "original_timing_method": "video_review",
+          "original_mapped_shuttleset_frame": 119,
+          "minimum_reliable_contact_interval_inclusive": [
+            119,
+            121
+          ],
+          "representative_frame": null,
+          "representative_reliable": false,
+          "interval_only": true,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Near overhead clear: loaded racket at f118, forward extension f119–121, outgoing clear visible f123. Ball hidden at the strike.",
+          "inspected_base_frames": [
+            116,
+            117,
+            118,
+            119,
+            120,
+            121,
+            122,
+            123,
+            124,
+            125,
+            126
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\1_03_02\\contact-07-old-0121-r5.jpg",
+              "sha256": "d8926dcbee075777728ba281bc59c13ddcc72b09ecaab9b00146f40e8a09fc28"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 8,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "far",
+          "original_frame": 146,
+          "original_timing_method": "video_review",
+          "original_mapped_shuttleset_frame": 145,
+          "minimum_reliable_contact_interval_inclusive": [
+            146,
+            146
+          ],
+          "representative_frame": 146,
+          "representative_reliable": true,
+          "interval_only": false,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Far overhead smash: visible shuttle meets fully extended racket at f146 and departs sharply downward f147.",
+          "inspected_base_frames": [
+            141,
+            142,
+            143,
+            144,
+            145,
+            146,
+            147,
+            148,
+            149,
+            150,
+            151
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\1_03_02\\contact-08-old-0146-r5.jpg",
+              "sha256": "753327a936b826848a49da16733516e0ec706cfd01aa7ad33dd21e49ad324aef"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 9,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "near",
+          "original_frame": 157,
+          "original_timing_method": "video_review",
+          "original_mapped_shuttleset_frame": 158,
+          "minimum_reliable_contact_interval_inclusive": [
+            157,
+            158
+          ],
+          "representative_frame": null,
+          "representative_reliable": false,
+          "interval_only": true,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Near low left forehand block: incoming ball visible f156, wrist/racket sweep f157–158, ball hidden until outgoing f161.",
+          "inspected_base_frames": [
+            152,
+            153,
+            154,
+            155,
+            156,
+            157,
+            158,
+            159,
+            160,
+            161,
+            162
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\1_03_02\\contact-09-old-0157-r5.jpg",
+              "sha256": "b98991dc4b2e4c4487693be9df57a70e179fe9c5074ad74358fe64688f14cb0e"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 10,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "far",
+          "original_frame": 182,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 182,
+          "minimum_reliable_contact_interval_inclusive": [
+            181,
+            182
+          ],
+          "representative_frame": 181,
+          "representative_reliable": true,
+          "interval_only": false,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Far underhand lift: descending ball reaches low racket at f181; f182 ball already rises.",
+          "inspected_base_frames": [
+            177,
+            178,
+            179,
+            180,
+            181,
+            182,
+            183,
+            184,
+            185,
+            186,
+            187
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\1_03_02\\contact-10-old-0182-r5.jpg",
+              "sha256": "20667d85ad7eec3d4e8de79186e5e478e986c566a86f9c2bff1ea9d6d1e9bd93"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 11,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "near",
+          "original_frame": 211,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 211,
+          "minimum_reliable_contact_interval_inclusive": [
+            210,
+            212
+          ],
+          "representative_frame": null,
+          "representative_reliable": false,
+          "interval_only": true,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Near overhead clear: forward racket sweep f210–212, outgoing clear f213; contact shuttle hidden.",
+          "inspected_base_frames": [
+            206,
+            207,
+            208,
+            209,
+            210,
+            211,
+            212,
+            213,
+            214,
+            215,
+            216
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\1_03_02\\contact-11-old-0211-r5.jpg",
+              "sha256": "13f15795ce63d003779c9fa3fc2461939c7a4b0c73a8d531b3c1157b68abde02"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 12,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "far",
+          "original_frame": 245,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 245,
+          "minimum_reliable_contact_interval_inclusive": [
+            245,
+            246
+          ],
+          "representative_frame": 246,
+          "representative_reliable": true,
+          "interval_only": false,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Far backhand/turning drop: ball approaches extended racket f245–246 and leaves along a changed diagonal at f247. Timing bracket remains two frames.",
+          "inspected_base_frames": [
+            240,
+            241,
+            242,
+            243,
+            244,
+            245,
+            246,
+            247,
+            248,
+            249,
+            250
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\1_03_02\\contact-12-old-0245-r5.jpg",
+              "sha256": "9384b5d575d2ff700863c321abb4ded2418bc315e923880237125aca5d4f0554"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 13,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "near",
+          "original_frame": 263,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 263,
+          "minimum_reliable_contact_interval_inclusive": [
+            264,
+            266
+          ],
+          "representative_frame": null,
+          "representative_reliable": false,
+          "interval_only": true,
+          "original_frame_in_interval": false,
+          "original_distance_to_interval_frames": 1,
+          "source_pixel_evidence": "Near forehand push: f263 descending ball remains above the waiting racket; f264 approach and f265 fast upward stroke precede outgoing f267. Root second pixel review recommends conservatively retaining f266 because of motion blur.",
+          "inspected_base_frames": [
+            258,
+            259,
+            260,
+            261,
+            262,
+            263,
+            264,
+            265,
+            266,
+            267,
+            268
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\1_03_02\\contact-13-old-0263-r5.jpg",
+              "sha256": "1f8d00a032b1115b9e4de78482f2631c100d0eddc13b40755022246df685ac2e"
+            }
+          ],
+          "secondary_review": {
+            "status": "root independently inspected source sheet",
+            "interval_inclusive": [
+              264,
+              266
+            ],
+            "representative_frame": null,
+            "note": "Old263 ball above racket;264 still separated;265 blur;266 follow-through. Keep conservative interval."
+          }
+        },
+        {
+          "shot_index": 14,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "far",
+          "original_frame": 283,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 283,
+          "minimum_reliable_contact_interval_inclusive": [
+            284,
+            285
+          ],
+          "representative_frame": 284,
+          "representative_reliable": true,
+          "interval_only": false,
+          "original_frame_in_interval": false,
+          "original_distance_to_interval_frames": 1,
+          "source_pixel_evidence": "Far overhead wrist smash: f283 racket has not reached the shuttle; clear racket/ball overlap f284 followed by rapid diagonal departure f285. Root second review supports bracket f284–285 with representative f284.",
+          "inspected_base_frames": [
+            278,
+            279,
+            280,
+            281,
+            282,
+            283,
+            284,
+            285,
+            286,
+            287,
+            288
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\1_03_02\\contact-14-old-0283-r5.jpg",
+              "sha256": "86a26d703139a341a0c0433979002afec7ef4a1e7a14c1a5e64699cb4e8066fe"
+            }
+          ],
+          "secondary_review": {
+            "status": "root independently inspected source sheet",
+            "interval_inclusive": [
+              284,
+              285
+            ],
+            "representative_frame": 284,
+            "note": "Ball/racket close at284, rapid downward flight285."
+          }
+        },
+        {
+          "shot_index": 15,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "near",
+          "original_frame": 299,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 299,
+          "minimum_reliable_contact_interval_inclusive": [
+            298,
+            299
+          ],
+          "representative_frame": 298,
+          "representative_reliable": true,
+          "interval_only": false,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Near low defensive return: descending ball reaches outstretched racket around f298; f299 follow-through and f302 upward outgoing track support f298–299.",
+          "inspected_base_frames": [
+            294,
+            295,
+            296,
+            297,
+            298,
+            299,
+            300,
+            301,
+            302,
+            303,
+            304
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\1_03_02\\contact-15-old-0299-r5.jpg",
+              "sha256": "c562dff249a9684dfb91b36f391606a94c86b660d786f0f6ce567cb15c94535e"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 16,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "far",
+          "original_frame": 321,
+          "original_timing_method": "video_review",
+          "original_mapped_shuttleset_frame": 320,
+          "minimum_reliable_contact_interval_inclusive": [
+            321,
+            321
+          ],
+          "representative_frame": 321,
+          "representative_reliable": true,
+          "interval_only": false,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Far net rush: visible ball lies inside racket head at f321; f322 starts the downward outgoing path.",
+          "inspected_base_frames": [
+            316,
+            317,
+            318,
+            319,
+            320,
+            321,
+            322,
+            323,
+            324,
+            325,
+            326
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\1_03_02\\contact-16-old-0321-r5.jpg",
+              "sha256": "21cca13f6f57dd68b932f8b67b321bd8f93eaf7bad0c5c907b56bba244cb3335"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        }
+      ],
+      "summary": {
+        "original_contacts": 16,
+        "confirmed_contacts": 16,
+        "original_frames_inside_intervals": 13,
+        "original_frames_outside_intervals": 3,
+        "outside_shot_indices": [
+          5,
+          13,
+          14
+        ],
+        "reliable_representatives": 8
+      }
+    },
+    {
+      "tag": "2_02_05",
+      "video": "data\\raw\\tracknetv3\\Professional\\match4\\video\\2_02_05.mp4",
+      "video_sha256": "608aa78c323fac1441af223d381334e7778915e276c0da4644bcaa95aa3a6995",
+      "publisher_manual_csv": "data\\raw\\tracknetv3\\Professional\\match4\\csv\\2_02_05_ball.csv",
+      "publisher_manual_csv_sha256": "61a7e42805369af3738c4043fa9904d28731d6fe9f2bb20c3aba0af0c76bbde0",
+      "fps": 25.0,
+      "decoded_frames": 476,
+      "contacts": [
+        {
+          "shot_index": 1,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "far",
+          "original_frame": 23,
+          "original_timing_method": "video_review",
+          "original_mapped_shuttleset_frame": 24,
+          "minimum_reliable_contact_interval_inclusive": [
+            22,
+            23
+          ],
+          "representative_frame": 23,
+          "representative_reliable": true,
+          "interval_only": false,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Far short serve: held/released shuttle at f22–23, visible outgoing shuttle at f24. Short racket action agrees.",
+          "inspected_base_frames": [
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\2_02_05\\contact-01-old-0023-r5.jpg",
+              "sha256": "87c2c777fe9db1fc970326c165898263e8d7c3bf24b89386864584d49e5a84e5"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 2,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "near",
+          "original_frame": 39,
+          "original_timing_method": "video_review",
+          "original_mapped_shuttleset_frame": 37,
+          "minimum_reliable_contact_interval_inclusive": [
+            39,
+            40
+          ],
+          "representative_frame": 39,
+          "representative_reliable": true,
+          "interval_only": false,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Near backhand net return: ball approaches the raised racket around f39; f40 begins upward/right departure.",
+          "inspected_base_frames": [
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\2_02_05\\contact-02-old-0039-r5.jpg",
+              "sha256": "9c6bad9e7da245265b14c2f441f19d11561bc76665b473a4c5205155b3cbd749"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 3,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "far",
+          "original_frame": 59,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 59,
+          "minimum_reliable_contact_interval_inclusive": [
+            57,
+            58
+          ],
+          "representative_frame": 58,
+          "representative_reliable": true,
+          "interval_only": false,
+          "original_frame_in_interval": false,
+          "original_distance_to_interval_frames": 1,
+          "source_pixel_evidence": "Far left-handed forehand net touch: ball reaches the extended racket at f57–58; f59 already rises.",
+          "inspected_base_frames": [
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\2_02_05\\contact-03-old-0059-r5.jpg",
+              "sha256": "a7d8e46eb91427441d74dcdb8430a54b4850ca59b0492ac9eeb1f7e1b09c4c23"
+            }
+          ],
+          "secondary_review": {
+            "status": "root independently inspected source sheet; agrees with conservative interval",
+            "interval_inclusive": [
+              57,
+              58
+            ],
+            "note": "Original frame falls outside the source-pixel contact bracket."
+          }
+        },
+        {
+          "shot_index": 4,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "near",
+          "original_frame": 79,
+          "original_timing_method": "video_review",
+          "original_mapped_shuttleset_frame": 80,
+          "minimum_reliable_contact_interval_inclusive": [
+            79,
+            80
+          ],
+          "representative_frame": null,
+          "representative_reliable": false,
+          "interval_only": true,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Near forehand lift: descending ball f79, contact blurred/hidden f80, clear rapid outgoing rise f81.",
+          "inspected_base_frames": [
+            74,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            82,
+            83,
+            84
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\2_02_05\\contact-04-old-0079-r5.jpg",
+              "sha256": "922d2dab4c2703758dea581df06c04ae4a6fa86fe485bb5fe18f17d66953f8f0"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 5,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "far",
+          "original_frame": 119,
+          "original_timing_method": "video_review",
+          "original_mapped_shuttleset_frame": 120,
+          "minimum_reliable_contact_interval_inclusive": [
+            119,
+            120
+          ],
+          "representative_frame": 119,
+          "representative_reliable": true,
+          "interval_only": false,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Far overhead attack: fully extended racket and incoming shuttle approach at f119, faster downward departure at f120.",
+          "inspected_base_frames": [
+            114,
+            115,
+            116,
+            117,
+            118,
+            119,
+            120,
+            121,
+            122,
+            123,
+            124
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\2_02_05\\contact-05-old-0119-r5.jpg",
+              "sha256": "155087280b2fdd9cd82afc87229a63b3fb052cd319f1ae659fb6d273b2302c65"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 6,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "near",
+          "original_frame": 131,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 131,
+          "minimum_reliable_contact_interval_inclusive": [
+            131,
+            132
+          ],
+          "representative_frame": null,
+          "representative_reliable": false,
+          "interval_only": true,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Near backhand defensive drive: incoming through f131, racket sweeps across at f131–132, upward/right departure f133. Contact blur obscures exact point.",
+          "inspected_base_frames": [
+            126,
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            133,
+            134,
+            135,
+            136
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\2_02_05\\contact-06-old-0131-r5.jpg",
+              "sha256": "76f1ce177bb675f1041721a0cab42ffcee805ff1ad7a767b47571d5416ff997a"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 7,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "far",
+          "original_frame": 145,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 145,
+          "minimum_reliable_contact_interval_inclusive": [
+            147,
+            148
+          ],
+          "representative_frame": 147,
+          "representative_reliable": true,
+          "interval_only": false,
+          "original_frame_in_interval": false,
+          "original_distance_to_interval_frames": 2,
+          "source_pixel_evidence": "Far forehand reach: f145 racket remains separated from the ball; full reach f147 meets the shuttle, which turns upward at f148.",
+          "inspected_base_frames": [
+            140,
+            141,
+            142,
+            143,
+            144,
+            145,
+            146,
+            147,
+            148,
+            149,
+            150
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\2_02_05\\contact-07-old-0145-r5.jpg",
+              "sha256": "f0f494ea5e9e4901f84c7365f1ba5aabb0e57336ba57f130a7764caf89b41566"
+            }
+          ],
+          "secondary_review": {
+            "status": "root independently inspected source sheet; agrees with conservative interval",
+            "interval_inclusive": [
+              147,
+              148
+            ],
+            "note": "Original frame falls outside the source-pixel contact bracket."
+          }
+        },
+        {
+          "shot_index": 8,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "near",
+          "original_frame": 168,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 168,
+          "minimum_reliable_contact_interval_inclusive": [
+            168,
+            169
+          ],
+          "representative_frame": null,
+          "representative_reliable": false,
+          "interval_only": true,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Near forehand net touch: low ball and racket overlap in blur f168–169; clear outgoing rise f170. Manual positions near f167–169 are not sufficiently precise to force one frame.",
+          "inspected_base_frames": [
+            163,
+            164,
+            165,
+            166,
+            167,
+            168,
+            169,
+            170,
+            171,
+            172,
+            173
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\2_02_05\\contact-08-old-0168-r5.jpg",
+              "sha256": "c0258dcf51366062e62782402ca4876cbe9da3303495af1082c3303b1b549255"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 9,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "far",
+          "original_frame": 192,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 192,
+          "minimum_reliable_contact_interval_inclusive": [
+            190,
+            191
+          ],
+          "representative_frame": 190,
+          "representative_reliable": true,
+          "interval_only": false,
+          "original_frame_in_interval": false,
+          "original_distance_to_interval_frames": 1,
+          "source_pixel_evidence": "Far net tap: shuttle reaches the lowered racket around f190; f191 has reversed upward, and f192 is later outgoing flight.",
+          "inspected_base_frames": [
+            187,
+            188,
+            189,
+            190,
+            191,
+            192,
+            193,
+            194,
+            195,
+            196,
+            197
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\2_02_05\\contact-09-old-0192-r5.jpg",
+              "sha256": "928d55e7c877125541472c9a893ffbf77aac1e6d77188974ca5b5d855c3e24dd"
+            }
+          ],
+          "secondary_review": {
+            "status": "root independently inspected source sheet; agrees with conservative interval",
+            "interval_inclusive": [
+              190,
+              191
+            ],
+            "note": "Original frame falls outside the source-pixel contact bracket."
+          }
+        },
+        {
+          "shot_index": 10,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "near",
+          "original_frame": 210,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 210,
+          "minimum_reliable_contact_interval_inclusive": [
+            211,
+            212
+          ],
+          "representative_frame": null,
+          "representative_reliable": false,
+          "interval_only": true,
+          "original_frame_in_interval": false,
+          "original_distance_to_interval_frames": 1,
+          "source_pixel_evidence": "Near forehand net touch is partly obscured by head/body; incoming f210, contact-region gap f211 and changing trajectory f212 precede visible outgoing f214.",
+          "inspected_base_frames": [
+            205,
+            206,
+            207,
+            208,
+            209,
+            210,
+            211,
+            212,
+            213,
+            214,
+            215
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\2_02_05\\contact-10-old-0210-r5.jpg",
+              "sha256": "3adf4e2bf2aa8654918c6176e3e5947b2fa60e0444e5176b742e84967fab9ee2"
+            }
+          ],
+          "secondary_review": {
+            "status": "root independently inspected source sheet; agrees with conservative interval",
+            "interval_inclusive": [
+              211,
+              212
+            ],
+            "note": "Contact is occluded; interval-only, no unique frame."
+          }
+        },
+        {
+          "shot_index": 11,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "far",
+          "original_frame": 237,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 237,
+          "minimum_reliable_contact_interval_inclusive": [
+            236,
+            237
+          ],
+          "representative_frame": null,
+          "representative_reliable": false,
+          "interval_only": true,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Far low backhand lift: descending ball beside low racket f236; rapid swing f237 and clear upward departure f238. Exact impact blurred.",
+          "inspected_base_frames": [
+            232,
+            233,
+            234,
+            235,
+            236,
+            237,
+            238,
+            239,
+            240,
+            241,
+            242
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\2_02_05\\contact-11-old-0237-r5.jpg",
+              "sha256": "eddf2e41c8aa7cc5005a85a99fd804912727f3c86072ad266ceca8765e79d1f7"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 12,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "near",
+          "original_frame": 282,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 282,
+          "minimum_reliable_contact_interval_inclusive": [
+            283,
+            285
+          ],
+          "representative_frame": null,
+          "representative_reliable": false,
+          "interval_only": true,
+          "original_frame_in_interval": false,
+          "original_distance_to_interval_frames": 1,
+          "source_pixel_evidence": "Near jump smash: f282 racket still loading, extended forward striking sweep f283–285, ball reappears outgoing f287. Expanded upper-court crop checked; impact ball not visible.",
+          "inspected_base_frames": [
+            277,
+            278,
+            279,
+            280,
+            281,
+            282,
+            283,
+            284,
+            285,
+            286,
+            287
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\2_02_05\\contact-12-old-0282-r5.jpg",
+              "sha256": "f63731f975c11ce8e428f44306eaf7d2c89adbc3a13d46da69ee8f87a06e10d0"
+            },
+            {
+              "path": "data/work/fuzhou_full_reference_review/2_02_05/contact-12-old-0282-r5-custom.jpg",
+              "sha256": "ae06820430c9c4a18a09ad7016744a5e69cfcdf6a45720f7fbdf34eb6b8f5b28"
+            }
+          ],
+          "secondary_review": {
+            "status": "root independently inspected source sheet; agrees with conservative interval",
+            "interval_inclusive": [
+              283,
+              285
+            ],
+            "note": "Contact is occluded; interval-only, no unique frame."
+          }
+        },
+        {
+          "shot_index": 13,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "far",
+          "original_frame": 296,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 296,
+          "minimum_reliable_contact_interval_inclusive": [
+            295,
+            296
+          ],
+          "representative_frame": null,
+          "representative_reliable": false,
+          "interval_only": true,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Far low defensive block: visible incoming at f295 close to extended racket, f296 hidden transition, outgoing left/up f297.",
+          "inspected_base_frames": [
+            291,
+            292,
+            293,
+            294,
+            295,
+            296,
+            297,
+            298,
+            299,
+            300,
+            301
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\2_02_05\\contact-13-old-0296-r5.jpg",
+              "sha256": "58b03b1bb6627bda3b646aa2c0a168b2b45e2256b68fd08ea62cf9c5dac29fb9"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 14,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "near",
+          "original_frame": 318,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 318,
+          "minimum_reliable_contact_interval_inclusive": [
+            319,
+            320
+          ],
+          "representative_frame": 319,
+          "representative_reliable": true,
+          "interval_only": false,
+          "original_frame_in_interval": false,
+          "original_distance_to_interval_frames": 1,
+          "source_pixel_evidence": "Near backhand net return: f318 still approaching; visible low ball reaches racket around f319 and leaves upward at f321 after a hidden f320.",
+          "inspected_base_frames": [
+            313,
+            314,
+            315,
+            316,
+            317,
+            318,
+            319,
+            320,
+            321,
+            322,
+            323
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\2_02_05\\contact-14-old-0318-r5.jpg",
+              "sha256": "6f14efb7299cb122620d199f45874aa54a1c65406b6fc85d6b39ac77ee0454a9"
+            }
+          ],
+          "secondary_review": {
+            "status": "root independently inspected source sheet; agrees with conservative interval",
+            "interval_inclusive": [
+              319,
+              320
+            ],
+            "note": "Original frame falls outside the source-pixel contact bracket."
+          }
+        },
+        {
+          "shot_index": 15,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "far",
+          "original_frame": 343,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 343,
+          "minimum_reliable_contact_interval_inclusive": [
+            343,
+            344
+          ],
+          "representative_frame": 344,
+          "representative_reliable": true,
+          "interval_only": false,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Far low backhand net return: ball reaches low racket at f343–344 and rises at f345.",
+          "inspected_base_frames": [
+            338,
+            339,
+            340,
+            341,
+            342,
+            343,
+            344,
+            345,
+            346,
+            347,
+            348
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\2_02_05\\contact-15-old-0343-r5.jpg",
+              "sha256": "d51a0a08b6c842bf5cf1207e547c7123f9059ee7d3f1fc8f60a7b0223e420eb0"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 16,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "near",
+          "original_frame": 369,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 369,
+          "minimum_reliable_contact_interval_inclusive": [
+            367,
+            369
+          ],
+          "representative_frame": null,
+          "representative_reliable": false,
+          "interval_only": true,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Near low backhand return: body occludes ball/racket during f366–368; outgoing f369–370 plus action supports only a three-frame contact bracket.",
+          "inspected_base_frames": [
+            364,
+            365,
+            366,
+            367,
+            368,
+            369,
+            370,
+            371,
+            372,
+            373,
+            374
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\2_02_05\\contact-16-old-0369-r5.jpg",
+              "sha256": "b26da17e73187d4703d102e3f8248b7401051e5d15dbe39be3e1d169937f9ca6"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 17,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "far",
+          "original_frame": 391,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 391,
+          "minimum_reliable_contact_interval_inclusive": [
+            391,
+            392
+          ],
+          "representative_frame": 392,
+          "representative_reliable": true,
+          "interval_only": false,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Far backhand lift: incoming f391, near-static lowest point beside racket f392 then rapid upward departure f393.",
+          "inspected_base_frames": [
+            386,
+            387,
+            388,
+            389,
+            390,
+            391,
+            392,
+            393,
+            394,
+            395,
+            396
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\2_02_05\\contact-17-old-0391-r5.jpg",
+              "sha256": "9b887cff2e9c5304d0f31ba20f46bbe20ade50407ae8a6f5b271db7964bf93ff"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 18,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "near",
+          "original_frame": 429,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 429,
+          "minimum_reliable_contact_interval_inclusive": [
+            430,
+            432
+          ],
+          "representative_frame": null,
+          "representative_reliable": false,
+          "interval_only": true,
+          "original_frame_in_interval": false,
+          "original_distance_to_interval_frames": 1,
+          "source_pixel_evidence": "Near jump smash: f429 arm/racket still loaded; f430–432 extended striking sweep followed by downward follow-through. Expanded f420–438 inspected; impact ball remains hidden.",
+          "inspected_base_frames": [
+            424,
+            425,
+            426,
+            427,
+            428,
+            429,
+            430,
+            431,
+            432,
+            433,
+            434
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\2_02_05\\contact-18-old-0429-r5.jpg",
+              "sha256": "5443269bb444180bcf5e91ffdf644162342ed7c7bbd5789c5d5d857b469294e7"
+            },
+            {
+              "path": "data/work/fuzhou_full_reference_review/2_02_05/contact-18-old-0429-r9-custom.jpg",
+              "sha256": "690ae3a0ec8266fdcfd52dd03b74bb0f756686488f7d2d8dac93eab56b37eb05"
+            }
+          ],
+          "secondary_review": {
+            "status": "root independently inspected source sheet; agrees with conservative interval",
+            "interval_inclusive": [
+              430,
+              432
+            ],
+            "note": "Contact is occluded; interval-only, no unique frame."
+          }
+        }
+      ],
+      "summary": {
+        "original_contacts": 18,
+        "confirmed_contacts": 18,
+        "original_frames_inside_intervals": 11,
+        "original_frames_outside_intervals": 7,
+        "outside_shot_indices": [
+          3,
+          7,
+          9,
+          10,
+          12,
+          14,
+          18
+        ],
+        "reliable_representatives": 9
+      }
+    },
+    {
+      "tag": "3_18_17",
+      "video": "data\\raw\\tracknetv3\\Professional\\match4\\video\\3_18_17.mp4",
+      "video_sha256": "828b5b89224a242c36b4c6c5d7618a29384e8c7d59769f35e9569df34ada42db",
+      "publisher_manual_csv": "data\\raw\\tracknetv3\\Professional\\match4\\csv\\3_18_17_ball.csv",
+      "publisher_manual_csv_sha256": "dd100659cb7925a2ca7303f3e5f54331d603a6f80958ff887842138366cdc348",
+      "fps": 25.0,
+      "decoded_frames": 556,
+      "contacts": [
+        {
+          "shot_index": 1,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "near",
+          "original_frame": 18,
+          "original_timing_method": "video_review",
+          "original_mapped_shuttleset_frame": 16,
+          "minimum_reliable_contact_interval_inclusive": [
+            18,
+            20
+          ],
+          "representative_frame": null,
+          "representative_reliable": false,
+          "interval_only": true,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Near long serve: release and short forward racket action f18–20 precede visible rising shuttle f21. Contact is hidden by body/hand.",
+          "inspected_base_frames": [
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\3_18_17\\contact-01-old-0018-r5.jpg",
+              "sha256": "f08b143d4b03ba7b342e5f4a8f7f5ff17cc8ffa402106d89c7ff949c4b933bc0"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 2,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "far",
+          "original_frame": 46,
+          "original_timing_method": "video_review",
+          "original_mapped_shuttleset_frame": 46,
+          "minimum_reliable_contact_interval_inclusive": [
+            46,
+            47
+          ],
+          "representative_frame": 46,
+          "representative_reliable": true,
+          "interval_only": false,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Far overhead attack: incoming shuttle and extended racket meet around f46; f47 has changed to fast diagonal departure.",
+          "inspected_base_frames": [
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\3_18_17\\contact-02-old-0046-r5.jpg",
+              "sha256": "e4f5fd3669143c74fa362148c7ab755be8acb241f94b765c90605b9486172492"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 3,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "near",
+          "original_frame": 61,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 61,
+          "minimum_reliable_contact_interval_inclusive": [
+            61,
+            62
+          ],
+          "representative_frame": 62,
+          "representative_reliable": true,
+          "interval_only": false,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Near forehand block: ball reaches racket f61–62 at its lowest point and leaves upward f63.",
+          "inspected_base_frames": [
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\3_18_17\\contact-03-old-0061-r5.jpg",
+              "sha256": "d8d9dd03d5baeb183f9c85965007cc0231be57e086d7ed89a6ca635a5cf23608"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 4,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "far",
+          "original_frame": 80,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 80,
+          "minimum_reliable_contact_interval_inclusive": [
+            78,
+            79
+          ],
+          "representative_frame": null,
+          "representative_reliable": false,
+          "interval_only": true,
+          "original_frame_in_interval": false,
+          "original_distance_to_interval_frames": 1,
+          "source_pixel_evidence": "Far forehand push: f78 ball approaches extended racket, f79 hidden strike transition, f80 already departs up/left.",
+          "inspected_base_frames": [
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            82,
+            83,
+            84,
+            85
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\3_18_17\\contact-04-old-0080-r5.jpg",
+              "sha256": "53840c65efb5d6923f31cd54e681e003306bcb49b8bd9711cc1045d021fae153"
+            }
+          ],
+          "secondary_review": {
+            "status": "root independently inspected specified source sheet; agrees with conservative interval",
+            "interval_inclusive": [
+              78,
+              79
+            ],
+            "representative_frame": null,
+            "note": "Confirms conservative contact interval; original80 is already departing."
+          }
+        },
+        {
+          "shot_index": 5,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "near",
+          "original_frame": 98,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 98,
+          "minimum_reliable_contact_interval_inclusive": [
+            99,
+            100
+          ],
+          "representative_frame": null,
+          "representative_reliable": false,
+          "interval_only": true,
+          "original_frame_in_interval": false,
+          "original_distance_to_interval_frames": 1,
+          "source_pixel_evidence": "Near jump attack: f98 incoming ball remains above the striking sweep; f99–100 full arm/racket extension occurs in a visibility gap, f101 ball has reversed to outgoing.",
+          "inspected_base_frames": [
+            93,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\3_18_17\\contact-05-old-0098-r5.jpg",
+              "sha256": "69d0782efd428a61274b7f61eae46b7372ac9660f952d2c3ded854f70d5620e7"
+            }
+          ],
+          "secondary_review": {
+            "status": "root independently inspected specified source sheet; agrees with conservative interval",
+            "interval_inclusive": [
+              99,
+              100
+            ],
+            "representative_frame": null,
+            "note": "Confirms interval only; no unique impact frame."
+          }
+        },
+        {
+          "shot_index": 6,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "far",
+          "original_frame": 109,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 109,
+          "minimum_reliable_contact_interval_inclusive": [
+            110,
+            111
+          ],
+          "representative_frame": 111,
+          "representative_reliable": true,
+          "interval_only": false,
+          "original_frame_in_interval": false,
+          "original_distance_to_interval_frames": 1,
+          "source_pixel_evidence": "Far backhand cross-court touch: f109 still approaching, f110–111 racket meets ball; f112 moves away laterally/upward.",
+          "inspected_base_frames": [
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110,
+            111,
+            112,
+            113,
+            114
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\3_18_17\\contact-06-old-0109-r5.jpg",
+              "sha256": "edb0bf798694e8bc3920378012cd40cca5afa7392bf961c52232f91a493ce1ff"
+            }
+          ],
+          "secondary_review": {
+            "status": "root independently inspected specified source sheet; agrees with conservative interval",
+            "interval_inclusive": [
+              110,
+              111
+            ],
+            "representative_frame": 111,
+            "note": "Confirms contact interval; original109 is early."
+          }
+        },
+        {
+          "shot_index": 7,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "near",
+          "original_frame": 131,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 131,
+          "minimum_reliable_contact_interval_inclusive": [
+            131,
+            132
+          ],
+          "representative_frame": null,
+          "representative_reliable": false,
+          "interval_only": true,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Near forehand stretch: incoming ball f131 just above reaching racket, f132 hidden impact, f133 outgoing upward/left.",
+          "inspected_base_frames": [
+            126,
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            133,
+            134,
+            135,
+            136
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\3_18_17\\contact-07-old-0131-r5.jpg",
+              "sha256": "ee742a2516e83b78e8f822a39617dd7939fdc9b6230b1ae658ca54ff882fa4e3"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 8,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "far",
+          "original_frame": 154,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 154,
+          "minimum_reliable_contact_interval_inclusive": [
+            152,
+            153
+          ],
+          "representative_frame": null,
+          "representative_reliable": false,
+          "interval_only": true,
+          "original_frame_in_interval": false,
+          "original_distance_to_interval_frames": 1,
+          "source_pixel_evidence": "Far forehand push: low incoming ball f152 reaches the racket; f153 hidden transition; f154 already rises rapidly.",
+          "inspected_base_frames": [
+            149,
+            150,
+            151,
+            152,
+            153,
+            154,
+            155,
+            156,
+            157,
+            158,
+            159
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\3_18_17\\contact-08-old-0154-r5.jpg",
+              "sha256": "5c3833e05e1c0f13972afeec9ebd87eea1a33b7e630b6e63cc3bb0d73cdb12e0"
+            }
+          ],
+          "secondary_review": {
+            "status": "root independently inspected specified source sheet; agrees with conservative interval",
+            "interval_inclusive": [
+              152,
+              153
+            ],
+            "representative_frame": null,
+            "note": "Confirms conservative contact interval; original154 is late."
+          }
+        },
+        {
+          "shot_index": 9,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "near",
+          "original_frame": 185,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 185,
+          "minimum_reliable_contact_interval_inclusive": [
+            185,
+            187
+          ],
+          "representative_frame": null,
+          "representative_reliable": false,
+          "interval_only": true,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Near rear-court forehand/overhead return: preparation then forward extension f185–187, followed by clear recovery. Expanded f175–195 shows incoming f175–179 and outgoing f192; the entire impact ball is invisible.",
+          "inspected_base_frames": [
+            180,
+            181,
+            182,
+            183,
+            184,
+            185,
+            186,
+            187,
+            188,
+            189,
+            190
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\3_18_17\\contact-09-old-0185-r5.jpg",
+              "sha256": "3fe0b48cd463b6cf6a478d5afabc57fd069786f05664a12626e10e7b006a2842"
+            },
+            {
+              "path": "data/work/fuzhou_full_reference_review/3_18_17/contact-09-old-0185-r10-custom.jpg",
+              "sha256": "1b11a4059f75c56c38d0af4ef6fea533c867202043a2fd0e6f74595b68f0e22f"
+            }
+          ],
+          "secondary_review": {
+            "status": "root independently inspected specified source sheet; agrees with conservative interval",
+            "interval_inclusive": [
+              185,
+              187
+            ],
+            "representative_frame": null,
+            "note": "Expanded source frames show the swing185–187 while the shuttle is invisible; next visible ball192. Interval only."
+          }
+        },
+        {
+          "shot_index": 10,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "far",
+          "original_frame": 201,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 201,
+          "minimum_reliable_contact_interval_inclusive": [
+            198,
+            199
+          ],
+          "representative_frame": 198,
+          "representative_reliable": true,
+          "interval_only": false,
+          "original_frame_in_interval": false,
+          "original_distance_to_interval_frames": 2,
+          "source_pixel_evidence": "Far forehand cross-court cut: slow incoming ball near racket f198 changes to a much faster leftward path f199; f201 is established outgoing flight.",
+          "inspected_base_frames": [
+            196,
+            197,
+            198,
+            199,
+            200,
+            201,
+            202,
+            203,
+            204,
+            205,
+            206
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\3_18_17\\contact-10-old-0201-r5.jpg",
+              "sha256": "92decfe222b0118e084fbc65b3e2c1e76d5cb2afbb44d386d678cb5459fdbfaa"
+            }
+          ],
+          "secondary_review": {
+            "status": "root independently inspected specified source sheet; agrees with conservative interval",
+            "interval_inclusive": [
+              198,
+              199
+            ],
+            "representative_frame": 198,
+            "note": "Confirms contact interval; original201 is late."
+          }
+        },
+        {
+          "shot_index": 11,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "near",
+          "original_frame": 220,
+          "original_timing_method": "video_review",
+          "original_mapped_shuttleset_frame": 220,
+          "minimum_reliable_contact_interval_inclusive": [
+            219,
+            220
+          ],
+          "representative_frame": 220,
+          "representative_reliable": true,
+          "interval_only": false,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Near low backhand net touch: descending ball reaches extended racket at f219–220; f221 starts upward departure.",
+          "inspected_base_frames": [
+            215,
+            216,
+            217,
+            218,
+            219,
+            220,
+            221,
+            222,
+            223,
+            224,
+            225
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\3_18_17\\contact-11-old-0220-r5.jpg",
+              "sha256": "92527e00984ae73fb5b24aaa1e9bb2082dc77e0df3635258dfc43e1e4b86dda1"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 12,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "far",
+          "original_frame": 244,
+          "original_timing_method": "video_review",
+          "original_mapped_shuttleset_frame": 242,
+          "minimum_reliable_contact_interval_inclusive": [
+            244,
+            245
+          ],
+          "representative_frame": null,
+          "representative_reliable": false,
+          "interval_only": true,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Far backhand net touch: ball reaches low racket f244, hidden f245 transition, visible upward departure f246.",
+          "inspected_base_frames": [
+            239,
+            240,
+            241,
+            242,
+            243,
+            244,
+            245,
+            246,
+            247,
+            248,
+            249
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\3_18_17\\contact-12-old-0244-r5.jpg",
+              "sha256": "def3556bc3f1e88f49cf0a16e22c44c0b8415825cee0b6bf6651f5a6b4bc03c7"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 13,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "near",
+          "original_frame": 265,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 265,
+          "minimum_reliable_contact_interval_inclusive": [
+            266,
+            268
+          ],
+          "representative_frame": null,
+          "representative_reliable": false,
+          "interval_only": true,
+          "original_frame_in_interval": false,
+          "original_distance_to_interval_frames": 1,
+          "source_pixel_evidence": "Near backhand lift: f265 ball still approaches above the player; body hides contact during f266–268, followed by rapid rising shuttle f269.",
+          "inspected_base_frames": [
+            260,
+            261,
+            262,
+            263,
+            264,
+            265,
+            266,
+            267,
+            268,
+            269,
+            270
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\3_18_17\\contact-13-old-0265-r5.jpg",
+              "sha256": "b0058c0df57582c98f5b2f14d88f1b61195bcf27ef90a6183c9c798bbdade9fa"
+            }
+          ],
+          "secondary_review": {
+            "status": "root independently inspected specified source sheet; agrees with conservative interval",
+            "interval_inclusive": [
+              266,
+              268
+            ],
+            "representative_frame": null,
+            "note": "Body-occluded contact; preserve interval only."
+          }
+        },
+        {
+          "shot_index": 14,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "far",
+          "original_frame": 302,
+          "original_timing_method": "video_review",
+          "original_mapped_shuttleset_frame": 301,
+          "minimum_reliable_contact_interval_inclusive": [
+            302,
+            303
+          ],
+          "representative_frame": 302,
+          "representative_reliable": true,
+          "interval_only": false,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Far overhead drop: extended racket reaches shuttle f302, f303–304 show new diagonal leftward departure.",
+          "inspected_base_frames": [
+            297,
+            298,
+            299,
+            300,
+            301,
+            302,
+            303,
+            304,
+            305,
+            306,
+            307
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\3_18_17\\contact-14-old-0302-r5.jpg",
+              "sha256": "fc1ba28b03688e18c170dbae044c7aa9de65ed15d9058fc3e9d843f905f1b2ca"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 15,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "near",
+          "original_frame": 325,
+          "original_timing_method": "video_review",
+          "original_mapped_shuttleset_frame": 324,
+          "minimum_reliable_contact_interval_inclusive": [
+            325,
+            327
+          ],
+          "representative_frame": null,
+          "representative_reliable": false,
+          "interval_only": true,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Near low cross-court backhand: f324 incoming ball, f325–327 wrist/racket sweep obscured by blur, clear cross-court outgoing f329. No defensible unique frame.",
+          "inspected_base_frames": [
+            320,
+            321,
+            322,
+            323,
+            324,
+            325,
+            326,
+            327,
+            328,
+            329,
+            330
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\3_18_17\\contact-15-old-0325-r5.jpg",
+              "sha256": "715936bfb1eabbf8fdb7d421457b13b73a3fc578030491f2b642692a1a9d66b8"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 16,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "far",
+          "original_frame": 350,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 350,
+          "minimum_reliable_contact_interval_inclusive": [
+            350,
+            351
+          ],
+          "representative_frame": 351,
+          "representative_reliable": true,
+          "interval_only": false,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Far forehand push: descending shuttle reaches the racket around f350–351 then rises to f354.",
+          "inspected_base_frames": [
+            345,
+            346,
+            347,
+            348,
+            349,
+            350,
+            351,
+            352,
+            353,
+            354,
+            355
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\3_18_17\\contact-16-old-0350-r5.jpg",
+              "sha256": "c70fc139f7927e3a9fe3cb6c1a80ae83f0f9e2031506e1709fa3dc376cf65c3a"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 17,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "near",
+          "original_frame": 386,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 386,
+          "minimum_reliable_contact_interval_inclusive": [
+            385,
+            387
+          ],
+          "representative_frame": null,
+          "representative_reliable": false,
+          "interval_only": true,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Near forehand clear: racket sweeps forward f385–387 and outgoing shuttle reappears high f389. Ball invisible around impact.",
+          "inspected_base_frames": [
+            381,
+            382,
+            383,
+            384,
+            385,
+            386,
+            387,
+            388,
+            389,
+            390,
+            391
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\3_18_17\\contact-17-old-0386-r5.jpg",
+              "sha256": "96bbad7a2831fe8abef7b7488a530d48f71a543599901aa1ea9ebda3fced48a8"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 18,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "far",
+          "original_frame": 414,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 414,
+          "minimum_reliable_contact_interval_inclusive": [
+            414,
+            415
+          ],
+          "representative_frame": 414,
+          "representative_reliable": true,
+          "interval_only": false,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Far jump smash: racket extends to the incoming shuttle f414 and f415 is already a rapid downward departure.",
+          "inspected_base_frames": [
+            409,
+            410,
+            411,
+            412,
+            413,
+            414,
+            415,
+            416,
+            417,
+            418,
+            419
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\3_18_17\\contact-18-old-0414-r5.jpg",
+              "sha256": "7be6f41c7e6e2a0b2ed51b25b78070c016ede77728f356a7f10702f814a034f0"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 19,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "near",
+          "original_frame": 428,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 428,
+          "minimum_reliable_contact_interval_inclusive": [
+            427,
+            428
+          ],
+          "representative_frame": null,
+          "representative_reliable": false,
+          "interval_only": true,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Near low forehand block: incoming f426, full reach and hidden reversal f427–428, upward outgoing ball visible f430.",
+          "inspected_base_frames": [
+            423,
+            424,
+            425,
+            426,
+            427,
+            428,
+            429,
+            430,
+            431,
+            432,
+            433
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\3_18_17\\contact-19-old-0428-r5.jpg",
+              "sha256": "bc413cc7f8beaad1eb82611d9698ef6d3dd2c243d2d2d93326eb066b1535c413"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 20,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "far",
+          "original_frame": 450,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 450,
+          "minimum_reliable_contact_interval_inclusive": [
+            452,
+            454
+          ],
+          "representative_frame": 453,
+          "representative_reliable": true,
+          "interval_only": false,
+          "original_frame_in_interval": false,
+          "original_distance_to_interval_frames": 2,
+          "source_pixel_evidence": "Far forehand lift: f450 and f451 ball still descends separated from the low racket; lowest contact-region ball f453, visible upward departure f454.",
+          "inspected_base_frames": [
+            445,
+            446,
+            447,
+            448,
+            449,
+            450,
+            451,
+            452,
+            453,
+            454,
+            455
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\3_18_17\\contact-20-old-0450-r5.jpg",
+              "sha256": "47be884484920c858bb1087a069d164ad72bc24ed56059447a7101a79d67c6ad"
+            }
+          ],
+          "secondary_review": {
+            "status": "root independently inspected specified source sheet; agrees with conservative interval",
+            "interval_inclusive": [
+              452,
+              454
+            ],
+            "representative_frame": 453,
+            "note": "Confirms interval452–454 and defensible representative453."
+          }
+        },
+        {
+          "shot_index": 21,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "near",
+          "original_frame": 488,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 488,
+          "minimum_reliable_contact_interval_inclusive": [
+            487,
+            490
+          ],
+          "representative_frame": null,
+          "representative_reliable": false,
+          "interval_only": true,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Near rear-court forehand drop: forward racket sweep f487–490 with contact ball invisible; clear outgoing shuttle f492. Action alone does not resolve a unique frame.",
+          "inspected_base_frames": [
+            483,
+            484,
+            485,
+            486,
+            487,
+            488,
+            489,
+            490,
+            491,
+            492,
+            493
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\3_18_17\\contact-21-old-0488-r5.jpg",
+              "sha256": "ca939420bebda469440693d755c1e1d60066bf83722f24547166481f99cd154d"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        },
+        {
+          "shot_index": 22,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "far",
+          "original_frame": 506,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 506,
+          "minimum_reliable_contact_interval_inclusive": [
+            507,
+            509
+          ],
+          "representative_frame": 507,
+          "representative_reliable": true,
+          "interval_only": false,
+          "original_frame_in_interval": false,
+          "original_distance_to_interval_frames": 1,
+          "source_pixel_evidence": "Far drive/press: f506 ball remains separated above racket; f507 reaches striking position and f508 changes to fast downward/leftward departure. Root independent review agrees f507 is a defensible representative, f508 is already descending; preserve the wider [507,509] uncertainty bracket instead of claiming enough evidence to tighten it. Original506 remains outside.",
+          "inspected_base_frames": [
+            501,
+            502,
+            503,
+            504,
+            505,
+            506,
+            507,
+            508,
+            509,
+            510,
+            511
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\3_18_17\\contact-22-old-0506-r5.jpg",
+              "sha256": "57d1f57f3c0b01de527a5d342872976c3352d1610662cb9b53fae0d3ff736fa8"
+            }
+          ],
+          "secondary_review": {
+            "status": "root independently inspected specified source sheet; agrees with conservative interval",
+            "interval_inclusive": [
+              507,
+              509
+            ],
+            "representative_frame": 507,
+            "note": "Ball/racket close at507; ball already descending508. Keep historical507–509 uncertainty width conservatively, representative507; original506 outside."
+          }
+        },
+        {
+          "shot_index": 23,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "near",
+          "original_frame": 519,
+          "original_timing_method": "rally_offset",
+          "original_mapped_shuttleset_frame": 519,
+          "minimum_reliable_contact_interval_inclusive": [
+            515,
+            518
+          ],
+          "representative_frame": null,
+          "representative_reliable": false,
+          "interval_only": true,
+          "original_frame_in_interval": false,
+          "original_distance_to_interval_frames": 1,
+          "source_pixel_evidence": "Near defensive block: incoming ball f514; body hides the strike during f515–518 and racket follow-through is visible. At f519 ball has already risen to y334, so it is an outgoing sample, not a reliably timed contact.",
+          "inspected_base_frames": [
+            514,
+            515,
+            516,
+            517,
+            518,
+            519,
+            520,
+            521,
+            522,
+            523,
+            524
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\3_18_17\\contact-23-old-0519-r5.jpg",
+              "sha256": "153eee5b08b4e16c0769e57b205a31cbe9c1072d984590c4aced59a67783b4a6"
+            }
+          ],
+          "secondary_review": {
+            "status": "root independently inspected specified source sheet; agrees with conservative interval",
+            "interval_inclusive": [
+              515,
+              518
+            ],
+            "representative_frame": null,
+            "note": "Shuttle is occluded behind the near player, but already visibly rising519; interval515–518 only."
+          }
+        },
+        {
+          "shot_index": 24,
+          "existence": "confirmed",
+          "existence_basis": "Original source-pixel racket action and consistent rally/ball-flight context; no automated contact or ball predictor used.",
+          "side": "far",
+          "original_frame": 526,
+          "original_timing_method": "video_review",
+          "original_mapped_shuttleset_frame": 527,
+          "minimum_reliable_contact_interval_inclusive": [
+            526,
+            527
+          ],
+          "representative_frame": 526,
+          "representative_reliable": true,
+          "interval_only": false,
+          "original_frame_in_interval": true,
+          "original_distance_to_interval_frames": 0,
+          "source_pixel_evidence": "Far net rush: ball near the raised racket f526 changes from upward to sharp downward motion at f527. Contact exists and f526 is a defensible representative.",
+          "inspected_base_frames": [
+            521,
+            522,
+            523,
+            524,
+            525,
+            526,
+            527,
+            528,
+            529,
+            530,
+            531
+          ],
+          "evidence_sheets": [
+            {
+              "path": "data\\work\\fuzhou_full_reference_review\\3_18_17\\contact-24-old-0526-r5.jpg",
+              "sha256": "a08207175104e77ed054fcc4e2f3783302d0639bbe36edff64badd117fc50c06"
+            }
+          ],
+          "secondary_review": {
+            "status": "not yet independently reviewed by root"
+          }
+        }
+      ],
+      "summary": {
+        "original_contacts": 24,
+        "confirmed_contacts": 24,
+        "original_frames_inside_intervals": 15,
+        "original_frames_outside_intervals": 9,
+        "outside_shot_indices": [
+          4,
+          5,
+          6,
+          8,
+          10,
+          13,
+          20,
+          22,
+          23
+        ],
+        "reliable_representatives": 11
+      }
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+"""Independent CPU verification of the frame-normalized promoted checkpoint."""
+
+from datetime import datetime, timezone
+import hashlib
+import json
+from pathlib import Path
+import sys
+from zipfile import ZipFile
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT))
+import numpy as np
+import torch
+from badminton import hit_rally_model as rally
+from scripts import evaluate_hit_bfmd as evaluation
+from scripts.hit_training_data import iter_matches
+from scripts.stage7_fetch_tracknet import digest
+
+WORK = Path(__file__).resolve().parent
+ARCHIVED = ROOT / "results/hit_detection"
+EXPECTED = "e47cc193db24db4fe33c5e75f96bd01ba600ad3236e46dac8eead45e69ca8038"
+CONTROL = "ace5bb0b1832271e3ab4f3726fa1a03cd07d894cd3876fcc58245bc4a438b80e"
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def lf_sha(path):
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def checked_native_detector(clock, xy, dims, model):
+    events = rally.detect(clock, xy, dims, model=model)
+    frames = [e["frame"] for e in events]
+    assert frames == sorted(set(frames))
+    assert all(0<=f<len(clock) for f in frames)
+    assert all(clock[e["frame"]] == e["time_s"] and clock[e["peak_frame"]] == e["peak_time_s"]
+               for e in events)
+    return events
+
+
+def main():
+    torch.set_num_threads(2)
+    path = WORK / "rally_hit_promoted_frame.npz"
+    before = digest(path)
+    assert before == EXPECTED
+    invocation = read(WORK / "invocation.json")
+    training = read(path.with_suffix(".training.json"))
+    validation = read(path.with_suffix(".validation.json"))
+    control_validation = read(ARCHIVED / "rally_hit_promoted.validation.json")
+    official_path = WORK / "full-clock-validation.json"
+    official = read(official_path)
+    archived_path = ARCHIVED / "promoted-v2-full-clock.json"
+    archived = read(archived_path)
+    assert invocation["comparison_control_model_sha256"] == CONTROL == archived["model_sha256"]
+    assert official["model_sha256"] == validation["model_sha256"] == EXPECTED
+    assert invocation["start_revision"].startswith("216d495")
+    assert invocation["parent_model_sha256"] == training["parent_model_sha256"] == validation["parent_model_sha256"]
+    for name, value in {**invocation["training_source_lf_sha256"], **invocation["code"]["source_lf_sha256"]}.items():
+        assert lf_sha(ROOT/name) == value, name
+    compare_keys = ("epochs","learning_rate","dataset","raw_training_sources","raw_timing_conversion",
+                    "opened_raw_training_sources","training_augmentation_max_serve_delay_s",
+                    "training_long_delay_probability","training_camera_views","training_camera_target_policy",
+                    "pre_serve_window_s","validation_selection","raw_auxiliary_targets","training_serve_visibility")
+    assert all(validation[k] == control_validation[k] for k in compare_keys)
+    assert training["members"] == validation["members"]
+    assert [m["seed"] for m in training["members"]] == [m["seed"] for m in control_validation["members"]]
+    with ZipFile(path) as archive:
+        assert archive.testzip() is None
+        zip_count=len(archive.namelist())
+    with np.load(path,allow_pickle=False) as archive:
+        numeric=[k for k in archive if np.issubdtype(archive[k].dtype,np.number)]
+        assert all(np.isfinite(archive[k]).all() for k in numeric)
+        assert (archive["scale"]>0).all()
+        for k in ("score_cutoff","separation_s","bounce_weight","live_weight","serve_boost","offset_gain"):
+            assert float(archive[k]) == validation["selected_policy"][k]
+        assert rally.archive_norm_scope(archive)=="frame" and int(archive["version"])==3
+    model=rally.load_model(path,device="cpu")
+    assert len(model["networks"])==2 and all(n.norm_scope=="frame" and not n.training for n in model["networks"])
+    assert training["norm_scope"]==validation["norm_scope"]=="frame"
+    assert training["parent_norm_scope"]==validation["parent_norm_scope"]=="temporal"
+    assert training["model_version"]==validation["model_version"]==3
+    torch.manual_seed(733)
+    x=torch.randn(2,45,2*rally.kin.FEATURE_COUNT+2)
+    with torch.inference_mode():
+        outputs=[n(x,torch.tensor([30,45])) for n in model["networks"]]
+    assert all(o.shape==(2,45,5) and torch.isfinite(o).all() and not o[0,30:].count_nonzero() for o in outputs)
+    clocks={}
+    for match in iter_matches("validation"):
+        tag=match["match"]
+        off=match["source_start_frame"]
+        time=(np.arange(len(match["xy_px"]),dtype=float)+off)/match["fps"]
+        observed=[]
+        def checked(clock,xy,size,model):
+            assert np.array_equal(clock,time)
+            events=checked_native_detector(clock,xy,size,model)
+            observed.extend(events)
+            return events
+        result=evaluation.score_match(match,model,detector=checked)
+        saved=next(s for s in official["matches"] if s["match"]==tag)
+        assert result==saved
+        frame_list=[int(e["frame"]+off) for e in observed]
+        count=len(time)
+        clocks[tag]=dict(frames=count,fps=match["fps"],source_start_frame=off,
+            first_time_s=float(time[0]),last_time_s=float(time[-1]),source_timestamp_sha256=hashlib.sha256(time.astype("<f8").tobytes()).hexdigest(),
+            predicted_count=len(frame_list),predicted_source_frames=frame_list,
+            predictions_inside=saved["detections_inside"],predictions_outside=saved["detections_outside"],
+            report_recomputed_exactly=True,event_and_peak_time_match_source_pts=True)
+    assert len(clocks)==2 and sum(len(m["per_rally"]) for m in official["matches"])==140
+    control_global={tol:evaluation.summarize([m["full"]["global_metrics_with_outside"][tol] for m in archived["matches"]],30.)
+                    for tol in ("50ms","100ms")}
+    after=digest(path);assert before==after
+    report=dict(verified_at_utc=datetime.now(timezone.utc).isoformat(),training_process_session=75775,
+        training_process_exit_code=1, training_checkpoint_save_observed=True,
+        python_traceback_observed=False,
+        training_exit_evidence="Root runner reported a saved checkpoint, exit 1 and no traceback. Independent inference/CRC checks confirm the artifact is usable but cannot change the training process status.",
+        independent_checkpoint_check_process_exit_code=0, official_validation_cli_process_exit_code=0,
+        independent_validation_recompute="Both match records reproduced exactly, including both tolerances, all 140 rally rows, global matches and outside counts.",
+        code_revision=invocation["start_revision"],model_sha256=after,zip_entries=zip_count,zip_crc_check="passed",
+        numeric_array_count=len(numeric),all_numeric_arrays_finite=True,normalization_scale_positive=True,
+        strict_model_load=dict(model_version=3,norm_scope="frame",device="cpu",members=2),
+        synthetic_forward=dict(member_output_shape=[2,45,5],lengths=[30,45],finite=True,padding_zero=True),
+        members=[dict(seed=m["seed"],epoch=m["selected_epoch"]) for m in training["members"]],
+        model_parent_policy_members_consistent=True,
+        paired_control=dict(sha256=CONTROL,model_version=2,norm_scope="temporal",same_settings=list(compare_keys),
+                            seeds=[m["seed"] for m in training["members"]],teacher_sha256=invocation["parent_model_sha256"],
+                            teacher_scope="temporal",dataset=validation["dataset"]),
+        scope="Two original BFMD validation source matches; inference used the full timestamp series once per match. Human rally windows were read for scoring after inference. This validation set was used for checkpoint/policy selection. No new reference pool or held-out BFMD match was evaluated.",
+        artifacts=dict(invocation_sha256=digest(WORK/"invocation.json"),training_sha256=digest(path.with_suffix(".training.json")),
+            validation_sha256=digest(path.with_suffix(".validation.json")),official_evaluation_sha256=digest(official_path),
+            paired_temporal_report_sha256=digest(archived_path),verifier_lf_sha256=lf_sha(Path(__file__)),
+            evaluator_lf_sha256=lf_sha(ROOT/"scripts/evaluate_hit_bfmd.py")),
+        clocks=clocks,paired_global=dict(temporal=control_global,frame=official["global_with_outside"]),
+        paired_within_rallies=dict(temporal=archived["overall"]["full"],frame=official["overall"]))
+    out=WORK/"execution-verification.draft.json"
+    out.write_text(json.dumps(report,indent=2,allow_nan=False)+"\n",encoding="utf-8")
+    print("verified",digest(out),[(k,v["predicted_count"]) for k,v in clocks.items()],flush=True)
+
+
+if __name__=="__main__":
+    main()
