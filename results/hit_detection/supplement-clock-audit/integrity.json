@@ -1,0 +1,101 @@
+{
+  "source": {
+    "path": "F:\\Personal\\Code\\badminton\\data\\raw\\hit-detection-supplement\\am_singles\\match_china2\\rally_video\\singles0.mp4",
+    "sha256": "a11607c48d8bc85a2229527b6f34036c007dd016c653d874cd178c9da954e718"
+  },
+  "artifacts": [
+    {
+      "path": "admissibility.json",
+      "bytes": 13083,
+      "sha256": "431d9bae731e70a9fd1173200181d33e2923f466dee23f940e42f94cc8d9afb0"
+    },
+    {
+      "path": "assess_admissibility.py",
+      "bytes": 11277,
+      "sha256": "42667b8efdad1b8ce542543e6f86ecc33fa65c65a923a357411c1b9509245119"
+    },
+    {
+      "path": "audio-decode.log",
+      "bytes": 664952,
+      "sha256": "3f5f67641991932f140ab0106ef59e0fcebd5d7f33b18027899bf6a28ff51dfb"
+    },
+    {
+      "path": "candidate-segments-source-mapping.json",
+      "bytes": 110591,
+      "sha256": "01ecb6214d6c3a36e7cd49b6e1a46e260604ccb84027c38512a604097596a094"
+    },
+    {
+      "path": "clock-comparison.json",
+      "bytes": 5066,
+      "sha256": "78fe9f14ed87eab23c062ea87ae785b9c2fe79bd1dd707bf5cc1b4333c52555a"
+    },
+    {
+      "path": "commands.json",
+      "bytes": 1726,
+      "sha256": "72b846d4de0756fc211b4290d4b203752be5d94763b9180610d924058066ccd6"
+    },
+    {
+      "path": "container-sample-tables.json",
+      "bytes": 249658,
+      "sha256": "97cee48468defad5d194be768a393b65cdf823cb1148ff176a15ee36b8cb5308"
+    },
+    {
+      "path": "decoded-audio-frames.json",
+      "bytes": 78346,
+      "sha256": "e930d5c437c0770a8c79e4a17e26a337249c150227d56776efbd8adcbba37f49"
+    },
+    {
+      "path": "decoded-video-frames.json",
+      "bytes": 43551,
+      "sha256": "a8cfaea9d4a6e576e9ed0e089a22db1752fa6ffd8b4cfd023dc8581b531f789f"
+    },
+    {
+      "path": "decoder-thread-check.json",
+      "bytes": 498,
+      "sha256": "dfbae505c5b9b3cbe58f812ab70f6de89c6732432239b8d75bbf10f27348a52a"
+    },
+    {
+      "path": "demux-packets.json",
+      "bytes": 90057,
+      "sha256": "aed3d2f90c0e9c7c4e5de549f541a8c2956e7209779fe9b2c3549b3b347070f7"
+    },
+    {
+      "path": "findings.md",
+      "bytes": 4747,
+      "sha256": "557573d97846bd2ced32b5aa2a30a7577443b72457eb160551c7b969d648a69d"
+    },
+    {
+      "path": "inspect_clock.py",
+      "bytes": 7686,
+      "sha256": "49523cd4de8130ea617233db6f732e03276c07c3ea6b1cffb452e4692854aa99"
+    },
+    {
+      "path": "packet-dump.log",
+      "bytes": 615432,
+      "sha256": "573d6c14160064ae835d2c6afb4cc5392c44906c38628df01f3bb48c79ed8a69"
+    },
+    {
+      "path": "reproduce.py",
+      "bytes": 4890,
+      "sha256": "b145adf812e566f5b98f1615b159e157ab663b297f110d7bbde15a9799613b61"
+    },
+    {
+      "path": "video-decode.log",
+      "bytes": 501617,
+      "sha256": "be4f59812dac6de59e10c5de9cd16252dcbaef53b3eb9bac4b27607dcfcb605f"
+    },
+    {
+      "path": "video-single-thread.log",
+      "bytes": 111900,
+      "sha256": "ad31831a94147571d84743dd32d54fd467a4e7cf0d8773319be268d54022f540"
+    }
+  ],
+  "archive_revision_notes": [
+    {
+      "file": "reproduce.py",
+      "previous_sha256": "b289a5be4ae13b4b321aa918a2c25614698c795f88eafe13ab8eda9cb8f2e0e4",
+      "current_sha256": "b145adf812e566f5b98f1615b159e157ab663b297f110d7bbde15a9799613b61",
+      "change": "Reproduction now requires a separate direct child of data/work; default hit_supplement_clock_reproduction. Archived original measurement files remain unchanged. Only reproducibility script and its integrity entry were updated."
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "packet-dump": {
+    "command": [
+      "D:\\Users\\hp\\anaconda3\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v7.1.exe",
+      "-hide_banner",
+      "-copyts",
+      "-debug_ts",
+      "-dump",
+      "-i",
+      "data\\raw\\hit-detection-supplement\\am_singles\\match_china2\\rally_video\\singles0.mp4",
+      "-map",
+      "0",
+      "-c",
+      "copy",
+      "-f",
+      "null",
+      "-"
+    ],
+    "returncode": 0,
+    "log_bytes": 615432,
+    "sha256": "573d6c14160064ae835d2c6afb4cc5392c44906c38628df01f3bb48c79ed8a69"
+  },
+  "video-decode": {
+    "command": [
+      "D:\\Users\\hp\\anaconda3\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v7.1.exe",
+      "-hide_banner",
+      "-copyts",
+      "-debug_ts",
+      "-i",
+      "data\\raw\\hit-detection-supplement\\am_singles\\match_china2\\rally_video\\singles0.mp4",
+      "-map",
+      "0:v:0",
+      "-vf",
+      "showinfo",
+      "-fps_mode",
+      "passthrough",
+      "-f",
+      "null",
+      "-"
+    ],
+    "returncode": 0,
+    "log_bytes": 501617,
+    "sha256": "be4f59812dac6de59e10c5de9cd16252dcbaef53b3eb9bac4b27607dcfcb605f"
+  },
+  "audio-decode": {
+    "command": [
+      "D:\\Users\\hp\\anaconda3\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v7.1.exe",
+      "-hide_banner",
+      "-copyts",
+      "-debug_ts",
+      "-i",
+      "data\\raw\\hit-detection-supplement\\am_singles\\match_china2\\rally_video\\singles0.mp4",
+      "-map",
+      "0:a:0",
+      "-af",
+      "ashowinfo",
+      "-c:a",
+      "pcm_s16le",
+      "-f",
+      "null",
+      "-"
+    ],
+    "returncode": 0,
+    "log_bytes": 664952,
+    "sha256": "3f5f67641991932f140ab0106ef59e0fcebd5d7f33b18027899bf6a28ff51dfb"
+  }
+}

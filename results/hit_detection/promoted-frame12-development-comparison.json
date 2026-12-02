@@ -1,0 +1,779 @@
+{
+  "scope": "All fifteen raw clips are training sources. BFMD validation selects models and policies. No held-out test or sealed v3 predictions were opened.",
+  "comparison": "Same raw parent, frame normalization, data, seeds, learning rate, and visible-events-v2 camera targets; maximum epochs and the cosine schedule period change from6 to12. Checkpoints and policies are independently chosen on the existing BFMD validation protocol.",
+  "control_model_sha256": "e47cc193db24db4fe33c5e75f96bd01ba600ad3236e46dac8eead45e69ca8038",
+  "candidate_model_sha256": "f489c3e1c0df201cdfaee6a7685da008f0f948ea13d5fc03fdf29536b5bf1d15",
+  "control_summaries": {
+    "nine_training": {
+      "50ms": {
+        "all_confirmed": {
+          "tp": 137,
+          "fp": 16,
+          "fn": 15,
+          "precision": 0.8954248366013072,
+          "recall": 0.9013157894736842,
+          "f1": 0.898360655737705,
+          "exact": false
+        },
+        "point_timing": {
+          "tp": 137,
+          "fp": 16,
+          "fn": 15,
+          "f1": 0.898360655737705,
+          "mae_ms": 15.524332118006074,
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "exact_clips": 3
+        },
+        "interval_only": {
+          "found": 0,
+          "missed": 0,
+          "total": 0
+        },
+        "exact_clips": 3,
+        "total_clips": 9
+      },
+      "100ms": {
+        "all_confirmed": {
+          "tp": 152,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.9934640522875817,
+          "recall": 1.0,
+          "f1": 0.9967213114754099,
+          "exact": false
+        },
+        "point_timing": {
+          "tp": 152,
+          "fp": 1,
+          "fn": 0,
+          "f1": 0.9967213114754099,
+          "mae_ms": 21.711623904606363,
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "exact_clips": 8
+        },
+        "interval_only": {
+          "found": 0,
+          "missed": 0,
+          "total": 0
+        },
+        "exact_clips": 8,
+        "total_clips": 9
+      }
+    },
+    "six_promoted_training": {
+      "50ms": {
+        "all_confirmed": {
+          "tp": 61,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.9838709677419355,
+          "recall": 0.9838709677419355,
+          "f1": 0.9838709677419355,
+          "exact": false
+        },
+        "point_timing": {
+          "tp": 60,
+          "fp": 1,
+          "fn": 1,
+          "f1": 0.9836065573770492,
+          "mae_ms": 9.671671671671676,
+          "interval_only_found": 1,
+          "interval_only_total": 1,
+          "exact_clips": 4
+        },
+        "interval_only": {
+          "found": 1,
+          "missed": 0,
+          "total": 1
+        },
+        "exact_clips": 4,
+        "total_clips": 6
+      },
+      "100ms": {
+        "all_confirmed": {
+          "tp": 61,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.9838709677419355,
+          "recall": 0.9838709677419355,
+          "f1": 0.9838709677419355,
+          "exact": false
+        },
+        "point_timing": {
+          "tp": 60,
+          "fp": 1,
+          "fn": 1,
+          "f1": 0.9836065573770492,
+          "mae_ms": 9.671671671671676,
+          "interval_only_found": 1,
+          "interval_only_total": 1,
+          "exact_clips": 4
+        },
+        "interval_only": {
+          "found": 1,
+          "missed": 0,
+          "total": 1
+        },
+        "exact_clips": 4,
+        "total_clips": 6
+      }
+    },
+    "nine_training_original": {
+      "50ms": {
+        "all_confirmed": {
+          "tp": 135,
+          "fp": 18,
+          "fn": 16,
+          "precision": 0.8823529411764706,
+          "recall": 0.8940397350993378,
+          "f1": 0.8881578947368421,
+          "exact": false
+        },
+        "point_timing": {
+          "tp": 135,
+          "fp": 18,
+          "fn": 16,
+          "f1": 0.8881578947368421,
+          "mae_ms": 15.754322223458015,
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "exact_clips": 2
+        },
+        "interval_only": {
+          "found": 0,
+          "missed": 0,
+          "total": 0
+        },
+        "exact_clips": 2,
+        "total_clips": 9
+      },
+      "100ms": {
+        "all_confirmed": {
+          "tp": 150,
+          "fp": 3,
+          "fn": 1,
+          "precision": 0.9803921568627451,
+          "recall": 0.9933774834437086,
+          "f1": 0.9868421052631579,
+          "exact": false
+        },
+        "point_timing": {
+          "tp": 150,
+          "fp": 3,
+          "fn": 1,
+          "f1": 0.9868421052631579,
+          "mae_ms": 22.00111222333445,
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "exact_clips": 6
+        },
+        "interval_only": {
+          "found": 0,
+          "missed": 0,
+          "total": 0
+        },
+        "exact_clips": 6,
+        "total_clips": 9
+      }
+    }
+  },
+  "candidate_summaries": {
+    "nine_training": {
+      "50ms": {
+        "all_confirmed": {
+          "tp": 139,
+          "fp": 13,
+          "fn": 13,
+          "precision": 0.9144736842105263,
+          "recall": 0.9144736842105263,
+          "f1": 0.9144736842105263,
+          "exact": false
+        },
+        "point_timing": {
+          "tp": 139,
+          "fp": 13,
+          "fn": 13,
+          "f1": 0.9144736842105263,
+          "mae_ms": 15.01295060048056,
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "exact_clips": 4
+        },
+        "interval_only": {
+          "found": 0,
+          "missed": 0,
+          "total": 0
+        },
+        "exact_clips": 4,
+        "total_clips": 9
+      },
+      "100ms": {
+        "all_confirmed": {
+          "tp": 151,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.993421052631579,
+          "recall": 0.993421052631579,
+          "f1": 0.993421052631579,
+          "exact": false
+        },
+        "point_timing": {
+          "tp": 151,
+          "fp": 1,
+          "fn": 1,
+          "f1": 0.993421052631579,
+          "mae_ms": 20.08918410684415,
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "exact_clips": 8
+        },
+        "interval_only": {
+          "found": 0,
+          "missed": 0,
+          "total": 0
+        },
+        "exact_clips": 8,
+        "total_clips": 9
+      }
+    },
+    "six_promoted_training": {
+      "50ms": {
+        "all_confirmed": {
+          "tp": 61,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.9838709677419355,
+          "recall": 0.9838709677419355,
+          "f1": 0.9838709677419355,
+          "exact": false
+        },
+        "point_timing": {
+          "tp": 60,
+          "fp": 1,
+          "fn": 1,
+          "f1": 0.9836065573770492,
+          "mae_ms": 9.005005005004994,
+          "interval_only_found": 1,
+          "interval_only_total": 1,
+          "exact_clips": 5
+        },
+        "interval_only": {
+          "found": 1,
+          "missed": 0,
+          "total": 1
+        },
+        "exact_clips": 5,
+        "total_clips": 6
+      },
+      "100ms": {
+        "all_confirmed": {
+          "tp": 61,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.9838709677419355,
+          "recall": 0.9838709677419355,
+          "f1": 0.9838709677419355,
+          "exact": false
+        },
+        "point_timing": {
+          "tp": 60,
+          "fp": 1,
+          "fn": 1,
+          "f1": 0.9836065573770492,
+          "mae_ms": 9.005005005004994,
+          "interval_only_found": 1,
+          "interval_only_total": 1,
+          "exact_clips": 5
+        },
+        "interval_only": {
+          "found": 1,
+          "missed": 0,
+          "total": 1
+        },
+        "exact_clips": 5,
+        "total_clips": 6
+      }
+    },
+    "nine_training_original": {
+      "50ms": {
+        "all_confirmed": {
+          "tp": 137,
+          "fp": 15,
+          "fn": 14,
+          "precision": 0.9013157894736842,
+          "recall": 0.9072847682119205,
+          "f1": 0.9042904290429042,
+          "exact": false
+        },
+        "point_timing": {
+          "tp": 137,
+          "fp": 15,
+          "fn": 14,
+          "f1": 0.9042904290429042,
+          "mae_ms": 15.232117762531372,
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "exact_clips": 3
+        },
+        "interval_only": {
+          "found": 0,
+          "missed": 0,
+          "total": 0
+        },
+        "exact_clips": 3,
+        "total_clips": 9
+      },
+      "100ms": {
+        "all_confirmed": {
+          "tp": 149,
+          "fp": 3,
+          "fn": 2,
+          "precision": 0.9802631578947368,
+          "recall": 0.9867549668874173,
+          "f1": 0.9834983498349835,
+          "exact": false
+        },
+        "point_timing": {
+          "tp": 149,
+          "fp": 3,
+          "fn": 2,
+          "f1": 0.9834983498349835,
+          "mae_ms": 20.35883758478837,
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "exact_clips": 6
+        },
+        "interval_only": {
+          "found": 0,
+          "missed": 0,
+          "total": 0
+        },
+        "exact_clips": 6,
+        "total_clips": 9
+      }
+    }
+  },
+  "changed_event_frames": [
+    {
+      "clip": "1_03_02",
+      "before": [
+        3,
+        21,
+        43,
+        54,
+        77,
+        90,
+        121,
+        146,
+        158,
+        181,
+        211,
+        246,
+        265,
+        284,
+        300,
+        321
+      ],
+      "after": [
+        2,
+        21,
+        45,
+        54,
+        79,
+        90,
+        121,
+        146,
+        158,
+        181,
+        211,
+        246,
+        265,
+        284,
+        300,
+        321
+      ],
+      "removed": [
+        3,
+        43,
+        77
+      ],
+      "added": [
+        2,
+        45,
+        79
+      ]
+    },
+    {
+      "clip": "3_18_17",
+      "before": [
+        20,
+        46,
+        62,
+        79,
+        99,
+        111,
+        132,
+        153,
+        186,
+        199,
+        220,
+        244,
+        267,
+        303,
+        326,
+        350,
+        386,
+        414,
+        427,
+        453,
+        488,
+        507,
+        517,
+        527
+      ],
+      "after": [
+        19,
+        46,
+        62,
+        79,
+        99,
+        111,
+        132,
+        153,
+        186,
+        199,
+        220,
+        244,
+        267,
+        303,
+        326,
+        350,
+        386,
+        414,
+        427,
+        453,
+        488,
+        507,
+        517,
+        527
+      ],
+      "removed": [
+        20
+      ],
+      "added": [
+        19
+      ]
+    },
+    {
+      "clip": "match1_1_02_00",
+      "before": [
+        13,
+        30,
+        51,
+        76,
+        103,
+        117,
+        142,
+        170,
+        199,
+        221,
+        246,
+        285,
+        310,
+        343,
+        368,
+        395,
+        430,
+        456
+      ],
+      "after": [
+        13,
+        30,
+        51,
+        76,
+        103,
+        117,
+        142,
+        170,
+        200,
+        221,
+        246,
+        285,
+        310,
+        343,
+        368,
+        395,
+        430,
+        456
+      ],
+      "removed": [
+        199
+      ],
+      "added": [
+        200
+      ]
+    },
+    {
+      "clip": "bangkok_1_05_02",
+      "before": [
+        1,
+        53,
+        66,
+        79,
+        101,
+        130,
+        161,
+        174,
+        200,
+        221,
+        245,
+        284,
+        312,
+        347,
+        373,
+        403,
+        443,
+        468,
+        498,
+        537,
+        551,
+        573,
+        592,
+        618,
+        654,
+        684,
+        702
+      ],
+      "after": [
+        1,
+        66,
+        79,
+        101,
+        130,
+        161,
+        174,
+        200,
+        220,
+        245,
+        284,
+        312,
+        347,
+        373,
+        403,
+        443,
+        468,
+        498,
+        537,
+        551,
+        573,
+        592,
+        618,
+        654,
+        684,
+        702
+      ],
+      "removed": [
+        53,
+        221
+      ],
+      "added": [
+        220
+      ]
+    },
+    {
+      "clip": "professional_match4_1_15_10",
+      "before": [
+        0,
+        28,
+        42,
+        56,
+        74,
+        103,
+        124,
+        148,
+        171,
+        193,
+        248,
+        261,
+        285,
+        308,
+        321,
+        335,
+        345
+      ],
+      "after": [
+        0,
+        28,
+        42,
+        56,
+        74,
+        103,
+        124,
+        148,
+        171,
+        248,
+        261,
+        285,
+        308,
+        321,
+        335,
+        345
+      ],
+      "removed": [
+        193
+      ],
+      "added": []
+    },
+    {
+      "clip": "professional_match4_2_05_07",
+      "before": [
+        20,
+        51,
+        64,
+        94,
+        144,
+        159,
+        194,
+        215,
+        240,
+        264,
+        317,
+        338,
+        361
+      ],
+      "after": [
+        20,
+        51,
+        64,
+        94,
+        126,
+        144,
+        159,
+        194,
+        215,
+        240,
+        264,
+        317,
+        338,
+        362
+      ],
+      "removed": [
+        361
+      ],
+      "added": [
+        126,
+        362
+      ]
+    }
+  ],
+  "remaining_100ms_errors": [
+    {
+      "clip": "1_03_02",
+      "extra_detected_frames": [
+        79
+      ],
+      "missed_point_frames": [
+        76
+      ],
+      "missed_intervals": []
+    },
+    {
+      "clip": "professional_match4_1_15_10",
+      "extra_detected_frames": [
+        0
+      ],
+      "missed_point_frames": [
+        193
+      ],
+      "missed_intervals": []
+    }
+  ],
+  "control_window_totals": {
+    "raw": {
+      "50": {
+        "tp": 169,
+        "fp": 48,
+        "fn": 44,
+        "left_tp": 9,
+        "left_fp": 17,
+        "right_tp": 7,
+        "right_fp": 1
+      },
+      "100": {
+        "tp": 197,
+        "fp": 20,
+        "fn": 16,
+        "left_tp": 10,
+        "left_fp": 16,
+        "right_tp": 8,
+        "right_fp": 0
+      }
+    },
+    "enhanced": {
+      "50": {
+        "tp": 180,
+        "fp": 35,
+        "fn": 33,
+        "left_tp": 10,
+        "left_fp": 17,
+        "right_tp": 7,
+        "right_fp": 0
+      },
+      "100": {
+        "tp": 198,
+        "fp": 17,
+        "fn": 15,
+        "left_tp": 11,
+        "left_fp": 16,
+        "right_tp": 7,
+        "right_fp": 0
+      }
+    }
+  },
+  "candidate_window_totals": {
+    "raw": {
+      "50": {
+        "tp": 170,
+        "fp": 49,
+        "fn": 43,
+        "left_tp": 9,
+        "left_fp": 17,
+        "right_tp": 7,
+        "right_fp": 1
+      },
+      "100": {
+        "tp": 199,
+        "fp": 20,
+        "fn": 14,
+        "left_tp": 11,
+        "left_fp": 15,
+        "right_tp": 8,
+        "right_fp": 0
+      }
+    },
+    "enhanced": {
+      "50": {
+        "tp": 181,
+        "fp": 36,
+        "fn": 32,
+        "left_tp": 10,
+        "left_fp": 18,
+        "right_tp": 7,
+        "right_fp": 0
+      },
+      "100": {
+        "tp": 201,
+        "fp": 16,
+        "fn": 12,
+        "left_tp": 12,
+        "left_fp": 16,
+        "right_tp": 7,
+        "right_fp": 0
+      }
+    }
+  },
+  "interval_contact_note": "In match4_2_05_07, frame317 matches confirmed interval314-316 at both tolerances. This is tolerance-based interval credit; it does not establish an exact close-up contact timestamp.",
+  "references": "Original and previously reviewed scores remain intact. Concurrent all58 Fuzhou source-pixel review was not used in this training or these scores."
+}

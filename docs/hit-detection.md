@@ -54,7 +54,15 @@
 
 三个福州完整回合另完成全部 58 拍的源像素复核：28 拍可给代表帧，30 拍仅能给保守区间；19 个旧帧在复核区间外，全部属于此前按回合偏移生成的标签。这是有历史错误暴露的开发审定，原参考和旧成绩保留，当前配对训练未使用新建议。主代理二次核验 21 项，覆盖全部 19 个区间外旧帧，并非两人都审了全部 58 拍。[完整证据、范围与复现](../results/hit_detection/fuzhou-reference-review/README.md)
 
+复核区间的敏感性评估保留原预测，分别计算距区间最近端和最远端的误差。三个候选按最近距离都能达到这 58 拍零错，但这只是事后乐观界，不能作为目标完成证据；逐帧模型在 ±100 ms 最保守口径为 57/1/1，±50 ms 为 45/13/13。四个区间宽达 120 ms，本身不足以保证 ±50 ms 定时。[原始点、代表帧与区间上下界](../results/hit_detection/fuzhou-reference-sensitivity/model-sensitivity.md)
+
+直接关闭发球加分没有改变 15 片的事件帧，并使 BFMD 验证多漏拍，故未采用。固定等权混合时间归一化与逐帧归一化四个成员，也未同时保住两个模型各自找回的弱拍：新增六片变为 60/2/2，两场验证 ±100 ms 为 1266/59/132。因此保留单独逐帧模型作为研究候选，没有新增混合模型格式。[发球消融](../results/hit_detection/promoted-frame-serve-ablation.md) · [固定混合完整对照](../results/hit_detection/mixed-norm-development.md)
+
+逐帧模型训练上限延长到 12 轮后，选中第 10/8 轮，余弦学习率周期也相应延长。两场完整时钟验证为 1278/63/120（±100 ms）和 1195/146/203（±50 ms）；固定裁剪窗口为 201/16/12（±100 ms）。原九片为 151/1/1，新增六片仍为 61/1/1，弱拍之间仍有得失。旧参考和新复核建议继续分开，默认模型未更换。[12 轮对照](../results/hit_detection/promoted-frame12-development.md)
+
 继续开发不依赖用户提供原视频。已审计现有媒体及一个公开小样：本地多数新媒体没有拍声或精确触拍标签，小样有音轨和七个触拍标签，但原始时间戳存在重复及倒退，暂不纳入训练或时间精度评分。源字节、逐帧时钟和像素支持区间分别保留。[补充数据审计](../results/hit_detection/supplement-source-audit/findings.md)
+
+容器、demux 包和解码显示帧的独立核验确认，小样的坏时钟来自源文件内部 GOP 边界。按时钟预选的两个单调片段合计覆盖七拍，可作为未来分段视觉训练候选；它们不能拼接成连续时钟，容器音画对应也不等于已验证拍声同步。生产入口继续拒绝原片非单调时间戳。[时钟证据与复现](../results/hit_detection/supplement-clock-audit/findings.md)
 
 ```powershell
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_v2.npz --mode multimodal --output hits-v2.json

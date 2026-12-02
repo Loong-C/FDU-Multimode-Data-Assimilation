@@ -1,0 +1,420 @@
+{
+  "created_utc": "2026-12-02T15:05:25.527658+00:00",
+  "source_video": "F:\\Personal\\Code\\badminton\\data\\raw\\hit-detection-supplement\\am_singles\\match_china2\\rally_video\\singles0.mp4",
+  "source_sha256_unchanged": "a11607c48d8bc85a2229527b6f34036c007dd016c653d874cd178c9da954e718",
+  "scope": "Original packet, container sample tables, video decode, and audio decode clocks only; no audio transient file, acoustic fitting, hit network, training, or timestamp rewrite.",
+  "tools": {
+    "ffprobe": "Not found in PATH, Anaconda Library/bin, workspace or WinGet package cache. No claim that ffprobe was run.",
+    "used": "Existing imageio-ffmpeg FFmpeg 7.1 -dump/-debug_ts for demux packets; showinfo/ashowinfo for decoded frames; independent ISO BMFF stts/ctts/elst/stsc/stco/stsz parser.",
+    "equivalence_checks": "All 282 video packet PTS/DTS equal container tables; all 485 audio packet PTS/DTS equal container tables plus the edit-list shift; decoded-video PTS multiset equals packets; audio frame PTS equal packets; single-thread and default-thread video frame/PTS/pixel checksums identical. OpenCV prior PTS sequence also matches."
+  },
+  "anomalies": {
+    "edge_only": false,
+    "interior_example": "Decoded frames 123 and 124 both have PTS 5.00s, between the fourth and fifth publisher contacts.",
+    "container_video_zero_duration_sample_indices": [
+      123,
+      247
+    ],
+    "decoded_keyframes": [
+      0,
+      124,
+      248
+    ],
+    "source_clock_issues": [
+      {
+        "before": {
+          "frame": 0,
+          "pts": 0,
+          "pts_time_s": 0.0,
+          "keyframe": true,
+          "frame_type": "I",
+          "decoded_yuv_checksum": "BBC27A85"
+        },
+        "after": {
+          "frame": 1,
+          "pts": 10800,
+          "pts_time_s": 0.12,
+          "keyframe": false,
+          "frame_type": "B",
+          "decoded_yuv_checksum": "0C4743EA"
+        },
+        "delta_pts": 10800
+      },
+      {
+        "before": {
+          "frame": 123,
+          "pts": 450000,
+          "pts_time_s": 5.0,
+          "keyframe": false,
+          "frame_type": "P",
+          "decoded_yuv_checksum": "56E2CC0E"
+        },
+        "after": {
+          "frame": 124,
+          "pts": 450000,
+          "pts_time_s": 5.0,
+          "keyframe": true,
+          "frame_type": "I",
+          "decoded_yuv_checksum": "52305D08"
+        },
+        "delta_pts": 0
+      },
+      {
+        "before": {
+          "frame": 124,
+          "pts": 450000,
+          "pts_time_s": 5.0,
+          "keyframe": true,
+          "frame_type": "I",
+          "decoded_yuv_checksum": "52305D08"
+        },
+        "after": {
+          "frame": 125,
+          "pts": 457200,
+          "pts_time_s": 5.08,
+          "keyframe": false,
+          "frame_type": "B",
+          "decoded_yuv_checksum": "703A1A45"
+        },
+        "delta_pts": 7200
+      },
+      {
+        "before": {
+          "frame": 247,
+          "pts": 896400,
+          "pts_time_s": 9.96,
+          "keyframe": false,
+          "frame_type": "P",
+          "decoded_yuv_checksum": "B730EB4A"
+        },
+        "after": {
+          "frame": 248,
+          "pts": 892800,
+          "pts_time_s": 9.92,
+          "keyframe": true,
+          "frame_type": "I",
+          "decoded_yuv_checksum": "2A75F70E"
+        },
+        "delta_pts": -3600
+      },
+      {
+        "before": {
+          "frame": 248,
+          "pts": 892800,
+          "pts_time_s": 9.92,
+          "keyframe": true,
+          "frame_type": "I",
+          "decoded_yuv_checksum": "2A75F70E"
+        },
+        "after": {
+          "frame": 249,
+          "pts": 903600,
+          "pts_time_s": 10.04,
+          "keyframe": false,
+          "frame_type": "B",
+          "decoded_yuv_checksum": "588F516F"
+        },
+        "delta_pts": 10800
+      },
+      {
+        "before": {
+          "frame": 280,
+          "pts": 1015200,
+          "pts_time_s": 11.28,
+          "keyframe": false,
+          "frame_type": "B",
+          "decoded_yuv_checksum": "E41FAF2C"
+        },
+        "after": {
+          "frame": 281,
+          "pts": 1026000,
+          "pts_time_s": 11.4,
+          "keyframe": false,
+          "frame_type": "P",
+          "decoded_yuv_checksum": "4A3E3D84"
+        },
+        "delta_pts": 10800
+      }
+    ],
+    "distinct_payloads": "All packet payload hashes are unique; equal PTS does not mean duplicate source frame.",
+    "cause_limit": "Timing defects exist in the source MP4 sample tables and coincide with GOP boundaries. Original intended acquisition/contact clock cannot be reconstructed from this file alone.",
+    "empirical_grid_offset_counts_ticks": {
+      "0": 2,
+      "7200": 278,
+      "3600": 1,
+      "14400": 1
+    },
+    "grid_limit": "A common affine grid fits most frames but is diagnostic only; anomalous frames were not reassigned to that grid."
+  },
+  "audio_clock": {
+    "frames": 485,
+    "samples_per_frame": 1024,
+    "decoded_samples": 496640,
+    "sample_rate": 44100,
+    "all_frames_contiguous": true,
+    "first_pts": 856,
+    "start_s": {
+      "numerator": 214,
+      "denominator": 11025,
+      "approx": 0.019410430839002266
+    },
+    "end_exclusive_s": {
+      "numerator": 41458,
+      "denominator": 3675,
+      "approx": 11.28108843537415
+    },
+    "container_empty_edit": {
+      "duration_movie_units": 1746,
+      "movie_timescale": 90000,
+      "seconds": {
+        "numerator": 97,
+        "denominator": 5000,
+        "approx": 0.0194
+      }
+    },
+    "ffmpeg_shift_rounding": "1746 movie ticks / 90000s is represented as 856 audio ticks / 44100s (about 10.43 microseconds difference).",
+    "raw_pcm_origin_rule": "At the original 44100Hz decoded rate, sample k maps to container time (856+k)/44100. The raw PCM file itself has no timestamp metadata. Resampled output requires its own block-PTS/rounding audit; no resampled clock is certified here.",
+    "existing_audio_reader": "The inspected badminton.audio_hits.read_clocked_pcm already records native-rate audio block PTS and rejects non-monotonic video; no code change is proposed.",
+    "acoustic_av_alignment_verified": false,
+    "no_acoustic_fit_performed": true
+  },
+  "duration_metadata": {
+    "movie_timescale": 90000,
+    "movie_duration_units": 1018800,
+    "movie_duration_s": 11.32,
+    "tracks": [
+      {
+        "handler": "soun",
+        "timescale": 44100,
+        "media_header_duration": 496639,
+        "stts_total_duration": 496640,
+        "track_header_duration_movie_units": 1013551,
+        "maximum_sample_presentation_end_s": 11.261678004535147
+      },
+      {
+        "handler": "vide",
+        "timescale": 90000,
+        "media_header_duration": 1018800,
+        "stts_total_duration": 1018800,
+        "track_header_duration_movie_units": 1018800,
+        "maximum_sample_presentation_end_s": 11.44
+      }
+    ],
+    "limit": "Header duration, sample presentation endpoint, and audio endpoint are not interchangeable."
+  },
+  "strict_monotonic_contiguous_segment_covering_all_7": false,
+  "clock_only_segment_proposal": [
+    {
+      "source_frame_range_inclusive": [
+        1,
+        122
+      ],
+      "container_time_range_inclusive_s": [
+        0.12,
+        4.96
+      ]
+    },
+    {
+      "source_frame_range_inclusive": [
+        125,
+        245
+      ],
+      "container_time_range_inclusive_s": [
+        5.08,
+        9.88
+      ]
+    },
+    {
+      "source_frame_range_inclusive": [
+        249,
+        279
+      ],
+      "container_time_range_inclusive_s": [
+        10.04,
+        11.24
+      ]
+    }
+  ],
+  "seven_hit_coverage": "The first two disjoint proposed segments cover all seven publisher hit labels and their source-pixel support ranges plus +/-5-frame inspection windows. They are not one continuous sample.",
+  "target_context_limits": [
+    {
+      "publisher_frame": 8,
+      "source_pixel_support_range_inclusive": [
+        7,
+        9
+      ],
+      "source_support_pts": [
+        32400,
+        39600
+      ],
+      "container_support_s": [
+        0.36,
+        0.44
+      ],
+      "segment_range_inclusive": [
+        1,
+        122
+      ],
+      "plus_minus_five_frames_contained": true,
+      "max_symmetric_context_radius_frames_about_publisher_frame": 7,
+      "max_context_padding_frames_around_visual_support": 6,
+      "point_label_certified": false
+    },
+    {
+      "publisher_frame": 44,
+      "source_pixel_support_range_inclusive": [
+        42,
+        45
+      ],
+      "source_support_pts": [
+        158400,
+        169200
+      ],
+      "container_support_s": [
+        1.76,
+        1.88
+      ],
+      "segment_range_inclusive": [
+        1,
+        122
+      ],
+      "plus_minus_five_frames_contained": true,
+      "max_symmetric_context_radius_frames_about_publisher_frame": 43,
+      "max_context_padding_frames_around_visual_support": 41,
+      "point_label_certified": false
+    },
+    {
+      "publisher_frame": 80,
+      "source_pixel_support_range_inclusive": [
+        79,
+        81
+      ],
+      "source_support_pts": [
+        291600,
+        298800
+      ],
+      "container_support_s": [
+        3.24,
+        3.32
+      ],
+      "segment_range_inclusive": [
+        1,
+        122
+      ],
+      "plus_minus_five_frames_contained": true,
+      "max_symmetric_context_radius_frames_about_publisher_frame": 42,
+      "max_context_padding_frames_around_visual_support": 41,
+      "point_label_certified": false
+    },
+    {
+      "publisher_frame": 117,
+      "source_pixel_support_range_inclusive": [
+        115,
+        118
+      ],
+      "source_support_pts": [
+        421200,
+        432000
+      ],
+      "container_support_s": [
+        4.68,
+        4.8
+      ],
+      "segment_range_inclusive": [
+        1,
+        122
+      ],
+      "plus_minus_five_frames_contained": true,
+      "max_symmetric_context_radius_frames_about_publisher_frame": 5,
+      "max_context_padding_frames_around_visual_support": 4,
+      "point_label_certified": false
+    },
+    {
+      "publisher_frame": 151,
+      "source_pixel_support_range_inclusive": [
+        150,
+        152
+      ],
+      "source_support_pts": [
+        547200,
+        554400
+      ],
+      "container_support_s": [
+        6.08,
+        6.16
+      ],
+      "segment_range_inclusive": [
+        125,
+        245
+      ],
+      "plus_minus_five_frames_contained": true,
+      "max_symmetric_context_radius_frames_about_publisher_frame": 26,
+      "max_context_padding_frames_around_visual_support": 25,
+      "point_label_certified": false
+    },
+    {
+      "publisher_frame": 189,
+      "source_pixel_support_range_inclusive": [
+        188,
+        190
+      ],
+      "source_support_pts": [
+        684000,
+        691200
+      ],
+      "container_support_s": [
+        7.6,
+        7.68
+      ],
+      "segment_range_inclusive": [
+        125,
+        245
+      ],
+      "plus_minus_five_frames_contained": true,
+      "max_symmetric_context_radius_frames_about_publisher_frame": 56,
+      "max_context_padding_frames_around_visual_support": 55,
+      "point_label_certified": false
+    },
+    {
+      "publisher_frame": 216,
+      "source_pixel_support_range_inclusive": [
+        215,
+        217
+      ],
+      "source_support_pts": [
+        781200,
+        788400
+      ],
+      "container_support_s": [
+        8.68,
+        8.76
+      ],
+      "segment_range_inclusive": [
+        125,
+        245
+      ],
+      "plus_minus_five_frames_contained": true,
+      "max_symmetric_context_radius_frames_about_publisher_frame": 29,
+      "max_context_padding_frames_around_visual_support": 28,
+      "point_label_certified": false
+    }
+  ],
+  "admissibility": {
+    "frame_only_visual_training": "Conditionally usable as future development supervision using original source-frame indices, separate clock-valid segments, and uncertainty ranges; not added to current training by this audit. Existing model context windows must be checked: publisher frame117 has only five right-context frames before the conservative segment ends.",
+    "container_synchronized_audio_candidate_extraction": "The preserved per-frame PTS and continuous audio edit-list map permit bounded candidate extraction within each segment. This establishes metadata placement, not acoustic contact synchronization.",
+    "multimodal_precise_contact_training": "Still on hold until independent A/V timing evidence and target uncertainty handling are established; do not infer alignment from fitting seven peaks.",
+    "independent_accuracy_or_test_use": "Still on hold: unknown match identity, publisher-label review exposure, uncertain single-frame contact labels, and unverified real A/V synchronization.",
+    "whole_clip_timestamp_rewrite": "Not performed and not justified by this audit.",
+    "concat_segments_or_mean_fps_mapping": "Disallowed."
+  },
+  "artifacts": [
+    "container-sample-tables.json",
+    "demux-packets.json",
+    "decoded-video-frames.json",
+    "decoded-audio-frames.json",
+    "clock-comparison.json",
+    "decoder-thread-check.json",
+    "candidate-segments-source-mapping.json",
+    "commands.json"
+  ]
+}

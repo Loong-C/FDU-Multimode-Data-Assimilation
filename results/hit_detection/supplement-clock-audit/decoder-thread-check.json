@@ -1,0 +1,23 @@
+{
+  "command": [
+    "D:\\Users\\hp\\anaconda3\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v7.1.exe",
+    "-hide_banner",
+    "-copyts",
+    "-threads",
+    "1",
+    "-i",
+    "data/raw/hit-detection-supplement/am_singles/match_china2/rally_video/singles0.mp4",
+    "-map",
+    "0:v:0",
+    "-vf",
+    "showinfo",
+    "-fps_mode",
+    "passthrough",
+    "-f",
+    "null",
+    "-"
+  ],
+  "returncode": 0,
+  "decoded_frames": 282,
+  "all_frame_pts_pixel_checksums_equal": true
+}
