@@ -115,6 +115,10 @@ class PoseCacheTest(unittest.TestCase):
                 self.assertEqual(infer.call_count, 3)
                 wrist.extract_wrist_pose(video, cues, cache_dir=cache, player_cues_sha256="detector-B")
                 self.assertEqual(infer.call_count, 4)
+                archive = cache / "wrist_pose.npz"
+                archive.write_bytes(archive.read_bytes()[:-80])
+                wrist.extract_wrist_pose(video, cues, cache_dir=cache, player_cues_sha256="detector-B")
+                self.assertEqual(infer.call_count, 5)
                 with self.assertRaises(ValueError):
                     wrist.extract_wrist_pose(video, cues, expected_video_sha256="another movie")
 

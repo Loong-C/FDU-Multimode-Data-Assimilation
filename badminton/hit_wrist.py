@@ -8,6 +8,7 @@ import json
 from hashlib import sha256
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from zipfile import BadZipFile
 
 import cv2
 import numpy as np
@@ -157,7 +158,7 @@ def extract_wrist_pose(
     with FileLock(str(cache_dir / ".wrist-pose.lock"), timeout=600):
         if dest.is_file():
             try:
-                with np.load(dest, allow_pickle=False) as archive:
+                with dest.open("rb") as stream, np.load(stream, allow_pickle=False) as archive:
                     if json.loads(str(archive["metadata"])) == metadata:
                         data = {k: archive[k] for k in ("times", "xy", "quality", "height")}
                         shapes = {
@@ -168,7 +169,7 @@ def extract_wrist_pose(
                         }
                         if all(data[key].shape == shape for key, shape in shapes.items()):
                             return dict(metadata=metadata, **data)
-            except (ValueError, OSError, KeyError):
+            except (ValueError, OSError, KeyError, EOFError, BadZipFile):
                 pass
         data = _infer_pose(video, boxes, view, model_path)
         if digest(video) != video_hash:

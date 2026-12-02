@@ -10,9 +10,9 @@ person detection weights without any external annotations:
    courts, computing per-frame shuttle reachability and upper-body/racket swing impulses.
 """
 
-from hashlib import sha256
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import zipfile
 
 import cv2
@@ -21,12 +21,29 @@ import numpy as np
 from scipy.ndimage import median_filter
 import torch
 
+from scripts.stage7_fetch_tracknet import digest
+
 from .hit_kinematics import clean_shuttle_track
 from .video_players import _detector as _person_detector, prepare_weights
 
 
 HM_W, HM_H = 512, 288
-CUE_CACHE_VERSION = 2
+CUE_CACHE_VERSION = 3
+
+
+def main_view_runs(view):
+    """Yield half-open native frame slices, split wherever the camera leaves the main view."""
+    edges = np.flatnonzero(np.diff(np.r_[False, np.asarray(view, dtype=bool), False]))
+    for start, stop in edges.reshape(-1, 2):
+        yield slice(int(start), int(stop))
+
+
+def _clean_view_track(times, xy, size, view):
+    clean = np.full_like(xy, np.nan, dtype=float)
+    dropped = np.zeros(len(times), dtype=bool)
+    for run in main_view_runs(view):
+        clean[run], dropped[run] = clean_shuttle_track(times[run], xy[run], size)
+    return clean, dropped
 
 
 def _load_heatmaps(heatmap_zip):
@@ -56,11 +73,11 @@ def enhance_shuttle_from_heatmaps(times_s, xy_px, heatmap_zip, image_size, *, ma
     """Mask non-main-view cuts, refine >0.5 centroids, and recover high-confidence blurred gaps."""
     t = np.asarray(times_s, dtype=float)
     w, h = map(float, image_size)
-    raw = np.asarray(xy_px, dtype=float).copy()
-    if main_view is not None:
-        raw[~np.asarray(main_view, dtype=bool)] = np.nan
-
-    clean_xy, _ = clean_shuttle_track(t, raw, (w, h))
+    raw = np.asarray(xy_px, dtype=float)
+    view_ok = np.ones(len(t), dtype=bool) if main_view is None else np.asarray(main_view, dtype=bool)
+    if view_ok.shape != (len(t),) or raw.shape != (len(t), 2):
+        raise ValueError("Expected aligned native frames, xy coordinates and camera mask")
+    clean_xy, _ = _clean_view_track(t, raw, (w, h), view_ok)
     heats = _load_heatmaps(heatmap_zip)
     if len(heats) != len(t):
         raise ValueError(f"Heatmap count {len(heats)} != frame count {len(t)}")
@@ -68,7 +85,6 @@ def enhance_shuttle_from_heatmaps(times_s, xy_px, heatmap_zip, image_size, *, ma
     out_xy = clean_xy.copy()
     peak_prob = np.zeros(len(t), dtype=np.float32)
     recovered = np.zeros(len(t), dtype=bool)
-    view_ok = np.ones(len(t), dtype=bool) if main_view is None else np.asarray(main_view, dtype=bool)
 
     vis = np.flatnonzero(np.isfinite(out_xy).all(axis=1))
     for i in vis:
@@ -82,17 +98,21 @@ def enhance_shuttle_from_heatmaps(times_s, xy_px, heatmap_zip, image_size, *, ma
                 out_xy[i] = [u, v]
                 peak_prob[i] = pmax
 
-    out_xy, _ = clean_shuttle_track(t, out_xy, (w, h))
+    out_xy, _ = _clean_view_track(t, out_xy, (w, h), view_ok)
     vis = np.flatnonzero(np.isfinite(out_xy).all(axis=1))
     if len(vis) < 3:
         return out_xy, peak_prob, recovered
 
     yy, xx = np.ogrid[:HM_H, :HM_W]
     first_v, last_v = int(vis[0]), int(vis[-1])
+    recovery_view = view_ok.copy()
+    for run in main_view_runs(view_ok):
+        if np.count_nonzero(np.isfinite(out_xy[run]).all(axis=1)) < 3:
+            recovery_view[run] = False
 
     # Recover only strictly inside active rally gaps (first_v < i < last_v) where both sides are main_view
     for i in range(first_v + 1, last_v):
-        if not view_ok[i] or np.isfinite(out_xy[i]).all():
+        if not recovery_view[i] or np.isfinite(out_xy[i]).all():
             continue
         hm = heats[i]
         p_global = float(hm.max())
@@ -143,7 +163,7 @@ def enhance_shuttle_from_heatmaps(times_s, xy_px, heatmap_zip, image_size, *, ma
         peak_prob[i] = p_blob
         recovered[i] = True
 
-    out_xy, dropped = clean_shuttle_track(t, out_xy, (w, h))
+    out_xy, dropped = _clean_view_track(t, out_xy, (w, h), view_ok)
     recovered[dropped] = False
     return out_xy, peak_prob, recovered
 
@@ -185,26 +205,36 @@ def _detect_main_view(grays):
     return main_view
 
 
+def read_player_cue_cache(cache_dir, video_sha256):
+    """Load the NPZ only when the sidecar binds its complete bytes to this video."""
+    cache_dir = Path(cache_dir)
+    with FileLock(str(cache_dir / ".swing.lock"), timeout=600):
+        meta = json.loads((cache_dir / "player_swing_cues.json").read_text(encoding="utf-8"))
+        path = cache_dir / "player_swing_cues.npz"
+        if (not isinstance(meta, dict) or meta.get("version") != CUE_CACHE_VERSION
+                or meta.get("video_sha256") != video_sha256):
+            raise ValueError("Player cue cache changed or belongs to another source or version")
+        checksum = digest(path)
+        if checksum != meta.get("player_cues_sha256"):
+            raise ValueError("Player cue cache changed or lacks its sealed content digest")
+        with path.open("rb") as stream, np.load(stream, allow_pickle=False) as archive:
+            return {name: archive[name] for name in archive.files}, checksum
+
+
 def extract_player_and_swing_cues(video_path, cache_dir=None):
     """Track main_view, Far (0) & Near (1) player boxes, and racket swing impulses on an MP4."""
     video_path = Path(video_path)
     prepare_weights()
-    video_sha = sha256(video_path.read_bytes()).hexdigest()
+    video_sha = digest(video_path)
 
     if cache_dir is not None:
         cache_dir = Path(cache_dir)
         cache_dir.mkdir(parents=True, exist_ok=True)
-        cue_file = cache_dir / "player_swing_cues.npz"
-        meta_file = cache_dir / "player_swing_cues.json"
-        with FileLock(str(cache_dir / ".swing.lock"), timeout=600):
-            if cue_file.is_file() and meta_file.is_file():
-                try:
-                    meta = json.loads(meta_file.read_text("utf-8"))
-                    if meta.get("version") == CUE_CACHE_VERSION and meta.get("video_sha256") == video_sha:
-                        with np.load(cue_file, allow_pickle=False) as d:
-                            return {k: d[k] for k in d.files}
-                except (ValueError, OSError):
-                    pass
+        try:
+            cues, _ = read_player_cue_cache(cache_dir, video_sha)
+            return cues
+        except (ValueError, OSError, EOFError, zipfile.BadZipFile):
+            pass
 
     net, device = _person_detector()
     cap = cv2.VideoCapture(str(video_path))
@@ -366,13 +396,15 @@ def extract_player_and_swing_cues(video_path, cache_dir=None):
 
     win = max(9, int(round(1.1 * fps)) // 2 * 2 + 1)
     swing_z = np.zeros_like(swing_raw)
-    for side in (0, 1):
-        s = swing_raw[:, side]
-        if np.any(s > 0):
+    for run in main_view_runs(main_view):
+        for side in (0, 1):
+            s = swing_raw[run, side]
+            if not np.any(s > 0):
+                continue
             bg = median_filter(s, size=win, mode="nearest")
             mad = median_filter(np.abs(s - bg), size=win, mode="nearest")
             scale = max(float(np.median(mad)) * 1.4826, 2.2)
-            swing_z[:, side] = np.where(main_view, np.clip((s - bg) / (scale + 1.4826 * mad * 0.5), -2.0, 10.0), 0.0)
+            swing_z[run, side] = np.clip((s - bg) / (scale + 1.4826 * mad * 0.5), -2.0, 10.0)
 
     out = dict(
         main_view=main_view,
@@ -385,21 +417,37 @@ def extract_player_and_swing_cues(video_path, cache_dir=None):
     )
 
     if cache_dir is not None:
-        with FileLock(str(cache_dir / ".swing.lock"), timeout=600):
-            np.savez_compressed(cache_dir / "player_swing_cues.npz", **out)
-            (cache_dir / "player_swing_cues.json").write_text(
-                json.dumps(dict(version=CUE_CACHE_VERSION, video_sha256=video_sha), indent=2) + "\n",
-                encoding="utf-8",
-            )
+        if digest(video_path) != video_sha:
+            raise ValueError("Source video changed while extracting player cues")
+        with TemporaryDirectory(dir=cache_dir) as work:
+            archive = Path(work) / "player_swing_cues.npz"
+            sidecar = Path(work) / "player_swing_cues.json"
+            np.savez_compressed(archive, **out)
+            metadata = dict(version=CUE_CACHE_VERSION, video_sha256=video_sha, player_cues_sha256=digest(archive))
+            sidecar.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+            with FileLock(str(cache_dir / ".swing.lock"), timeout=600):
+                archive.replace(cache_dir / archive.name)
+                sidecar.replace(cache_dir / sidecar.name)
     return out
 
 
 def reach_and_swing_alignment(times_s, xy_px, cues):
     """Compute conservative multimodal log-odds adjustment [N] from player reach and swing."""
     t = np.asarray(times_s, dtype=float)
+    xy = np.asarray(xy_px, dtype=float)
+    reach = np.zeros((len(t), 2), dtype=np.float32)
+    boost = np.full(len(t), -8.0, dtype=np.float32)
+    for run in main_view_runs(cues["main_view"]):
+        reach[run], boost[run] = _shot_reach(t[run], xy[run], cues["image_size"],
+                                             cues["boxes_px"][run], cues["player_conf"][run], cues["swing_z"][run])
+    return reach, boost
+
+
+def _shot_reach(t, xy, image_size, boxes, pconf, swing_z):
+    """Estimate contact reach on one uninterrupted main camera shot."""
     n = len(t)
-    w, h = map(float, cues["image_size"])
-    clean_xy, _ = clean_shuttle_track(t, xy_px, (w, h))
+    w, h = map(float, image_size)
+    clean_xy, _ = clean_shuttle_track(t, xy, (w, h))
     vis = np.flatnonzero(np.isfinite(clean_xy).all(axis=1))
     reach = np.zeros((n, 2), dtype=np.float32)
     boost = np.zeros(n, dtype=np.float32)
@@ -407,28 +455,20 @@ def reach_and_swing_alignment(times_s, xy_px, cues):
         return reach, boost
 
     ref_xy = clean_xy.copy()
-    first_v = int(vis[0])
-    main_view = cues["main_view"].astype(bool)
     for a, b in zip(vis[:-1], vis[1:]):
-        if 1 < b - a and t[b] - t[a] <= 2.20 and main_view[a : b + 1].all():
+        if 1 < b - a and t[b] - t[a] <= 2.20:
             alpha = ((t[a + 1 : b] - t[a]) / max(t[b] - t[a], 1e-6))[:, None]
             ref_xy[a + 1 : b] = clean_xy[a] + alpha * (clean_xy[b] - clean_xy[a])
 
+    first_v = vis[0]
     init_sub = vis[t[vis] <= t[first_v] + 0.22]
-    if len(init_sub) >= 2 and t[init_sub[-1]] > t[init_sub[0]]:
+    if len(init_sub) >= 2:
         dt_s = t[init_sub] - t[init_sub].mean()
         v0 = np.sum(dt_s[:, None] * clean_xy[init_sub], axis=0) / max(float(np.sum(dt_s * dt_s)), 1e-6)
-        pre_idx = np.flatnonzero((t >= t[first_v] - 0.50) & (t < t[first_v]) & main_view)
+        pre_idx = np.arange(np.searchsorted(t, t[first_v] - 0.50), first_v)
         ref_xy[pre_idx] = clean_xy[first_v] + (t[pre_idx] - t[first_v])[:, None] * v0[None, :]
 
-    boxes = cues["boxes_px"]
-    pconf = cues["player_conf"]
-    swing_z = cues["swing_z"]
-
     for i in range(n):
-        if not main_view[i]:
-            boost[i] = -8.0
-            continue
         pt = ref_xy[i]
         if not np.isfinite(pt).all():
             continue
@@ -453,11 +493,11 @@ def reach_and_swing_alignment(times_s, xy_px, cues):
     is_unseen = ~np.isfinite(clean_xy).all(axis=1)
     # Gentle, conservative multimodal fusion: helps unseen gaps & rejects mid-air impossible kinks
     swing_term = np.where(
-        is_unseen & main_view,
+        is_unseen,
         0.22 * np.clip(np.where(max_reach > 0.12, matched_swing, 0.5 * np.max(swing_z, axis=1)), -0.3, 3.0),
         0.12 * np.clip(matched_swing, -0.3, 2.5) * np.clip(max_reach, 0.2, 1.0),
     )
     far_from_both = both_tracked & (~is_unseen) & (clean_xy[:, 1] < 0.22 * h) & (max_reach < 0.015)
     penalty = np.where(far_from_both, -0.75, 0.0)
-    boost = np.where(main_view, swing_term + penalty, -8.0).astype(np.float32)
+    boost = (swing_term + penalty).astype(np.float32)
     return reach, boost

@@ -19,6 +19,36 @@ from .video_rally import read_shuttle
 from .video_shuttle import detect_shuttle
 
 
+def _main_view_contacts(times, raw_xy, inference_xy, size, cues, model, timing, pose):
+    """Decode and suppress peaks within each camera shot, preserving native source times."""
+    view = np.asarray(cues["main_view"], dtype=bool)
+    if pose is not None:
+        pose_clock = np.asarray(pose["times"])
+        if pose_clock.shape != times.shape or not np.allclose(times, pose_clock, atol=.001, rtol=0):
+            raise ValueError("Pose frames and shuttle detections are on different source clocks")
+    extra = {}
+    if pose is None:
+        reach, boost = multimodal.reach_and_swing_alignment(times, inference_xy, cues)
+        extra = dict(extra_boost=boost, swing_z=cues["swing_z"], reach=reach)
+    events = []
+    for run in multimodal.main_view_runs(view):
+        if run.stop - run.start < 3:
+            continue
+        local_times = times[run]
+        local_xy = inference_xy[run]
+        local_extra = {key: values[run] for key, values in extra.items()}
+        local = rally.detect(local_times, local_xy, size, model=model, timing=timing, **local_extra)
+        if pose is not None:
+            scores = rally.score_track(local_times, local_xy, size, model)["p_hit"]
+            local_pose = {key: pose[key][run] for key in ("times", "xy", "quality", "height")}
+            local = hit_wrist.rescue_events(
+                local_times, raw_xy[run], view[run], local_pose, local, network_hit_scores=scores)
+        for event in local:
+            events.append(dict(event, frame=int(event["frame"] + run.start),
+                               peak_frame=int(event["peak_frame"] + run.start)))
+    return events
+
+
 def predict_video(video, output, *, cache_dir=None, device="auto", model_path=DEFAULT_MODEL,
                   checkpoint_dir=DEFAULT_DIR, timing="visual", mode="track"):
     video, output, model_path = Path(video), Path(output), Path(model_path)
@@ -61,15 +91,8 @@ def predict_video(video, output, *, cache_dir=None, device="auto", model_path=DE
     provenance = {}
     if mode in ("multimodal", "pose"):
         multimodal.extract_player_and_swing_cues(video, cache_dir=cache_dir)
-        with FileLock(str(cache_dir / ".swing.lock"), timeout=600):
-            cue_meta = json.loads((cache_dir / "player_swing_cues.json").read_text(encoding="utf-8"))
-            if (cue_meta.get("video_sha256") != meta["cache_key"]["video_sha256"]
-                    or cue_meta.get("version") != multimodal.CUE_CACHE_VERSION):
-                raise ValueError("Player cue cache changed during inference. Use a separate cache directory.")
-            cue_path = cache_dir / "player_swing_cues.npz"
-            with np.load(cue_path, allow_pickle=False) as archive:
-                cues = {name: archive[name] for name in archive.files}
-            provenance["player_cues_sha256"] = digest(cue_path)
+        cues, provenance["player_cues_sha256"] = multimodal.read_player_cue_cache(
+            cache_dir, meta["cache_key"]["video_sha256"])
     # An explicitly shared cache can be reused for another movie by a concurrent run.
     with FileLock(str(cache_dir / ".shuttle.lock"), timeout=600):
         track = cache_dir / "shuttle.csv"
@@ -95,25 +118,19 @@ def predict_video(video, output, *, cache_dir=None, device="auto", model_path=DE
     if digest(video) != meta["cache_key"]["video_sha256"]:
         raise ValueError("Source video changed during inference")
     if native_clock:
-        extra = {}
-        if mode == "multimodal":
-            reach, boost = multimodal.reach_and_swing_alignment(times, inference_xy, cues)
-            extra = dict(extra_boost=boost, swing_z=cues["swing_z"], reach=reach)
-        events = rally.detect(times, inference_xy, size, model=model, timing=timing, **extra)
-        if cues is not None:
-            events = [event for event in events if cues["main_view"][event["frame"]]
-                      and cues["main_view"][event["peak_frame"]]]
-            provenance["excluded_camera_frames"] = int((~cues["main_view"].astype(bool)).sum())
+        pose = None
         if mode == "pose":
             pose = hit_wrist.extract_wrist_pose(
                 video, cues, cache_dir=cache_dir,
                 player_cues_sha256=provenance["player_cues_sha256"],
                 expected_video_sha256=meta["cache_key"]["video_sha256"],
             )
-            network_scores = rally.score_track(times, inference_xy, size, model)["p_hit"]
-            events = hit_wrist.rescue_events(
-                times, xy, cues["main_view"], pose, events, network_hit_scores=network_scores)
             provenance["wrist_pose"] = pose["metadata"]
+        if cues is None:
+            events = rally.detect(times, inference_xy, size, model=model, timing=timing)
+        else:
+            events = _main_view_contacts(times, xy, inference_xy, size, cues, model, timing, pose)
+            provenance["excluded_camera_frames"] = int((~cues["main_view"].astype(bool)).sum())
     else:
         events = detect(times, xy, size, model=model)
     if calibration is not None:

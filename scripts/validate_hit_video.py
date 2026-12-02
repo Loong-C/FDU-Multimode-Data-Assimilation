@@ -7,6 +7,8 @@ import unittest
 from unittest.mock import patch
 
 import numpy as np
+import cv2
+import torch
 
 from badminton import hit_video
 from scripts.stage7_fetch_tracknet import digest
@@ -58,7 +60,8 @@ class HitVideoTests(unittest.TestCase):
                  image_size=np.array([640, 360]), swing_z=np.ones((5, 2)))
         (self.cache / "player_swing_cues.json").write_text(
             json.dumps(dict(version=hit_video.multimodal.CUE_CACHE_VERSION,
-                            video_sha256=video_sha or digest(self.video))), encoding="utf-8")
+                            video_sha256=video_sha or digest(self.video),
+                            player_cues_sha256=digest(self.cache / "player_swing_cues.npz"))), encoding="utf-8")
         self.start_patch("multimodal.extract_player_and_swing_cues", return_value={})
         self.start_patch("multimodal.enhance_shuttle_from_heatmaps",
                          return_value=(self.xy, np.ones(5), np.zeros(5, dtype=bool)))
@@ -79,7 +82,8 @@ class HitVideoTests(unittest.TestCase):
     def test_pose_mode_supplies_original_unfilled_track_and_model_scores(self):
         self.make_cues()
         self.xy[1] = np.nan
-        pose = {"metadata": {"pose_sha256": "fixture"}}
+        pose = dict(metadata={"pose_sha256": "fixture"}, times=self.times, xy=np.zeros((5, 2, 6, 2)),
+                    quality=np.zeros((5, 2, 6)), height=np.zeros((5, 2)))
         extract = self.start_patch("hit_wrist.extract_wrist_pose", return_value=pose)
         scores = np.array([.0, .1, .9, .1, .0])
         self.start_patch("rally.score_track", return_value={"p_hit": scores})
@@ -144,17 +148,122 @@ class HitVideoTests(unittest.TestCase):
 
     def test_multimodal_passes_reach_and_excludes_cutaway_events(self):
         self.make_cues(main_view=np.array([True, True, True, False, True]))
+        self.rally_detect.return_value = [dict(frame=1, peak_frame=2, time_s=.04, peak_time_s=.081, score=.9)]
         report = self.predict(mode="multimodal")
         self.assertIn("reach", self.rally_detect.call_args.kwargs)
-        self.assertEqual(report["event_count"], 0)
+        self.assertEqual(len(self.rally_detect.call_args.kwargs["reach"]), 3)
+        self.assertEqual(report["event_count"], 1)
         self.assertEqual(report["excluded_camera_frames"], 1)
         self.assertEqual(report["heatmap_sha256"], digest(self.heatmaps))
         self.assertEqual(report["player_cues_sha256"], digest(self.cache / "player_swing_cues.npz"))
+
+    def test_pose_duplicates_and_multimodal_nms_never_cross_cut(self):
+        n = 24
+        t = np.arange(n) / 25
+        xy = np.column_stack((np.arange(n), np.arange(n)))
+        view = np.ones(n, bool)
+        view[10:13] = False
+        cues = dict(main_view=view, swing_z=xy.copy())
+        pose = dict(times=t, xy=np.zeros((n, 2, 6, 2)), quality=np.zeros((n, 2, 6)), height=np.zeros((n, 2)))
+        self.start_patch("multimodal.reach_and_swing_alignment", return_value=(xy.copy(), np.arange(n)))
+        self.start_patch("rally.score_track", side_effect=lambda local, *args: {"p_hit": local})
+        def decode(local, local_xy, size, **kwargs):
+            frames = np.rint(local * 25).astype(int)
+            np.testing.assert_equal(local_xy[:, 0], frames)
+            if "reach" in kwargs:
+                for name in ("reach", "swing_z"):
+                    np.testing.assert_equal(kwargs[name][:, 0], frames)
+                np.testing.assert_equal(kwargs["extra_boost"], frames)
+            scores = np.select((frames == 8, frames == 11, frames == 13), (.8, .99, .79), default=0.)
+            return hit_video.rally.decode_events(
+                local, scores, dict(eligible=np.ones(len(local), bool), offset_s=np.zeros(len(local))),
+                separation_s=.24)
+        self.rally_detect.side_effect = decode
+        def rescue(local, raw, mask, local_pose, events, *, network_hit_scores):
+            np.testing.assert_array_equal(local_pose["times"], local)
+            np.testing.assert_array_equal(network_hit_scores, local)
+            np.testing.assert_array_equal(raw[:, 0], np.rint(local * 25))
+            self.assertTrue(mask.all())
+            return events
+        supplemented = self.start_patch("hit_wrist.rescue_events", side_effect=rescue)
+        for arm in (None, pose):
+            events = hit_video._main_view_contacts(t, xy, xy, (320, 180), cues, {}, "visual", arm)
+            self.assertEqual([e["frame"] for e in events], [8, 13])
+            self.assertEqual([e["peak_frame"] for e in events], [8, 13])
+            for e in events:
+                self.assertEqual((e["time_s"], e["peak_time_s"]), (t[e["frame"]], t[e["peak_frame"]]))
+        self.assertEqual(supplemented.call_count, 2)
+
+    def test_proximity_extrapolation_stays_within_one_camera_shot(self):
+        n = 18
+        t = np.arange(n) / 25
+        xy = np.full((n, 2), np.nan)
+        xy[13:] = np.column_stack((100 + 2 * np.arange(5), np.full(5, 65)))
+        view = np.ones(n, bool)
+        view[8:12] = False
+        boxes = np.tile([[65, 60, 120, 140], [180, 120, 210, 170]], (n, 1, 1))
+        cues = dict(main_view=view, boxes_px=boxes, player_conf=np.ones((n, 2)),
+                    swing_z=np.zeros((n, 2)), image_size=[320, 180])
+        reach, boost = hit_video.multimodal.reach_and_swing_alignment(t, xy, cues)
+        np.testing.assert_equal(reach[:12], 0.)
+        np.testing.assert_equal(boost[8:12], -8.)
+        self.assertGreater(reach[12, 0], 0.9)
+
+    def test_second_camera_shot_cannot_enable_first_shot_heatmap_recovery(self):
+        mm = hit_video.multimodal
+        t = np.arange(8) / 25
+        view = np.array([True, True, True, False, True, True, True, True])
+        raw = np.full((8, 2), np.nan)
+        raw[[0, 2, 4, 5, 6, 7]] = [100., 100.]
+        heatmaps = np.zeros((8, mm.HM_H, mm.HM_W), dtype=np.float32)
+        heatmaps[1, 100, 100] = .40
+        with patch.object(mm, "_load_heatmaps", return_value=heatmaps):
+            combined, _, recovered = mm.enhance_shuttle_from_heatmaps(
+                t, raw, "fixture", (mm.HM_W, mm.HM_H), main_view=view)
+        with patch.object(mm, "_load_heatmaps", return_value=heatmaps[:3]):
+            first, _, _ = mm.enhance_shuttle_from_heatmaps(t[:3], raw[:3], "fixture", (mm.HM_W, mm.HM_H))
+        np.testing.assert_equal(combined[:3], first)
+        self.assertFalse(recovered.any())
 
     def test_wrong_video_cue_cache_is_rejected(self):
         self.make_cues(video_sha="another video")
         with self.assertRaisesRegex(ValueError, "Player cue cache changed"):
             self.predict(mode="multimodal")
+
+    def test_unsealed_swapped_or_truncated_cues_are_recomputed(self):
+        video = self.root / "synthetic.avi"
+        writer = cv2.VideoWriter(str(video), cv2.VideoWriter_fourcc(*"MJPG"), 25, (64, 48))
+        self.assertTrue(writer.isOpened())
+        for i in range(6):
+            writer.write(np.full((48, 64, 3), i*20, np.uint8))
+        writer.release()
+        def no_people(batch):
+            return [dict(boxes=torch.empty(0, 4), labels=torch.empty(0), scores=torch.empty(0)) for _ in batch]
+        mm = hit_video.multimodal
+        with patch.object(mm, "prepare_weights"), patch.object(mm, "_person_detector",
+                return_value=(no_people, torch.device("cpu"))) as detector:
+            result = mm.extract_player_and_swing_cues(video, cache_dir=self.cache)
+            cue = self.cache / "player_swing_cues.npz"
+            sidecar = self.cache / "player_swing_cues.json"
+            original = cue.read_bytes()
+            metadata = json.loads(sidecar.read_bytes())
+            self.assertEqual(metadata["player_cues_sha256"], digest(cue))
+            self.assertEqual(mm.read_player_cue_cache(self.cache, digest(video))[1], digest(cue))
+            for failure in ("no_digest", "swapped", "truncated"):
+                with self.subTest(failure=failure):
+                    new_meta = metadata.copy()
+                    if failure == "no_digest":
+                        del new_meta["player_cues_sha256"]
+                    elif failure == "swapped":
+                        np.savez_compressed(cue, **(result | {"main_view": ~result["main_view"]}))
+                    else:
+                        cue.write_bytes(original[:-100])
+                        new_meta["player_cues_sha256"] = digest(cue)
+                    sidecar.write_text(json.dumps(new_meta), encoding="utf-8")
+                    recovered = mm.extract_player_and_swing_cues(video, cache_dir=self.cache)
+                    np.testing.assert_equal(recovered["main_view"], result["main_view"])
+                    self.assertEqual(json.loads(sidecar.read_bytes())["player_cues_sha256"], digest(cue))
+            self.assertEqual(detector.call_count, 4)
 
     def test_wrong_source_frame_count_is_rejected(self):
         self.meta["frames"] = 6

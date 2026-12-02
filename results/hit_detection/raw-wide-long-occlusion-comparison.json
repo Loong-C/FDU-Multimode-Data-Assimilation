@@ -1,0 +1,445 @@
+{
+  "protocol": "Five BFMD train matches and nine previously developed raw clips are training; two BFMD validation matches select checkpoints and decoding policy. No blind data read.",
+  "matched_control": "Identical wide-window parent, seeds, 6-epoch schedule, raw training inputs, and RNG draws. Only training delayed-serve duration distribution differs. Validation augmentations use the unchanged 0.26 s protocol. Each model selects its policy independently on validation.",
+  "parent_sha256": "fbec3aafd635a1caaa67c680f98c08154bb5abc8c7126f67e736dab979b62f60",
+  "target_visibility_evidence": [
+    {
+      "rally": "malaysia_shi_antonsen/013",
+      "serve_frame": 21742,
+      "second_contact_frame": 21760,
+      "first_visible_frame": 21765,
+      "serve_flight_has_visible_shuttle": false
+    },
+    {
+      "rally": "china_wang_antonsen/068",
+      "serve_frame": 97424,
+      "second_contact_frame": 97445,
+      "first_visible_frame": 97446,
+      "serve_flight_has_visible_shuttle": false
+    }
+  ],
+  "next_evidence": "The two target tracks lack the complete serve flight, so ball trajectory alone cannot directly observe its timing. This is evidence for adding visual recovery or player motion, not a blocker requiring these particular full videos. Other local raw videos remain available for development.",
+  "models": {
+    "short_control": {
+      "archive": "results\\hit_detection\\rally_hit_raw_wide.npz",
+      "sha256": "c8df7737ae50b6e03bb8e0cec7eeb8e3c87da100e43135c277d73d8fc8b70345",
+      "load_verified": true,
+      "selected_epochs": [
+        4,
+        6
+      ],
+      "selected_policy": {
+        "score_cutoff": 0.45,
+        "separation_s": 0.22,
+        "bounce_weight": 0.6,
+        "live_weight": 0.35,
+        "serve_boost": 0.25,
+        "offset_gain": 0.7,
+        "objective": 0.8972510696842224,
+        "native_macro_f1_100ms": 0.9364261625088246,
+        "native_macro_f1_50ms": 0.8737783769531084,
+        "stress_macro_f1_100ms": 0.9129135954800792,
+        "raw_aug_macro_f1_100ms": 0.9319975224136242,
+        "raw_aug_macro_f1_50ms": 0.8698777323764288
+      },
+      "training_serve_visibility": {
+        "serves": 460,
+        "over_0_3": 19,
+        "over_0_6": 8,
+        "first_visible_after_second_hit": 5,
+        "quantiles_s": {
+          "0.0": 0.0,
+          "0.5": 0.0,
+          "0.75": 0.06666666666666667,
+          "0.9": 0.17000000000000076,
+          "0.95": 0.26666666666666666,
+          "0.99": 0.7409999999999968,
+          "1.0": 1.3333333333333333
+        },
+        "long_probability_within_delayed_augmentation": 0.10869565217391304
+      },
+      "training_max_delay_s": 0.26,
+      "training_long_probability": 0.0,
+      "validation_max_delay_s": 0.26,
+      "full_clock_rally_scores": {
+        "50ms": {
+          "tp": 1203,
+          "fp": 135,
+          "fn": 195,
+          "exact_rallies": 43,
+          "rallies": 140,
+          "first_hits": 140,
+          "first_hits_found": 75,
+          "abs_error_frames": 410,
+          "precision": 0.899103139013453,
+          "recall": 0.8605150214592274,
+          "f1": 0.8793859649122807,
+          "mae_ms": 11.360487669714603
+        },
+        "100ms": {
+          "tp": 1287,
+          "fp": 51,
+          "fn": 111,
+          "exact_rallies": 69,
+          "rallies": 140,
+          "first_hits": 140,
+          "first_hits_found": 107,
+          "abs_error_frames": 598,
+          "precision": 0.9618834080717489,
+          "recall": 0.9206008583690987,
+          "f1": 0.9407894736842105,
+          "mae_ms": 15.488215488215488
+        }
+      },
+      "full_clock_global_scores": {
+        "100ms": {
+          "tp": 1288,
+          "fp": 58,
+          "fn": 110,
+          "precision": 0.9569093610698366,
+          "recall": 0.9213161659513591,
+          "f1": 0.9387755102040817
+        },
+        "50ms": {
+          "tp": 1203,
+          "fp": 143,
+          "fn": 195,
+          "precision": 0.8937592867756315,
+          "recall": 0.8605150214592274,
+          "f1": 0.8768221574344023
+        }
+      },
+      "outside_detections": 8,
+      "target_serves": [
+        {
+          "id": "malaysia_shi_antonsen/013",
+          "reference_frame": 21742,
+          "reference_frames_after_start": 6,
+          "nearest_prediction_frame": 21757,
+          "nearest_error_frames": 15,
+          "inside_error_frames": 15
+        },
+        {
+          "id": "china_wang_antonsen/068",
+          "reference_frame": 97424,
+          "reference_frames_after_start": 8,
+          "nearest_prediction_frame": 97445,
+          "nearest_error_frames": 21,
+          "inside_error_frames": 21
+        }
+      ],
+      "raw_training_scores": {
+        "track": {
+          "100ms": {
+            "tp": 145,
+            "fp": 8,
+            "fn": 6,
+            "precision": 0.9477124183006536,
+            "recall": 0.9602649006622517,
+            "f1": 0.9539473684210527,
+            "exact_clips": 5,
+            "clips": 9
+          },
+          "50ms": {
+            "tp": 126,
+            "fp": 27,
+            "fn": 25,
+            "precision": 0.8235294117647058,
+            "recall": 0.8344370860927153,
+            "f1": 0.8289473684210527,
+            "exact_clips": 0,
+            "clips": 9
+          }
+        },
+        "enhanced": {
+          "100ms": {
+            "tp": 147,
+            "fp": 5,
+            "fn": 4,
+            "precision": 0.9671052631578947,
+            "recall": 0.9735099337748344,
+            "f1": 0.9702970297029703,
+            "exact_clips": 6,
+            "clips": 9
+          },
+          "50ms": {
+            "tp": 135,
+            "fp": 17,
+            "fn": 16,
+            "precision": 0.8881578947368421,
+            "recall": 0.8940397350993378,
+            "f1": 0.8910891089108911,
+            "exact_clips": 1,
+            "clips": 9
+          }
+        }
+      }
+    },
+    "long_occlusion": {
+      "archive": "results\\hit_detection\\rally_hit_raw_wide_long_occlusion.npz",
+      "sha256": "e54c647b16879ccdfff6d4ea8b6b5f57e6054708d50480877f586d3195cb137e",
+      "load_verified": true,
+      "selected_epochs": [
+        4,
+        6
+      ],
+      "selected_policy": {
+        "score_cutoff": 0.45,
+        "separation_s": 0.25,
+        "bounce_weight": 0.6,
+        "live_weight": 0.22,
+        "serve_boost": 0.25,
+        "offset_gain": 0.7,
+        "objective": 0.8969014619994042,
+        "native_macro_f1_100ms": 0.9352328887387789,
+        "native_macro_f1_50ms": 0.874650332606874,
+        "stress_macro_f1_100ms": 0.9097829387120762,
+        "raw_aug_macro_f1_100ms": 0.9346061479725964,
+        "raw_aug_macro_f1_50ms": 0.8702328002395738
+      },
+      "training_serve_visibility": {
+        "serves": 460,
+        "over_0_3": 19,
+        "over_0_6": 8,
+        "first_visible_after_second_hit": 5,
+        "quantiles_s": {
+          "0.0": 0.0,
+          "0.5": 0.0,
+          "0.75": 0.06666666666666667,
+          "0.9": 0.17000000000000076,
+          "0.95": 0.26666666666666666,
+          "0.99": 0.7409999999999968,
+          "1.0": 1.3333333333333333
+        },
+        "long_probability_within_delayed_augmentation": 0.10869565217391304
+      },
+      "training_max_delay_s": 1.0,
+      "training_long_probability": 0.10869565217391304,
+      "validation_max_delay_s": 0.26,
+      "full_clock_rally_scores": {
+        "50ms": {
+          "tp": 1203,
+          "fp": 135,
+          "fn": 195,
+          "exact_rallies": 43,
+          "rallies": 140,
+          "first_hits": 140,
+          "first_hits_found": 73,
+          "abs_error_frames": 406,
+          "precision": 0.899103139013453,
+          "recall": 0.8605150214592274,
+          "f1": 0.8793859649122807,
+          "mae_ms": 11.249653643668607
+        },
+        "100ms": {
+          "tp": 1284,
+          "fp": 54,
+          "fn": 114,
+          "exact_rallies": 69,
+          "rallies": 140,
+          "first_hits": 140,
+          "first_hits_found": 106,
+          "abs_error_frames": 588,
+          "precision": 0.9596412556053812,
+          "recall": 0.9184549356223176,
+          "f1": 0.9385964912280702,
+          "mae_ms": 15.264797507788161
+        }
+      },
+      "full_clock_global_scores": {
+        "100ms": {
+          "tp": 1285,
+          "fp": 60,
+          "fn": 113,
+          "precision": 0.9553903345724907,
+          "recall": 0.919170243204578,
+          "f1": 0.9369303682099891
+        },
+        "50ms": {
+          "tp": 1203,
+          "fp": 142,
+          "fn": 195,
+          "precision": 0.8944237918215613,
+          "recall": 0.8605150214592274,
+          "f1": 0.8771418155304411
+        }
+      },
+      "outside_detections": 7,
+      "target_serves": [
+        {
+          "id": "malaysia_shi_antonsen/013",
+          "reference_frame": 21742,
+          "reference_frames_after_start": 6,
+          "nearest_prediction_frame": 21757,
+          "nearest_error_frames": 15,
+          "inside_error_frames": 15
+        },
+        {
+          "id": "china_wang_antonsen/068",
+          "reference_frame": 97424,
+          "reference_frames_after_start": 8,
+          "nearest_prediction_frame": 97445,
+          "nearest_error_frames": 21,
+          "inside_error_frames": 21
+        }
+      ],
+      "raw_training_scores": {
+        "track": {
+          "100ms": {
+            "tp": 145,
+            "fp": 8,
+            "fn": 6,
+            "precision": 0.9477124183006536,
+            "recall": 0.9602649006622517,
+            "f1": 0.9539473684210527,
+            "exact_clips": 5,
+            "clips": 9
+          },
+          "50ms": {
+            "tp": 126,
+            "fp": 27,
+            "fn": 25,
+            "precision": 0.8235294117647058,
+            "recall": 0.8344370860927153,
+            "f1": 0.8289473684210527,
+            "exact_clips": 0,
+            "clips": 9
+          }
+        },
+        "enhanced": {
+          "100ms": {
+            "tp": 147,
+            "fp": 5,
+            "fn": 4,
+            "precision": 0.9671052631578947,
+            "recall": 0.9735099337748344,
+            "f1": 0.9702970297029703,
+            "exact_clips": 6,
+            "clips": 9
+          },
+          "50ms": {
+            "tp": 134,
+            "fp": 18,
+            "fn": 17,
+            "precision": 0.881578947368421,
+            "recall": 0.8874172185430463,
+            "f1": 0.8844884488448845,
+            "exact_clips": 1,
+            "clips": 9
+          }
+        }
+      }
+    }
+  },
+  "raw_wide_parent_training_scores": {
+    "track": {
+      "100ms": {
+        "tp": 143,
+        "fp": 11,
+        "fn": 8,
+        "precision": 0.9285714285714286,
+        "recall": 0.9470198675496688,
+        "f1": 0.9377049180327869,
+        "exact_clips": 4,
+        "clips": 9
+      },
+      "50ms": {
+        "tp": 121,
+        "fp": 33,
+        "fn": 30,
+        "precision": 0.7857142857142857,
+        "recall": 0.8013245033112583,
+        "f1": 0.7934426229508197,
+        "exact_clips": 0,
+        "clips": 9
+      }
+    },
+    "enhanced": {
+      "100ms": {
+        "tp": 143,
+        "fp": 9,
+        "fn": 8,
+        "precision": 0.9407894736842105,
+        "recall": 0.9470198675496688,
+        "f1": 0.9438943894389439,
+        "exact_clips": 5,
+        "clips": 9
+      },
+      "50ms": {
+        "tp": 127,
+        "fp": 25,
+        "fn": 24,
+        "precision": 0.8355263157894737,
+        "recall": 0.8410596026490066,
+        "f1": 0.8382838283828383,
+        "exact_clips": 1,
+        "clips": 9
+      }
+    }
+  },
+  "interpretation": "Long occlusion augmentation did not improve over the matched short-delay control. Both target serves still occur before the first observed flight and remain missed. Raw clip improvements over the wide BFMD-only parent are training fit and cannot establish held-out generalization.",
+  "archive_manifest": [
+    {
+      "source": "data\\work\\hit_serve_long_occlusion\\control\\rally_hit_short.npz",
+      "archive": "results\\hit_detection\\rally_hit_raw_wide.npz",
+      "sha256": "c8df7737ae50b6e03bb8e0cec7eeb8e3c87da100e43135c277d73d8fc8b70345",
+      "bytes": 3548201
+    },
+    {
+      "source": "data\\work\\hit_serve_long_occlusion\\control\\rally_hit_short.training.json",
+      "archive": "results\\hit_detection\\rally_hit_raw_wide.training.json",
+      "sha256": "d154413e545c99d00c9748a63dadd8ca140fc26856673c47dfa2cfcbd5b89770",
+      "bytes": 4665
+    },
+    {
+      "source": "data\\work\\hit_serve_long_occlusion\\control\\rally_hit_short.validation.json",
+      "archive": "results\\hit_detection\\rally_hit_raw_wide.validation.json",
+      "sha256": "d36848b1f4a466f4c593ec4ac030cf5589119499bfe304ea18dbf75a694022cc",
+      "bytes": 42899
+    },
+    {
+      "source": "data\\work\\hit_serve_long_occlusion\\full-clock-control.json",
+      "archive": "results\\hit_detection\\raw-wide-full-clock.json",
+      "sha256": "d8c765edfc03d090a6fa419012e4cd3a297611786231236d8476d7946484579e",
+      "bytes": 329625
+    },
+    {
+      "source": "data\\work\\hit_serve_long_occlusion\\rally_hit_long.npz",
+      "archive": "results\\hit_detection\\rally_hit_raw_wide_long_occlusion.npz",
+      "sha256": "e54c647b16879ccdfff6d4ea8b6b5f57e6054708d50480877f586d3195cb137e",
+      "bytes": 3548198
+    },
+    {
+      "source": "data\\work\\hit_serve_long_occlusion\\rally_hit_long.training.json",
+      "archive": "results\\hit_detection\\rally_hit_raw_wide_long_occlusion.training.json",
+      "sha256": "4afa6a2ecfa1c3b8a7f9dfd2c510dd9ebcf78d646fb6fd1e8bfea0850c97219e",
+      "bytes": 4666
+    },
+    {
+      "source": "data\\work\\hit_serve_long_occlusion\\rally_hit_long.validation.json",
+      "archive": "results\\hit_detection\\rally_hit_raw_wide_long_occlusion.validation.json",
+      "sha256": "890e9058b13c70108879bc541c72d70b21c28af853f73e186b89846eb8b8c526",
+      "bytes": 42932
+    },
+    {
+      "source": "data\\work\\hit_serve_long_occlusion\\full-clock-long.json",
+      "archive": "results\\hit_detection\\raw-wide-long-occlusion-full-clock.json",
+      "sha256": "c3ccbf68b404361d3c40ba4142e1a2be2abb4f1b043bc5695817e866a8938958",
+      "bytes": 331503
+    },
+    {
+      "source": "data\\work\\hit_serve_long_occlusion\\train-serve-visibility.json",
+      "archive": "results\\hit_detection\\train-serve-visibility.json",
+      "sha256": "d85945bf0b24d11b4e8d64b2064877fab915e8775b1e58cee357bf83fe347453",
+      "bytes": 64574
+    }
+  ],
+  "new_raw_video_freeze": {
+    "model": "results/hit_detection/rally_hit_raw.npz",
+    "sha256": "6c77beb994cc273145c2cbc872846a7e3fa5b29b6afa8c5c2cc2650181c4fed4",
+    "unchanged": true,
+    "selection_reason": "The previously selected raw-adapted model already reaches 152 TP / 0 FP / 0 FN on the reviewed pose-assisted development reference. The long-occlusion experiment did not beat its matched short-delay control. Model and policy remain frozen before the six new video results; those results are not used for model selection.",
+    "development_count_provenance": "Parent agent reports the existing reviewed pose-assisted development result; this archive operation did not reopen or rescore those videos.",
+    "six_new_video_results_used_for_selection": false
+  }
+}

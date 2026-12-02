@@ -1,0 +1,22 @@
+{
+  "model_sha256": "3736cb819c840d600f1567a38251dca4455eaa83f4d0465baa7513e2cf1e9f1d",
+  "model_family": "RallyHitNet",
+  "synthetic_frames_per_match": 600,
+  "synthetic_matches": 2,
+  "source_offset": 7000,
+  "real_data_read": false,
+  "tests": [
+    "native v2 archive dispatch",
+    "continuous full-clock native inference",
+    "source-frame offsets",
+    "per-rally/global manual score equivalence",
+    "outside detections retained",
+    "empty synthetic track",
+    "main CLI with iter_matches mocked",
+    "frozen model digest unchanged"
+  ],
+  "existing_unittests": "scripts.validate_hit_bfmd: 2 passed",
+  "accuracy_estimate": false,
+  "native_synthetic_smoke_predictions": 0,
+  "nonempty_prediction_scoring": "The synthetic unittest injects predictions at local frames 1, 9, and 17 on a nonzero source clock and verifies one-to-one scoring across a rally boundary. Native-weight synthetic trajectories serve only as dispatch and empty-output smoke tests, not an accuracy estimate."
+}
