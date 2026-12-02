@@ -54,7 +54,7 @@ class HitVideoTests(unittest.TestCase):
         return hit_video.predict_video(self.video, self.output, cache_dir=self.cache,
                                        model_path=self.model, **kwargs)
 
-    def make_cues(self, *, video_sha=None, main_view=None):
+    def make_cues(self, *, video_sha=None, main_view=None, flight_rejected=()):
         main_view = np.ones(5, dtype=bool) if main_view is None else main_view
         np.savez(self.cache / "player_swing_cues.npz", main_view=main_view,
                  image_size=np.array([640, 360]), swing_z=np.ones((5, 2)))
@@ -63,8 +63,11 @@ class HitVideoTests(unittest.TestCase):
                             video_sha256=video_sha or digest(self.video),
                             player_cues_sha256=digest(self.cache / "player_swing_cues.npz"))), encoding="utf-8")
         self.start_patch("multimodal.extract_player_and_swing_cues", return_value={})
+        enhanced = self.xy.copy()
+        enhanced[np.asarray(flight_rejected, dtype=int)] = np.nan
         self.start_patch("multimodal.enhance_shuttle_from_heatmaps",
-                         return_value=(self.xy, np.ones(5), np.zeros(5, dtype=bool)))
+                         return_value=(enhanced, np.ones(5), np.zeros(5, dtype=bool),
+                                       dict(enabled=True, rule_version="fixture", rejected_frames=list(flight_rejected), evidence=[])))
         self.start_patch("multimodal.reach_and_swing_alignment",
                          return_value=(np.ones((5, 2)), np.zeros(5)))
 
@@ -79,8 +82,8 @@ class HitVideoTests(unittest.TestCase):
         self.assertNotIn("timing_offset_s", report)
         self.assertEqual(json.loads(self.output.read_text())["events"], self.events)
 
-    def test_pose_mode_supplies_original_unfilled_track_and_model_scores(self):
-        self.make_cues()
+    def test_pose_mode_supplies_clean_unfilled_track_and_model_scores(self):
+        self.make_cues(flight_rejected=[3])
         self.xy[1] = np.nan
         pose = dict(metadata={"pose_sha256": "fixture"}, times=self.times, xy=np.zeros((5, 2, 6, 2)),
                     quality=np.zeros((5, 2, 6)), height=np.zeros((5, 2)))
@@ -90,6 +93,9 @@ class HitVideoTests(unittest.TestCase):
         rescue = self.start_patch("hit_wrist.rescue_events", return_value=self.events)
         report = self.predict(mode="pose")
         self.assertTrue(np.isnan(rescue.call_args.args[1][1]).all())
+        self.assertTrue(np.isnan(rescue.call_args.args[1][3]).all())
+        self.assertTrue(np.isfinite(self.xy[3]).all())
+        self.assertEqual(report["stationary_flight_filter"]["rejected_frames"], [3])
         self.assertIs(rescue.call_args.kwargs["network_hit_scores"], scores)
         self.assertEqual(extract.call_args.kwargs["expected_video_sha256"], digest(self.video))
         self.assertNotIn("extra_boost", self.rally_detect.call_args.kwargs)

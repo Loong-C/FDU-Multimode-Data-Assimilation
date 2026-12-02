@@ -1,0 +1,2734 @@
+{
+  "schema_version": 1,
+  "generated_utc": "2026-12-02T13:15:17.084786+00:00",
+  "task": "Local official archive directory audit plus public source metadata, without fetching candidate media or running predictions.",
+  "sources": [
+    {
+      "url": "https://hackmd.io/Nf8Rh1NrSrqNUzmO0sQKZw",
+      "role": "Publisher table maps professional match numbers to players, tournament, year and round.",
+      "retrieval_date_utc": "2026-12-02"
+    },
+    {
+      "url": "https://github.com/qaz812345/TrackNetV3#1-prepare-dataset",
+      "role": "Official TrackNetV3 training instructions explicitly merge Professional and Amateur into train; Test remains test.",
+      "retrieval_date_utc": "2026-12-02"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/jhwang7628/monotrack/main/setup/setup.py",
+      "role": "Official MonoTrack setup iterates match1-26 and test_match1-3 and reads local rally MP4s; it does not reveal a separate new full-match video download pool.",
+      "retrieval_date_utc": "2026-12-02"
+    }
+  ],
+  "archive": {
+    "url": "https://nycu1-my.sharepoint.com/:u:/g/personal/tik_m365_nycu_edu_tw/EWisYhAiai9Ju7L-tQp0ykEBZJd9VQkKqsFrjcqqYIDP-g?download=1",
+    "total_bytes": 1731293072,
+    "cached_directory": "data/work/tracknetv3/tail.bin",
+    "cached_tail_bytes": 131072,
+    "cached_tail_sha256": "1471738957589a4b1df04b0013a0e17453c629c9f4102b2c0da1f26b05a25d59",
+    "central_directory_bytes": 44934,
+    "entries": 492,
+    "video_members": 201,
+    "source_groups": 29,
+    "network_metadata_check": {
+      "url_source": "scripts/fetch_tracknetv3.py:URL",
+      "requested_range": "bytes=-131072",
+      "check_utc": "2026-12-02T13:11:23.385221+00:00",
+      "initial_sandbox_attempt": "WinError 10013 socket access denied",
+      "status": "http_206_verified",
+      "range_start": 1731162000,
+      "bytes": 131072,
+      "inferred_archive_total_bytes": 1731293072,
+      "sha256": "1471738957589a4b1df04b0013a0e17453c629c9f4102b2c0da1f26b05a25d59",
+      "matches_local_cached_tail": true,
+      "elapsed_s": 5.672000000020489
+    },
+    "content_limit": "All MP4s are rally excerpts. No full continuous match MP4 or identity README is present in the cached archive directory."
+  },
+  "summary": {
+    "unretrieved_professional_source_groups": 19,
+    "unretrieved_amateur_source_groups": 3,
+    "unretrieved_professional_video_members": 111,
+    "candidate_groups": 3,
+    "candidate_video_clips": 6,
+    "candidate_ball_csv_files": 6,
+    "candidate_estimated_http_bytes": 35074894,
+    "candidate_output_bytes": 35570916,
+    "candidate_compressed_payload_bytes": 35073148
+  },
+  "source_identity_update": {
+    "target_archive_group": "TrackNetV2/Professional/match3",
+    "source_url": "https://hackmd.io/Nf8Rh1NrSrqNUzmO0sQKZw",
+    "table": "Descriptions of each video (train professional matches)",
+    "table_seq": 3,
+    "official_players": [
+      "Carolina Marin",
+      "Tai Tzu Ying"
+    ],
+    "official_event": "2019 China Open",
+    "official_stage": "final",
+    "retrieval_date_utc": "2026-12-02",
+    "recorded_at_utc": "2026-12-02T13:15:17.084786+00:00",
+    "meaning": "Publisher metadata resolves the earlier identity uncertainty. It does not change event references or retroactively certify whole-pipeline isolation.",
+    "frozen_manifest": "configs/hit-events/blind-raw-v2.json",
+    "frozen_manifest_sha256_before": "c83bb91134f5ada56c3443454ab50f1f2d7a4a3cbe884baa99d7486672735396",
+    "frozen_manifest_sha256_after": "c83bb91134f5ada56c3443454ab50f1f2d7a4a3cbe884baa99d7486672735396",
+    "frozen_manifest_modified": false
+  },
+  "selected_candidates": [
+    {
+      "priority": 1,
+      "group": "TrackNetV2/Professional/match11",
+      "identity": {
+        "players": [
+          "Chou Tien Chen",
+          "Jan O. Jorgensen"
+        ],
+        "year": 2019,
+        "event": "Singapore Open",
+        "stage": "round of 16",
+        "source": "https://hackmd.io/Nf8Rh1NrSrqNUzmO0sQKZw",
+        "table": "Descriptions of each video (train professional matches)",
+        "table_seq": 11,
+        "status": "publisher_table_identified_not_yet_confirmed_against_newly_downloaded_pixels"
+      },
+      "selection_rule": "First two lexicographic MP4 member names within this source group, selected using identity and directory metadata only.",
+      "selection_reason": "Low retrieval cost; named Singapore men singles match with an opponent absent from current raw training.",
+      "selected_video_members": [
+        "TrackNetV2/Professional/match11/video/1_03_01.mp4",
+        "TrackNetV2/Professional/match11/video/1_07_06.mp4"
+      ],
+      "members_to_retrieve": [
+        {
+          "member": "TrackNetV2/Professional/match11/video/1_03_01.mp4",
+          "uncompressed_bytes": 2476449,
+          "compressed_bytes": 2471752,
+          "crc32_hex": "4a6d1b9c",
+          "local_header_offset": 246172270,
+          "existing_fetch_test_http_bytes": 2471896,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match11/csv/1_03_01_ball.csv",
+          "uncompressed_bytes": 7286,
+          "compressed_bytes": 2930,
+          "crc32_hex": "17a032e7",
+          "local_header_offset": 246156705,
+          "existing_fetch_test_http_bytes": 3077,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match11/video/1_07_06.mp4",
+          "uncompressed_bytes": 1688321,
+          "compressed_bytes": 1685033,
+          "crc32_hex": "e75d23ab",
+          "local_header_offset": 248644101,
+          "existing_fetch_test_http_bytes": 1685177,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match11/csv/1_07_06_ball.csv",
+          "uncompressed_bytes": 4937,
+          "compressed_bytes": 2082,
+          "crc32_hex": "52e9973e",
+          "local_header_offset": 246159717,
+          "existing_fetch_test_http_bytes": 2229,
+          "local_present": false
+        }
+      ],
+      "compressed_payload_bytes": 4161797,
+      "estimated_existing_helper_http_bytes": 4162379,
+      "uncompressed_output_bytes": 4176993,
+      "retrieval_command": "python data/work/independent_hit_review/fetch_test.py Professional/match11",
+      "destination_root": "data/raw/tracknetv3/Professional/match11",
+      "hit_model_match_isolation": "Publisher identity differs from the three current raw-training matches and all five BFMD train/two BFMD validation matches. No selected MP4 is currently local; searched named references did not establish prior use. Historical provenance still requires preserving this candidate selection before retrieval.",
+      "whole_upstream_pipeline_isolation": "Not independent of upstream TrackNet training. Professional/match1-23 belongs to the published tracker training partition; the released tracker used in this project may have seen these exact clips.",
+      "expected_role": "Candidate unseen-match test for the frozen project hit head; not an end-to-end unseen-video benchmark.",
+      "retrieval_state": "not_downloaded; no model inference run"
+    },
+    {
+      "priority": 2,
+      "group": "TrackNetV2/Professional/match18",
+      "identity": {
+        "players": [
+          "Pusarla V. Sindhu",
+          "Tai Tzu Ying"
+        ],
+        "year": 2019,
+        "event": "World Championships",
+        "stage": "quarterfinal",
+        "source": "https://hackmd.io/Nf8Rh1NrSrqNUzmO0sQKZw",
+        "table": "Descriptions of each video (train professional matches)",
+        "table_seq": 18,
+        "status": "publisher_table_identified_not_yet_confirmed_against_newly_downloaded_pixels"
+      },
+      "selection_rule": "First two lexicographic MP4 member names within this source group, selected using identity and directory metadata only.",
+      "selection_reason": "Women singles, a separate world-championship event and a different opponent from current raw training.",
+      "selected_video_members": [
+        "TrackNetV2/Professional/match18/video/1_06_12.mp4",
+        "TrackNetV2/Professional/match18/video/2_02_02.mp4"
+      ],
+      "members_to_retrieve": [
+        {
+          "member": "TrackNetV2/Professional/match18/video/1_06_12.mp4",
+          "uncompressed_bytes": 6385538,
+          "compressed_bytes": 6296302,
+          "crc32_hex": "7b58eff5",
+          "local_header_offset": 844915035,
+          "existing_fetch_test_http_bytes": 6296446,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match18/csv/1_06_12_ball.csv",
+          "uncompressed_bytes": 4931,
+          "compressed_bytes": 1818,
+          "crc32_hex": "00b7182d",
+          "local_header_offset": 844900864,
+          "existing_fetch_test_http_bytes": 1965,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match18/video/2_02_02.mp4",
+          "uncompressed_bytes": 7640071,
+          "compressed_bytes": 7539204,
+          "crc32_hex": "9418fd6c",
+          "local_header_offset": 851211416,
+          "existing_fetch_test_http_bytes": 7539348,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match18/csv/2_02_02_ball.csv",
+          "uncompressed_bytes": 6092,
+          "compressed_bytes": 2237,
+          "crc32_hex": "2ae37ea2",
+          "local_header_offset": 844902764,
+          "existing_fetch_test_http_bytes": 2384,
+          "local_present": false
+        }
+      ],
+      "compressed_payload_bytes": 13839561,
+      "estimated_existing_helper_http_bytes": 13840143,
+      "uncompressed_output_bytes": 14036632,
+      "retrieval_command": "python data/work/independent_hit_review/fetch_test.py Professional/match18",
+      "destination_root": "data/raw/tracknetv3/Professional/match18",
+      "hit_model_match_isolation": "Publisher identity differs from the three current raw-training matches and all five BFMD train/two BFMD validation matches. No selected MP4 is currently local; searched named references did not establish prior use. Historical provenance still requires preserving this candidate selection before retrieval.",
+      "whole_upstream_pipeline_isolation": "Not independent of upstream TrackNet training. Professional/match1-23 belongs to the published tracker training partition; the released tracker used in this project may have seen these exact clips.",
+      "expected_role": "Candidate unseen-match test for the frozen project hit head; not an end-to-end unseen-video benchmark.",
+      "retrieval_state": "not_downloaded; no model inference run"
+    },
+    {
+      "priority": 3,
+      "group": "TrackNetV2/Professional/match21",
+      "identity": {
+        "players": [
+          "Anthony Sinisuka Ginting",
+          "Viktor Axelsen"
+        ],
+        "year": 2020,
+        "event": "Indonesia Masters",
+        "stage": "semifinal",
+        "source": "https://hackmd.io/Nf8Rh1NrSrqNUzmO0sQKZw",
+        "table": "Descriptions of each video (train professional matches)",
+        "table_seq": 21,
+        "status": "publisher_table_identified_not_yet_confirmed_against_newly_downloaded_pixels"
+      },
+      "selection_rule": "First two lexicographic MP4 member names within this source group, selected using identity and directory metadata only.",
+      "selection_reason": "Separate Indonesia event; both named players differ from the raw-training match pairs.",
+      "selected_video_members": [
+        "TrackNetV2/Professional/match21/video/1_02_01.mp4",
+        "TrackNetV2/Professional/match21/video/1_16_17.mp4"
+      ],
+      "members_to_retrieve": [
+        {
+          "member": "TrackNetV2/Professional/match21/video/1_02_01.mp4",
+          "uncompressed_bytes": 6876638,
+          "compressed_bytes": 6767711,
+          "crc32_hex": "9a346699",
+          "local_header_offset": 1013955794,
+          "existing_fetch_test_http_bytes": 6767855,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match21/csv/1_02_01_ball.csv",
+          "uncompressed_bytes": 5193,
+          "compressed_bytes": 2039,
+          "crc32_hex": "793b3bb5",
+          "local_header_offset": 1013940225,
+          "existing_fetch_test_http_bytes": 2186,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match21/video/1_16_17.mp4",
+          "uncompressed_bytes": 10467603,
+          "compressed_bytes": 10299096,
+          "crc32_hex": "fbee9006",
+          "local_header_offset": 1020723584,
+          "existing_fetch_test_http_bytes": 10299240,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match21/csv/1_16_17_ball.csv",
+          "uncompressed_bytes": 7857,
+          "compressed_bytes": 2944,
+          "crc32_hex": "fc96f0e4",
+          "local_header_offset": 1013942346,
+          "existing_fetch_test_http_bytes": 3091,
+          "local_present": false
+        }
+      ],
+      "compressed_payload_bytes": 17071790,
+      "estimated_existing_helper_http_bytes": 17072372,
+      "uncompressed_output_bytes": 17357291,
+      "retrieval_command": "python data/work/independent_hit_review/fetch_test.py Professional/match21",
+      "destination_root": "data/raw/tracknetv3/Professional/match21",
+      "hit_model_match_isolation": "Publisher identity differs from the three current raw-training matches and all five BFMD train/two BFMD validation matches. No selected MP4 is currently local; searched named references did not establish prior use. Historical provenance still requires preserving this candidate selection before retrieval.",
+      "whole_upstream_pipeline_isolation": "Not independent of upstream TrackNet training. Professional/match1-23 belongs to the published tracker training partition; the released tracker used in this project may have seen these exact clips.",
+      "expected_role": "Candidate unseen-match test for the frozen project hit head; not an end-to-end unseen-video benchmark.",
+      "retrieval_state": "not_downloaded; no model inference run"
+    }
+  ],
+  "all_archive_source_groups": [
+    {
+      "group": "TrackNetV2/Amateur/match1",
+      "video_count": 10,
+      "local_video_count": 0,
+      "unretrieved_video_count": 10,
+      "video_uncompressed_bytes": 64658275,
+      "video_compressed_bytes": 64619156,
+      "full_continuous_match_video": false,
+      "form": "Rally excerpts from one source match; ZIP contains video/ and csv/ members only.",
+      "members": [
+        {
+          "member": "TrackNetV2/Amateur/match1/video/1_00_01.mp4",
+          "uncompressed_bytes": 4082776,
+          "compressed_bytes": 4080141,
+          "crc32_hex": "ef577e76",
+          "local_header_offset": 18692,
+          "existing_fetch_test_http_bytes": 4080279,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Amateur/match1/video/1_01_01.mp4",
+          "uncompressed_bytes": 3797929,
+          "compressed_bytes": 3795551,
+          "crc32_hex": "7410492e",
+          "local_header_offset": 4098906,
+          "existing_fetch_test_http_bytes": 3795689,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Amateur/match1/video/1_01_02.mp4",
+          "uncompressed_bytes": 8976969,
+          "compressed_bytes": 8970346,
+          "crc32_hex": "39229359",
+          "local_header_offset": 7894530,
+          "existing_fetch_test_http_bytes": 8970484,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Amateur/match1/video/1_01_03.mp4",
+          "uncompressed_bytes": 6469053,
+          "compressed_bytes": 6464689,
+          "crc32_hex": "dec68e8e",
+          "local_header_offset": 16864949,
+          "existing_fetch_test_http_bytes": 6464827,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Amateur/match1/video/1_01_04.mp4",
+          "uncompressed_bytes": 4939635,
+          "compressed_bytes": 4935836,
+          "crc32_hex": "21f7c8ca",
+          "local_header_offset": 23329711,
+          "existing_fetch_test_http_bytes": 4935974,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Amateur/match1/video/1_02_04.mp4",
+          "uncompressed_bytes": 14547380,
+          "compressed_bytes": 14537450,
+          "crc32_hex": "bff2ce61",
+          "local_header_offset": 28265620,
+          "existing_fetch_test_http_bytes": 14537588,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Amateur/match1/video/1_03_04.mp4",
+          "uncompressed_bytes": 2819421,
+          "compressed_bytes": 2816935,
+          "crc32_hex": "efc5867b",
+          "local_header_offset": 42803143,
+          "existing_fetch_test_http_bytes": 2817073,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Amateur/match1/video/1_03_05.mp4",
+          "uncompressed_bytes": 14051198,
+          "compressed_bytes": 14047846,
+          "crc32_hex": "2cbf7f43",
+          "local_header_offset": 45620151,
+          "existing_fetch_test_http_bytes": 14047984,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Amateur/match1/video/1_04_05.mp4",
+          "uncompressed_bytes": 1749879,
+          "compressed_bytes": 1748631,
+          "crc32_hex": "7c796afa",
+          "local_header_offset": 59668070,
+          "existing_fetch_test_http_bytes": 1748769,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Amateur/match1/video/1_05_05.mp4",
+          "uncompressed_bytes": 3224035,
+          "compressed_bytes": 3221731,
+          "crc32_hex": "a8567a1f",
+          "local_header_offset": 61416774,
+          "existing_fetch_test_http_bytes": 3221869,
+          "local_present": false
+        }
+      ],
+      "prior_project_use_status": "not_present_in_local_inventory; no claim that every historical or upstream use is excluded"
+    },
+    {
+      "group": "TrackNetV2/Amateur/match2",
+      "video_count": 9,
+      "local_video_count": 0,
+      "unretrieved_video_count": 9,
+      "video_uncompressed_bytes": 76212822,
+      "video_compressed_bytes": 76145012,
+      "full_continuous_match_video": false,
+      "form": "Rally excerpts from one source match; ZIP contains video/ and csv/ members only.",
+      "members": [
+        {
+          "member": "TrackNetV2/Amateur/match2/video/1_01_00.mp4",
+          "uncompressed_bytes": 6614067,
+          "compressed_bytes": 6609860,
+          "crc32_hex": "e4cd4c22",
+          "local_header_offset": 64656838,
+          "existing_fetch_test_http_bytes": 6609998,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Amateur/match2/video/1_02_00.mp4",
+          "uncompressed_bytes": 8569965,
+          "compressed_bytes": 8561822,
+          "crc32_hex": "3d5ed019",
+          "local_header_offset": 71266771,
+          "existing_fetch_test_http_bytes": 8561960,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Amateur/match2/video/1_03_00.mp4",
+          "uncompressed_bytes": 10266701,
+          "compressed_bytes": 10257818,
+          "crc32_hex": "85435354",
+          "local_header_offset": 79828666,
+          "existing_fetch_test_http_bytes": 10257956,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Amateur/match2/video/1_04_00.mp4",
+          "uncompressed_bytes": 11406203,
+          "compressed_bytes": 11400228,
+          "crc32_hex": "75d5affe",
+          "local_header_offset": 90086557,
+          "existing_fetch_test_http_bytes": 11400366,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Amateur/match2/video/1_05_00.mp4",
+          "uncompressed_bytes": 10764505,
+          "compressed_bytes": 10751473,
+          "crc32_hex": "5ef087f8",
+          "local_header_offset": 101486858,
+          "existing_fetch_test_http_bytes": 10751611,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Amateur/match2/video/1_05_01.mp4",
+          "uncompressed_bytes": 2760926,
+          "compressed_bytes": 2757635,
+          "crc32_hex": "7a068fd8",
+          "local_header_offset": 112238404,
+          "existing_fetch_test_http_bytes": 2757773,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Amateur/match2/video/1_05_02.mp4",
+          "uncompressed_bytes": 8738087,
+          "compressed_bytes": 8727866,
+          "crc32_hex": "ab19cfd8",
+          "local_header_offset": 114996112,
+          "existing_fetch_test_http_bytes": 8728004,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Amateur/match2/video/1_05_03.mp4",
+          "uncompressed_bytes": 3271188,
+          "compressed_bytes": 3268388,
+          "crc32_hex": "3dc65ac2",
+          "local_header_offset": 123724051,
+          "existing_fetch_test_http_bytes": 3268526,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Amateur/match2/video/1_06_03.mp4",
+          "uncompressed_bytes": 13821180,
+          "compressed_bytes": 13809922,
+          "crc32_hex": "e09627a1",
+          "local_header_offset": 126992512,
+          "existing_fetch_test_http_bytes": 13810060,
+          "local_present": false
+        }
+      ],
+      "prior_project_use_status": "not_present_in_local_inventory; no claim that every historical or upstream use is excluded"
+    },
+    {
+      "group": "TrackNetV2/Amateur/match3",
+      "video_count": 7,
+      "local_video_count": 0,
+      "unretrieved_video_count": 7,
+      "video_uncompressed_bytes": 52293681,
+      "video_compressed_bytes": 52262887,
+      "full_continuous_match_video": false,
+      "form": "Rally excerpts from one source match; ZIP contains video/ and csv/ members only.",
+      "members": [
+        {
+          "member": "TrackNetV2/Amateur/match3/video/1_00_01.mp4",
+          "uncompressed_bytes": 3615222,
+          "compressed_bytes": 3613461,
+          "crc32_hex": "c0b4dc6a",
+          "local_header_offset": 140819736,
+          "existing_fetch_test_http_bytes": 3613599,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Amateur/match3/video/1_00_02.mp4",
+          "uncompressed_bytes": 2236260,
+          "compressed_bytes": 2234379,
+          "crc32_hex": "adc5b24c",
+          "local_header_offset": 144433270,
+          "existing_fetch_test_http_bytes": 2234517,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Amateur/match3/video/1_00_03.mp4",
+          "uncompressed_bytes": 5643821,
+          "compressed_bytes": 5639914,
+          "crc32_hex": "3455f77b",
+          "local_header_offset": 146667722,
+          "existing_fetch_test_http_bytes": 5640052,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Amateur/match3/video/1_01_03.mp4",
+          "uncompressed_bytes": 12969504,
+          "compressed_bytes": 12961868,
+          "crc32_hex": "ff55df19",
+          "local_header_offset": 152307709,
+          "existing_fetch_test_http_bytes": 12962006,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Amateur/match3/video/1_02_03.mp4",
+          "uncompressed_bytes": 6603341,
+          "compressed_bytes": 6599418,
+          "crc32_hex": "f74a1daf",
+          "local_header_offset": 165269650,
+          "existing_fetch_test_http_bytes": 6599556,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Amateur/match3/video/1_02_04.mp4",
+          "uncompressed_bytes": 12105678,
+          "compressed_bytes": 12099290,
+          "crc32_hex": "4af86fdf",
+          "local_header_offset": 171869141,
+          "existing_fetch_test_http_bytes": 12099428,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Amateur/match3/video/1_02_05.mp4",
+          "uncompressed_bytes": 9119855,
+          "compressed_bytes": 9114557,
+          "crc32_hex": "592e5e3e",
+          "local_header_offset": 183968504,
+          "existing_fetch_test_http_bytes": 9114695,
+          "local_present": false
+        }
+      ],
+      "prior_project_use_status": "not_present_in_local_inventory; no claim that every historical or upstream use is excluded"
+    },
+    {
+      "group": "TrackNetV2/Professional/match1",
+      "video_count": 12,
+      "local_video_count": 3,
+      "unretrieved_video_count": 9,
+      "video_uncompressed_bytes": 42211398,
+      "video_compressed_bytes": 41112947,
+      "full_continuous_match_video": false,
+      "form": "Rally excerpts from one source match; ZIP contains video/ and csv/ members only.",
+      "members": [
+        {
+          "member": "TrackNetV2/Professional/match1/video/1_01_00.mp4",
+          "uncompressed_bytes": 7764662,
+          "compressed_bytes": 7566848,
+          "crc32_hex": "dde784da",
+          "local_header_offset": 193102141,
+          "existing_fetch_test_http_bytes": 7566991,
+          "local_present": true
+        },
+        {
+          "member": "TrackNetV2/Professional/match1/video/1_02_00.mp4",
+          "uncompressed_bytes": 6481408,
+          "compressed_bytes": 6306480,
+          "crc32_hex": "a11ecee9",
+          "local_header_offset": 200669067,
+          "existing_fetch_test_http_bytes": 6306623,
+          "local_present": true
+        },
+        {
+          "member": "TrackNetV2/Professional/match1/video/1_02_01.mp4",
+          "uncompressed_bytes": 2557235,
+          "compressed_bytes": 2493159,
+          "crc32_hex": "26a93df3",
+          "local_header_offset": 206975625,
+          "existing_fetch_test_http_bytes": 2493302,
+          "local_present": true
+        },
+        {
+          "member": "TrackNetV2/Professional/match1/video/1_02_02.mp4",
+          "uncompressed_bytes": 3332190,
+          "compressed_bytes": 3248535,
+          "crc32_hex": "fffb52db",
+          "local_header_offset": 209468862,
+          "existing_fetch_test_http_bytes": 3248678,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match1/video/1_02_03.mp4",
+          "uncompressed_bytes": 967708,
+          "compressed_bytes": 942800,
+          "crc32_hex": "03923042",
+          "local_header_offset": 212717475,
+          "existing_fetch_test_http_bytes": 942943,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match1/video/1_02_04.mp4",
+          "uncompressed_bytes": 2007124,
+          "compressed_bytes": 1963861,
+          "crc32_hex": "fb58f90a",
+          "local_header_offset": 213660353,
+          "existing_fetch_test_http_bytes": 1964004,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match1/video/1_03_04.mp4",
+          "uncompressed_bytes": 1790732,
+          "compressed_bytes": 1746020,
+          "crc32_hex": "022f53b1",
+          "local_header_offset": 215624292,
+          "existing_fetch_test_http_bytes": 1746163,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match1/video/1_03_05.mp4",
+          "uncompressed_bytes": 4720606,
+          "compressed_bytes": 4599408,
+          "crc32_hex": "52e9f812",
+          "local_header_offset": 217370390,
+          "existing_fetch_test_http_bytes": 4599551,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match1/video/1_03_06.mp4",
+          "uncompressed_bytes": 3362411,
+          "compressed_bytes": 3274714,
+          "crc32_hex": "116e020e",
+          "local_header_offset": 221969876,
+          "existing_fetch_test_http_bytes": 3274857,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match1/video/1_06_06.mp4",
+          "uncompressed_bytes": 1932272,
+          "compressed_bytes": 1872909,
+          "crc32_hex": "a3362d83",
+          "local_header_offset": 225244668,
+          "existing_fetch_test_http_bytes": 1873052,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match1/video/1_06_08.mp4",
+          "uncompressed_bytes": 1325892,
+          "compressed_bytes": 1292326,
+          "crc32_hex": "bd74f5bb",
+          "local_header_offset": 227117655,
+          "existing_fetch_test_http_bytes": 1292469,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match1/video/1_06_09.mp4",
+          "uncompressed_bytes": 5969158,
+          "compressed_bytes": 5805887,
+          "crc32_hex": "a7091462",
+          "local_header_offset": 228410059,
+          "existing_fetch_test_http_bytes": 5806030,
+          "local_present": false
+        }
+      ],
+      "prior_project_use_status": "already_has_local_media"
+    },
+    {
+      "group": "TrackNetV2/Professional/match10",
+      "video_count": 5,
+      "local_video_count": 0,
+      "unretrieved_video_count": 5,
+      "video_uncompressed_bytes": 11947726,
+      "video_compressed_bytes": 11925670,
+      "full_continuous_match_video": false,
+      "form": "Rally excerpts from one source match; ZIP contains video/ and csv/ members only.",
+      "members": [
+        {
+          "member": "TrackNetV2/Professional/match10/video/1_03_01.mp4",
+          "uncompressed_bytes": 2474842,
+          "compressed_bytes": 2470048,
+          "crc32_hex": "43e509f1",
+          "local_header_offset": 234230512,
+          "existing_fetch_test_http_bytes": 2470192,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match10/video/1_03_03.mp4",
+          "uncompressed_bytes": 2133321,
+          "compressed_bytes": 2128911,
+          "crc32_hex": "d8970b2b",
+          "local_header_offset": 236700639,
+          "existing_fetch_test_http_bytes": 2129055,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match10/video/1_12_16.mp4",
+          "uncompressed_bytes": 1898428,
+          "compressed_bytes": 1894336,
+          "crc32_hex": "d94c661d",
+          "local_header_offset": 238829629,
+          "existing_fetch_test_http_bytes": 1894480,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match10/video/2_04_02.mp4",
+          "uncompressed_bytes": 1478942,
+          "compressed_bytes": 1476149,
+          "crc32_hex": "def1a7eb",
+          "local_header_offset": 240724044,
+          "existing_fetch_test_http_bytes": 1476293,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match10/video/2_14_08.mp4",
+          "uncompressed_bytes": 3962193,
+          "compressed_bytes": 3956226,
+          "crc32_hex": "953b6a04",
+          "local_header_offset": 242200272,
+          "existing_fetch_test_http_bytes": 3956370,
+          "local_present": false
+        }
+      ],
+      "identity": {
+        "players": [
+          "Shi Yu Qi",
+          "Chou Tien Chen"
+        ],
+        "year": 2019,
+        "event": "Asian Championship",
+        "stage": "semifinal",
+        "source": "https://hackmd.io/Nf8Rh1NrSrqNUzmO0sQKZw",
+        "table": "Descriptions of each video (train professional matches)",
+        "table_seq": 10,
+        "status": "publisher_table_identified_not_yet_confirmed_against_newly_downloaded_pixels"
+      },
+      "prior_project_use_status": "not_present_in_local_inventory; no claim that every historical or upstream use is excluded"
+    },
+    {
+      "group": "TrackNetV2/Professional/match11",
+      "video_count": 5,
+      "local_video_count": 0,
+      "unretrieved_video_count": 5,
+      "video_uncompressed_bytes": 12213843,
+      "video_compressed_bytes": 12190482,
+      "full_continuous_match_video": false,
+      "form": "Rally excerpts from one source match; ZIP contains video/ and csv/ members only.",
+      "members": [
+        {
+          "member": "TrackNetV2/Professional/match11/video/1_03_01.mp4",
+          "uncompressed_bytes": 2476449,
+          "compressed_bytes": 2471752,
+          "crc32_hex": "4a6d1b9c",
+          "local_header_offset": 246172270,
+          "existing_fetch_test_http_bytes": 2471896,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match11/video/1_07_06.mp4",
+          "uncompressed_bytes": 1688321,
+          "compressed_bytes": 1685033,
+          "crc32_hex": "e75d23ab",
+          "local_header_offset": 248644101,
+          "existing_fetch_test_http_bytes": 1685177,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match11/video/1_13_13.mp4",
+          "uncompressed_bytes": 3476017,
+          "compressed_bytes": 3469516,
+          "crc32_hex": "b0ac8c71",
+          "local_header_offset": 250329213,
+          "existing_fetch_test_http_bytes": 3469660,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match11/video/2_05_00.mp4",
+          "uncompressed_bytes": 1599695,
+          "compressed_bytes": 1596548,
+          "crc32_hex": "c12b7f16",
+          "local_header_offset": 253798808,
+          "existing_fetch_test_http_bytes": 1596692,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match11/video/2_15_04.mp4",
+          "uncompressed_bytes": 2973361,
+          "compressed_bytes": 2967633,
+          "crc32_hex": "1da23129",
+          "local_header_offset": 255395435,
+          "existing_fetch_test_http_bytes": 2967777,
+          "local_present": false
+        }
+      ],
+      "identity": {
+        "players": [
+          "Chou Tien Chen",
+          "Jan O. Jorgensen"
+        ],
+        "year": 2019,
+        "event": "Singapore Open",
+        "stage": "round of 16",
+        "source": "https://hackmd.io/Nf8Rh1NrSrqNUzmO0sQKZw",
+        "table": "Descriptions of each video (train professional matches)",
+        "table_seq": 11,
+        "status": "publisher_table_identified_not_yet_confirmed_against_newly_downloaded_pixels"
+      },
+      "prior_project_use_status": "not_present_in_local_inventory; no claim that every historical or upstream use is excluded"
+    },
+    {
+      "group": "TrackNetV2/Professional/match12",
+      "video_count": 5,
+      "local_video_count": 0,
+      "unretrieved_video_count": 5,
+      "video_uncompressed_bytes": 62058376,
+      "video_compressed_bytes": 61628537,
+      "full_continuous_match_video": false,
+      "form": "Rally excerpts from one source match; ZIP contains video/ and csv/ members only.",
+      "members": [
+        {
+          "member": "TrackNetV2/Professional/match12/video/1_01_00.mp4",
+          "uncompressed_bytes": 13086495,
+          "compressed_bytes": 12996454,
+          "crc32_hex": "32c1100b",
+          "local_header_offset": 258381940,
+          "existing_fetch_test_http_bytes": 12996598,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match12/video/1_10_12.mp4",
+          "uncompressed_bytes": 15903123,
+          "compressed_bytes": 15791333,
+          "crc32_hex": "c86e7a10",
+          "local_header_offset": 271378473,
+          "existing_fetch_test_http_bytes": 15791477,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match12/video/2_01_01.mp4",
+          "uncompressed_bytes": 9744032,
+          "compressed_bytes": 9675339,
+          "crc32_hex": "f6223d73",
+          "local_header_offset": 287169885,
+          "existing_fetch_test_http_bytes": 9675483,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match12/video/2_05_14.mp4",
+          "uncompressed_bytes": 15502791,
+          "compressed_bytes": 15395941,
+          "crc32_hex": "d15f0748",
+          "local_header_offset": 296845303,
+          "existing_fetch_test_http_bytes": 15396085,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match12/video/3_03_03.mp4",
+          "uncompressed_bytes": 7821935,
+          "compressed_bytes": 7769470,
+          "crc32_hex": "bd93549e",
+          "local_header_offset": 312241323,
+          "existing_fetch_test_http_bytes": 7769614,
+          "local_present": false
+        }
+      ],
+      "identity": {
+        "players": [
+          "Huang Yu Xiang",
+          "Kento Momota"
+        ],
+        "year": 2019,
+        "event": "Indonesia Open",
+        "stage": "round of 16",
+        "source": "https://hackmd.io/Nf8Rh1NrSrqNUzmO0sQKZw",
+        "table": "Descriptions of each video (train professional matches)",
+        "table_seq": 12,
+        "status": "publisher_table_identified_not_yet_confirmed_against_newly_downloaded_pixels"
+      },
+      "prior_project_use_status": "not_present_in_local_inventory; no claim that every historical or upstream use is excluded"
+    },
+    {
+      "group": "TrackNetV2/Professional/match13",
+      "video_count": 6,
+      "local_video_count": 0,
+      "unretrieved_video_count": 6,
+      "video_uncompressed_bytes": 40398828,
+      "video_compressed_bytes": 38961229,
+      "full_continuous_match_video": false,
+      "form": "Rally excerpts from one source match; ZIP contains video/ and csv/ members only.",
+      "members": [
+        {
+          "member": "TrackNetV2/Professional/match13/video/1_09_10.mp4",
+          "uncompressed_bytes": 9105734,
+          "compressed_bytes": 8782108,
+          "crc32_hex": "e8cac643",
+          "local_header_offset": 320024313,
+          "existing_fetch_test_http_bytes": 8782252,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match13/video/1_17_15.mp4",
+          "uncompressed_bytes": 4615915,
+          "compressed_bytes": 4441633,
+          "crc32_hex": "3a04d3e9",
+          "local_header_offset": 328806500,
+          "existing_fetch_test_http_bytes": 4441777,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match13/video/2_06_05.mp4",
+          "uncompressed_bytes": 13887065,
+          "compressed_bytes": 13387703,
+          "crc32_hex": "61b1cf40",
+          "local_header_offset": 333248212,
+          "existing_fetch_test_http_bytes": 13387847,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match13/video/2_07_05.mp4",
+          "uncompressed_bytes": 3237826,
+          "compressed_bytes": 3120219,
+          "crc32_hex": "cb815ea8",
+          "local_header_offset": 346635994,
+          "existing_fetch_test_http_bytes": 3120363,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match13/video/2_09_08.mp4",
+          "uncompressed_bytes": 2163847,
+          "compressed_bytes": 2092659,
+          "crc32_hex": "719aca50",
+          "local_header_offset": 349756292,
+          "existing_fetch_test_http_bytes": 2092803,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match13/video/2_17_11.mp4",
+          "uncompressed_bytes": 7388441,
+          "compressed_bytes": 7136907,
+          "crc32_hex": "4e7bff98",
+          "local_header_offset": 351849030,
+          "existing_fetch_test_http_bytes": 7137051,
+          "local_present": false
+        }
+      ],
+      "identity": {
+        "players": [
+          "Chou Tien Chen",
+          "Ng Ka Long Angus"
+        ],
+        "year": 2019,
+        "event": "Sudirman Cup",
+        "stage": "group",
+        "source": "https://hackmd.io/Nf8Rh1NrSrqNUzmO0sQKZw",
+        "table": "Descriptions of each video (train professional matches)",
+        "table_seq": 13,
+        "status": "publisher_table_identified_not_yet_confirmed_against_newly_downloaded_pixels"
+      },
+      "prior_project_use_status": "not_present_in_local_inventory; no claim that every historical or upstream use is excluded"
+    },
+    {
+      "group": "TrackNetV2/Professional/match14",
+      "video_count": 5,
+      "local_video_count": 0,
+      "unretrieved_video_count": 5,
+      "video_uncompressed_bytes": 38361626,
+      "video_compressed_bytes": 38107548,
+      "full_continuous_match_video": false,
+      "form": "Rally excerpts from one source match; ZIP contains video/ and csv/ members only.",
+      "members": [
+        {
+          "member": "TrackNetV2/Professional/match14/video/1_17_14.mp4",
+          "uncompressed_bytes": 9242652,
+          "compressed_bytes": 9177917,
+          "crc32_hex": "17e0b47b",
+          "local_header_offset": 359000947,
+          "existing_fetch_test_http_bytes": 9178061,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match14/video/2_13_06.mp4",
+          "uncompressed_bytes": 7543176,
+          "compressed_bytes": 7480509,
+          "crc32_hex": "88de65a1",
+          "local_header_offset": 368178943,
+          "existing_fetch_test_http_bytes": 7480653,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match14/video/2_15_10.mp4",
+          "uncompressed_bytes": 5080191,
+          "compressed_bytes": 5045000,
+          "crc32_hex": "25988a9e",
+          "local_header_offset": 375659531,
+          "existing_fetch_test_http_bytes": 5045144,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match14/video/2_19_13.mp4",
+          "uncompressed_bytes": 11588328,
+          "compressed_bytes": 11543074,
+          "crc32_hex": "862df363",
+          "local_header_offset": 380704610,
+          "existing_fetch_test_http_bytes": 11543218,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match14/video/2_21_17.mp4",
+          "uncompressed_bytes": 4907279,
+          "compressed_bytes": 4861048,
+          "crc32_hex": "ca1e02cb",
+          "local_header_offset": 392247763,
+          "existing_fetch_test_http_bytes": 4861192,
+          "local_present": false
+        }
+      ],
+      "identity": {
+        "players": [
+          "Ng Ka Long Angus",
+          "Chou Tien Chen"
+        ],
+        "year": 2020,
+        "event": "Malaysia Masters",
+        "stage": "round of 16",
+        "source": "https://hackmd.io/Nf8Rh1NrSrqNUzmO0sQKZw",
+        "table": "Descriptions of each video (train professional matches)",
+        "table_seq": 14,
+        "status": "publisher_table_identified_not_yet_confirmed_against_newly_downloaded_pixels"
+      },
+      "prior_project_use_status": "not_present_in_local_inventory; no claim that every historical or upstream use is excluded"
+    },
+    {
+      "group": "TrackNetV2/Professional/match15",
+      "video_count": 5,
+      "local_video_count": 0,
+      "unretrieved_video_count": 5,
+      "video_uncompressed_bytes": 84969941,
+      "video_compressed_bytes": 84525434,
+      "full_continuous_match_video": false,
+      "form": "Rally excerpts from one source match; ZIP contains video/ and csv/ members only.",
+      "members": [
+        {
+          "member": "TrackNetV2/Professional/match15/video/1_21_12.mp4",
+          "uncompressed_bytes": 9880594,
+          "compressed_bytes": 9827634,
+          "crc32_hex": "7c8952fd",
+          "local_header_offset": 397123485,
+          "existing_fetch_test_http_bytes": 9827778,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match15/video/2_14_08.mp4",
+          "uncompressed_bytes": 7347487,
+          "compressed_bytes": 7310276,
+          "crc32_hex": "208d3a64",
+          "local_header_offset": 406951198,
+          "existing_fetch_test_http_bytes": 7310420,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match15/video/2_16_12.mp4",
+          "uncompressed_bytes": 18196123,
+          "compressed_bytes": 18099984,
+          "crc32_hex": "2da33c36",
+          "local_header_offset": 414261553,
+          "existing_fetch_test_http_bytes": 18100128,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match15/video/2_18_14.mp4",
+          "uncompressed_bytes": 28443140,
+          "compressed_bytes": 28298257,
+          "crc32_hex": "a29e1329",
+          "local_header_offset": 432361616,
+          "existing_fetch_test_http_bytes": 28298401,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match15/video/2_19_14.mp4",
+          "uncompressed_bytes": 21102597,
+          "compressed_bytes": 20989283,
+          "crc32_hex": "9c5764ca",
+          "local_header_offset": 460659952,
+          "existing_fetch_test_http_bytes": 20989427,
+          "local_present": false
+        }
+      ],
+      "identity": {
+        "players": [
+          "Viktor Axelsen",
+          "Chou Tien Chen"
+        ],
+        "year": 2020,
+        "event": "All England Open",
+        "stage": "final",
+        "source": "https://hackmd.io/Nf8Rh1NrSrqNUzmO0sQKZw",
+        "table": "Descriptions of each video (train professional matches)",
+        "table_seq": 15,
+        "status": "publisher_table_identified_not_yet_confirmed_against_newly_downloaded_pixels"
+      },
+      "prior_project_use_status": "not_present_in_local_inventory; no claim that every historical or upstream use is excluded"
+    },
+    {
+      "group": "TrackNetV2/Professional/match16",
+      "video_count": 6,
+      "local_video_count": 0,
+      "unretrieved_video_count": 6,
+      "video_uncompressed_bytes": 322307249,
+      "video_compressed_bytes": 283020116,
+      "full_continuous_match_video": false,
+      "form": "Rally excerpts from one source match; ZIP contains video/ and csv/ members only.",
+      "members": [
+        {
+          "member": "TrackNetV2/Professional/match16/video/1_03_06.mp4",
+          "uncompressed_bytes": 65459400,
+          "compressed_bytes": 56880263,
+          "crc32_hex": "f7ba5df9",
+          "local_header_offset": 481665339,
+          "existing_fetch_test_http_bytes": 56880407,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match16/video/1_13_20.mp4",
+          "uncompressed_bytes": 47116185,
+          "compressed_bytes": 39630272,
+          "crc32_hex": "d05d8956",
+          "local_header_offset": 538545681,
+          "existing_fetch_test_http_bytes": 39630416,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match16/video/2_08_08.mp4",
+          "uncompressed_bytes": 54603990,
+          "compressed_bytes": 48197528,
+          "crc32_hex": "d70e49bc",
+          "local_header_offset": 578176032,
+          "existing_fetch_test_http_bytes": 48197672,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match16/video/3_12_06.mp4",
+          "uncompressed_bytes": 72113860,
+          "compressed_bytes": 63263749,
+          "crc32_hex": "025eb251",
+          "local_header_offset": 626373639,
+          "existing_fetch_test_http_bytes": 63263893,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match16/video/3_14_09.mp4",
+          "uncompressed_bytes": 36066986,
+          "compressed_bytes": 31535282,
+          "crc32_hex": "9045077c",
+          "local_header_offset": 689637467,
+          "existing_fetch_test_http_bytes": 31535426,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match16/video/3_17_16.mp4",
+          "uncompressed_bytes": 46946828,
+          "compressed_bytes": 43513022,
+          "crc32_hex": "b41b7857",
+          "local_header_offset": 721172828,
+          "existing_fetch_test_http_bytes": 43513166,
+          "local_present": false
+        }
+      ],
+      "identity": {
+        "players": [
+          "Khosit Phetpradab",
+          "Wang Tzu Wei"
+        ],
+        "year": 2019,
+        "event": "Denmark Open",
+        "stage": "round of 32",
+        "source": "https://hackmd.io/Nf8Rh1NrSrqNUzmO0sQKZw",
+        "table": "Descriptions of each video (train professional matches)",
+        "table_seq": 16,
+        "status": "publisher_table_identified_not_yet_confirmed_against_newly_downloaded_pixels"
+      },
+      "prior_project_use_status": "not_present_in_local_inventory; no claim that every historical or upstream use is excluded"
+    },
+    {
+      "group": "TrackNetV2/Professional/match17",
+      "video_count": 6,
+      "local_video_count": 0,
+      "unretrieved_video_count": 6,
+      "video_uncompressed_bytes": 80705818,
+      "video_compressed_bytes": 80197945,
+      "full_continuous_match_video": false,
+      "form": "Rally excerpts from one source match; ZIP contains video/ and csv/ members only.",
+      "members": [
+        {
+          "member": "TrackNetV2/Professional/match17/video/1_02_02.mp4",
+          "uncompressed_bytes": 11725404,
+          "compressed_bytes": 11652793,
+          "crc32_hex": "03cf0f00",
+          "local_header_offset": 764702317,
+          "existing_fetch_test_http_bytes": 11652937,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match17/video/1_15_13.mp4",
+          "uncompressed_bytes": 13124555,
+          "compressed_bytes": 13040017,
+          "crc32_hex": "f1d80c5b",
+          "local_header_offset": 776355189,
+          "existing_fetch_test_http_bytes": 13040161,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match17/video/2_01_01.mp4",
+          "uncompressed_bytes": 14177522,
+          "compressed_bytes": 14088364,
+          "crc32_hex": "f54ce692",
+          "local_header_offset": 789395285,
+          "existing_fetch_test_http_bytes": 14088508,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match17/video/2_08_05.mp4",
+          "uncompressed_bytes": 14080927,
+          "compressed_bytes": 13995150,
+          "crc32_hex": "547e81a5",
+          "local_header_offset": 803483728,
+          "existing_fetch_test_http_bytes": 13995294,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match17/video/2_15_11.mp4",
+          "uncompressed_bytes": 13202455,
+          "compressed_bytes": 13112724,
+          "crc32_hex": "d0781550",
+          "local_header_offset": 817478957,
+          "existing_fetch_test_http_bytes": 13112868,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match17/video/2_18_11.mp4",
+          "uncompressed_bytes": 14394955,
+          "compressed_bytes": 14308897,
+          "crc32_hex": "c91c591e",
+          "local_header_offset": 830591760,
+          "existing_fetch_test_http_bytes": 14309041,
+          "local_present": false
+        }
+      ],
+      "identity": {
+        "players": [
+          "Kento Momota",
+          "Wang Tzu Wei"
+        ],
+        "year": 2019,
+        "event": "World Tour Finals",
+        "stage": "semifinal",
+        "source": "https://hackmd.io/Nf8Rh1NrSrqNUzmO0sQKZw",
+        "table": "Descriptions of each video (train professional matches)",
+        "table_seq": 17,
+        "status": "publisher_table_identified_not_yet_confirmed_against_newly_downloaded_pixels"
+      },
+      "prior_project_use_status": "not_present_in_local_inventory; no claim that every historical or upstream use is excluded"
+    },
+    {
+      "group": "TrackNetV2/Professional/match18",
+      "video_count": 6,
+      "local_video_count": 0,
+      "unretrieved_video_count": 6,
+      "video_uncompressed_bytes": 46501590,
+      "video_compressed_bytes": 45878529,
+      "full_continuous_match_video": false,
+      "form": "Rally excerpts from one source match; ZIP contains video/ and csv/ members only.",
+      "members": [
+        {
+          "member": "TrackNetV2/Professional/match18/video/1_06_12.mp4",
+          "uncompressed_bytes": 6385538,
+          "compressed_bytes": 6296302,
+          "crc32_hex": "7b58eff5",
+          "local_header_offset": 844915035,
+          "existing_fetch_test_http_bytes": 6296446,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match18/video/2_02_02.mp4",
+          "uncompressed_bytes": 7640071,
+          "compressed_bytes": 7539204,
+          "crc32_hex": "9418fd6c",
+          "local_header_offset": 851211416,
+          "existing_fetch_test_http_bytes": 7539348,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match18/video/3_03_05.mp4",
+          "uncompressed_bytes": 11950353,
+          "compressed_bytes": 11785229,
+          "crc32_hex": "9f0bd8b4",
+          "local_header_offset": 858750699,
+          "existing_fetch_test_http_bytes": 11785373,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match18/video/3_12_14.mp4",
+          "uncompressed_bytes": 6866751,
+          "compressed_bytes": 6776430,
+          "crc32_hex": "a648567c",
+          "local_header_offset": 870536007,
+          "existing_fetch_test_http_bytes": 6776574,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match18/video/3_16_17.mp4",
+          "uncompressed_bytes": 6728757,
+          "compressed_bytes": 6642117,
+          "crc32_hex": "2fc75499",
+          "local_header_offset": 877312516,
+          "existing_fetch_test_http_bytes": 6642261,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match18/video/3_20_19.mp4",
+          "uncompressed_bytes": 6930120,
+          "compressed_bytes": 6839247,
+          "crc32_hex": "95c3581a",
+          "local_header_offset": 883954712,
+          "existing_fetch_test_http_bytes": 6839391,
+          "local_present": false
+        }
+      ],
+      "identity": {
+        "players": [
+          "Pusarla V. Sindhu",
+          "Tai Tzu Ying"
+        ],
+        "year": 2019,
+        "event": "World Championships",
+        "stage": "quarterfinal",
+        "source": "https://hackmd.io/Nf8Rh1NrSrqNUzmO0sQKZw",
+        "table": "Descriptions of each video (train professional matches)",
+        "table_seq": 18,
+        "status": "publisher_table_identified_not_yet_confirmed_against_newly_downloaded_pixels"
+      },
+      "prior_project_use_status": "not_present_in_local_inventory; no claim that every historical or upstream use is excluded"
+    },
+    {
+      "group": "TrackNetV2/Professional/match19",
+      "video_count": 5,
+      "local_video_count": 0,
+      "unretrieved_video_count": 5,
+      "video_uncompressed_bytes": 46650323,
+      "video_compressed_bytes": 46147773,
+      "full_continuous_match_video": false,
+      "form": "Rally excerpts from one source match; ZIP contains video/ and csv/ members only.",
+      "members": [
+        {
+          "member": "TrackNetV2/Professional/match19/video/1_01_01.mp4",
+          "uncompressed_bytes": 7736983,
+          "compressed_bytes": 7647340,
+          "crc32_hex": "8f457699",
+          "local_header_offset": 890809485,
+          "existing_fetch_test_http_bytes": 7647484,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match19/video/1_01_03.mp4",
+          "uncompressed_bytes": 14844997,
+          "compressed_bytes": 14676629,
+          "crc32_hex": "3ccc969b",
+          "local_header_offset": 898456904,
+          "existing_fetch_test_http_bytes": 14676773,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match19/video/1_07_08.mp4",
+          "uncompressed_bytes": 7378939,
+          "compressed_bytes": 7303372,
+          "crc32_hex": "689c2c71",
+          "local_header_offset": 913133612,
+          "existing_fetch_test_http_bytes": 7303516,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match19/video/2_12_06.mp4",
+          "uncompressed_bytes": 9253810,
+          "compressed_bytes": 9161773,
+          "crc32_hex": "c2192740",
+          "local_header_offset": 920437063,
+          "existing_fetch_test_http_bytes": 9161917,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match19/video/2_14_08.mp4",
+          "uncompressed_bytes": 7435594,
+          "compressed_bytes": 7358659,
+          "crc32_hex": "a7e68749",
+          "local_header_offset": 929598915,
+          "existing_fetch_test_http_bytes": 7358803,
+          "local_present": false
+        }
+      ],
+      "identity": {
+        "players": [
+          "Chen Yufei",
+          "Tai Tzu Ying"
+        ],
+        "year": 2020,
+        "event": "Malaysia Masters",
+        "stage": "final",
+        "source": "https://hackmd.io/Nf8Rh1NrSrqNUzmO0sQKZw",
+        "table": "Descriptions of each video (train professional matches)",
+        "table_seq": 19,
+        "status": "publisher_table_identified_not_yet_confirmed_against_newly_downloaded_pixels"
+      },
+      "prior_project_use_status": "not_present_in_local_inventory; no claim that every historical or upstream use is excluded"
+    },
+    {
+      "group": "TrackNetV2/Professional/match2",
+      "video_count": 8,
+      "local_video_count": 2,
+      "unretrieved_video_count": 6,
+      "video_uncompressed_bytes": 36471520,
+      "video_compressed_bytes": 35992462,
+      "full_continuous_match_video": false,
+      "form": "Rally excerpts from one source match; ZIP contains video/ and csv/ members only.",
+      "members": [
+        {
+          "member": "TrackNetV2/Professional/match2/video/1_00_02.mp4",
+          "uncompressed_bytes": 6893763,
+          "compressed_bytes": 6804290,
+          "crc32_hex": "a68967ba",
+          "local_header_offset": 936972544,
+          "existing_fetch_test_http_bytes": 6804433,
+          "local_present": true
+        },
+        {
+          "member": "TrackNetV2/Professional/match2/video/1_02_03.mp4",
+          "uncompressed_bytes": 3949985,
+          "compressed_bytes": 3896568,
+          "crc32_hex": "adfc1500",
+          "local_header_offset": 943776912,
+          "existing_fetch_test_http_bytes": 3896711,
+          "local_present": true
+        },
+        {
+          "member": "TrackNetV2/Professional/match2/video/1_04_03.mp4",
+          "uncompressed_bytes": 4414076,
+          "compressed_bytes": 4346265,
+          "crc32_hex": "4cb18b0d",
+          "local_header_offset": 947673558,
+          "existing_fetch_test_http_bytes": 4346408,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match2/video/1_06_08.mp4",
+          "uncompressed_bytes": 4059621,
+          "compressed_bytes": 4011453,
+          "crc32_hex": "66611801",
+          "local_header_offset": 952019901,
+          "existing_fetch_test_http_bytes": 4011596,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match2/video/1_06_09.mp4",
+          "uncompressed_bytes": 5311955,
+          "compressed_bytes": 5246533,
+          "crc32_hex": "7d1c01cf",
+          "local_header_offset": 956031432,
+          "existing_fetch_test_http_bytes": 5246676,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match2/video/1_08_11.mp4",
+          "uncompressed_bytes": 3635239,
+          "compressed_bytes": 3585858,
+          "crc32_hex": "13a24c96",
+          "local_header_offset": 961278043,
+          "existing_fetch_test_http_bytes": 3586001,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match2/video/1_08_12.mp4",
+          "uncompressed_bytes": 3077288,
+          "compressed_bytes": 3037092,
+          "crc32_hex": "e28301a6",
+          "local_header_offset": 964863979,
+          "existing_fetch_test_http_bytes": 3037235,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match2/video/1_09_12.mp4",
+          "uncompressed_bytes": 5129593,
+          "compressed_bytes": 5064403,
+          "crc32_hex": "b1720fd9",
+          "local_header_offset": 967901149,
+          "existing_fetch_test_http_bytes": 5064546,
+          "local_present": false
+        }
+      ],
+      "prior_project_use_status": "already_has_local_media"
+    },
+    {
+      "group": "TrackNetV2/Professional/match20",
+      "video_count": 6,
+      "local_video_count": 0,
+      "unretrieved_video_count": 6,
+      "video_uncompressed_bytes": 42206057,
+      "video_compressed_bytes": 40957281,
+      "full_continuous_match_video": false,
+      "form": "Rally excerpts from one source match; ZIP contains video/ and csv/ members only.",
+      "members": [
+        {
+          "member": "TrackNetV2/Professional/match20/video/1_09_05.mp4",
+          "uncompressed_bytes": 8919584,
+          "compressed_bytes": 8657009,
+          "crc32_hex": "624ed18a",
+          "local_header_offset": 972982342,
+          "existing_fetch_test_http_bytes": 8657153,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match20/video/1_11_10.mp4",
+          "uncompressed_bytes": 6608334,
+          "compressed_bytes": 6416879,
+          "crc32_hex": "89cf97cf",
+          "local_header_offset": 981639430,
+          "existing_fetch_test_http_bytes": 6417023,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match20/video/2_00_01.mp4",
+          "uncompressed_bytes": 4453309,
+          "compressed_bytes": 4300035,
+          "crc32_hex": "f0a490af",
+          "local_header_offset": 988056388,
+          "existing_fetch_test_http_bytes": 4300179,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match20/video/2_05_08.mp4",
+          "uncompressed_bytes": 10015459,
+          "compressed_bytes": 9722327,
+          "crc32_hex": "d57459c6",
+          "local_header_offset": 992356502,
+          "existing_fetch_test_http_bytes": 9722471,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match20/video/2_07_08.mp4",
+          "uncompressed_bytes": 5482245,
+          "compressed_bytes": 5317145,
+          "crc32_hex": "84b98d44",
+          "local_header_offset": 1002078908,
+          "existing_fetch_test_http_bytes": 5317289,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match20/video/2_19_14.mp4",
+          "uncompressed_bytes": 6727126,
+          "compressed_bytes": 6543886,
+          "crc32_hex": "a5025dc0",
+          "local_header_offset": 1007396132,
+          "existing_fetch_test_http_bytes": 6544030,
+          "local_present": false
+        }
+      ],
+      "identity": {
+        "players": [
+          "Ng Ka Long Angus",
+          "Shi Yu Qi"
+        ],
+        "year": 2020,
+        "event": "Thailand Masters",
+        "stage": "semifinal",
+        "source": "https://hackmd.io/Nf8Rh1NrSrqNUzmO0sQKZw",
+        "table": "Descriptions of each video (train professional matches)",
+        "table_seq": 20,
+        "status": "publisher_table_identified_not_yet_confirmed_against_newly_downloaded_pixels"
+      },
+      "prior_project_use_status": "not_present_in_local_inventory; no claim that every historical or upstream use is excluded"
+    },
+    {
+      "group": "TrackNetV2/Professional/match21",
+      "video_count": 7,
+      "local_video_count": 0,
+      "unretrieved_video_count": 7,
+      "video_uncompressed_bytes": 51085843,
+      "video_compressed_bytes": 50248837,
+      "full_continuous_match_video": false,
+      "form": "Rally excerpts from one source match; ZIP contains video/ and csv/ members only.",
+      "members": [
+        {
+          "member": "TrackNetV2/Professional/match21/video/1_02_01.mp4",
+          "uncompressed_bytes": 6876638,
+          "compressed_bytes": 6767711,
+          "crc32_hex": "9a346699",
+          "local_header_offset": 1013955794,
+          "existing_fetch_test_http_bytes": 6767855,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match21/video/1_16_17.mp4",
+          "uncompressed_bytes": 10467603,
+          "compressed_bytes": 10299096,
+          "crc32_hex": "fbee9006",
+          "local_header_offset": 1020723584,
+          "existing_fetch_test_http_bytes": 10299240,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match21/video/1_19_19.mp4",
+          "uncompressed_bytes": 3540783,
+          "compressed_bytes": 3489204,
+          "crc32_hex": "f2376e6d",
+          "local_header_offset": 1031022759,
+          "existing_fetch_test_http_bytes": 3489348,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match21/video/2_02_03.mp4",
+          "uncompressed_bytes": 7289731,
+          "compressed_bytes": 7166343,
+          "crc32_hex": "dd81136d",
+          "local_header_offset": 1034512042,
+          "existing_fetch_test_http_bytes": 7166487,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match21/video/2_04_04.mp4",
+          "uncompressed_bytes": 6316838,
+          "compressed_bytes": 6210154,
+          "crc32_hex": "1c17aa63",
+          "local_header_offset": 1041678464,
+          "existing_fetch_test_http_bytes": 6210298,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match21/video/2_09_08.mp4",
+          "uncompressed_bytes": 10817784,
+          "compressed_bytes": 10633255,
+          "crc32_hex": "cd597158",
+          "local_header_offset": 1047888697,
+          "existing_fetch_test_http_bytes": 10633399,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match21/video/2_12_08.mp4",
+          "uncompressed_bytes": 5776466,
+          "compressed_bytes": 5683074,
+          "crc32_hex": "dc7b75f7",
+          "local_header_offset": 1058522031,
+          "existing_fetch_test_http_bytes": 5683218,
+          "local_present": false
+        }
+      ],
+      "identity": {
+        "players": [
+          "Anthony Sinisuka Ginting",
+          "Viktor Axelsen"
+        ],
+        "year": 2020,
+        "event": "Indonesia Masters",
+        "stage": "semifinal",
+        "source": "https://hackmd.io/Nf8Rh1NrSrqNUzmO0sQKZw",
+        "table": "Descriptions of each video (train professional matches)",
+        "table_seq": 21,
+        "status": "publisher_table_identified_not_yet_confirmed_against_newly_downloaded_pixels"
+      },
+      "prior_project_use_status": "not_present_in_local_inventory; no claim that every historical or upstream use is excluded"
+    },
+    {
+      "group": "TrackNetV2/Professional/match22",
+      "video_count": 5,
+      "local_video_count": 0,
+      "unretrieved_video_count": 5,
+      "video_uncompressed_bytes": 59444208,
+      "video_compressed_bytes": 59095222,
+      "full_continuous_match_video": false,
+      "form": "Rally excerpts from one source match; ZIP contains video/ and csv/ members only.",
+      "members": [
+        {
+          "member": "TrackNetV2/Professional/match22/video/1_02_01.mp4",
+          "uncompressed_bytes": 19250260,
+          "compressed_bytes": 19150204,
+          "crc32_hex": "07d9eda6",
+          "local_header_offset": 1064221877,
+          "existing_fetch_test_http_bytes": 19150348,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match22/video/1_07_02.mp4",
+          "uncompressed_bytes": 8324431,
+          "compressed_bytes": 8273522,
+          "crc32_hex": "60ec4550",
+          "local_header_offset": 1083372160,
+          "existing_fetch_test_http_bytes": 8273666,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match22/video/2_17_18.mp4",
+          "uncompressed_bytes": 12695509,
+          "compressed_bytes": 12619409,
+          "crc32_hex": "2d14cdf8",
+          "local_header_offset": 1091645761,
+          "existing_fetch_test_http_bytes": 12619553,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match22/video/2_18_18.mp4",
+          "uncompressed_bytes": 10702690,
+          "compressed_bytes": 10633438,
+          "crc32_hex": "8d2ac4e3",
+          "local_header_offset": 1104265249,
+          "existing_fetch_test_http_bytes": 10633582,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match22/video/3_15_13.mp4",
+          "uncompressed_bytes": 8471318,
+          "compressed_bytes": 8418649,
+          "crc32_hex": "5fef5b4d",
+          "local_header_offset": 1114898766,
+          "existing_fetch_test_http_bytes": 8418793,
+          "local_present": false
+        }
+      ],
+      "identity": {
+        "players": [
+          "Chou Tien Chen",
+          "Anders Antonsen"
+        ],
+        "year": 2019,
+        "event": "Indonesia Open",
+        "stage": "final",
+        "source": "https://hackmd.io/Nf8Rh1NrSrqNUzmO0sQKZw",
+        "table": "Descriptions of each video (train professional matches)",
+        "table_seq": 22,
+        "status": "publisher_table_identified_not_yet_confirmed_against_newly_downloaded_pixels"
+      },
+      "prior_project_use_status": "not_present_in_local_inventory; no claim that every historical or upstream use is excluded"
+    },
+    {
+      "group": "TrackNetV2/Professional/match23",
+      "video_count": 6,
+      "local_video_count": 0,
+      "unretrieved_video_count": 6,
+      "video_uncompressed_bytes": 84647361,
+      "video_compressed_bytes": 84026404,
+      "full_continuous_match_video": false,
+      "form": "Rally excerpts from one source match; ZIP contains video/ and csv/ members only.",
+      "members": [
+        {
+          "member": "TrackNetV2/Professional/match23/video/1_06_04.mp4",
+          "uncompressed_bytes": 14469515,
+          "compressed_bytes": 14361481,
+          "crc32_hex": "f4fedc21",
+          "local_header_offset": 1123335018,
+          "existing_fetch_test_http_bytes": 14361625,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match23/video/1_11_08.mp4",
+          "uncompressed_bytes": 15872985,
+          "compressed_bytes": 15757435,
+          "crc32_hex": "e73f0e18",
+          "local_header_offset": 1137696578,
+          "existing_fetch_test_http_bytes": 15757579,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match23/video/1_17_13.mp4",
+          "uncompressed_bytes": 14801023,
+          "compressed_bytes": 14693466,
+          "crc32_hex": "bdbddf46",
+          "local_header_offset": 1153454092,
+          "existing_fetch_test_http_bytes": 14693610,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match23/video/2_02_03.mp4",
+          "uncompressed_bytes": 8781616,
+          "compressed_bytes": 8715600,
+          "crc32_hex": "896cef8f",
+          "local_header_offset": 1168147637,
+          "existing_fetch_test_http_bytes": 8715744,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match23/video/2_07_03.mp4",
+          "uncompressed_bytes": 15764715,
+          "compressed_bytes": 15649212,
+          "crc32_hex": "c4b5318b",
+          "local_header_offset": 1176863316,
+          "existing_fetch_test_http_bytes": 15649356,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match23/video/2_12_08.mp4",
+          "uncompressed_bytes": 14957507,
+          "compressed_bytes": 14849210,
+          "crc32_hex": "d0423022",
+          "local_header_offset": 1192512607,
+          "existing_fetch_test_http_bytes": 14849354,
+          "local_present": false
+        }
+      ],
+      "identity": {
+        "players": [
+          "Chou Tien Chen",
+          "Anders Antonsen"
+        ],
+        "year": 2019,
+        "event": "China Open",
+        "stage": "quarterfinal",
+        "source": "https://hackmd.io/Nf8Rh1NrSrqNUzmO0sQKZw",
+        "table": "Descriptions of each video (train professional matches)",
+        "table_seq": 23,
+        "status": "publisher_table_identified_not_yet_confirmed_against_newly_downloaded_pixels"
+      },
+      "prior_project_use_status": "not_present_in_local_inventory; no claim that every historical or upstream use is excluded"
+    },
+    {
+      "group": "TrackNetV2/Professional/match3",
+      "video_count": 7,
+      "local_video_count": 3,
+      "unretrieved_video_count": 4,
+      "video_uncompressed_bytes": 83645420,
+      "video_compressed_bytes": 83104028,
+      "full_continuous_match_video": false,
+      "form": "Rally excerpts from one source match; ZIP contains video/ and csv/ members only.",
+      "members": [
+        {
+          "member": "TrackNetV2/Professional/match3/video/1_01_00.mp4",
+          "uncompressed_bytes": 11756978,
+          "compressed_bytes": 11678046,
+          "crc32_hex": "4dd578b5",
+          "local_header_offset": 1207379320,
+          "existing_fetch_test_http_bytes": 11678189,
+          "local_present": true
+        },
+        {
+          "member": "TrackNetV2/Professional/match3/video/1_08_10.mp4",
+          "uncompressed_bytes": 3769290,
+          "compressed_bytes": 3744925,
+          "crc32_hex": "5fe8e28c",
+          "local_header_offset": 1219057444,
+          "existing_fetch_test_http_bytes": 3745068,
+          "local_present": true
+        },
+        {
+          "member": "TrackNetV2/Professional/match3/video/1_12_17.mp4",
+          "uncompressed_bytes": 8791104,
+          "compressed_bytes": 8732621,
+          "crc32_hex": "bf1e8d10",
+          "local_header_offset": 1222802447,
+          "existing_fetch_test_http_bytes": 8732764,
+          "local_present": true
+        },
+        {
+          "member": "TrackNetV2/Professional/match3/video/2_04_07.mp4",
+          "uncompressed_bytes": 16894391,
+          "compressed_bytes": 16790251,
+          "crc32_hex": "d0c0c6b4",
+          "local_header_offset": 1231535146,
+          "existing_fetch_test_http_bytes": 16790394,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match3/video/2_10_12.mp4",
+          "uncompressed_bytes": 5573327,
+          "compressed_bytes": 5536514,
+          "crc32_hex": "9c70dddc",
+          "local_header_offset": 1248325475,
+          "existing_fetch_test_http_bytes": 5536657,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match3/video/2_18_15.mp4",
+          "uncompressed_bytes": 31215998,
+          "compressed_bytes": 31014241,
+          "crc32_hex": "e36c336b",
+          "local_header_offset": 1253862067,
+          "existing_fetch_test_http_bytes": 31014384,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match3/video/3_11_10.mp4",
+          "uncompressed_bytes": 5644332,
+          "compressed_bytes": 5607430,
+          "crc32_hex": "598c1dbc",
+          "local_header_offset": 1284876386,
+          "existing_fetch_test_http_bytes": 5607573,
+          "local_present": false
+        }
+      ],
+      "prior_project_use_status": "already_has_local_media"
+    },
+    {
+      "group": "TrackNetV2/Professional/match4",
+      "video_count": 8,
+      "local_video_count": 8,
+      "unretrieved_video_count": 0,
+      "video_uncompressed_bytes": 40386959,
+      "video_compressed_bytes": 39011057,
+      "full_continuous_match_video": false,
+      "form": "Rally excerpts from one source match; ZIP contains video/ and csv/ members only.",
+      "members": [
+        {
+          "member": "TrackNetV2/Professional/match4/video/1_03_02.mp4",
+          "uncompressed_bytes": 4859923,
+          "compressed_bytes": 4696676,
+          "crc32_hex": "2c724435",
+          "local_header_offset": 1290499403,
+          "existing_fetch_test_http_bytes": 4696819,
+          "local_present": true
+        },
+        {
+          "member": "TrackNetV2/Professional/match4/video/1_15_10.mp4",
+          "uncompressed_bytes": 5670482,
+          "compressed_bytes": 5477112,
+          "crc32_hex": "76fbe05f",
+          "local_header_offset": 1295196157,
+          "existing_fetch_test_http_bytes": 5477255,
+          "local_present": true
+        },
+        {
+          "member": "TrackNetV2/Professional/match4/video/2_02_05.mp4",
+          "uncompressed_bytes": 6529070,
+          "compressed_bytes": 6298227,
+          "crc32_hex": "9af18e74",
+          "local_header_offset": 1300673347,
+          "existing_fetch_test_http_bytes": 6298370,
+          "local_present": true
+        },
+        {
+          "member": "TrackNetV2/Professional/match4/video/2_05_07.mp4",
+          "uncompressed_bytes": 5775105,
+          "compressed_bytes": 5586377,
+          "crc32_hex": "b7e3f26d",
+          "local_header_offset": 1306971652,
+          "existing_fetch_test_http_bytes": 5586520,
+          "local_present": true
+        },
+        {
+          "member": "TrackNetV2/Professional/match4/video/2_14_17.mp4",
+          "uncompressed_bytes": 2739494,
+          "compressed_bytes": 2650260,
+          "crc32_hex": "d19a8703",
+          "local_header_offset": 1312558107,
+          "existing_fetch_test_http_bytes": 2650403,
+          "local_present": true
+        },
+        {
+          "member": "TrackNetV2/Professional/match4/video/3_02_00.mp4",
+          "uncompressed_bytes": 4874912,
+          "compressed_bytes": 4710073,
+          "crc32_hex": "97697e4a",
+          "local_header_offset": 1315208445,
+          "existing_fetch_test_http_bytes": 4710216,
+          "local_present": true
+        },
+        {
+          "member": "TrackNetV2/Professional/match4/video/3_07_05.mp4",
+          "uncompressed_bytes": 2228726,
+          "compressed_bytes": 2150902,
+          "crc32_hex": "d9a2ac1b",
+          "local_header_offset": 1319918596,
+          "existing_fetch_test_http_bytes": 2151045,
+          "local_present": true
+        },
+        {
+          "member": "TrackNetV2/Professional/match4/video/3_18_17.mp4",
+          "uncompressed_bytes": 7709247,
+          "compressed_bytes": 7441430,
+          "crc32_hex": "30586458",
+          "local_header_offset": 1322069576,
+          "existing_fetch_test_http_bytes": 7441573,
+          "local_present": true
+        }
+      ],
+      "prior_project_use_status": "already_has_local_media"
+    },
+    {
+      "group": "TrackNetV2/Professional/match5",
+      "video_count": 6,
+      "local_video_count": 0,
+      "unretrieved_video_count": 6,
+      "video_uncompressed_bytes": 77189218,
+      "video_compressed_bytes": 76316470,
+      "full_continuous_match_video": false,
+      "form": "Rally excerpts from one source match; ZIP contains video/ and csv/ members only.",
+      "members": [
+        {
+          "member": "TrackNetV2/Professional/match5/video/1_01_01.mp4",
+          "uncompressed_bytes": 16793211,
+          "compressed_bytes": 16602495,
+          "crc32_hex": "f65f522e",
+          "local_header_offset": 1329530219,
+          "existing_fetch_test_http_bytes": 16602638,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match5/video/1_01_02.mp4",
+          "uncompressed_bytes": 11277372,
+          "compressed_bytes": 11146942,
+          "crc32_hex": "38c751c0",
+          "local_header_offset": 1346132792,
+          "existing_fetch_test_http_bytes": 11147085,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match5/video/1_19_18.mp4",
+          "uncompressed_bytes": 5537062,
+          "compressed_bytes": 5480648,
+          "crc32_hex": "f041f18e",
+          "local_header_offset": 1357279812,
+          "existing_fetch_test_http_bytes": 5480791,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match5/video/1_21_19.mp4",
+          "uncompressed_bytes": 14940976,
+          "compressed_bytes": 14773138,
+          "crc32_hex": "9257f4ec",
+          "local_header_offset": 1362760538,
+          "existing_fetch_test_http_bytes": 14773281,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match5/video/2_15_13.mp4",
+          "uncompressed_bytes": 12321151,
+          "compressed_bytes": 12181512,
+          "crc32_hex": "32c7f16e",
+          "local_header_offset": 1377533754,
+          "existing_fetch_test_http_bytes": 12181655,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match5/video/2_20_17.mp4",
+          "uncompressed_bytes": 16319446,
+          "compressed_bytes": 16131735,
+          "crc32_hex": "ebbe7490",
+          "local_header_offset": 1389715344,
+          "existing_fetch_test_http_bytes": 16131878,
+          "local_present": false
+        }
+      ],
+      "identity": {
+        "players": [
+          "Kento Momota",
+          "Chou Tien Chen"
+        ],
+        "year": 2019,
+        "event": "Korea Open",
+        "stage": "final",
+        "source": "https://hackmd.io/Nf8Rh1NrSrqNUzmO0sQKZw",
+        "table": "Descriptions of each video (train professional matches)",
+        "table_seq": 5,
+        "status": "publisher_table_identified_not_yet_confirmed_against_newly_downloaded_pixels"
+      },
+      "prior_project_use_status": "not_present_in_local_inventory; no claim that every historical or upstream use is excluded"
+    },
+    {
+      "group": "TrackNetV2/Professional/match6",
+      "video_count": 5,
+      "local_video_count": 0,
+      "unretrieved_video_count": 5,
+      "video_uncompressed_bytes": 49790949,
+      "video_compressed_bytes": 48978704,
+      "full_continuous_match_video": false,
+      "form": "Rally excerpts from one source match; ZIP contains video/ and csv/ members only.",
+      "members": [
+        {
+          "member": "TrackNetV2/Professional/match6/video/1_02_00.mp4",
+          "uncompressed_bytes": 7340886,
+          "compressed_bytes": 7203684,
+          "crc32_hex": "997b3132",
+          "local_header_offset": 1405865970,
+          "existing_fetch_test_http_bytes": 7203827,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match6/video/1_05_03.mp4",
+          "uncompressed_bytes": 15665359,
+          "compressed_bytes": 15416391,
+          "crc32_hex": "4c7e1fe2",
+          "local_header_offset": 1413069732,
+          "existing_fetch_test_http_bytes": 15416534,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match6/video/1_11_04.mp4",
+          "uncompressed_bytes": 8325968,
+          "compressed_bytes": 8177372,
+          "crc32_hex": "070b6561",
+          "local_header_offset": 1428486201,
+          "existing_fetch_test_http_bytes": 8177515,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match6/video/1_15_06.mp4",
+          "uncompressed_bytes": 13040811,
+          "compressed_bytes": 12846668,
+          "crc32_hex": "50c9330b",
+          "local_header_offset": 1436663651,
+          "existing_fetch_test_http_bytes": 12846811,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match6/video/1_19_12.mp4",
+          "uncompressed_bytes": 5417925,
+          "compressed_bytes": 5334589,
+          "crc32_hex": "34a6c80e",
+          "local_header_offset": 1449510397,
+          "existing_fetch_test_http_bytes": 5334732,
+          "local_present": false
+        }
+      ],
+      "identity": {
+        "players": [
+          "Chou Tien Chen",
+          "Heo Kwang Hee"
+        ],
+        "year": 2019,
+        "event": "Chinese Taipei Open",
+        "stage": "final",
+        "source": "https://hackmd.io/Nf8Rh1NrSrqNUzmO0sQKZw",
+        "table": "Descriptions of each video (train professional matches)",
+        "table_seq": 6,
+        "status": "publisher_table_identified_not_yet_confirmed_against_newly_downloaded_pixels"
+      },
+      "prior_project_use_status": "not_present_in_local_inventory; no claim that every historical or upstream use is excluded"
+    },
+    {
+      "group": "TrackNetV2/Professional/match7",
+      "video_count": 5,
+      "local_video_count": 0,
+      "unretrieved_video_count": 5,
+      "video_uncompressed_bytes": 14516393,
+      "video_compressed_bytes": 14490315,
+      "full_continuous_match_video": false,
+      "form": "Rally excerpts from one source match; ZIP contains video/ and csv/ members only.",
+      "members": [
+        {
+          "member": "TrackNetV2/Professional/match7/video/1_02_01.mp4",
+          "uncompressed_bytes": 3001586,
+          "compressed_bytes": 2996268,
+          "crc32_hex": "312c7954",
+          "local_header_offset": 1454862848,
+          "existing_fetch_test_http_bytes": 2996411,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match7/video/1_12_13.mp4",
+          "uncompressed_bytes": 2870081,
+          "compressed_bytes": 2864967,
+          "crc32_hex": "8a6d6cae",
+          "local_header_offset": 1457859194,
+          "existing_fetch_test_http_bytes": 2865110,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match7/video/2_05_03.mp4",
+          "uncompressed_bytes": 4323382,
+          "compressed_bytes": 4315802,
+          "crc32_hex": "5cb5c4ca",
+          "local_header_offset": 1460724239,
+          "existing_fetch_test_http_bytes": 4315945,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match7/video/2_14_15.mp4",
+          "uncompressed_bytes": 2275779,
+          "compressed_bytes": 2271596,
+          "crc32_hex": "bb064883",
+          "local_header_offset": 1465040119,
+          "existing_fetch_test_http_bytes": 2271739,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match7/video/3_08_05.mp4",
+          "uncompressed_bytes": 2045565,
+          "compressed_bytes": 2041682,
+          "crc32_hex": "37db8492",
+          "local_header_offset": 1467311793,
+          "existing_fetch_test_http_bytes": 2041825,
+          "local_present": false
+        }
+      ],
+      "identity": {
+        "players": [
+          "Anthony Sinisuka Ginting",
+          "Chou Tien Chen"
+        ],
+        "year": 2019,
+        "event": "Singapore Open",
+        "stage": "semifinal",
+        "source": "https://hackmd.io/Nf8Rh1NrSrqNUzmO0sQKZw",
+        "table": "Descriptions of each video (train professional matches)",
+        "table_seq": 7,
+        "status": "publisher_table_identified_not_yet_confirmed_against_newly_downloaded_pixels"
+      },
+      "prior_project_use_status": "not_present_in_local_inventory; no claim that every historical or upstream use is excluded"
+    },
+    {
+      "group": "TrackNetV2/Professional/match8",
+      "video_count": 8,
+      "local_video_count": 0,
+      "unretrieved_video_count": 8,
+      "video_uncompressed_bytes": 12373923,
+      "video_compressed_bytes": 12344579,
+      "full_continuous_match_video": false,
+      "form": "Rally excerpts from one source match; ZIP contains video/ and csv/ members only.",
+      "members": [
+        {
+          "member": "TrackNetV2/Professional/match8/video/1_01_00.mp4",
+          "uncompressed_bytes": 1391123,
+          "compressed_bytes": 1387865,
+          "crc32_hex": "59b04edc",
+          "local_header_offset": 1469372258,
+          "existing_fetch_test_http_bytes": 1388008,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match8/video/1_05_13.mp4",
+          "uncompressed_bytes": 982256,
+          "compressed_bytes": 979908,
+          "crc32_hex": "8ae5a230",
+          "local_header_offset": 1470760201,
+          "existing_fetch_test_http_bytes": 980051,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match8/video/2_03_06.mp4",
+          "uncompressed_bytes": 3748386,
+          "compressed_bytes": 3739846,
+          "crc32_hex": "2e22ca4f",
+          "local_header_offset": 1471740187,
+          "existing_fetch_test_http_bytes": 3739989,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match8/video/2_10_12.mp4",
+          "uncompressed_bytes": 1924207,
+          "compressed_bytes": 1919817,
+          "crc32_hex": "b254853d",
+          "local_header_offset": 1475480111,
+          "existing_fetch_test_http_bytes": 1919960,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match8/video/3_02_00.mp4",
+          "uncompressed_bytes": 389599,
+          "compressed_bytes": 388579,
+          "crc32_hex": "6e4eb22a",
+          "local_header_offset": 1477400006,
+          "existing_fetch_test_http_bytes": 388722,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match8/video/3_15_08.mp4",
+          "uncompressed_bytes": 647889,
+          "compressed_bytes": 646242,
+          "crc32_hex": "4a7817cc",
+          "local_header_offset": 1477788663,
+          "existing_fetch_test_http_bytes": 646385,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match8/video/3_17_12.mp4",
+          "uncompressed_bytes": 2001666,
+          "compressed_bytes": 1996622,
+          "crc32_hex": "cded9265",
+          "local_header_offset": 1478434983,
+          "existing_fetch_test_http_bytes": 1996765,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match8/video/3_21_13.mp4",
+          "uncompressed_bytes": 1288797,
+          "compressed_bytes": 1285700,
+          "crc32_hex": "4231b890",
+          "local_header_offset": 1480431683,
+          "existing_fetch_test_http_bytes": 1285843,
+          "local_present": false
+        }
+      ],
+      "identity": {
+        "players": [
+          "Anthony Sinisuka Ginting",
+          "Chou Tien Chen"
+        ],
+        "year": 2019,
+        "event": "Hong Kong Open",
+        "stage": "quarterfinal",
+        "source": "https://hackmd.io/Nf8Rh1NrSrqNUzmO0sQKZw",
+        "table": "Descriptions of each video (train professional matches)",
+        "table_seq": 8,
+        "status": "publisher_table_identified_not_yet_confirmed_against_newly_downloaded_pixels"
+      },
+      "prior_project_use_status": "not_present_in_local_inventory; no claim that every historical or upstream use is excluded"
+    },
+    {
+      "group": "TrackNetV2/Professional/match9",
+      "video_count": 9,
+      "local_video_count": 0,
+      "unretrieved_video_count": 9,
+      "video_uncompressed_bytes": 57866434,
+      "video_compressed_bytes": 56417727,
+      "full_continuous_match_video": false,
+      "form": "Rally excerpts from one source match; ZIP contains video/ and csv/ members only.",
+      "members": [
+        {
+          "member": "TrackNetV2/Professional/match9/video/1_01_03.mp4",
+          "uncompressed_bytes": 15037180,
+          "compressed_bytes": 14652977,
+          "crc32_hex": "245263e1",
+          "local_header_offset": 1481736135,
+          "existing_fetch_test_http_bytes": 14653120,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match9/video/1_02_03.mp4",
+          "uncompressed_bytes": 5432353,
+          "compressed_bytes": 5292938,
+          "crc32_hex": "742b2996",
+          "local_header_offset": 1496389190,
+          "existing_fetch_test_http_bytes": 5293081,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match9/video/1_04_05.mp4",
+          "uncompressed_bytes": 4409897,
+          "compressed_bytes": 4295395,
+          "crc32_hex": "0437c3f7",
+          "local_header_offset": 1501682206,
+          "existing_fetch_test_http_bytes": 4295538,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match9/video/1_05_06.mp4",
+          "uncompressed_bytes": 4639781,
+          "compressed_bytes": 4525579,
+          "crc32_hex": "56f1f864",
+          "local_header_offset": 1505977679,
+          "existing_fetch_test_http_bytes": 4525722,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match9/video/1_06_06.mp4",
+          "uncompressed_bytes": 4071820,
+          "compressed_bytes": 3975791,
+          "crc32_hex": "c0210f7b",
+          "local_header_offset": 1510503336,
+          "existing_fetch_test_http_bytes": 3975934,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match9/video/1_07_07.mp4",
+          "uncompressed_bytes": 5675693,
+          "compressed_bytes": 5537685,
+          "crc32_hex": "f1e20d8a",
+          "local_header_offset": 1514479205,
+          "existing_fetch_test_http_bytes": 5537828,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match9/video/1_07_10.mp4",
+          "uncompressed_bytes": 9930541,
+          "compressed_bytes": 9680729,
+          "crc32_hex": "3bbfb224",
+          "local_header_offset": 1520016968,
+          "existing_fetch_test_http_bytes": 9680872,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match9/video/1_07_11.mp4",
+          "uncompressed_bytes": 5067674,
+          "compressed_bytes": 4940813,
+          "crc32_hex": "bdba9754",
+          "local_header_offset": 1529697775,
+          "existing_fetch_test_http_bytes": 4940956,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Professional/match9/video/1_07_14.mp4",
+          "uncompressed_bytes": 3601495,
+          "compressed_bytes": 3515820,
+          "crc32_hex": "f7e8767c",
+          "local_header_offset": 1534638666,
+          "existing_fetch_test_http_bytes": 3515963,
+          "local_present": false
+        }
+      ],
+      "identity": {
+        "players": [
+          "Chou Tien Chen",
+          "Anthony Sinisuka Ginting"
+        ],
+        "year": 2019,
+        "event": "World Tour Finals",
+        "stage": "group",
+        "source": "https://hackmd.io/Nf8Rh1NrSrqNUzmO0sQKZw",
+        "table": "Descriptions of each video (train professional matches)",
+        "table_seq": 9,
+        "status": "publisher_table_identified_not_yet_confirmed_against_newly_downloaded_pixels"
+      },
+      "prior_project_use_status": "not_present_in_local_inventory; no claim that every historical or upstream use is excluded"
+    },
+    {
+      "group": "TrackNetV2/Test/match1",
+      "video_count": 11,
+      "local_video_count": 2,
+      "unretrieved_video_count": 9,
+      "video_uncompressed_bytes": 76159601,
+      "video_compressed_bytes": 75940231,
+      "full_continuous_match_video": false,
+      "form": "Rally excerpts from one source match; ZIP contains video/ and csv/ members only.",
+      "members": [
+        {
+          "member": "TrackNetV2/Test/match1/video/1_05_02.mp4",
+          "uncompressed_bytes": 9182905,
+          "compressed_bytes": 9158708,
+          "crc32_hex": "d76a5ffc",
+          "local_header_offset": 1538178027,
+          "existing_fetch_test_http_bytes": 9158843,
+          "local_present": true
+        },
+        {
+          "member": "TrackNetV2/Test/match1/video/1_05_03.mp4",
+          "uncompressed_bytes": 7222786,
+          "compressed_bytes": 7202059,
+          "crc32_hex": "d3dc276e",
+          "local_header_offset": 1547336805,
+          "existing_fetch_test_http_bytes": 7202194,
+          "local_present": true
+        },
+        {
+          "member": "TrackNetV2/Test/match1/video/1_06_03.mp4",
+          "uncompressed_bytes": 6559741,
+          "compressed_bytes": 6538513,
+          "crc32_hex": "e8b6a5e0",
+          "local_header_offset": 1554538934,
+          "existing_fetch_test_http_bytes": 6538648,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Test/match1/video/1_07_03.mp4",
+          "uncompressed_bytes": 12729800,
+          "compressed_bytes": 12698482,
+          "crc32_hex": "c7ca5bf1",
+          "local_header_offset": 1561077517,
+          "existing_fetch_test_http_bytes": 12698617,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Test/match1/video/1_07_04.mp4",
+          "uncompressed_bytes": 3614116,
+          "compressed_bytes": 3603708,
+          "crc32_hex": "b66ea3c9",
+          "local_header_offset": 1573776069,
+          "existing_fetch_test_http_bytes": 3603843,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Test/match1/video/1_07_06.mp4",
+          "uncompressed_bytes": 6267308,
+          "compressed_bytes": 6249778,
+          "crc32_hex": "725ba0e4",
+          "local_header_offset": 1577379847,
+          "existing_fetch_test_http_bytes": 6249913,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Test/match1/video/1_09_06.mp4",
+          "uncompressed_bytes": 2298544,
+          "compressed_bytes": 2291784,
+          "crc32_hex": "414287ac",
+          "local_header_offset": 1583629695,
+          "existing_fetch_test_http_bytes": 2291919,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Test/match1/video/1_09_07.mp4",
+          "uncompressed_bytes": 11983514,
+          "compressed_bytes": 11949543,
+          "crc32_hex": "705a4064",
+          "local_header_offset": 1585921549,
+          "existing_fetch_test_http_bytes": 11949678,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Test/match1/video/2_02_07.mp4",
+          "uncompressed_bytes": 2695374,
+          "compressed_bytes": 2687369,
+          "crc32_hex": "84733de0",
+          "local_header_offset": 1597871162,
+          "existing_fetch_test_http_bytes": 2687504,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Test/match1/video/2_03_08.mp4",
+          "uncompressed_bytes": 2849152,
+          "compressed_bytes": 2838701,
+          "crc32_hex": "ca82c6f4",
+          "local_header_offset": 1600558601,
+          "existing_fetch_test_http_bytes": 2838836,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Test/match1/video/2_03_10.mp4",
+          "uncompressed_bytes": 10756361,
+          "compressed_bytes": 10721586,
+          "crc32_hex": "827ba841",
+          "local_header_offset": 1603397372,
+          "existing_fetch_test_http_bytes": 10721721,
+          "local_present": false
+        }
+      ],
+      "prior_project_use_status": "already_has_local_media"
+    },
+    {
+      "group": "TrackNetV2/Test/match2",
+      "video_count": 7,
+      "local_video_count": 2,
+      "unretrieved_video_count": 5,
+      "video_uncompressed_bytes": 67733628,
+      "video_compressed_bytes": 65799831,
+      "full_continuous_match_video": false,
+      "form": "Rally excerpts from one source match; ZIP contains video/ and csv/ members only.",
+      "members": [
+        {
+          "member": "TrackNetV2/Test/match2/video/1_03_03.mp4",
+          "uncompressed_bytes": 6957990,
+          "compressed_bytes": 6756800,
+          "crc32_hex": "afd1a2fd",
+          "local_header_offset": 1614140847,
+          "existing_fetch_test_http_bytes": 6756935,
+          "local_present": true
+        },
+        {
+          "member": "TrackNetV2/Test/match2/video/1_04_04.mp4",
+          "uncompressed_bytes": 4736181,
+          "compressed_bytes": 4606997,
+          "crc32_hex": "25c532e0",
+          "local_header_offset": 1620897717,
+          "existing_fetch_test_http_bytes": 4607132,
+          "local_present": true
+        },
+        {
+          "member": "TrackNetV2/Test/match2/video/1_11_11.mp4",
+          "uncompressed_bytes": 11941852,
+          "compressed_bytes": 11620589,
+          "crc32_hex": "21c139d3",
+          "local_header_offset": 1625504784,
+          "existing_fetch_test_http_bytes": 11620724,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Test/match2/video/1_13_12.mp4",
+          "uncompressed_bytes": 10077337,
+          "compressed_bytes": 9754615,
+          "crc32_hex": "21401f51",
+          "local_header_offset": 1637125443,
+          "existing_fetch_test_http_bytes": 9754750,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Test/match2/video/1_19_15.mp4",
+          "uncompressed_bytes": 11633678,
+          "compressed_bytes": 11293085,
+          "crc32_hex": "9a8f1fc3",
+          "local_header_offset": 1646880128,
+          "existing_fetch_test_http_bytes": 11293220,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Test/match2/video/2_02_05.mp4",
+          "uncompressed_bytes": 12550193,
+          "compressed_bytes": 12211695,
+          "crc32_hex": "b9e6e871",
+          "local_header_offset": 1658173283,
+          "existing_fetch_test_http_bytes": 12211830,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Test/match2/video/2_08_12.mp4",
+          "uncompressed_bytes": 9836397,
+          "compressed_bytes": 9556050,
+          "crc32_hex": "6f0997bc",
+          "local_header_offset": 1670385048,
+          "existing_fetch_test_http_bytes": 9556185,
+          "local_present": false
+        }
+      ],
+      "prior_project_use_status": "already_has_local_media"
+    },
+    {
+      "group": "TrackNetV2/Test/match3",
+      "video_count": 11,
+      "local_video_count": 3,
+      "unretrieved_video_count": 8,
+      "video_uncompressed_bytes": 52965020,
+      "video_compressed_bytes": 51284071,
+      "full_continuous_match_video": false,
+      "form": "Rally excerpts from one source match; ZIP contains video/ and csv/ members only.",
+      "members": [
+        {
+          "member": "TrackNetV2/Test/match3/video/1_02_00.mp4",
+          "uncompressed_bytes": 9023983,
+          "compressed_bytes": 8737311,
+          "crc32_hex": "05e3c5ec",
+          "local_header_offset": 1679963275,
+          "existing_fetch_test_http_bytes": 8737446,
+          "local_present": true
+        },
+        {
+          "member": "TrackNetV2/Test/match3/video/1_03_02.mp4",
+          "uncompressed_bytes": 5786860,
+          "compressed_bytes": 5596686,
+          "crc32_hex": "cf088b1a",
+          "local_header_offset": 1688700656,
+          "existing_fetch_test_http_bytes": 5596821,
+          "local_present": true
+        },
+        {
+          "member": "TrackNetV2/Test/match3/video/1_05_02.mp4",
+          "uncompressed_bytes": 9933587,
+          "compressed_bytes": 9620439,
+          "crc32_hex": "b1da5115",
+          "local_header_offset": 1694297412,
+          "existing_fetch_test_http_bytes": 9620574,
+          "local_present": true
+        },
+        {
+          "member": "TrackNetV2/Test/match3/video/1_05_03.mp4",
+          "uncompressed_bytes": 2521520,
+          "compressed_bytes": 2437109,
+          "crc32_hex": "11d9c6f3",
+          "local_header_offset": 1703917921,
+          "existing_fetch_test_http_bytes": 2437244,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Test/match3/video/1_06_05.mp4",
+          "uncompressed_bytes": 3147153,
+          "compressed_bytes": 3052028,
+          "crc32_hex": "6d4d1ec8",
+          "local_header_offset": 1706355100,
+          "existing_fetch_test_http_bytes": 3052163,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Test/match3/video/1_06_06.mp4",
+          "uncompressed_bytes": 4245541,
+          "compressed_bytes": 4109871,
+          "crc32_hex": "299cd1c4",
+          "local_header_offset": 1709407198,
+          "existing_fetch_test_http_bytes": 4110006,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Test/match3/video/1_08_08.mp4",
+          "uncompressed_bytes": 3669086,
+          "compressed_bytes": 3557509,
+          "crc32_hex": "f5b48e61",
+          "local_header_offset": 1713517139,
+          "existing_fetch_test_http_bytes": 3557644,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Test/match3/video/1_08_09.mp4",
+          "uncompressed_bytes": 2927223,
+          "compressed_bytes": 2837497,
+          "crc32_hex": "952336d9",
+          "local_header_offset": 1717074718,
+          "existing_fetch_test_http_bytes": 2837632,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Test/match3/video/1_09_12.mp4",
+          "uncompressed_bytes": 4183641,
+          "compressed_bytes": 4047285,
+          "crc32_hex": "cb7024c2",
+          "local_header_offset": 1719912285,
+          "existing_fetch_test_http_bytes": 4047420,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Test/match3/video/1_09_15.mp4",
+          "uncompressed_bytes": 3020638,
+          "compressed_bytes": 2922181,
+          "crc32_hex": "cbd68083",
+          "local_header_offset": 1723959640,
+          "existing_fetch_test_http_bytes": 2922316,
+          "local_present": false
+        },
+        {
+          "member": "TrackNetV2/Test/match3/video/1_10_16.mp4",
+          "uncompressed_bytes": 4505788,
+          "compressed_bytes": 4366155,
+          "crc32_hex": "bbbe0ebc",
+          "local_header_offset": 1726881891,
+          "existing_fetch_test_http_bytes": 4366290,
+          "local_present": false
+        }
+      ],
+      "prior_project_use_status": "already_has_local_media"
+    }
+  ],
+  "retrieval_notes": [
+    "The public HTTP Range tail check succeeded with status 206; the 131072-byte directory tail exactly matches the cached SHA and archive size 1731293072 bytes. No user cookies were used.",
+    "The existing fetch_test.py helper reads the cached central directory, requests only the two selected videos and paired CSVs, validates ZIP CRC, writes files, and prints their SHA-256. It does not run a detector.",
+    "First retrieval has no pre-pinned publisher SHA for these files. Record and freeze SHA-256 immediately after CRC-validated extraction; later fetch_members calls can enforce those hashes.",
+    "Keep human ball CSV for reference preparation only, outside inference. First verify video scoreboard/jersey/tournament identity against the publisher table and confirm source fps/clock.",
+    "Do not select or discard a clip based on model results; use the recorded lexical selection.",
+    "General raw-file inventory contains none of Professional/match5-23 or Amateur/match1-3. Text search of configs/results/scripts/docs plus accessible data/work found no selected member references before this report; some older data/work prediction-cache JSONs had access denied, so this is not proof of never-used history.",
+    "MonoTrack reuses the same TrackNet source pool; do not count it again as another independent dataset.",
+    "A truly whole-pipeline-unseen benchmark requires a source outside the pretrained TrackNet training partition, or retraining the tracker with match-level exclusion. No such new full continuous match source is established in this archive audit."
+  ]
+}

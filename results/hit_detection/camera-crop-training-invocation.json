@@ -1,0 +1,13 @@
+{
+  "start_revision": "42f244505b9ddb927c4e2aef62d62aae92ccb3b3",
+  "parent_model_sha256": "6c77beb994cc273145c2cbc872846a7e3fa5b29b6afa8c5c2cc2650181c4fed4",
+  "source_lf_sha256": {
+    "scripts/train_hit_raw_adaptation.py": "4ecf747a501bd3b54942daeadf303a5f800137ae962b71b0acf09ecf3341d9b6",
+    "scripts/train_hit_rally.py": "a76d44c0edb5bb379d166585141d0efcf0141d6107b8c6f5e23955cac969f2a8",
+    "badminton/hit_rally_model.py": "1588e1151dc230d47c235241cdcbf7fd35e175082c6d62127352a0e1b5f03cf7",
+    "badminton/hit_kinematics.py": "1d6518a17248e7d50c451d44d364eb9a3acb9c44619ffb851d7d58e2d72712f6",
+    "badminton/hit_multimodal.py": "7d3bf023145f0dbede1b01569edb01517a96b6cdc1d423fff920e1a76036301c"
+  },
+  "command": "python -m scripts.train_hit_raw_adaptation --model results/hit_detection/rally_hit_raw.npz --output data/work/hit_camera_adaptation/rally_hit_camera.npz --epochs 6 --learning-rate 0.0001 --camera-views 1 --threads 2",
+  "selection": "Only original two BFMD validation matches, existing native/stress/raw augmentation groups. Current six opened video references are not training examples or checkpoint selection input; three BFMD legacy matches and six next-round source clips remain excluded."
+}

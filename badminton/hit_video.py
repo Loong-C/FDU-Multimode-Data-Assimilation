@@ -107,14 +107,19 @@ def predict_video(video, output, *, cache_dir=None, device="auto", model_path=DE
                                  or not np.array_equal(cues["image_size"], size)):
             raise ValueError("Player cues do not match the source video dimensions or frame count")
         inference_xy = xy
+        raw_for_inference = xy
         if mode != "track":
             heatmaps = cache_dir / "shuttle-heatmaps.npz"
             heatmap_sha = digest(heatmaps)
             if heatmap_sha != meta["output_sha256"].get("shuttle-heatmaps.npz"):
                 raise ValueError("Heatmap cache changed during inference. Use a separate cache directory.")
-            inference_xy, _, recovered = multimodal.enhance_shuttle_from_heatmaps(
-                times, xy, heatmaps, size, main_view=None if cues is None else cues["main_view"])
-            provenance.update(heatmap_sha256=heatmap_sha, recovered_shuttle_frames=int(recovered.sum()))
+            inference_xy, _, recovered, flight_filter = multimodal.enhance_shuttle_from_heatmaps(
+                times, xy, heatmaps, size, main_view=None if cues is None else cues["main_view"],
+                return_filter_info=True)
+            raw_for_inference = xy.copy()
+            raw_for_inference[np.asarray(flight_filter["rejected_frames"], dtype=int)] = np.nan
+            provenance.update(heatmap_sha256=heatmap_sha, recovered_shuttle_frames=int(recovered.sum()),
+                              stationary_flight_filter=flight_filter)
     if digest(video) != meta["cache_key"]["video_sha256"]:
         raise ValueError("Source video changed during inference")
     if native_clock:
@@ -129,7 +134,7 @@ def predict_video(video, output, *, cache_dir=None, device="auto", model_path=DE
         if cues is None:
             events = rally.detect(times, inference_xy, size, model=model, timing=timing)
         else:
-            events = _main_view_contacts(times, xy, inference_xy, size, cues, model, timing, pose)
+            events = _main_view_contacts(times, raw_for_inference, inference_xy, size, cues, model, timing, pose)
             provenance["excluded_camera_frames"] = int((~cues["main_view"].astype(bool)).sum())
     else:
         events = detect(times, xy, size, model=model)

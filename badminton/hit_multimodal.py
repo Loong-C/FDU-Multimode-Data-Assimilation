@@ -24,6 +24,7 @@ import torch
 from scripts.stage7_fetch_tracknet import digest
 
 from .hit_kinematics import clean_shuttle_track
+from .hit_flight import RULE_VERSION as FLIGHT_RULE_VERSION, stationary_island_mask
 from .video_players import _detector as _person_detector, prepare_weights
 
 
@@ -69,8 +70,14 @@ def _subpixel_blob(hmap, mask, width, height):
     return u, v, float(hmap[ys, xs].max()), len(xs)
 
 
-def enhance_shuttle_from_heatmaps(times_s, xy_px, heatmap_zip, image_size, *, main_view=None):
-    """Mask non-main-view cuts, refine >0.5 centroids, and recover high-confidence blurred gaps."""
+def enhance_shuttle_from_heatmaps(times_s, xy_px, heatmap_zip, image_size, *, main_view=None,
+                                 filter_stationary=True, return_filter_info=False):
+    """Refine source detections and recover blurred gaps inside automatic camera shots.
+
+    With an automatic view mask, the final flight filter rejects supported static
+    islands after heatmap recovery. Optional diagnostics retain its source frames.
+    The default three-item return remains compatible with existing callers.
+    """
     t = np.asarray(times_s, dtype=float)
     w, h = map(float, image_size)
     raw = np.asarray(xy_px, dtype=float)
@@ -85,6 +92,21 @@ def enhance_shuttle_from_heatmaps(times_s, xy_px, heatmap_zip, image_size, *, ma
     out_xy = clean_xy.copy()
     peak_prob = np.zeros(len(t), dtype=np.float32)
     recovered = np.zeros(len(t), dtype=bool)
+
+    def finish():
+        # Without a camera mask, abstain from constructing evidence across shots.
+        enabled = bool(filter_stationary and main_view is not None)
+        rejected = np.zeros(len(t), dtype=bool)
+        evidence = []
+        if enabled:
+            rejected, evidence = stationary_island_mask(
+                t, raw, (w, h), main_view=view_ok, enhanced_xy=out_xy)
+            out_xy[rejected] = np.nan
+            recovered[rejected] = False
+        info = dict(enabled=enabled, rule_version=FLIGHT_RULE_VERSION,
+                    rejected_frames=np.flatnonzero(rejected).tolist(), evidence=evidence)
+        result = (out_xy, peak_prob, recovered)
+        return (*result, info) if return_filter_info else result
 
     vis = np.flatnonzero(np.isfinite(out_xy).all(axis=1))
     for i in vis:
@@ -101,7 +123,7 @@ def enhance_shuttle_from_heatmaps(times_s, xy_px, heatmap_zip, image_size, *, ma
     out_xy, _ = _clean_view_track(t, out_xy, (w, h), view_ok)
     vis = np.flatnonzero(np.isfinite(out_xy).all(axis=1))
     if len(vis) < 3:
-        return out_xy, peak_prob, recovered
+        return finish()
 
     yy, xx = np.ogrid[:HM_H, :HM_W]
     first_v, last_v = int(vis[0]), int(vis[-1])
@@ -165,7 +187,7 @@ def enhance_shuttle_from_heatmaps(times_s, xy_px, heatmap_zip, image_size, *, ma
 
     out_xy, dropped = _clean_view_track(t, out_xy, (w, h), view_ok)
     recovered[dropped] = False
-    return out_xy, peak_prob, recovered
+    return finish()
 
 
 def _detect_main_view(grays):

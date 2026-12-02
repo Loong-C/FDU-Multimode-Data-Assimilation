@@ -1,0 +1,3539 @@
+{
+  "unfiltered_reference": {
+    "path": "camera-crop-adaptation-development.json",
+    "sha256": "11775a77d0bc2ff8e57f3e1472733d015f8b8c66897cdd8fc0f753f2216c39dd",
+    "code_sha256": "61e26e4f816b5c835a10ca8fc562c4b816ef98c79ff68b26880463b26be2a4c4"
+  },
+  "cleaned_source": {
+    "source_lf_sha256": {
+      "badminton/event_scores.py": "e52ba3dfd450d3a297c18f9523b768f795f1ab46655c4ae8079e972d0ae9133e",
+      "badminton/hit_detector.py": "9d03e8685f68268969111f981252d9bd2263564cc8624e30ebd8b4863c238be2",
+      "badminton/hit_flight.py": "9c3322d77cd5dd910462d5a58e1daee5e73047e0c89371417d277f78a1a710b6",
+      "badminton/hit_kinematics.py": "1d6518a17248e7d50c451d44d364eb9a3acb9c44619ffb851d7d58e2d72712f6",
+      "badminton/hit_multimodal.py": "650c9e851980006c7b6efa455a8109050c81264f8b622c968cca0ded4e33e197",
+      "badminton/hit_rally_model.py": "1588e1151dc230d47c235241cdcbf7fd35e175082c6d62127352a0e1b5f03cf7",
+      "badminton/hit_tcn.py": "34d75cdd555d9ed8d474c9947ec1ce2598b990f3d595587a5d8d732460d5ff24",
+      "badminton/hit_timing.py": "b38660044659e3c391b43639a383c4af4d4328c98aabb161b4ed324094382b46",
+      "badminton/hit_video.py": "45bf3b3e97a3e6c94cd66c6b34808fc0d12a879df9835a14aa14d732da138fef",
+      "badminton/hit_wrist.py": "2d3a008c0f369685cdbe4cba32a1ba50b29cbd257a3d5eb83605e72d48bff848",
+      "badminton/reconstruct.py": "aa8024c0fcac7875e7899cd57afd7e34a97ad5b0c9a3037de02748ce6e1baca4",
+      "badminton/video_players.py": "91eaf29c05655d28c69c95860770b53ee280736b4203663a7a89f89043f71b64",
+      "badminton/video_rally.py": "8f11096758ae290c46fb47c44cdf76b0022f7aeb53cd8c5e470e241e4d5bac88",
+      "badminton/video_shuttle.py": "4a5c82b8f1dcc16eccc6f4794b5279e3d79a986f5311754277ef294849543c97",
+      "results/hit_detection/raw-timing-calibration.json": "b649a58476643d6daa5146230fc3e990230c76f40833b5e9837c0421c781eeeb",
+      "scripts/evaluate_hit_native.py": "ccfbbd5eccf66ffb72dff5c3d811fc21cf6fdfbcacccc999efb42bcc12257300",
+      "scripts/evaluate_hit_timing.py": "12576526edbe3c8aa2eaa446ddcd006fc330491dd7fcdef07ef54934f63633d4",
+      "scripts/stage7_fetch_tracknet.py": "c883c3f3162556fa18833f8a09638c55c8d350b600682f9b95486294eca80437",
+      "scripts/stage75_real.py": "4177526471e33a7234edca72550957416d9a4c11077e909b1857c39784f29d5d"
+    },
+    "code_sha256": "45bba127d9b157302780572da284d67471cc646d91b23708d77115ec32646dda"
+  },
+  "working_revision": "42f244505b9ddb927c4e2aef62d62aae92ccb3b3",
+  "models": {
+    "teacher": {
+      "path": "results/hit_detection/rally_hit_raw.npz",
+      "sha256": "6c77beb994cc273145c2cbc872846a7e3fa5b29b6afa8c5c2cc2650181c4fed4"
+    },
+    "camera": {
+      "path": "data/work/hit_camera_adaptation/rally_hit_camera.npz",
+      "sha256": "b7a36b634b8f51f4209f2b93a3b29e85234f893a516be0f978f0e68c780ce656"
+    }
+  },
+  "selection_sha256": "f23ad903e49ab8819c9434ac61c6039ed87191aca85b99053223960b53de0b13",
+  "freeze_mode": "pose",
+  "timing": "visual",
+  "device": "auto",
+  "torch": "2.11.0+cu128",
+  "opencv": "5.0.0",
+  "gpu": "NVIDIA GeForce RTX 4060 Ti",
+  "scope": "Nine earlier training clips and six already-exposed development clips. No independent holdout is involved in this comparison.",
+  "summaries": {
+    "unfiltered_teacher": {
+      "nine_training": {
+        "50ms": {
+          "all_confirmed": {
+            "tp": 136,
+            "fp": 16,
+            "fn": 16,
+            "precision": 0.8947368421052632,
+            "recall": 0.8947368421052632,
+            "f1": 0.8947368421052632,
+            "exact": false
+          },
+          "interval_only": {
+            "found": 0,
+            "missed": 0,
+            "total": 0
+          },
+          "exact_clips": 3,
+          "total_clips": 9,
+          "point_mae_ms": 16.668138726962276
+        },
+        "100ms": {
+          "all_confirmed": {
+            "tp": 152,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact": true
+          },
+          "interval_only": {
+            "found": 0,
+            "missed": 0,
+            "total": 0
+          },
+          "exact_clips": 9,
+          "total_clips": 9,
+          "point_mae_ms": 23.159211843422394
+        }
+      },
+      "six_exposed_development": {
+        "50ms": {
+          "all_confirmed": {
+            "tp": 56,
+            "fp": 3,
+            "fn": 6,
+            "precision": 0.9491525423728814,
+            "recall": 0.9032258064516129,
+            "f1": 0.9256198347107438,
+            "exact": false
+          },
+          "interval_only": {
+            "found": 0,
+            "missed": 1,
+            "total": 1
+          },
+          "exact_clips": 2,
+          "total_clips": 6,
+          "point_mae_ms": 11.79107679107679
+        },
+        "100ms": {
+          "all_confirmed": {
+            "tp": 56,
+            "fp": 3,
+            "fn": 6,
+            "precision": 0.9491525423728814,
+            "recall": 0.9032258064516129,
+            "f1": 0.9256198347107438,
+            "exact": false
+          },
+          "interval_only": {
+            "found": 0,
+            "missed": 1,
+            "total": 1
+          },
+          "exact_clips": 2,
+          "total_clips": 6,
+          "point_mae_ms": 11.79107679107679
+        }
+      },
+      "nine_training_original": {
+        "50ms": {
+          "all_confirmed": {
+            "tp": 133,
+            "fp": 19,
+            "fn": 18,
+            "precision": 0.875,
+            "recall": 0.8807947019867549,
+            "f1": 0.8778877887788779,
+            "exact": false
+          },
+          "interval_only": {
+            "found": 0,
+            "missed": 0,
+            "total": 0
+          },
+          "exact_clips": 2,
+          "total_clips": 9,
+          "point_mae_ms": 16.743359901254667
+        },
+        "100ms": {
+          "all_confirmed": {
+            "tp": 149,
+            "fp": 3,
+            "fn": 2,
+            "precision": 0.9802631578947368,
+            "recall": 0.9867549668874173,
+            "f1": 0.9834983498349835,
+            "exact": false
+          },
+          "interval_only": {
+            "found": 0,
+            "missed": 0,
+            "total": 0
+          },
+          "exact_clips": 7,
+          "total_clips": 9,
+          "point_mae_ms": 23.357048323491306
+        }
+      }
+    },
+    "filtered_teacher": {
+      "nine_training": {
+        "50ms": {
+          "all_confirmed": {
+            "tp": 136,
+            "fp": 16,
+            "fn": 16,
+            "precision": 0.8947368421052632,
+            "recall": 0.8947368421052632,
+            "f1": 0.8947368421052632,
+            "exact": false
+          },
+          "interval_only": {
+            "found": 0,
+            "missed": 0,
+            "total": 0
+          },
+          "exact_clips": 3,
+          "total_clips": 9,
+          "point_mae_ms": 16.668138726962276
+        },
+        "100ms": {
+          "all_confirmed": {
+            "tp": 152,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact": true
+          },
+          "interval_only": {
+            "found": 0,
+            "missed": 0,
+            "total": 0
+          },
+          "exact_clips": 9,
+          "total_clips": 9,
+          "point_mae_ms": 23.159211843422394
+        }
+      },
+      "six_exposed_development": {
+        "50ms": {
+          "all_confirmed": {
+            "tp": 57,
+            "fp": 2,
+            "fn": 5,
+            "precision": 0.9661016949152542,
+            "recall": 0.9193548387096774,
+            "f1": 0.9421487603305785,
+            "exact": false
+          },
+          "interval_only": {
+            "found": 0,
+            "missed": 1,
+            "total": 1
+          },
+          "exact_clips": 3,
+          "total_clips": 6,
+          "point_mae_ms": 12.169596497081885
+        },
+        "100ms": {
+          "all_confirmed": {
+            "tp": 57,
+            "fp": 2,
+            "fn": 5,
+            "precision": 0.9661016949152542,
+            "recall": 0.9193548387096774,
+            "f1": 0.9421487603305785,
+            "exact": false
+          },
+          "interval_only": {
+            "found": 0,
+            "missed": 1,
+            "total": 1
+          },
+          "exact_clips": 3,
+          "total_clips": 6,
+          "point_mae_ms": 12.169596497081885
+        }
+      },
+      "nine_training_original": {
+        "50ms": {
+          "all_confirmed": {
+            "tp": 133,
+            "fp": 19,
+            "fn": 18,
+            "precision": 0.875,
+            "recall": 0.8807947019867549,
+            "f1": 0.8778877887788779,
+            "exact": false
+          },
+          "interval_only": {
+            "found": 0,
+            "missed": 0,
+            "total": 0
+          },
+          "exact_clips": 2,
+          "total_clips": 9,
+          "point_mae_ms": 16.743359901254667
+        },
+        "100ms": {
+          "all_confirmed": {
+            "tp": 149,
+            "fp": 3,
+            "fn": 2,
+            "precision": 0.9802631578947368,
+            "recall": 0.9867549668874173,
+            "f1": 0.9834983498349835,
+            "exact": false
+          },
+          "interval_only": {
+            "found": 0,
+            "missed": 0,
+            "total": 0
+          },
+          "exact_clips": 7,
+          "total_clips": 9,
+          "point_mae_ms": 23.357048323491306
+        }
+      }
+    },
+    "unfiltered_camera": {
+      "nine_training": {
+        "50ms": {
+          "all_confirmed": {
+            "tp": 137,
+            "fp": 15,
+            "fn": 15,
+            "precision": 0.9013157894736842,
+            "recall": 0.9013157894736842,
+            "f1": 0.9013157894736842,
+            "exact": false
+          },
+          "interval_only": {
+            "found": 0,
+            "missed": 0,
+            "total": 0
+          },
+          "exact_clips": 3,
+          "total_clips": 9,
+          "point_mae_ms": 16.10851727640051
+        },
+        "100ms": {
+          "all_confirmed": {
+            "tp": 152,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact": true
+          },
+          "interval_only": {
+            "found": 0,
+            "missed": 0,
+            "total": 0
+          },
+          "exact_clips": 9,
+          "total_clips": 9,
+          "point_mae_ms": 22.238159211843445
+        }
+      },
+      "six_exposed_development": {
+        "50ms": {
+          "all_confirmed": {
+            "tp": 57,
+            "fp": 3,
+            "fn": 5,
+            "precision": 0.95,
+            "recall": 0.9193548387096774,
+            "f1": 0.9344262295081968,
+            "exact": false
+          },
+          "interval_only": {
+            "found": 0,
+            "missed": 1,
+            "total": 1
+          },
+          "exact_clips": 2,
+          "total_clips": 6,
+          "point_mae_ms": 11.584215794742109
+        },
+        "100ms": {
+          "all_confirmed": {
+            "tp": 57,
+            "fp": 3,
+            "fn": 5,
+            "precision": 0.95,
+            "recall": 0.9193548387096774,
+            "f1": 0.9344262295081968,
+            "exact": false
+          },
+          "interval_only": {
+            "found": 0,
+            "missed": 1,
+            "total": 1
+          },
+          "exact_clips": 2,
+          "total_clips": 6,
+          "point_mae_ms": 11.584215794742109
+        }
+      },
+      "nine_training_original": {
+        "50ms": {
+          "all_confirmed": {
+            "tp": 134,
+            "fp": 18,
+            "fn": 17,
+            "precision": 0.881578947368421,
+            "recall": 0.8874172185430463,
+            "f1": 0.8844884488448845,
+            "exact": false
+          },
+          "interval_only": {
+            "found": 0,
+            "missed": 0,
+            "total": 0
+          },
+          "exact_clips": 2,
+          "total_clips": 9,
+          "point_mae_ms": 16.170648260200526
+        },
+        "100ms": {
+          "all_confirmed": {
+            "tp": 149,
+            "fp": 3,
+            "fn": 2,
+            "precision": 0.9802631578947368,
+            "recall": 0.9867549668874173,
+            "f1": 0.9834983498349835,
+            "exact": false
+          },
+          "interval_only": {
+            "found": 0,
+            "missed": 0,
+            "total": 0
+          },
+          "exact_clips": 7,
+          "total_clips": 9,
+          "point_mae_ms": 22.417451008055064
+        }
+      }
+    },
+    "filtered_camera": {
+      "nine_training": {
+        "50ms": {
+          "all_confirmed": {
+            "tp": 137,
+            "fp": 15,
+            "fn": 15,
+            "precision": 0.9013157894736842,
+            "recall": 0.9013157894736842,
+            "f1": 0.9013157894736842,
+            "exact": false
+          },
+          "interval_only": {
+            "found": 0,
+            "missed": 0,
+            "total": 0
+          },
+          "exact_clips": 3,
+          "total_clips": 9,
+          "point_mae_ms": 16.10851727640051
+        },
+        "100ms": {
+          "all_confirmed": {
+            "tp": 152,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact": true
+          },
+          "interval_only": {
+            "found": 0,
+            "missed": 0,
+            "total": 0
+          },
+          "exact_clips": 9,
+          "total_clips": 9,
+          "point_mae_ms": 22.238159211843445
+        }
+      },
+      "six_exposed_development": {
+        "50ms": {
+          "all_confirmed": {
+            "tp": 58,
+            "fp": 2,
+            "fn": 4,
+            "precision": 0.9666666666666667,
+            "recall": 0.9354838709677419,
+            "f1": 0.9508196721311475,
+            "exact": false
+          },
+          "interval_only": {
+            "found": 0,
+            "missed": 1,
+            "total": 1
+          },
+          "exact_clips": 3,
+          "total_clips": 6,
+          "point_mae_ms": 11.959775867821854
+        },
+        "100ms": {
+          "all_confirmed": {
+            "tp": 58,
+            "fp": 2,
+            "fn": 4,
+            "precision": 0.9666666666666667,
+            "recall": 0.9354838709677419,
+            "f1": 0.9508196721311475,
+            "exact": false
+          },
+          "interval_only": {
+            "found": 0,
+            "missed": 1,
+            "total": 1
+          },
+          "exact_clips": 3,
+          "total_clips": 6,
+          "point_mae_ms": 11.959775867821854
+        }
+      },
+      "nine_training_original": {
+        "50ms": {
+          "all_confirmed": {
+            "tp": 134,
+            "fp": 18,
+            "fn": 17,
+            "precision": 0.881578947368421,
+            "recall": 0.8874172185430463,
+            "f1": 0.8844884488448845,
+            "exact": false
+          },
+          "interval_only": {
+            "found": 0,
+            "missed": 0,
+            "total": 0
+          },
+          "exact_clips": 2,
+          "total_clips": 9,
+          "point_mae_ms": 16.170648260200526
+        },
+        "100ms": {
+          "all_confirmed": {
+            "tp": 149,
+            "fp": 3,
+            "fn": 2,
+            "precision": 0.9802631578947368,
+            "recall": 0.9867549668874173,
+            "f1": 0.9834983498349835,
+            "exact": false
+          },
+          "interval_only": {
+            "found": 0,
+            "missed": 0,
+            "total": 0
+          },
+          "exact_clips": 7,
+          "total_clips": 9,
+          "point_mae_ms": 22.417451008055064
+        }
+      }
+    }
+  },
+  "clips": {
+    "1_03_02": {
+      "cohort": "nine_training",
+      "source_sha256": "a1a98a4a7a0a07f1b63ed3bbbdb4a7e812743ce3852415af0a261d2ae253e304",
+      "source_frames": 358,
+      "teacher": {
+        "frames": [
+          4,
+          21,
+          43,
+          55,
+          78,
+          90,
+          121,
+          146,
+          158,
+          181,
+          211,
+          246,
+          265,
+          284,
+          300,
+          321
+        ],
+        "removed_vs_unfiltered": [],
+        "added_vs_unfiltered": [],
+        "wrists": [],
+        "prediction_sha256": "d4b518f9ed90848ecebbeac81b4fcb0ca4342158167fd7d151acefb13c32df31",
+        "scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 12,
+              "fp": 4,
+              "fn": 4,
+              "precision": 0.75,
+              "recall": 0.75,
+              "f1": 0.75,
+              "exact": false
+            },
+            "missed_point_frames": [
+              2,
+              45,
+              76,
+              263
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              4,
+              43,
+              78,
+              265
+            ],
+            "mae_ms": 26.66666666666647,
+            "bias_ms": 6.66666666666645
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 16,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 39.99999999999987,
+            "bias_ms": 14.999999999999844
+          }
+        },
+        "stationary_flight_filter": {
+          "enabled": true,
+          "rule_version": "top-flight-stationary-v1",
+          "rejected_frames": [],
+          "evidence": []
+        },
+        "original_scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 12,
+              "fp": 4,
+              "fn": 4,
+              "precision": 0.75,
+              "recall": 0.75,
+              "f1": 0.75,
+              "exact": false
+            },
+            "missed_point_frames": [
+              2,
+              45,
+              76,
+              263
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              4,
+              43,
+              78,
+              265
+            ],
+            "mae_ms": 26.66666666666647,
+            "bias_ms": 6.66666666666645
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 16,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 39.99999999999987,
+            "bias_ms": 14.999999999999844
+          }
+        }
+      },
+      "camera": {
+        "frames": [
+          4,
+          21,
+          43,
+          55,
+          77,
+          90,
+          121,
+          146,
+          158,
+          181,
+          211,
+          246,
+          265,
+          284,
+          300,
+          321
+        ],
+        "removed_vs_unfiltered": [],
+        "added_vs_unfiltered": [],
+        "wrists": [],
+        "prediction_sha256": "329eea8ff6566bc8b315544a454c8dd1fbc59421fdd55cb1612474f1b3e0a0e3",
+        "scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 13,
+              "fp": 3,
+              "fn": 3,
+              "precision": 0.8125,
+              "recall": 0.8125,
+              "f1": 0.8125,
+              "exact": false
+            },
+            "missed_point_frames": [
+              2,
+              45,
+              263
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              4,
+              43,
+              265
+            ],
+            "mae_ms": 27.692307692307512,
+            "bias_ms": 9.230769230769035
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 16,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 37.499999999999865,
+            "bias_ms": 12.499999999999842
+          }
+        },
+        "stationary_flight_filter": {
+          "enabled": true,
+          "rule_version": "top-flight-stationary-v1",
+          "rejected_frames": [],
+          "evidence": []
+        },
+        "original_scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 13,
+              "fp": 3,
+              "fn": 3,
+              "precision": 0.8125,
+              "recall": 0.8125,
+              "f1": 0.8125,
+              "exact": false
+            },
+            "missed_point_frames": [
+              2,
+              45,
+              263
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              4,
+              43,
+              265
+            ],
+            "mae_ms": 27.692307692307512,
+            "bias_ms": 9.230769230769035
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 16,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 37.499999999999865,
+            "bias_ms": 12.499999999999842
+          }
+        }
+      }
+    },
+    "2_02_05": {
+      "cohort": "nine_training",
+      "source_sha256": "608aa78c323fac1441af223d381334e7778915e276c0da4644bcaa95aa3a6995",
+      "source_frames": 476,
+      "teacher": {
+        "frames": [
+          21,
+          39,
+          58,
+          80,
+          120,
+          133,
+          147,
+          168,
+          190,
+          211,
+          237,
+          283,
+          296,
+          320,
+          343,
+          368,
+          392,
+          430
+        ],
+        "removed_vs_unfiltered": [],
+        "added_vs_unfiltered": [],
+        "wrists": [],
+        "prediction_sha256": "746166fee4b5b17973bdd5c7b6e3f31fe6791bcf7b930ce0152922df866eb70e",
+        "scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 13,
+              "fp": 5,
+              "fn": 5,
+              "precision": 0.7222222222222222,
+              "recall": 0.7222222222222222,
+              "f1": 0.7222222222222222,
+              "exact": false
+            },
+            "missed_point_frames": [
+              23,
+              131,
+              145,
+              192,
+              318
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              21,
+              133,
+              147,
+              190,
+              320
+            ],
+            "mae_ms": 24.615384615384432,
+            "bias_ms": 12.30769230769225
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 18,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 39.999999999999844,
+            "bias_ms": 13.333333333333345
+          }
+        },
+        "stationary_flight_filter": {
+          "enabled": true,
+          "rule_version": "top-flight-stationary-v1",
+          "rejected_frames": [],
+          "evidence": []
+        },
+        "original_scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 13,
+              "fp": 5,
+              "fn": 5,
+              "precision": 0.7222222222222222,
+              "recall": 0.7222222222222222,
+              "f1": 0.7222222222222222,
+              "exact": false
+            },
+            "missed_point_frames": [
+              23,
+              131,
+              145,
+              192,
+              318
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              21,
+              133,
+              147,
+              190,
+              320
+            ],
+            "mae_ms": 24.615384615384432,
+            "bias_ms": 12.30769230769225
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 18,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 39.999999999999844,
+            "bias_ms": 13.333333333333345
+          }
+        }
+      },
+      "camera": {
+        "frames": [
+          21,
+          39,
+          58,
+          80,
+          120,
+          133,
+          147,
+          168,
+          190,
+          211,
+          237,
+          283,
+          296,
+          320,
+          343,
+          368,
+          392,
+          430
+        ],
+        "removed_vs_unfiltered": [],
+        "added_vs_unfiltered": [],
+        "wrists": [],
+        "prediction_sha256": "d1ec88bdc2cd97d36da12ac4a9f916e594255a1bb9e5c40b36c733a5502b29c2",
+        "scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 13,
+              "fp": 5,
+              "fn": 5,
+              "precision": 0.7222222222222222,
+              "recall": 0.7222222222222222,
+              "f1": 0.7222222222222222,
+              "exact": false
+            },
+            "missed_point_frames": [
+              23,
+              131,
+              145,
+              192,
+              318
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              21,
+              133,
+              147,
+              190,
+              320
+            ],
+            "mae_ms": 24.615384615384432,
+            "bias_ms": 12.30769230769225
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 18,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 39.999999999999844,
+            "bias_ms": 13.333333333333345
+          }
+        },
+        "stationary_flight_filter": {
+          "enabled": true,
+          "rule_version": "top-flight-stationary-v1",
+          "rejected_frames": [],
+          "evidence": []
+        },
+        "original_scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 13,
+              "fp": 5,
+              "fn": 5,
+              "precision": 0.7222222222222222,
+              "recall": 0.7222222222222222,
+              "f1": 0.7222222222222222,
+              "exact": false
+            },
+            "missed_point_frames": [
+              23,
+              131,
+              145,
+              192,
+              318
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              21,
+              133,
+              147,
+              190,
+              320
+            ],
+            "mae_ms": 24.615384615384432,
+            "bias_ms": 12.30769230769225
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 18,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 39.999999999999844,
+            "bias_ms": 13.333333333333345
+          }
+        }
+      }
+    },
+    "3_18_17": {
+      "cohort": "nine_training",
+      "source_sha256": "828b5b89224a242c36b4c6c5d7618a29384e8c7d59769f35e9569df34ada42db",
+      "source_frames": 556,
+      "teacher": {
+        "frames": [
+          20,
+          46,
+          62,
+          79,
+          99,
+          111,
+          132,
+          153,
+          186,
+          199,
+          220,
+          244,
+          267,
+          303,
+          326,
+          351,
+          386,
+          414,
+          427,
+          453,
+          488,
+          509,
+          518,
+          527
+        ],
+        "removed_vs_unfiltered": [],
+        "added_vs_unfiltered": [],
+        "wrists": [
+          527
+        ],
+        "prediction_sha256": "f41baf219b6ab2497ad98785d45c310f22abe1f1c44275ad2c88561193f17d47",
+        "scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 20,
+              "fp": 4,
+              "fn": 4,
+              "precision": 0.8333333333333334,
+              "recall": 0.8333333333333334,
+              "f1": 0.8333333333333334,
+              "exact": false
+            },
+            "missed_point_frames": [
+              18,
+              109,
+              201,
+              265
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              20,
+              111,
+              199,
+              267
+            ],
+            "mae_ms": 26.00000000000051,
+            "bias_ms": 10.000000000000675
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 24,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 35.000000000000476,
+            "bias_ms": 15.000000000000531
+          }
+        },
+        "stationary_flight_filter": {
+          "enabled": true,
+          "rule_version": "top-flight-stationary-v1",
+          "rejected_frames": [],
+          "evidence": []
+        },
+        "original_scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 18,
+              "fp": 6,
+              "fn": 6,
+              "precision": 0.75,
+              "recall": 0.75,
+              "f1": 0.75,
+              "exact": false
+            },
+            "missed_point_frames": [
+              18,
+              109,
+              201,
+              265,
+              450,
+              506
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              20,
+              111,
+              199,
+              267,
+              453,
+              509
+            ],
+            "mae_ms": 26.666666666667282,
+            "bias_ms": 8.888888888889687
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 22,
+              "fp": 2,
+              "fn": 2,
+              "precision": 0.9166666666666666,
+              "recall": 0.9166666666666666,
+              "f1": 0.9166666666666666,
+              "exact": false
+            },
+            "missed_point_frames": [
+              450,
+              506
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              453,
+              509
+            ],
+            "mae_ms": 36.36363636363692,
+            "bias_ms": 14.545454545455165
+          }
+        }
+      },
+      "camera": {
+        "frames": [
+          20,
+          46,
+          62,
+          79,
+          99,
+          111,
+          132,
+          153,
+          186,
+          199,
+          220,
+          244,
+          267,
+          303,
+          326,
+          351,
+          386,
+          414,
+          427,
+          453,
+          488,
+          509,
+          518,
+          527
+        ],
+        "removed_vs_unfiltered": [],
+        "added_vs_unfiltered": [],
+        "wrists": [
+          527
+        ],
+        "prediction_sha256": "572fa43a981356a763a2407282585f0c9ec66f6b5505d6dbc826fe95cab3edfd",
+        "scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 20,
+              "fp": 4,
+              "fn": 4,
+              "precision": 0.8333333333333334,
+              "recall": 0.8333333333333334,
+              "f1": 0.8333333333333334,
+              "exact": false
+            },
+            "missed_point_frames": [
+              18,
+              109,
+              201,
+              265
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              20,
+              111,
+              199,
+              267
+            ],
+            "mae_ms": 26.00000000000051,
+            "bias_ms": 10.000000000000675
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 24,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 35.000000000000476,
+            "bias_ms": 15.000000000000531
+          }
+        },
+        "stationary_flight_filter": {
+          "enabled": true,
+          "rule_version": "top-flight-stationary-v1",
+          "rejected_frames": [],
+          "evidence": []
+        },
+        "original_scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 18,
+              "fp": 6,
+              "fn": 6,
+              "precision": 0.75,
+              "recall": 0.75,
+              "f1": 0.75,
+              "exact": false
+            },
+            "missed_point_frames": [
+              18,
+              109,
+              201,
+              265,
+              450,
+              506
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              20,
+              111,
+              199,
+              267,
+              453,
+              509
+            ],
+            "mae_ms": 26.666666666667282,
+            "bias_ms": 8.888888888889687
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 22,
+              "fp": 2,
+              "fn": 2,
+              "precision": 0.9166666666666666,
+              "recall": 0.9166666666666666,
+              "f1": 0.9166666666666666,
+              "exact": false
+            },
+            "missed_point_frames": [
+              450,
+              506
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              453,
+              509
+            ],
+            "mae_ms": 36.36363636363692,
+            "bias_ms": 14.545454545455165
+          }
+        }
+      }
+    },
+    "match1_1_01_00": {
+      "cohort": "nine_training",
+      "source_sha256": "81d967be45e1d8471bffe4e1cb2eec435f785fdc88756ae9c7b75e964d51a1a4",
+      "source_frames": 651,
+      "teacher": {
+        "frames": [
+          329,
+          384,
+          404,
+          435,
+          464,
+          491,
+          514,
+          540,
+          568,
+          590
+        ],
+        "removed_vs_unfiltered": [],
+        "added_vs_unfiltered": [],
+        "wrists": [],
+        "prediction_sha256": "2f60944890e50e2a12985f2d2d596c9ea54ef5b1660853f0aaa948c7b846d76c",
+        "scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 0.0,
+            "bias_ms": 0.0
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 0.0,
+            "bias_ms": 0.0
+          }
+        },
+        "stationary_flight_filter": {
+          "enabled": true,
+          "rule_version": "top-flight-stationary-v1",
+          "rejected_frames": [],
+          "evidence": []
+        },
+        "original_scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 9,
+              "fp": 1,
+              "fn": 0,
+              "precision": 0.9,
+              "recall": 1.0,
+              "f1": 0.9473684210526315,
+              "exact": false
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              568
+            ],
+            "mae_ms": 0.0,
+            "bias_ms": 0.0
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 9,
+              "fp": 1,
+              "fn": 0,
+              "precision": 0.9,
+              "recall": 1.0,
+              "f1": 0.9473684210526315,
+              "exact": false
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              568
+            ],
+            "mae_ms": 0.0,
+            "bias_ms": 0.0
+          }
+        }
+      },
+      "camera": {
+        "frames": [
+          329,
+          384,
+          404,
+          435,
+          464,
+          491,
+          514,
+          540,
+          568,
+          590
+        ],
+        "removed_vs_unfiltered": [],
+        "added_vs_unfiltered": [],
+        "wrists": [],
+        "prediction_sha256": "6e4b81d4272615d982093601a1e36c56e4c35e62bfe02978d067a6dbe22e6be9",
+        "scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 0.0,
+            "bias_ms": 0.0
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 0.0,
+            "bias_ms": 0.0
+          }
+        },
+        "stationary_flight_filter": {
+          "enabled": true,
+          "rule_version": "top-flight-stationary-v1",
+          "rejected_frames": [],
+          "evidence": []
+        },
+        "original_scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 9,
+              "fp": 1,
+              "fn": 0,
+              "precision": 0.9,
+              "recall": 1.0,
+              "f1": 0.9473684210526315,
+              "exact": false
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              568
+            ],
+            "mae_ms": 0.0,
+            "bias_ms": 0.0
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 9,
+              "fp": 1,
+              "fn": 0,
+              "precision": 0.9,
+              "recall": 1.0,
+              "f1": 0.9473684210526315,
+              "exact": false
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              568
+            ],
+            "mae_ms": 0.0,
+            "bias_ms": 0.0
+          }
+        }
+      }
+    },
+    "match1_1_02_00": {
+      "cohort": "nine_training",
+      "source_sha256": "0a9b0c01c0b6b37db28d11eed3099b8f29c1a291f464f3dda0665be85a857da2",
+      "source_frames": 500,
+      "teacher": {
+        "frames": [
+          13,
+          29,
+          51,
+          76,
+          104,
+          117,
+          142,
+          170,
+          200,
+          221,
+          246,
+          285,
+          310,
+          343,
+          368,
+          395,
+          430,
+          456
+        ],
+        "removed_vs_unfiltered": [],
+        "added_vs_unfiltered": [],
+        "wrists": [],
+        "prediction_sha256": "e5d82835f34f33e0b0106fe6222bfcaebf4cdd0f1a5dcb43e611f13b89774338",
+        "scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 18,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 11.122233344455532,
+            "bias_ms": 7.414822229637007
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 18,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 11.122233344455532,
+            "bias_ms": 7.414822229637007
+          }
+        },
+        "stationary_flight_filter": {
+          "enabled": true,
+          "rule_version": "top-flight-stationary-v1",
+          "rejected_frames": [],
+          "evidence": []
+        },
+        "original_scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 18,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 11.122233344455532,
+            "bias_ms": 7.414822229637007
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 18,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 11.122233344455532,
+            "bias_ms": 7.414822229637007
+          }
+        }
+      },
+      "camera": {
+        "frames": [
+          13,
+          29,
+          51,
+          76,
+          104,
+          117,
+          142,
+          170,
+          200,
+          221,
+          246,
+          285,
+          310,
+          343,
+          368,
+          395,
+          430,
+          456
+        ],
+        "removed_vs_unfiltered": [],
+        "added_vs_unfiltered": [],
+        "wrists": [],
+        "prediction_sha256": "ce6da85f8c1b309fe2556c83a6da06c01b385d5844557541454786a696541b7a",
+        "scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 18,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 11.122233344455532,
+            "bias_ms": 7.414822229637007
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 18,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 11.122233344455532,
+            "bias_ms": 7.414822229637007
+          }
+        },
+        "stationary_flight_filter": {
+          "enabled": true,
+          "rule_version": "top-flight-stationary-v1",
+          "rejected_frames": [],
+          "evidence": []
+        },
+        "original_scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 18,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 11.122233344455532,
+            "bias_ms": 7.414822229637007
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 18,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 11.122233344455532,
+            "bias_ms": 7.414822229637007
+          }
+        }
+      }
+    },
+    "fuzhou_3_02_00": {
+      "cohort": "nine_training",
+      "source_sha256": "439a0af8cb29ea50e249cdc9935850f1e25010f2893d6725055baaabd16cf658",
+      "source_frames": 354,
+      "teacher": {
+        "frames": [
+          11,
+          39,
+          56,
+          75,
+          96,
+          119,
+          154,
+          170,
+          191,
+          222,
+          244,
+          274,
+          301
+        ],
+        "removed_vs_unfiltered": [],
+        "added_vs_unfiltered": [],
+        "wrists": [
+          222
+        ],
+        "prediction_sha256": "a4c08da7595fc9db15fdd51af3fc72650b65ae97109eca6dc3dfb2fcee6358fe",
+        "scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 13,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 30.769230769230518,
+            "bias_ms": -24.615384615384357
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 13,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 30.769230769230518,
+            "bias_ms": -24.615384615384357
+          }
+        },
+        "stationary_flight_filter": {
+          "enabled": true,
+          "rule_version": "top-flight-stationary-v1",
+          "rejected_frames": [],
+          "evidence": []
+        },
+        "original_scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 13,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 30.769230769230518,
+            "bias_ms": -24.615384615384357
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 13,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 30.769230769230518,
+            "bias_ms": -24.615384615384357
+          }
+        }
+      },
+      "camera": {
+        "frames": [
+          11,
+          39,
+          56,
+          75,
+          96,
+          119,
+          154,
+          170,
+          191,
+          222,
+          244,
+          274,
+          301
+        ],
+        "removed_vs_unfiltered": [],
+        "added_vs_unfiltered": [],
+        "wrists": [
+          222
+        ],
+        "prediction_sha256": "6c9e5f25cedffb7d81316d85d3215013ae183c9c937c215a922ac0303c1e49a6",
+        "scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 13,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 30.769230769230518,
+            "bias_ms": -24.615384615384357
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 13,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 30.769230769230518,
+            "bias_ms": -24.615384615384357
+          }
+        },
+        "stationary_flight_filter": {
+          "enabled": true,
+          "rule_version": "top-flight-stationary-v1",
+          "rejected_frames": [],
+          "evidence": []
+        },
+        "original_scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 13,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 30.769230769230518,
+            "bias_ms": -24.615384615384357
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 13,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 30.769230769230518,
+            "bias_ms": -24.615384615384357
+          }
+        }
+      }
+    },
+    "fuzhou_3_07_05": {
+      "cohort": "nine_training",
+      "source_sha256": "949ff5be9c3605e0cd6b5b455acd68935d0b50f9d734a0b5daa0ec80051d461b",
+      "source_frames": 167,
+      "teacher": {
+        "frames": [
+          19,
+          50,
+          66,
+          90,
+          116
+        ],
+        "removed_vs_unfiltered": [],
+        "added_vs_unfiltered": [],
+        "wrists": [],
+        "prediction_sha256": "ea9a48bb98aabd970729ab006e78b7309aafd3a0930888e639a62250150e64b7",
+        "scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 4,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.8,
+              "recall": 0.8,
+              "f1": 0.8,
+              "exact": false
+            },
+            "missed_point_frames": [
+              92
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              90
+            ],
+            "mae_ms": 9.999999999999787,
+            "bias_ms": 9.999999999999787
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 23.999999999999844,
+            "bias_ms": -8.000000000000185
+          }
+        },
+        "stationary_flight_filter": {
+          "enabled": true,
+          "rule_version": "top-flight-stationary-v1",
+          "rejected_frames": [],
+          "evidence": []
+        },
+        "original_scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 4,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.8,
+              "recall": 0.8,
+              "f1": 0.8,
+              "exact": false
+            },
+            "missed_point_frames": [
+              92
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              90
+            ],
+            "mae_ms": 9.999999999999787,
+            "bias_ms": 9.999999999999787
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 23.999999999999844,
+            "bias_ms": -8.000000000000185
+          }
+        }
+      },
+      "camera": {
+        "frames": [
+          19,
+          50,
+          66,
+          90,
+          116
+        ],
+        "removed_vs_unfiltered": [],
+        "added_vs_unfiltered": [],
+        "wrists": [],
+        "prediction_sha256": "985a5ff3f470e777ad1015c1102afd2e91008a7284e6a3fde6867701b758eda4",
+        "scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 4,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.8,
+              "recall": 0.8,
+              "f1": 0.8,
+              "exact": false
+            },
+            "missed_point_frames": [
+              92
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              90
+            ],
+            "mae_ms": 9.999999999999787,
+            "bias_ms": 9.999999999999787
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 23.999999999999844,
+            "bias_ms": -8.000000000000185
+          }
+        },
+        "stationary_flight_filter": {
+          "enabled": true,
+          "rule_version": "top-flight-stationary-v1",
+          "rejected_frames": [],
+          "evidence": []
+        },
+        "original_scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 4,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.8,
+              "recall": 0.8,
+              "f1": 0.8,
+              "exact": false
+            },
+            "missed_point_frames": [
+              92
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              90
+            ],
+            "mae_ms": 9.999999999999787,
+            "bias_ms": 9.999999999999787
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 23.999999999999844,
+            "bias_ms": -8.000000000000185
+          }
+        }
+      }
+    },
+    "bangkok_1_02_00": {
+      "cohort": "nine_training",
+      "source_sha256": "764947ee4424f82ea982fba454a15cca190e96d38fa7b78d9763d34b5775fb3c",
+      "source_frames": 707,
+      "teacher": {
+        "frames": [
+          15,
+          79,
+          95,
+          118,
+          153,
+          179,
+          213,
+          237,
+          268,
+          300,
+          337,
+          366,
+          399,
+          426,
+          457,
+          476,
+          501,
+          528,
+          564,
+          582,
+          616,
+          634
+        ],
+        "removed_vs_unfiltered": [],
+        "added_vs_unfiltered": [],
+        "wrists": [],
+        "prediction_sha256": "366886c8a1430938ba7b76c28634fc188ea1d4163682854e5823c8e50cabf19b",
+        "scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 21,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.9545454545454546,
+              "recall": 0.9545454545454546,
+              "f1": 0.9545454545454546,
+              "exact": false
+            },
+            "missed_point_frames": [
+              177
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              179
+            ],
+            "mae_ms": 11.111111111111072,
+            "bias_ms": 7.936507936507739
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 22,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 13.636363636363587,
+            "bias_ms": 10.606060606060407
+          }
+        },
+        "stationary_flight_filter": {
+          "enabled": true,
+          "rule_version": "top-flight-stationary-v1",
+          "rejected_frames": [],
+          "evidence": []
+        },
+        "original_scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 21,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.9545454545454546,
+              "recall": 0.9545454545454546,
+              "f1": 0.9545454545454546,
+              "exact": false
+            },
+            "missed_point_frames": [
+              177
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              179
+            ],
+            "mae_ms": 11.111111111111072,
+            "bias_ms": 7.936507936507739
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 22,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 13.636363636363587,
+            "bias_ms": 10.606060606060407
+          }
+        }
+      },
+      "camera": {
+        "frames": [
+          15,
+          79,
+          95,
+          118,
+          153,
+          179,
+          213,
+          237,
+          268,
+          300,
+          337,
+          366,
+          399,
+          426,
+          457,
+          475,
+          501,
+          528,
+          564,
+          582,
+          616,
+          634
+        ],
+        "removed_vs_unfiltered": [],
+        "added_vs_unfiltered": [],
+        "wrists": [],
+        "prediction_sha256": "d0383c252657135e136ce7a3c97d19d3b1b650b277555e83f87953eb80bc76b9",
+        "scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 21,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.9545454545454546,
+              "recall": 0.9545454545454546,
+              "f1": 0.9545454545454546,
+              "exact": false
+            },
+            "missed_point_frames": [
+              177
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              179
+            ],
+            "mae_ms": 9.52380952380949,
+            "bias_ms": 6.349206349206158
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 22,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 12.121212121212078,
+            "bias_ms": 9.090909090908898
+          }
+        },
+        "stationary_flight_filter": {
+          "enabled": true,
+          "rule_version": "top-flight-stationary-v1",
+          "rejected_frames": [],
+          "evidence": []
+        },
+        "original_scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 21,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.9545454545454546,
+              "recall": 0.9545454545454546,
+              "f1": 0.9545454545454546,
+              "exact": false
+            },
+            "missed_point_frames": [
+              177
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              179
+            ],
+            "mae_ms": 9.52380952380949,
+            "bias_ms": 6.349206349206158
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 22,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 12.121212121212078,
+            "bias_ms": 9.090909090908898
+          }
+        }
+      }
+    },
+    "bangkok_1_05_02": {
+      "cohort": "nine_training",
+      "source_sha256": "b7bdf045d61c147fa430cf6f5694515dd31f549a3eb4590b30b517cb5618d4e1",
+      "source_frames": 779,
+      "teacher": {
+        "frames": [
+          0,
+          66,
+          80,
+          101,
+          130,
+          161,
+          174,
+          200,
+          221,
+          245,
+          284,
+          312,
+          347,
+          373,
+          403,
+          443,
+          468,
+          498,
+          537,
+          551,
+          573,
+          592,
+          618,
+          654,
+          684,
+          702
+        ],
+        "removed_vs_unfiltered": [],
+        "added_vs_unfiltered": [],
+        "wrists": [],
+        "prediction_sha256": "6f20864e97f103db523254fd0e838cbdb8a3cacde843d7b4c5a9997e75688736",
+        "scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 25,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.9615384615384616,
+              "recall": 0.9615384615384616,
+              "f1": 0.9615384615384616,
+              "exact": false
+            },
+            "missed_point_frames": [
+              219
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              221
+            ],
+            "mae_ms": 9.333333333333448,
+            "bias_ms": 6.666666666666781
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 26,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 11.538461538461638,
+            "bias_ms": 8.974358974359074
+          }
+        },
+        "stationary_flight_filter": {
+          "enabled": true,
+          "rule_version": "top-flight-stationary-v1",
+          "rejected_frames": [],
+          "evidence": []
+        },
+        "original_scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 25,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.9615384615384616,
+              "recall": 0.9615384615384616,
+              "f1": 0.9615384615384616,
+              "exact": false
+            },
+            "missed_point_frames": [
+              219
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              221
+            ],
+            "mae_ms": 9.333333333333448,
+            "bias_ms": 6.666666666666781
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 26,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 11.538461538461638,
+            "bias_ms": 8.974358974359074
+          }
+        }
+      },
+      "camera": {
+        "frames": [
+          1,
+          66,
+          79,
+          101,
+          130,
+          161,
+          174,
+          200,
+          221,
+          245,
+          284,
+          312,
+          347,
+          373,
+          403,
+          443,
+          468,
+          498,
+          537,
+          551,
+          573,
+          592,
+          618,
+          654,
+          684,
+          702
+        ],
+        "removed_vs_unfiltered": [],
+        "added_vs_unfiltered": [],
+        "wrists": [],
+        "prediction_sha256": "1760127ecbe5b89d8df88668326532b5f4da0dfebaa6d6ebb43104af12386527",
+        "scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 25,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.9615384615384616,
+              "recall": 0.9615384615384616,
+              "f1": 0.9615384615384616,
+              "exact": false
+            },
+            "missed_point_frames": [
+              219
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              221
+            ],
+            "mae_ms": 6.666666666666785,
+            "bias_ms": 6.666666666666785
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 26,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 8.97435897435908,
+            "bias_ms": 8.97435897435908
+          }
+        },
+        "stationary_flight_filter": {
+          "enabled": true,
+          "rule_version": "top-flight-stationary-v1",
+          "rejected_frames": [],
+          "evidence": []
+        },
+        "original_scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 25,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.9615384615384616,
+              "recall": 0.9615384615384616,
+              "f1": 0.9615384615384616,
+              "exact": false
+            },
+            "missed_point_frames": [
+              219
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              221
+            ],
+            "mae_ms": 6.666666666666785,
+            "bias_ms": 6.666666666666785
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 26,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 8.97435897435908,
+            "bias_ms": 8.97435897435908
+          }
+        }
+      }
+    },
+    "professional_match3_1_01_00": {
+      "cohort": "six_exposed_development",
+      "source_sha256": "17a1591e900dd31e3513b832f79e3a05e826a47bc1cf715d064d677820072bd5",
+      "source_frames": 453,
+      "teacher": {
+        "frames": [
+          29,
+          51,
+          82,
+          100,
+          126,
+          154,
+          205,
+          235,
+          264,
+          292,
+          357,
+          368,
+          404
+        ],
+        "removed_vs_unfiltered": [],
+        "added_vs_unfiltered": [],
+        "wrists": [],
+        "prediction_sha256": "db3174a99d8de6db90f3f53ebbd6e63d1be7f94048dbfbd01a63496511aba774",
+        "scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 13,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 15.400015400015455,
+            "bias_ms": 15.400015400015455
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 13,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 15.400015400015455,
+            "bias_ms": 15.400015400015455
+          }
+        },
+        "stationary_flight_filter": {
+          "enabled": true,
+          "rule_version": "top-flight-stationary-v1",
+          "rejected_frames": [],
+          "evidence": []
+        }
+      },
+      "camera": {
+        "frames": [
+          29,
+          51,
+          82,
+          100,
+          126,
+          154,
+          205,
+          235,
+          264,
+          292,
+          357,
+          368,
+          404
+        ],
+        "removed_vs_unfiltered": [],
+        "added_vs_unfiltered": [],
+        "wrists": [],
+        "prediction_sha256": "69e938963ed215084842a6400a41c0397730826ca52282bf6ec1b1469e1eaf1d",
+        "scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 13,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 15.400015400015455,
+            "bias_ms": 15.400015400015455
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 13,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 15.400015400015455,
+            "bias_ms": 15.400015400015455
+          }
+        },
+        "stationary_flight_filter": {
+          "enabled": true,
+          "rule_version": "top-flight-stationary-v1",
+          "rejected_frames": [],
+          "evidence": []
+        }
+      }
+    },
+    "professional_match3_1_08_10": {
+      "cohort": "six_exposed_development",
+      "source_sha256": "9c0a2790a0092a4dbf4e7c40ca5c28d25700f8f222e730f8ffebeaad0f0fb30e",
+      "source_frames": 140,
+      "teacher": {
+        "frames": [
+          7,
+          34,
+          49
+        ],
+        "removed_vs_unfiltered": [],
+        "added_vs_unfiltered": [],
+        "wrists": [],
+        "prediction_sha256": "fa7466ecdd227849f79a00fa22b17fcea1707e4bdecfe8c5fb56f17b54e72ade",
+        "scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 11.122233344455612,
+            "bias_ms": -11.122233344455612
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 11.122233344455612,
+            "bias_ms": -11.122233344455612
+          }
+        },
+        "stationary_flight_filter": {
+          "enabled": true,
+          "rule_version": "top-flight-stationary-v1",
+          "rejected_frames": [],
+          "evidence": []
+        }
+      },
+      "camera": {
+        "frames": [
+          7,
+          34,
+          49
+        ],
+        "removed_vs_unfiltered": [],
+        "added_vs_unfiltered": [],
+        "wrists": [],
+        "prediction_sha256": "340a8ef10933fdc377176a7427de1376981ed3f9ddf32aaa2e54fb8fa2745c76",
+        "scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 11.122233344455612,
+            "bias_ms": -11.122233344455612
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 11.122233344455612,
+            "bias_ms": -11.122233344455612
+          }
+        },
+        "stationary_flight_filter": {
+          "enabled": true,
+          "rule_version": "top-flight-stationary-v1",
+          "rejected_frames": [],
+          "evidence": []
+        }
+      }
+    },
+    "professional_match3_1_12_17": {
+      "cohort": "six_exposed_development",
+      "source_sha256": "72580530a3add59831636b3da68f612502b9862770a5d8ffa0b8814d401398a3",
+      "source_frames": 348,
+      "teacher": {
+        "frames": [
+          82,
+          102,
+          137,
+          152,
+          178,
+          204,
+          229,
+          302
+        ],
+        "removed_vs_unfiltered": [
+          249
+        ],
+        "added_vs_unfiltered": [
+          229
+        ],
+        "wrists": [],
+        "prediction_sha256": "5ae4cd00c275186aae8c208840de47f2564b427d72f8d280be38b2c287cbb53a",
+        "scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 8,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 12.512512512512618,
+            "bias_ms": -4.170837504170799
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 8,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 12.512512512512618,
+            "bias_ms": -4.170837504170799
+          }
+        },
+        "stationary_flight_filter": {
+          "enabled": true,
+          "rule_version": "top-flight-stationary-v1",
+          "rejected_frames": [
+            243,
+            244,
+            245,
+            246,
+            247
+          ],
+          "evidence": [
+            {
+              "rule_version": "top-flight-stationary-v1",
+              "source_island_frames": [
+                244,
+                245,
+                246,
+                247
+              ],
+              "rejected_frames": [
+                243,
+                244,
+                245,
+                246,
+                247
+              ],
+              "before_frames": [
+                231,
+                232,
+                233
+              ],
+              "after_frames": [
+                292,
+                293,
+                294,
+                295
+              ],
+              "center_px": [
+                602.0,
+                417.0
+              ],
+              "radius_px": 2.0,
+              "duration_s": 0.10010010010010006,
+              "boundary_y_px": [
+                17.0,
+                5.0
+              ],
+              "boundary_vertical_velocity_px_s": [
+                -2217.7799999999916,
+                749.2500000000028
+              ],
+              "leg_rmse_px": [
+                1.8856180831636662,
+                0.6708203932499243
+              ]
+            }
+          ]
+        }
+      },
+      "camera": {
+        "frames": [
+          82,
+          102,
+          137,
+          152,
+          178,
+          204,
+          229,
+          302
+        ],
+        "removed_vs_unfiltered": [
+          249
+        ],
+        "added_vs_unfiltered": [
+          229
+        ],
+        "wrists": [],
+        "prediction_sha256": "529e57e8f5cbc02c69071ee82f41435f4218715829ae8c57abb8eeee5cb7827d",
+        "scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 8,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 12.512512512512618,
+            "bias_ms": -4.170837504170799
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 8,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "exact": true
+            },
+            "missed_point_frames": [],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 12.512512512512618,
+            "bias_ms": -4.170837504170799
+          }
+        },
+        "stationary_flight_filter": {
+          "enabled": true,
+          "rule_version": "top-flight-stationary-v1",
+          "rejected_frames": [
+            243,
+            244,
+            245,
+            246,
+            247
+          ],
+          "evidence": [
+            {
+              "rule_version": "top-flight-stationary-v1",
+              "source_island_frames": [
+                244,
+                245,
+                246,
+                247
+              ],
+              "rejected_frames": [
+                243,
+                244,
+                245,
+                246,
+                247
+              ],
+              "before_frames": [
+                231,
+                232,
+                233
+              ],
+              "after_frames": [
+                292,
+                293,
+                294,
+                295
+              ],
+              "center_px": [
+                602.0,
+                417.0
+              ],
+              "radius_px": 2.0,
+              "duration_s": 0.10010010010010006,
+              "boundary_y_px": [
+                17.0,
+                5.0
+              ],
+              "boundary_vertical_velocity_px_s": [
+                -2217.7799999999916,
+                749.2500000000028
+              ],
+              "leg_rmse_px": [
+                1.8856180831636662,
+                0.6708203932499243
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "professional_match4_1_15_10": {
+      "cohort": "six_exposed_development",
+      "source_sha256": "01f29220088f5f31ee10aa7bd9fa7097b0c8cb7fcc9c2be2e7f3274f24ba2004",
+      "source_frames": 402,
+      "teacher": {
+        "frames": [
+          0,
+          28,
+          43,
+          56,
+          74,
+          103,
+          124,
+          148,
+          171,
+          248,
+          261,
+          285,
+          308,
+          321,
+          335,
+          345
+        ],
+        "removed_vs_unfiltered": [],
+        "added_vs_unfiltered": [],
+        "wrists": [],
+        "prediction_sha256": "e1ef66d7f58d894b575598957ba543c43a16693427d6caf2606a6a34be58ba11",
+        "scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 15,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.9375,
+              "recall": 0.9375,
+              "f1": 0.9375,
+              "exact": false
+            },
+            "missed_point_frames": [
+              193
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              0
+            ],
+            "mae_ms": 15.999999999999883,
+            "bias_ms": 5.3333333333332344
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 15,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.9375,
+              "recall": 0.9375,
+              "f1": 0.9375,
+              "exact": false
+            },
+            "missed_point_frames": [
+              193
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              0
+            ],
+            "mae_ms": 15.999999999999883,
+            "bias_ms": 5.3333333333332344
+          }
+        },
+        "stationary_flight_filter": {
+          "enabled": true,
+          "rule_version": "top-flight-stationary-v1",
+          "rejected_frames": [],
+          "evidence": []
+        }
+      },
+      "camera": {
+        "frames": [
+          0,
+          28,
+          43,
+          56,
+          74,
+          103,
+          124,
+          148,
+          171,
+          248,
+          261,
+          285,
+          308,
+          321,
+          335,
+          345
+        ],
+        "removed_vs_unfiltered": [],
+        "added_vs_unfiltered": [],
+        "wrists": [],
+        "prediction_sha256": "e90519cc503172343d89ea7e9c06c1d53d528fd72b16e48fc2b587f6f36297a3",
+        "scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 15,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.9375,
+              "recall": 0.9375,
+              "f1": 0.9375,
+              "exact": false
+            },
+            "missed_point_frames": [
+              193
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              0
+            ],
+            "mae_ms": 15.999999999999883,
+            "bias_ms": 5.3333333333332344
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 15,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.9375,
+              "recall": 0.9375,
+              "f1": 0.9375,
+              "exact": false
+            },
+            "missed_point_frames": [
+              193
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [
+              0
+            ],
+            "mae_ms": 15.999999999999883,
+            "bias_ms": 5.3333333333332344
+          }
+        },
+        "stationary_flight_filter": {
+          "enabled": true,
+          "rule_version": "top-flight-stationary-v1",
+          "rejected_frames": [],
+          "evidence": []
+        }
+      }
+    },
+    "professional_match4_2_05_07": {
+      "cohort": "six_exposed_development",
+      "source_sha256": "e9e034131d0e33291a064c20c976a60cca0356c865b09b1c7fcbf6d65841ae72",
+      "source_frames": 405,
+      "teacher": {
+        "frames": [
+          20,
+          51,
+          64,
+          94,
+          144,
+          159,
+          194,
+          215,
+          240,
+          320,
+          338,
+          361
+        ],
+        "removed_vs_unfiltered": [],
+        "added_vs_unfiltered": [],
+        "wrists": [],
+        "prediction_sha256": "b092fcf8d72ec9259914fa72138e9213d2010c9769f3d0b89d015f44a62ea015",
+        "scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 11,
+              "fp": 1,
+              "fn": 3,
+              "precision": 0.9166666666666666,
+              "recall": 0.7857142857142857,
+              "f1": 0.8461538461538461,
+              "exact": false
+            },
+            "missed_point_frames": [
+              126,
+              264
+            ],
+            "missed_intervals": [
+              [
+                314,
+                316
+              ]
+            ],
+            "extra_detected_frames": [
+              320
+            ],
+            "mae_ms": 3.6363636363637206,
+            "bias_ms": -3.6363636363637206
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 11,
+              "fp": 1,
+              "fn": 3,
+              "precision": 0.9166666666666666,
+              "recall": 0.7857142857142857,
+              "f1": 0.8461538461538461,
+              "exact": false
+            },
+            "missed_point_frames": [
+              126,
+              264
+            ],
+            "missed_intervals": [
+              [
+                314,
+                316
+              ]
+            ],
+            "extra_detected_frames": [
+              320
+            ],
+            "mae_ms": 3.6363636363637206,
+            "bias_ms": -3.6363636363637206
+          }
+        },
+        "stationary_flight_filter": {
+          "enabled": true,
+          "rule_version": "top-flight-stationary-v1",
+          "rejected_frames": [],
+          "evidence": []
+        }
+      },
+      "camera": {
+        "frames": [
+          20,
+          51,
+          64,
+          94,
+          144,
+          159,
+          194,
+          215,
+          240,
+          264,
+          320,
+          338,
+          361
+        ],
+        "removed_vs_unfiltered": [],
+        "added_vs_unfiltered": [],
+        "wrists": [],
+        "prediction_sha256": "b3029d69594fe32e2b8b257c39ef270a2863f3374d56b491c79bd446e8018c7a",
+        "scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 12,
+              "fp": 1,
+              "fn": 2,
+              "precision": 0.9230769230769231,
+              "recall": 0.8571428571428571,
+              "f1": 0.8888888888888888,
+              "exact": false
+            },
+            "missed_point_frames": [
+              126
+            ],
+            "missed_intervals": [
+              [
+                314,
+                316
+              ]
+            ],
+            "extra_detected_frames": [
+              320
+            ],
+            "mae_ms": 3.3333333333334103,
+            "bias_ms": -3.3333333333334103
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 12,
+              "fp": 1,
+              "fn": 2,
+              "precision": 0.9230769230769231,
+              "recall": 0.8571428571428571,
+              "f1": 0.8888888888888888,
+              "exact": false
+            },
+            "missed_point_frames": [
+              126
+            ],
+            "missed_intervals": [
+              [
+                314,
+                316
+              ]
+            ],
+            "extra_detected_frames": [
+              320
+            ],
+            "mae_ms": 3.3333333333334103,
+            "bias_ms": -3.3333333333334103
+          }
+        },
+        "stationary_flight_filter": {
+          "enabled": true,
+          "rule_version": "top-flight-stationary-v1",
+          "rejected_frames": [],
+          "evidence": []
+        }
+      }
+    },
+    "professional_match4_2_14_17": {
+      "cohort": "six_exposed_development",
+      "source_sha256": "806168aa3544395ac337faf86dd07f718795785dd78f1716cd10ef3cc22a2876",
+      "source_frames": 197,
+      "teacher": {
+        "frames": [
+          2,
+          16,
+          46,
+          71,
+          84,
+          106,
+          154
+        ],
+        "removed_vs_unfiltered": [],
+        "added_vs_unfiltered": [],
+        "wrists": [],
+        "prediction_sha256": "97e4709589deeed557ab939bc3d913d5a3789abd934ea4022ee31a3b66d1d64f",
+        "scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.875,
+              "f1": 0.9333333333333333,
+              "exact": false
+            },
+            "missed_point_frames": [
+              138
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 11.428571428571376,
+            "bias_ms": 11.428571428571376
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.875,
+              "f1": 0.9333333333333333,
+              "exact": false
+            },
+            "missed_point_frames": [
+              138
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 11.428571428571376,
+            "bias_ms": 11.428571428571376
+          }
+        },
+        "stationary_flight_filter": {
+          "enabled": true,
+          "rule_version": "top-flight-stationary-v1",
+          "rejected_frames": [],
+          "evidence": []
+        }
+      },
+      "camera": {
+        "frames": [
+          2,
+          16,
+          46,
+          71,
+          84,
+          106,
+          154
+        ],
+        "removed_vs_unfiltered": [],
+        "added_vs_unfiltered": [],
+        "wrists": [],
+        "prediction_sha256": "2296f5d3b06a80cd6f6eac963d38da422367689436497f6f37ab01b351077953",
+        "scores": {
+          "50ms": {
+            "all_confirmed": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.875,
+              "f1": 0.9333333333333333,
+              "exact": false
+            },
+            "missed_point_frames": [
+              138
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 11.428571428571376,
+            "bias_ms": 11.428571428571376
+          },
+          "100ms": {
+            "all_confirmed": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.875,
+              "f1": 0.9333333333333333,
+              "exact": false
+            },
+            "missed_point_frames": [
+              138
+            ],
+            "missed_intervals": [],
+            "extra_detected_frames": [],
+            "mae_ms": 11.428571428571376,
+            "bias_ms": 11.428571428571376
+          }
+        },
+        "stationary_flight_filter": {
+          "enabled": true,
+          "rule_version": "top-flight-stationary-v1",
+          "rejected_frames": [],
+          "evidence": []
+        }
+      }
+    }
+  },
+  "verification": {
+    "paired_gpu_inference_process_exit_code": 0,
+    "checked_prediction_pairs": 30,
+    "independent_cleaned_cpu_teacher_report_sha256": "aa530674cc623ceba53a0e9c5dd2ea190ccea1aa463c12c0339cd42f80f1ff51",
+    "cpu_teacher_frame_and_filter_agreement_clips": 15,
+    "immutable_source_cache_provenance_matched": true
+  },
+  "filter_changed_frames": {
+    "professional_match3_1_12_17": {
+      "teacher": {
+        "removed": [
+          249
+        ],
+        "added": [
+          229
+        ]
+      },
+      "camera": {
+        "removed": [
+          249
+        ],
+        "added": [
+          229
+        ]
+      }
+    }
+  },
+  "difference_in_differences_counts": {
+    "nine_training": {
+      "50ms": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "100ms": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    "six_exposed_development": {
+      "50ms": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "100ms": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    "nine_training_original": {
+      "50ms": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "100ms": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    }
+  }
+}

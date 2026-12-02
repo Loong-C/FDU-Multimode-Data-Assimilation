@@ -32,6 +32,12 @@
 
 同一权重在两场 BFMD test 上也先封存、后执行。±100 ms 回合内为 1896/75/191，首拍 151/190，完全正确回合 84/190；计入窗外的全局结果为 1898/81/189，F1 93.36%。±50 ms 全局为 1732/247/355，F1 85.19%。窗外检出共 8 个，发布数据在人工回合外的可见球心仍为零，因此这只是已提供自动轨迹的整场留出检查，不代表从整场像素识别准备期和死球。加载器的末尾时钟范围可由人工窗口扩展，推理不接收人工窗口或标签；该限制与历史 ContactTCN 暴露均写入封存记录。三场 legacy 尚未开启。[BFMD 封存协议](../configs/hit-events/rally-v2-bfmd-freeze.json) · [首次 BFMD 结果](../results/hit_detection/rally-v2-bfmd-test-first.json) · [执行散列复核](../results/hit_detection/rally-v2-bfmd-test-first.provenance.json)
 
+首轮错误打开后，新增两项开发改进。`rally_hit_camera.npz` 在原五场 BFMD 训练比赛和原九片上增加随机镜头截断，裁剪位置不读取触拍标签，检查点仍由原两场验证比赛决定。该候选在六段已暴露开发片上补回切镜前的一拍，旧九段 ±100 ms 仍为 152/0/0。另以原始可靠球心的上边界离场与回场飞行证据，识别中间短暂静止的假球岛，避免热图把同一假球补回。该清理在 15 段中仅改变常州一片，将误报 249 改为正确的 229，并记录规则版本、拒绝帧与两侧证据，不改原 CSV；纯 `track` 模式保留原输入行为。
+
+两项合用，六段开发片的 ±100 ms 与 ±50 ms 均为 58/2/4，F1 95.08%；旧九段为 152/0/0（±100 ms）、137/15/15（±50 ms）。此时三次主机位低分触拍和一次特写区间仍漏检，两个边界多报仍在。新候选在两场 BFMD 验证的完整时钟全局为 1273/62/125（±100 ms，F1 93.16%）与 1201/134/197（±50 ms，F1 87.89%），没有重开 BFMD test 来选择权重。训练进程在完整写出文件后返回退出码 1、无 traceback，原因未定位；独立模型加载、全部有限张量、散列与 30 次正式推理均另行验证，推理正常退出。[模型开发对照](../results/hit_detection/camera-crop-adaptation-development.json) · [两因素完整对照](../results/hit_detection/camera-stationary-development-factorial.json) · [静止岛合成与实片检查](../results/hit_detection/stationary-flight-development.json) · [训练退出与产物验证](../results/hit_detection/camera-crop-training-verification.json)
+
+下一轮参考另从三场未用于本项目击球训练的比赛中，事先按文件名各取前两片，约 100 秒，共复核 98 个定时触拍、1 个存在不确定事件。参考先行封存，预测尚未开启。来源为新加坡 Chou/Jorgensen、世锦赛 Sindhu/Tai、印尼大师赛 Ginting/Axelsen，身份由官方表与画面共同确认。这些源片属于上游 TrackNet 的训练分区，只能检验击球模型的未见比赛表现，不能宣称整个预训练流水线从未见过这些像素。[新参考及暴露说明](../configs/hit-events/unseen-matches-v3.json) · [预选来源与下载校验](../results/hit_detection/unseen-source-candidates.json)
+
 ```powershell
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_v2.npz --mode multimodal --output hits-v2.json
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_raw.npz --mode pose --output hits-pose.json

@@ -27,6 +27,7 @@ TOLERANCES = (50, 100)
 SOURCE_FILES = (
     "badminton/event_scores.py",
     "badminton/hit_detector.py",
+    "badminton/hit_flight.py",
     "badminton/hit_kinematics.py",
     "badminton/hit_multimodal.py",
     "badminton/hit_rally_model.py",
