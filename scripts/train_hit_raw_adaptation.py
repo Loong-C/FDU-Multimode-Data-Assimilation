@@ -219,12 +219,20 @@ def random_camera_views(record, rng, count, *, target_policy="source-context-v1"
 
 def build_dataset(bfmd, raw, teacher, raw_repeats, *, max_serve_delay_s=.26,
                   long_serve_delay_probability=0., camera_views=0,
-                  camera_target_policy="source-context-v1"):
+                  camera_target_policy="source-context-v1", boundary_negative_views=0,
+                  boundary_audit=None):
+    if boundary_negative_views not in (0, 1):
+        raise ValueError("Boundary negative views must be 0 or 1 per native BFMD rally")
     dataset, conversions = [], []
     stress = np.random.default_rng(SEED)
     raw_rng1 = np.random.default_rng(SEED + 101)
     raw_rng2 = np.random.default_rng(SEED + 202)
     camera_rng = np.random.default_rng(SEED + 303)
+    boundary_examples, boundary_records = [], []
+    if boundary_negative_views:
+        from scripts.hit_boundary_training import make_boundary_negative_view
+
+        boundary_rng = np.random.default_rng(SEED + 404)
     camera_sequences = 0
     for record in bfmd:
         variants = [record, dict(record, xy_px=perturb_track(record, stress)),
@@ -239,6 +247,16 @@ def build_dataset(bfmd, raw, teacher, raw_repeats, *, max_serve_delay_s=.26,
                 examples, _ = encode_record(view, teacher)
                 dataset.extend(examples)
                 camera_sequences += len(examples)
+        if boundary_negative_views:
+            # Only the native padded record is sampled, once. Keep the existing
+            # augmentation RNGs and the complete original dataset prefix intact.
+            view, audit = make_boundary_negative_view(
+                record, boundary_rng,
+                pre_serve_window_s=float(teacher.get("pre_serve_window_s", kin.PRE_SERVE_WINDOW_S)))
+            extra, _ = encode_record(view, teacher) if view is not None else ([], None)
+            audit["encoded_sequences"] = len(extra)
+            boundary_examples.extend(extra)
+            boundary_records.append(audit)
     raw_examples = []
     for record in raw:
         for variant in (record, dict(record, id=record["id"] + "/perturbed",
@@ -249,6 +267,17 @@ def build_dataset(bfmd, raw, teacher, raw_repeats, *, max_serve_delay_s=.26,
     counts = dict(bfmd_sequences=len(dataset), camera_cut_sequences=camera_sequences,
                   raw_sequences=len(raw_examples), raw_repeats=raw_repeats)
     dataset.extend(raw_examples * raw_repeats)
+    if boundary_negative_views:
+        dataset.extend(boundary_examples)
+        counts.update(boundary_negative_sequences=len(boundary_examples),
+                      boundary_negative_source_records=len(boundary_records),
+                      boundary_negative_candidates=sum(row["attempts"] for row in boundary_records),
+                      boundary_negative_accepted=sum(row["accepted"] for row in boundary_records),
+                      boundary_negative_rejected=sum(row["attempts"] and not row["accepted"]
+                                                     for row in boundary_records),
+                      boundary_negative_no_candidate=sum(not row["attempts"] for row in boundary_records))
+        if boundary_audit is not None:
+            boundary_audit.extend(boundary_records)
     return dataset, counts, conversions
 
 
@@ -300,6 +329,8 @@ def main():
                         help="Additional label-independent partial camera views per BFMD train variant")
     parser.add_argument("--camera-target-policy", choices=CAMERA_TARGET_POLICIES, default="source-context-v1",
                         help="Camera views only: retain full source targets (v1) or encoded-window events (v2)")
+    parser.add_argument("--boundary-negative-views", type=int, choices=(0, 1), default=0,
+                        help="Training only: append at most one label-safe visible-flight crop per native BFMD rally")
     parser.add_argument("--include-exposed-v2", action="store_true",
                         help="Explicitly promote the six opened native-v2 development clips into training")
     parser.add_argument("--fuzhou-review", action="store_true",
@@ -345,10 +376,23 @@ def main():
     # camera segments retain absolute source times and sparse labels; score their
     # full clips separately with evaluate_hit_native after training instead.
     baseline_raw = raw_metrics(diagnostic_records, teacher)
+    boundary_audit = [] if args.boundary_negative_views else None
     dataset, counts, conversions = build_dataset(
         bfmd, raw_records, teacher, args.raw_repeats, max_serve_delay_s=args.max_serve_delay,
         long_serve_delay_probability=long_probability, camera_views=args.camera_views,
-        camera_target_policy=args.camera_target_policy)
+        camera_target_policy=args.camera_target_policy,
+        boundary_negative_views=args.boundary_negative_views, boundary_audit=boundary_audit)
+    boundary_provenance = None
+    if args.boundary_negative_views:
+        from scripts.hit_boundary_training import POLICY as boundary_policy
+
+        helper_path = ROOT / "scripts/hit_boundary_training.py"
+        boundary_provenance = dict(policy=boundary_policy, seed=SEED+404,
+            helper_sha256=digest(helper_path),
+            scope="Only native padded BFMD train rallies; manual labels select training crops and targets, never inference features.",
+            ordering="Accepted sequences appended after the complete original BFMD/camera/raw-repeats dataset; original RNGs/order unchanged.",
+            target_policy="visible-events-v2; original source hits/bounces and serve/live identity retained; ordinary BFMD encoding, no raw teacher targets.",
+            records=boundary_audit)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     print("Dataset", json.dumps(counts), flush=True)
     members, histories = [], []
@@ -385,6 +429,7 @@ def main():
                             parent_model_version=teacher["version"], norm_scope=student_scope,
                             model_version=student_meta["version"], training_camera_views=args.camera_views,
                             training_camera_target_policy=args.camera_target_policy,
+                            training_boundary_negative_views=args.boundary_negative_views,
                             training_fuzhou_review=(reviewed_provenance["policy"] if reviewed_provenance else None),
                             members=histories), indent=2) + "\n",
             encoding="utf-8")
@@ -404,6 +449,8 @@ def main():
                   validation_augmentation_max_serve_delay_s=.26,
                   training_camera_views=args.camera_views,
                   training_camera_target_policy=args.camera_target_policy,
+                  training_boundary_negative_views=args.boundary_negative_views,
+                  boundary_negative_training=boundary_provenance,
                   camera_cut_targets=("Original source-clock targets, including original serve/live boundaries; "
                                       "crop endpoints sampled without consulting labels. Validation groups unchanged."
                                       if args.camera_target_policy == "source-context-v1" else

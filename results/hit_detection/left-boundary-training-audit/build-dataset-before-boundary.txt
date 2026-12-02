@@ -1,0 +1,33 @@
+def build_dataset(bfmd, raw, teacher, raw_repeats, *, max_serve_delay_s=.26,
+                  long_serve_delay_probability=0., camera_views=0,
+                  camera_target_policy="source-context-v1"):
+    dataset, conversions = [], []
+    stress = np.random.default_rng(SEED)
+    raw_rng1 = np.random.default_rng(SEED + 101)
+    raw_rng2 = np.random.default_rng(SEED + 202)
+    camera_rng = np.random.default_rng(SEED + 303)
+    camera_sequences = 0
+    for record in bfmd:
+        variants = [record, dict(record, xy_px=perturb_track(record, stress)),
+                    training.augment_raw_domain(record, raw_rng1, max_serve_delay_s=max_serve_delay_s,
+                                                long_serve_delay_probability=long_serve_delay_probability),
+                    training.augment_raw_domain(record, raw_rng2, max_serve_delay_s=max_serve_delay_s,
+                                                long_serve_delay_probability=long_serve_delay_probability)]
+        for variant in variants:
+            examples, _ = encode_record(variant, teacher)
+            dataset.extend(examples)
+            for view in random_camera_views(variant, camera_rng, camera_views, target_policy=camera_target_policy):
+                examples, _ = encode_record(view, teacher)
+                dataset.extend(examples)
+                camera_sequences += len(examples)
+    raw_examples = []
+    for record in raw:
+        for variant in (record, dict(record, id=record["id"] + "/perturbed",
+                                     xy_px=perturb_track(record, stress))):
+            examples, conversion = encode_record(variant, teacher, raw=True)
+            raw_examples.extend(examples)
+            conversions.append(conversion)
+    counts = dict(bfmd_sequences=len(dataset), camera_cut_sequences=camera_sequences,
+                  raw_sequences=len(raw_examples), raw_repeats=raw_repeats)
+    dataset.extend(raw_examples * raw_repeats)
+    return dataset, counts, conversions
