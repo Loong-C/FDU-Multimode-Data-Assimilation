@@ -15,6 +15,7 @@ from scripts.train_hit_detector import STRESS_SEED, perturb_track
 from scripts.train_hit_rally import (
     augment_raw_domain,
     iter_rich_rallies,
+    pad_missing_context,
     score_validation_groups,
 )
 
@@ -50,10 +51,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", type=Path, default=rhm.DEFAULT_MODEL)
     parser.add_argument("--output", type=Path, default=Path("data/work/hit_v2_probe/serve_calibration.json"))
+    parser.add_argument("--context-padding", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(4)
     model = rhm.load_model(args.model, device="cuda" if torch.cuda.is_available() else "cpu")
     records = list(iter_rich_rallies("validation"))
+    if args.context_padding:
+        records = [pad_missing_context(record) for record in records]
     stress_rng = np.random.default_rng(STRESS_SEED)
     raw_rng = np.random.default_rng(STRESS_SEED + 77)
     groups = [records, [dict(r, xy_px=perturb_track(r, stress_rng)) for r in records],
@@ -73,7 +77,8 @@ def main():
         print(i, policy, "objective", round(objective, 5), "first", metrics[0]["first_hits_found"], flush=True)
     best = max(trials, key=lambda row: row["objective"])
     report = dict(model_sha256=hashlib.sha256(args.model.read_bytes()).hexdigest(),
-                  selection_split="validation", baseline=trials[0], selected=best, trials=trials)
+                  selection_split="validation", context_padding=args.context_padding,
+                  baseline=trials[0], selected=best, trials=trials)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(best, indent=2), flush=True)

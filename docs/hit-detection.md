@@ -6,6 +6,8 @@
 
 上下文模型已训练并归档为 `results/hit_detection/rally_hit_context.npz`，SHA-256 为 `9b1b92492d32b55a6106a4121eeccf4ba38b5a31c2791e9aff8f3926172500e0`。在修复后的同一套推理代码上，按两场验证比赛的完整原时钟推理，以所有已知击球和全部预测作全局匹配，±100 ms F1 从 91.03% 提高到 92.97%，±50 ms 从 86.19% 提高到 87.84%。回合内首拍命中由 78/140 提高到 95/140，窗外检出由 23 降到 5。新模型全局 ±100 ms 为 1269 命中、63 多报、129 漏报，仍有改进空间。上述指标来自开发验证集。[完整时钟对照](../results/hit_detection/context-full-clock-comparison.json)
 
+相同源视频及观测缓存的九段原片开发对照共包含 151 个参考击球。旧 v2 权重结合热图恢复，在 ±100 ms 下为 147 命中、3 多报、4 漏报，在 ±50 ms 下为 128 命中、22 多报、23 漏报。加入球员融合后，±100 ms 为 147/4/4。上下文新权重在完整多模态下为 145/6/6，原片适应能力仍需改进。福州三段均无音轨。放宽弱热图恢复及局部折线重定位的开发实验未提高总命中数。[旧实现对照](../results/hit_detection/multimodal-archived-development.json) · [修复后原权重](../results/hit_detection/multimodal-development.json) · [上下文权重](../results/hit_detection/multimodal-context-development.json)
+
 公开 MP4 入口现可显式选择 v2 权重。`track` 使用自动球心，`heatmap` 加入短缺口热图恢复，`multimodal` 进一步使用球员可及范围、挥拍动作与主机位判断。遮挡期的挥拍校时要求击球侧证据明确，匹配同一名球员的动作峰。
 
 ```powershell
