@@ -20,6 +20,10 @@
 
 公开 MP4 入口现可显式选择 v2 权重。`track` 使用自动球心，`heatmap` 加入短缺口热图恢复，`multimodal` 进一步使用球员可及范围、挥拍动作与主机位判断，`pose` 使用上述腕部与球路补拍。遮挡期的挥拍校时要求击球侧证据明确，匹配同一名球员的动作峰。
 
+腕峰与球路几何的局部校时另外比较了 111 种开发配置。按源比赛留一选择后，微调模型的 ±50 ms 命中从 136 降至 133，±100 ms 仍为 152，因此保留原有时刻。九段共同选择最优参数只能增加一次 ±50 ms 命中，不构成可迁移的改善。[校时开发对照](../results/hit_detection/wrist-local-timing-development.json)
+
+六段此前未运行击球预测的原片已完成像素参考，包含 61 个定时触拍、1 个确认但只能定位到区间的触拍，以及 1 个存在性不确定事件。福州三段来自原片训练中已见过的比赛，仅属于未见片段；常州女单三段的完整赛事身份尚未确认，比赛隔离状态保守记为未证实。逐片来源、可见证据、历史标注接触和有限的二次复核均随参考记录。[新片参考清单](../configs/hit-events/blind-raw-v2.json)。`scripts.evaluate_hit_native` 要求提供冻结的模型及清单散列，同时可核对代码散列。所有确认区间的漏检都进入总漏报，不确定事件不授予预测命中信用，按原帧时钟同时报告两档容差和各来源分组。
+
 ```powershell
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_v2.npz --mode multimodal --output hits-v2.json
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_raw.npz --mode pose --output hits-pose.json
