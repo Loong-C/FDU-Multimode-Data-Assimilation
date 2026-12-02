@@ -32,6 +32,33 @@ DISPUTED_REFERENCE_WINDOWS = {
     "match1_1_01_00": [(563, 575)],
     "3_18_17": [(445, 460)],
 }
+CAMERA_TARGET_POLICIES = ("source-context-v1", "visible-events-v2")
+
+
+def camera_sequence_targets(clock, hits_s, bounces_s, policy="source-context-v1"):
+    """Construct targets on the actual encoded clock, retaining source identities.
+
+    V1 retains the complete source targets for reproducibility. V2 uses the
+    closed interval of timestamps actually supplied to the network, including
+    the actual last sample after 25 fps augmentation. It does not extrapolate a
+    further frame interval. A 1 ns tolerance handles floating-point boundaries.
+    """
+    if policy not in CAMERA_TARGET_POLICIES:
+        raise ValueError(f"Unknown camera target policy: {policy}")
+    original = training.build_sequence_targets(clock, hits_s, bounces_s)
+    if policy == "source-context-v1":
+        return original
+    clock = np.asarray(clock, dtype=float)
+    hits = np.asarray(hits_s, dtype=float)
+    bounces = np.asarray(bounces_s, dtype=float)
+    hit_in = (hits >= clock[0] - 1e-9) & (hits <= clock[-1] + 1e-9)
+    bounce_in = (bounces >= clock[0] - 1e-9) & (bounces <= clock[-1] + 1e-9)
+    targets = training.build_sequence_targets(clock, hits[hit_in], bounces[bounce_in])
+    # A later retained contact is never promoted to serve. Live describes the
+    # original rally, even if this short camera view contains no contact at all.
+    targets[:, 1] = original[:, 1] if len(hits) and hit_in[0] else 0
+    targets[:, 3] = original[:, 3]
+    return targets
 
 
 def raw_loss_mask(group, tag, times, main_view, hit_frames):
@@ -101,6 +128,9 @@ def load_raw_training():
 def encode_record(record, teacher, *, raw=False):
     times = record["times_s"]
     hits = record["hits_s"]
+    camera_policy = record.get("camera_target_policy", "source-context-v1")
+    if raw and camera_policy != "source-context-v1":
+        raise ValueError("Visible-events camera targets are only defined for BFMD camera views")
     conversion = None
     if raw:
         predictions = rhm.score_track(times, record["xy_px"], record["image_size"], teacher)
@@ -120,7 +150,7 @@ def encode_record(record, teacher, *, raw=False):
         times, record["xy_px"], record["image_size"],
         pre_serve_window_s=float(teacher.get("pre_serve_window_s", kin.PRE_SERVE_WINDOW_S))
     ):
-        targets = training.build_sequence_targets(clock, hits, record["bounces_s"])
+        targets = camera_sequence_targets(clock, hits, record["bounces_s"], camera_policy)
         valid = np.ones(len(indices), dtype=np.float32)
         if raw:
             targets[:, 1:4] = np.column_stack([predictions[key][indices]
@@ -155,7 +185,7 @@ def training_serve_visibility():
                 long_probability_within_delayed_augmentation=min(1.0, long_count / (len(delays) * .38)))
 
 
-def random_camera_views(record, rng, count):
+def random_camera_views(record, rng, count, *, target_policy="source-context-v1"):
     """Simulate shot cuts independently of contact labels, retaining their source clock.
 
     Keep the original hits and bounces even when they fall outside the crop. This
@@ -164,6 +194,8 @@ def random_camera_views(record, rng, count):
     """
     if count < 0:
         raise ValueError("Camera crop count must be nonnegative")
+    if target_policy not in CAMERA_TARGET_POLICIES:
+        raise ValueError(f"Unknown camera target policy: {target_policy}")
     times = np.asarray(record["times_s"])
     n = len(times)
     minimum = max(3, int(np.ceil(.6 / np.median(np.diff(times))))) if n > 1 else n
@@ -175,13 +207,17 @@ def random_camera_views(record, rng, count):
         kind = int(rng.integers(3))
         start = 0 if kind == 0 else n-length if kind == 1 else int(rng.integers(n-length+1))
         stop = start + length
-        views.append(dict(record, id=record["id"] + f"/camera-{index}",
-                          times_s=times[start:stop].copy(), xy_px=record["xy_px"][start:stop].copy()))
+        view = dict(record, id=record["id"] + f"/camera-{index}",
+                    times_s=times[start:stop].copy(), xy_px=record["xy_px"][start:stop].copy())
+        if target_policy != "source-context-v1":
+            view["camera_target_policy"] = target_policy
+        views.append(view)
     return views
 
 
 def build_dataset(bfmd, raw, teacher, raw_repeats, *, max_serve_delay_s=.26,
-                  long_serve_delay_probability=0., camera_views=0):
+                  long_serve_delay_probability=0., camera_views=0,
+                  camera_target_policy="source-context-v1"):
     dataset, conversions = [], []
     stress = np.random.default_rng(SEED)
     raw_rng1 = np.random.default_rng(SEED + 101)
@@ -197,7 +233,7 @@ def build_dataset(bfmd, raw, teacher, raw_repeats, *, max_serve_delay_s=.26,
         for variant in variants:
             examples, _ = encode_record(variant, teacher)
             dataset.extend(examples)
-            for view in random_camera_views(variant, camera_rng, camera_views):
+            for view in random_camera_views(variant, camera_rng, camera_views, target_policy=camera_target_policy):
                 examples, _ = encode_record(view, teacher)
                 dataset.extend(examples)
                 camera_sequences += len(examples)
@@ -260,6 +296,8 @@ def main():
                         help="Training-only long-delay maximum; validation retains the 0.26 s protocol")
     parser.add_argument("--camera-views", type=int, default=0,
                         help="Additional label-independent partial camera views per BFMD train variant")
+    parser.add_argument("--camera-target-policy", choices=CAMERA_TARGET_POLICIES, default="source-context-v1",
+                        help="Camera views only: retain full source targets (v1) or encoded-window events (v2)")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--threads", type=int, default=4)
     args = parser.parse_args()
@@ -282,7 +320,8 @@ def main():
     baseline_raw = raw_metrics(raw_records, teacher)
     dataset, counts, conversions = build_dataset(
         bfmd, raw_records, teacher, args.raw_repeats, max_serve_delay_s=args.max_serve_delay,
-        long_serve_delay_probability=long_probability, camera_views=args.camera_views)
+        long_serve_delay_probability=long_probability, camera_views=args.camera_views,
+        camera_target_policy=args.camera_target_policy)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     print("Dataset", json.dumps(counts), flush=True)
     members, histories = [], []
@@ -314,7 +353,8 @@ def main():
         members.append(net)
         histories.append(dict(seed=seed, selected_epoch=best[1], checkpoints=history))
         args.output.with_suffix(".training.json").write_text(
-            json.dumps(dict(parent_model_sha256=digest(args.model), members=histories), indent=2) + "\n",
+            json.dumps(dict(parent_model_sha256=digest(args.model), training_camera_views=args.camera_views,
+                            training_camera_target_policy=args.camera_target_policy, members=histories), indent=2) + "\n",
             encoding="utf-8")
     model = dict(teacher, networks=members)
     scored = training.score_validation_groups(groups, model)
@@ -335,8 +375,14 @@ def main():
                   training_long_delay_probability=long_probability,
                   validation_augmentation_max_serve_delay_s=.26,
                   training_camera_views=args.camera_views,
-                  camera_cut_targets="Original source-clock targets, including original serve/live boundaries; "
-                                     "crop endpoints sampled without consulting labels. Validation groups unchanged.",
+                  training_camera_target_policy=args.camera_target_policy,
+                  camera_cut_targets=("Original source-clock targets, including original serve/live boundaries; "
+                                      "crop endpoints sampled without consulting labels. Validation groups unchanged."
+                                      if args.camera_target_policy == "source-context-v1" else
+                                      "Only BFMD camera views use hits/bounces/offsets inside each encoded clock's "
+                                      "closed first-to-last-sample interval (1 ns numerical tolerance). Original "
+                                      "serve identity is preserved and zero when outside; live retains the original "
+                                      "whole-rally range. Crop geometry, uncropped/raw targets and validation groups unchanged."),
                   epochs=args.epochs, learning_rate=args.learning_rate, dataset=counts,
                   raw_training_sources=provenance, raw_timing_conversion=conversions,
                   timing_assumption="Visible departure targets shift one source frame after visual contact; "
