@@ -1,0 +1,200 @@
+"""Independent artifact and native-clock verification; no training or new test pool."""
+from datetime import datetime, timezone
+from hashlib import sha256
+import json
+from pathlib import Path
+import sys
+from zipfile import ZipFile
+
+ROOT=Path(__file__).resolve().parents[3]
+sys.path.insert(0,str(ROOT))
+import numpy as np
+import torch
+from badminton import hit_rally_model as rally
+from scripts import evaluate_hit_bfmd as evaluation
+from scripts.hit_training_data import iter_matches
+from scripts.hit_reviewed_training import POLICY, PROPOSAL_SHA256, TAGS
+
+WORK=Path(__file__).resolve().parent
+ARCHIVED=ROOT/'results/hit_detection'
+EXPECTED='93f25b5b1650527f1d2adf08d83828e8608ad340fb7e6fbabaa1eab91afcfef8'
+CONTROL='e47cc193db24db4fe33c5e75f96bd01ba600ad3236e46dac8eead45e69ca8038'
+PARENT='6c77beb994cc273145c2cbc872846a7e3fa5b29b6afa8c5c2cc2650181c4fed4'
+
+
+def digest(path,lf=False):
+    payload=Path(path).read_bytes()
+    return sha256(payload.replace(b'\r\n',b'\n') if lf else payload).hexdigest()
+
+
+def main():
+    torch.set_num_threads(2)
+    inputs={}
+    def track(path):
+        path=Path(path)
+        inputs[path.relative_to(ROOT).as_posix()]=digest(path)
+        return path
+    def read(path):
+        return json.loads(track(path).read_bytes())
+    path=track(WORK/'rally_hit_frame_reviewed.npz')
+    assert digest(path)==EXPECTED
+    invocation=read(WORK/'invocation.json')
+    training=read(path.with_suffix('.training.json'))
+    validation=read(path.with_suffix('.validation.json'))
+    official=read(WORK/'full-clock-validation.json')
+    control_validation=read(ARCHIVED/'rally_hit_promoted_frame.validation.json')
+    control_official=read(ARCHIVED/'promoted-frame-full-clock.json')
+    dataset_audit=read(ROOT/'data/work/fuzhou_reviewed_training/dataset-pair-audit.json')
+    trace_path=track(WORK/'trace.jsonl')
+    trace=[json.loads(line) for line in trace_path.read_text(encoding='utf-8').splitlines()]
+    trace_kinds=[row['kind'] for row in trace]
+    assert trace_kinds==['begin','runpy_returned_normally','atexit_callback']
+    assert '--fuzhou-review' in trace[0]['argv'] and '--include-exposed-v2' in trace[0]['argv']
+    assert official['model_sha256']==validation['model_sha256']==EXPECTED
+    assert invocation['comparison_control_model_sha256']==CONTROL==control_official['model_sha256']
+    assert digest(track(ARCHIVED/'rally_hit_promoted_frame.npz'))==CONTROL
+    assert digest(track(ARCHIVED/'rally_hit_raw.npz'))==PARENT
+    assert invocation['parent_model_sha256']==training['parent_model_sha256']==validation['parent_model_sha256']==PARENT
+    source_hashes={**invocation['training_source_lf_sha256'],**invocation['code']['source_lf_sha256']}
+    for name,value in source_hashes.items():
+        assert digest(ROOT/name,lf=True)==value,name
+    assert digest(track(ROOT/'results/hit_detection/fuzhou-reference-review/proposal.json'))==PROPOSAL_SHA256
+    assert training['training_fuzhou_review']==POLICY
+    assert invocation['frozen_review_proposal_sha256']==PROPOSAL_SHA256
+    reviewed=validation['reviewed_raw_training_sources']
+    assert reviewed['policy']==POLICY and reviewed['proposal_sha256']==PROPOSAL_SHA256
+    assert reviewed['counts']['original_unique_contacts']==58
+    assert reviewed['counts']['reviewed_unique_point_contacts']==28
+    assert reviewed['counts']['excluded_unique_interval_contacts']==30
+    assert dataset_audit['parent_model_sha256']==PARENT and dataset_audit['proposal_sha256']==PROPOSAL_SHA256
+    assert dataset_audit['construction']['counts']==validation['dataset']
+    assert dataset_audit['checks']['all_x_bitwise_equal'] and dataset_audit['checks']['all_unrelated_labels_bitwise_equal']
+    same_keys=('epochs','learning_rate','dataset','opened_raw_training_sources',
+        'training_augmentation_max_serve_delay_s','training_long_delay_probability','training_camera_views',
+        'training_camera_target_policy','pre_serve_window_s','validation_selection','raw_auxiliary_targets',
+        'training_serve_visibility','raw_training_baseline','camera_cut_targets')
+    assert all(validation[k]==control_validation[k] for k in same_keys)
+    assert validation['epochs']==6
+    assert validation['norm_scope']==control_validation['norm_scope']=='frame'
+    assert validation['parent_model_sha256']==control_validation['parent_model_sha256']==PARENT
+    assert training['members']==validation['members']
+    assert [m['seed'] for m in training['members']]==[m['seed'] for m in control_validation['members']]
+    provenance_changes=[]
+    for old,new in zip(control_validation['raw_training_sources'],validation['raw_training_sources'],strict=True):
+        assert old['id']==new['id']
+        if old['id'] in TAGS:
+            restored={k:v for k,v in new.items() if k!='reviewed_training_overlay'}
+            restored['contacts']=old['contacts']
+            assert restored==old
+            provenance_changes.append(old['id'])
+        else:
+            assert old==new
+    assert set(provenance_changes)==set(TAGS)
+    conversion_changes=[]
+    for old,new in zip(control_validation['raw_timing_conversion'],validation['raw_timing_conversion'],strict=True):
+        assert old['id']==new['id']
+        if old!=new:
+            assert old['id'].split('/')[0] in TAGS
+            conversion_changes.append(old['id'])
+    assert len(conversion_changes)==12
+
+    with ZipFile(path) as archive:
+        assert archive.testzip() is None
+        zip_count=len(archive.namelist())
+        assert len(set(archive.namelist()))==zip_count
+    with np.load(path,allow_pickle=False) as archive:
+        numeric=[k for k in archive if np.issubdtype(archive[k].dtype,np.number)]
+        assert all(np.isfinite(archive[k]).all() for k in numeric)
+        assert (archive['scale']>0).all()
+        assert int(archive['ensemble_size'])==2
+        assert rally.archive_norm_scope(archive)=='frame' and int(archive['version'])==3
+        for name in ('score_cutoff','separation_s','bounce_weight','live_weight','serve_boost','offset_gain'):
+            assert float(archive[name])==validation['selected_policy'][name]
+        assert float(archive['pre_serve_window_s'])==validation['pre_serve_window_s']
+        expected_state=set(rally.RallyHitNet(norm_scope='frame').state_dict())
+        for index in range(2):
+            prefix=f'm{index}_param_'
+            assert {k.removeprefix(prefix) for k in archive if k.startswith(prefix)}==expected_state
+    model=rally.load_model(path,device='cpu')
+    assert len(model['networks'])==2
+    assert all(n.norm_scope=='frame' and not n.training and next(n.parameters()).device.type=='cpu' for n in model['networks'])
+    assert training['norm_scope']==validation['norm_scope']=='frame'
+    assert training['parent_norm_scope']==validation['parent_norm_scope']=='temporal'
+    assert training['model_version']==validation['model_version']==3
+    torch.manual_seed(733)
+    x=torch.randn(2,45,2*rally.kin.FEATURE_COUNT+2)
+    with torch.inference_mode():
+        outputs=[n(x,torch.tensor([30,45])) for n in model['networks']]
+    assert all(o.shape==(2,45,5) and torch.isfinite(o).all() and not o[0,30:].count_nonzero() for o in outputs)
+    print('CRC/finite/strict frame-model load and finite forward passed',flush=True)
+
+    clocks={}
+    for match in iter_matches('validation'):
+        tag,off=match['match'],match['source_start_frame']
+        expected_clock=(np.arange(len(match['xy_px']),dtype=float)+off)/match['fps']
+        observed=[]
+        calls=[]
+        def checked(clock,xy,size,model):
+            assert np.array_equal(clock,expected_clock)
+            assert xy is match['xy_px'] or np.array_equal(xy,match['xy_px'],equal_nan=True)
+            events=rally.detect(clock,xy,size,model=model)
+            frames=[e['frame'] for e in events]
+            assert frames==sorted(set(frames))
+            assert all(0<=e['frame']<len(clock) and 0<=e['peak_frame']<len(clock) for e in events)
+            assert all(clock[e['frame']]==e['time_s'] and clock[e['peak_frame']]==e['peak_time_s'] for e in events)
+            observed.extend(events)
+            calls.append(len(clock))
+            return events
+        result=evaluation.score_match(match,model,detector=checked)
+        assert calls==[len(expected_clock)]
+        saved=next(row for row in official['matches'] if row['match']==tag)
+        assert result==saved,f'Official native-clock report differs: {tag}'
+        clocks[tag]=dict(frames=len(expected_clock),fps=match['fps'],source_start_frame=off,
+            first_time_s=float(expected_clock[0]),last_time_s=float(expected_clock[-1]),
+            source_timestamp_sha256=sha256(expected_clock.astype('<f8').tobytes()).hexdigest(),
+            detector_calls=1,full_published_trajectory_passed=True,
+            predicted_count=len(observed),predicted_source_frames=[int(e['frame']+off) for e in observed],
+            predicted_peak_source_frames=[int(e['peak_frame']+off) for e in observed],
+            predicted_times_s=[float(e['time_s']) for e in observed],
+            predicted_peak_times_s=[float(e['peak_time_s']) for e in observed],
+            predictions_inside=saved['detections_inside'],predictions_outside=saved['detections_outside'],
+            every_event_and_peak_exact_source_clock=True,official_match_report_recomputed_exactly=True)
+        print('Native clock verified:',tag,len(observed),'events',flush=True)
+    assert len(clocks)==2 and sum(len(m['per_rally']) for m in official['matches'])==140
+    for name,expected in inputs.items():
+        assert digest(ROOT/name)==expected,name
+    assert all(digest(ROOT/name,lf=True)==value for name,value in source_hashes.items())
+    assert digest(path)==EXPECTED
+    report=dict(verified_at_utc=datetime.now(timezone.utc).isoformat(),model_sha256=EXPECTED,
+        training_process_session=42027,training_process_exit_code_reported_by_root=1,
+        training_exit_not_reclassified_as_success=True,
+        training_runtime_trace=dict(path=trace_path.relative_to(ROOT).as_posix(),sha256=digest(trace_path),
+            events=trace_kinds,runpy_returned_normally=True,atexit_callback_observed=True,
+            runpy_exception_or_unraisable_observed=False,faulthandler_dump_observed=False,
+            explanation='The saved trace records normal runpy return and the registered atexit callback. The root runner still reported process exit1. This artifact verification does not explain or override that nonzero exit.'),
+        independent_verification_function_completed=True,independent_verification_process_exit_code=None,
+        code_revision=invocation['start_revision'],source_lf_sha256=source_hashes,
+        zip_entries=zip_count,zip_crc_check='passed',all_archive_member_names_unique=True,
+        numeric_array_count=len(numeric),all_numeric_arrays_finite=True,normalization_scale_positive=True,
+        strict_model_load=dict(model_version=3,norm_scope='frame',device='cpu',threads=2,members=2,
+            member_parameter_keys_exact=True),
+        synthetic_forward=dict(member_output_shape=[2,45,5],lengths=[30,45],finite=True,padding_zero=True),
+        members=[dict(seed=m['seed'],epoch=m['selected_epoch']) for m in training['members']],
+        model_parent_policy_members_consistent=True,
+        paired_control=dict(sha256=CONTROL,teacher_sha256=PARENT,epochs=6,norm_scope='frame',
+            same_settings=list(same_keys),same_seeds=[m['seed'] for m in training['members']],
+            intentionally_changed_fields=['raw_training_sources: three Fuzhou overlays','raw_timing_conversion: twelve corresponding original/perturbed variants','reviewed_raw_training_sources','training_fuzhou_review'],
+            source_provenance_changes=provenance_changes,timing_conversion_changes=conversion_changes,
+            reviewed_counts=reviewed['counts'],dataset_pair_audit_sha256=digest(ROOT/'data/work/fuzhou_reviewed_training/dataset-pair-audit.json')),
+        scope='Two original BFMD validation source matches used for checkpoint/policy selection. Inference independently recomputed once per full source clock with no human rally windows passed to the detector; windows remain available for loading/scoring. All 140 rally rows and both tolerances/global outside counts reproduce the official report. No BFMD test/legacy/new raw v3 pool read.',
+        clocks=clocks,paired_global=dict(frame6_original_targets=control_official['global_with_outside'],frame6_reviewed_targets=official['global_with_outside']),
+        paired_within_rallies=dict(frame6_original_targets=control_official['overall'],frame6_reviewed_targets=official['overall']),
+        selected_policy=validation['selected_policy'],inputs_sha256=inputs,
+        verifier_lf_sha256=digest(Path(__file__),lf=True),all_inputs_hashes_unchanged=True)
+    destination=WORK/'execution-verification.draft.json'
+    destination.write_text(json.dumps(report,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+    print('Independent verification completed:',digest(destination),flush=True)
+
+
+if __name__=='__main__':
+    main()

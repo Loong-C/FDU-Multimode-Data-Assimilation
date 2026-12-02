@@ -1,0 +1,704 @@
+{
+  "scope": "Post-hoc, training-exposed Fuzhou timing diagnostic. Frozen proposal partly supplies this model training supervision; not an independent accuracy test or goal-completion evidence.",
+  "model_sha256": "93f25b5b1650527f1d2adf08d83828e8608ad340fb7e6fbabaa1eab91afcfef8",
+  "proposal_sha256": "1dbc86cbca3ab62c62b687ae84f2c0e714a7fbf79a3d22ccadd6b4bd045c7af4",
+  "matching": "Independent Hungarian assignment maximizing eligible pairs then minimizing distance; all predictions counted.",
+  "clock": "Cached event/peak time_s checked exactly against native source CSV clock; interval endpoints indexed on the same clock.",
+  "aggregate": {
+    "worst_case_50ms": {
+      "tp": 46,
+      "fp": 12,
+      "fn": 12
+    },
+    "worst_case_100ms": {
+      "tp": 58,
+      "fp": 0,
+      "fn": 0
+    }
+  },
+  "representatives": {
+    "count": 28,
+    "exact": 20,
+    "mae_ms": 14.285714285714647,
+    "bias_ms": 2.8571428571430824,
+    "signed_errors_ms": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      80.00000000000007,
+      0.0,
+      -80.00000000000007,
+      0.0,
+      0.0,
+      40.000000000000036,
+      0.0,
+      0.0,
+      40.000000000000924,
+      -39.99999999999915,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      40.000000000000924,
+      -40.0000000000027,
+      0.0,
+      0.0,
+      0.0,
+      40.00000000000625
+    ]
+  },
+  "maximum_worst_case_distance_ms": 80.00000000000185,
+  "clips": [
+    {
+      "tag": "1_03_02",
+      "reference_count": 16,
+      "predicted_count": 16,
+      "worst_case_100ms": {
+        "tp": 16,
+        "fp": 0,
+        "fn": 0
+      },
+      "worst_case_50ms": {
+        "tp": 11,
+        "fp": 5,
+        "fn": 5
+      },
+      "every_event_on_exact_source_clock": true,
+      "matches100": [
+        {
+          "shot_index": 1,
+          "interval_inclusive": [
+            1,
+            4
+          ],
+          "event_frame": 3,
+          "event_time_s": 0.12,
+          "worst_case_distance_ms": 79.99999999999999
+        },
+        {
+          "shot_index": 2,
+          "interval_inclusive": [
+            21,
+            22
+          ],
+          "event_frame": 21,
+          "event_time_s": 0.84,
+          "worst_case_distance_ms": 40.000000000000036
+        },
+        {
+          "shot_index": 3,
+          "interval_inclusive": [
+            42,
+            45
+          ],
+          "event_frame": 43,
+          "event_time_s": 1.72,
+          "worst_case_distance_ms": 80.00000000000007
+        },
+        {
+          "shot_index": 4,
+          "interval_inclusive": [
+            54,
+            55
+          ],
+          "event_frame": 55,
+          "event_time_s": 2.2,
+          "worst_case_distance_ms": 40.000000000000036
+        },
+        {
+          "shot_index": 5,
+          "interval_inclusive": [
+            78,
+            80
+          ],
+          "event_frame": 79,
+          "event_time_s": 3.16,
+          "worst_case_distance_ms": 40.000000000000036
+        },
+        {
+          "shot_index": 6,
+          "interval_inclusive": [
+            90,
+            91
+          ],
+          "event_frame": 90,
+          "event_time_s": 3.6,
+          "worst_case_distance_ms": 40.000000000000036
+        },
+        {
+          "shot_index": 7,
+          "interval_inclusive": [
+            119,
+            121
+          ],
+          "event_frame": 121,
+          "event_time_s": 4.84,
+          "worst_case_distance_ms": 80.00000000000007
+        },
+        {
+          "shot_index": 8,
+          "interval_inclusive": [
+            146,
+            146
+          ],
+          "event_frame": 146,
+          "event_time_s": 5.84,
+          "worst_case_distance_ms": 0.0
+        },
+        {
+          "shot_index": 9,
+          "interval_inclusive": [
+            157,
+            158
+          ],
+          "event_frame": 158,
+          "event_time_s": 6.32,
+          "worst_case_distance_ms": 40.000000000000036
+        },
+        {
+          "shot_index": 10,
+          "interval_inclusive": [
+            181,
+            182
+          ],
+          "event_frame": 181,
+          "event_time_s": 7.24,
+          "worst_case_distance_ms": 40.000000000000036
+        },
+        {
+          "shot_index": 11,
+          "interval_inclusive": [
+            210,
+            212
+          ],
+          "event_frame": 212,
+          "event_time_s": 8.48,
+          "worst_case_distance_ms": 80.00000000000007
+        },
+        {
+          "shot_index": 12,
+          "interval_inclusive": [
+            245,
+            246
+          ],
+          "event_frame": 246,
+          "event_time_s": 9.84,
+          "worst_case_distance_ms": 39.99999999999915
+        },
+        {
+          "shot_index": 13,
+          "interval_inclusive": [
+            264,
+            266
+          ],
+          "event_frame": 265,
+          "event_time_s": 10.6,
+          "worst_case_distance_ms": 40.000000000000924
+        },
+        {
+          "shot_index": 14,
+          "interval_inclusive": [
+            284,
+            285
+          ],
+          "event_frame": 284,
+          "event_time_s": 11.36,
+          "worst_case_distance_ms": 40.000000000000924
+        },
+        {
+          "shot_index": 15,
+          "interval_inclusive": [
+            298,
+            299
+          ],
+          "event_frame": 300,
+          "event_time_s": 12.0,
+          "worst_case_distance_ms": 80.00000000000007
+        },
+        {
+          "shot_index": 16,
+          "interval_inclusive": [
+            321,
+            321
+          ],
+          "event_frame": 321,
+          "event_time_s": 12.84,
+          "worst_case_distance_ms": 0.0
+        }
+      ]
+    },
+    {
+      "tag": "2_02_05",
+      "reference_count": 18,
+      "predicted_count": 18,
+      "worst_case_100ms": {
+        "tp": 18,
+        "fp": 0,
+        "fn": 0
+      },
+      "worst_case_50ms": {
+        "tp": 15,
+        "fp": 3,
+        "fn": 3
+      },
+      "every_event_on_exact_source_clock": true,
+      "matches100": [
+        {
+          "shot_index": 1,
+          "interval_inclusive": [
+            22,
+            23
+          ],
+          "event_frame": 21,
+          "event_time_s": 0.84,
+          "worst_case_distance_ms": 80.00000000000007
+        },
+        {
+          "shot_index": 2,
+          "interval_inclusive": [
+            39,
+            40
+          ],
+          "event_frame": 39,
+          "event_time_s": 1.56,
+          "worst_case_distance_ms": 40.000000000000036
+        },
+        {
+          "shot_index": 3,
+          "interval_inclusive": [
+            57,
+            58
+          ],
+          "event_frame": 58,
+          "event_time_s": 2.32,
+          "worst_case_distance_ms": 39.99999999999959
+        },
+        {
+          "shot_index": 4,
+          "interval_inclusive": [
+            79,
+            80
+          ],
+          "event_frame": 80,
+          "event_time_s": 3.2,
+          "worst_case_distance_ms": 40.000000000000036
+        },
+        {
+          "shot_index": 5,
+          "interval_inclusive": [
+            119,
+            120
+          ],
+          "event_frame": 120,
+          "event_time_s": 4.8,
+          "worst_case_distance_ms": 40.000000000000036
+        },
+        {
+          "shot_index": 6,
+          "interval_inclusive": [
+            131,
+            132
+          ],
+          "event_frame": 133,
+          "event_time_s": 5.32,
+          "worst_case_distance_ms": 80.00000000000007
+        },
+        {
+          "shot_index": 7,
+          "interval_inclusive": [
+            147,
+            148
+          ],
+          "event_frame": 147,
+          "event_time_s": 5.88,
+          "worst_case_distance_ms": 40.000000000000036
+        },
+        {
+          "shot_index": 8,
+          "interval_inclusive": [
+            168,
+            169
+          ],
+          "event_frame": 168,
+          "event_time_s": 6.72,
+          "worst_case_distance_ms": 40.000000000000036
+        },
+        {
+          "shot_index": 9,
+          "interval_inclusive": [
+            190,
+            191
+          ],
+          "event_frame": 190,
+          "event_time_s": 7.6000000000000005,
+          "worst_case_distance_ms": 40.000000000000036
+        },
+        {
+          "shot_index": 10,
+          "interval_inclusive": [
+            211,
+            212
+          ],
+          "event_frame": 211,
+          "event_time_s": 8.44,
+          "worst_case_distance_ms": 40.000000000000924
+        },
+        {
+          "shot_index": 11,
+          "interval_inclusive": [
+            236,
+            237
+          ],
+          "event_frame": 237,
+          "event_time_s": 9.48,
+          "worst_case_distance_ms": 40.000000000000924
+        },
+        {
+          "shot_index": 12,
+          "interval_inclusive": [
+            283,
+            285
+          ],
+          "event_frame": 284,
+          "event_time_s": 11.36,
+          "worst_case_distance_ms": 40.000000000000924
+        },
+        {
+          "shot_index": 13,
+          "interval_inclusive": [
+            295,
+            296
+          ],
+          "event_frame": 296,
+          "event_time_s": 11.84,
+          "worst_case_distance_ms": 39.99999999999915
+        },
+        {
+          "shot_index": 14,
+          "interval_inclusive": [
+            319,
+            320
+          ],
+          "event_frame": 320,
+          "event_time_s": 12.8,
+          "worst_case_distance_ms": 40.000000000000924
+        },
+        {
+          "shot_index": 15,
+          "interval_inclusive": [
+            343,
+            344
+          ],
+          "event_frame": 343,
+          "event_time_s": 13.72,
+          "worst_case_distance_ms": 39.99999999999915
+        },
+        {
+          "shot_index": 16,
+          "interval_inclusive": [
+            367,
+            369
+          ],
+          "event_frame": 368,
+          "event_time_s": 14.72,
+          "worst_case_distance_ms": 40.000000000000924
+        },
+        {
+          "shot_index": 17,
+          "interval_inclusive": [
+            391,
+            392
+          ],
+          "event_frame": 392,
+          "event_time_s": 15.68,
+          "worst_case_distance_ms": 39.99999999999915
+        },
+        {
+          "shot_index": 18,
+          "interval_inclusive": [
+            430,
+            432
+          ],
+          "event_frame": 430,
+          "event_time_s": 17.2,
+          "worst_case_distance_ms": 80.00000000000185
+        }
+      ]
+    },
+    {
+      "tag": "3_18_17",
+      "reference_count": 24,
+      "predicted_count": 24,
+      "worst_case_100ms": {
+        "tp": 24,
+        "fp": 0,
+        "fn": 0
+      },
+      "worst_case_50ms": {
+        "tp": 20,
+        "fp": 4,
+        "fn": 4
+      },
+      "every_event_on_exact_source_clock": true,
+      "matches100": [
+        {
+          "shot_index": 1,
+          "interval_inclusive": [
+            18,
+            20
+          ],
+          "event_frame": 20,
+          "event_time_s": 0.8,
+          "worst_case_distance_ms": 80.00000000000007
+        },
+        {
+          "shot_index": 2,
+          "interval_inclusive": [
+            46,
+            47
+          ],
+          "event_frame": 46,
+          "event_time_s": 1.84,
+          "worst_case_distance_ms": 40.000000000000256
+        },
+        {
+          "shot_index": 3,
+          "interval_inclusive": [
+            61,
+            62
+          ],
+          "event_frame": 62,
+          "event_time_s": 2.48,
+          "worst_case_distance_ms": 40.000000000000036
+        },
+        {
+          "shot_index": 4,
+          "interval_inclusive": [
+            78,
+            79
+          ],
+          "event_frame": 79,
+          "event_time_s": 3.16,
+          "worst_case_distance_ms": 40.000000000000036
+        },
+        {
+          "shot_index": 5,
+          "interval_inclusive": [
+            99,
+            100
+          ],
+          "event_frame": 99,
+          "event_time_s": 3.96,
+          "worst_case_distance_ms": 40.000000000000036
+        },
+        {
+          "shot_index": 6,
+          "interval_inclusive": [
+            110,
+            111
+          ],
+          "event_frame": 111,
+          "event_time_s": 4.44,
+          "worst_case_distance_ms": 40.000000000000036
+        },
+        {
+          "shot_index": 7,
+          "interval_inclusive": [
+            131,
+            132
+          ],
+          "event_frame": 132,
+          "event_time_s": 5.28,
+          "worst_case_distance_ms": 40.000000000000036
+        },
+        {
+          "shot_index": 8,
+          "interval_inclusive": [
+            152,
+            153
+          ],
+          "event_frame": 152,
+          "event_time_s": 6.08,
+          "worst_case_distance_ms": 40.000000000000036
+        },
+        {
+          "shot_index": 9,
+          "interval_inclusive": [
+            185,
+            187
+          ],
+          "event_frame": 186,
+          "event_time_s": 7.44,
+          "worst_case_distance_ms": 40.000000000000036
+        },
+        {
+          "shot_index": 10,
+          "interval_inclusive": [
+            198,
+            199
+          ],
+          "event_frame": 198,
+          "event_time_s": 7.92,
+          "worst_case_distance_ms": 40.000000000000036
+        },
+        {
+          "shot_index": 11,
+          "interval_inclusive": [
+            219,
+            220
+          ],
+          "event_frame": 220,
+          "event_time_s": 8.8,
+          "worst_case_distance_ms": 40.000000000000924
+        },
+        {
+          "shot_index": 12,
+          "interval_inclusive": [
+            244,
+            245
+          ],
+          "event_frame": 244,
+          "event_time_s": 9.76,
+          "worst_case_distance_ms": 40.000000000000924
+        },
+        {
+          "shot_index": 13,
+          "interval_inclusive": [
+            266,
+            268
+          ],
+          "event_frame": 267,
+          "event_time_s": 10.68,
+          "worst_case_distance_ms": 40.000000000000924
+        },
+        {
+          "shot_index": 14,
+          "interval_inclusive": [
+            302,
+            303
+          ],
+          "event_frame": 303,
+          "event_time_s": 12.120000000000001,
+          "worst_case_distance_ms": 40.000000000000924
+        },
+        {
+          "shot_index": 15,
+          "interval_inclusive": [
+            325,
+            327
+          ],
+          "event_frame": 326,
+          "event_time_s": 13.040000000000003,
+          "worst_case_distance_ms": 40.0000000000027
+        },
+        {
+          "shot_index": 16,
+          "interval_inclusive": [
+            350,
+            351
+          ],
+          "event_frame": 350,
+          "event_time_s": 14.0,
+          "worst_case_distance_ms": 40.0000000000027
+        },
+        {
+          "shot_index": 17,
+          "interval_inclusive": [
+            385,
+            387
+          ],
+          "event_frame": 386,
+          "event_time_s": 15.44,
+          "worst_case_distance_ms": 40.000000000000924
+        },
+        {
+          "shot_index": 18,
+          "interval_inclusive": [
+            414,
+            415
+          ],
+          "event_frame": 414,
+          "event_time_s": 16.56,
+          "worst_case_distance_ms": 40.0000000000027
+        },
+        {
+          "shot_index": 19,
+          "interval_inclusive": [
+            427,
+            428
+          ],
+          "event_frame": 427,
+          "event_time_s": 17.080000000000005,
+          "worst_case_distance_ms": 39.999999999995595
+        },
+        {
+          "shot_index": 20,
+          "interval_inclusive": [
+            452,
+            454
+          ],
+          "event_frame": 453,
+          "event_time_s": 18.12,
+          "worst_case_distance_ms": 39.99999999999915
+        },
+        {
+          "shot_index": 21,
+          "interval_inclusive": [
+            487,
+            490
+          ],
+          "event_frame": 488,
+          "event_time_s": 19.52,
+          "worst_case_distance_ms": 80.00000000000185
+        },
+        {
+          "shot_index": 22,
+          "interval_inclusive": [
+            507,
+            509
+          ],
+          "event_frame": 507,
+          "event_time_s": 20.28,
+          "worst_case_distance_ms": 79.9999999999983
+        },
+        {
+          "shot_index": 23,
+          "interval_inclusive": [
+            515,
+            518
+          ],
+          "event_frame": 517,
+          "event_time_s": 20.68,
+          "worst_case_distance_ms": 79.9999999999983
+        },
+        {
+          "shot_index": 24,
+          "interval_inclusive": [
+            526,
+            527
+          ],
+          "event_frame": 527,
+          "event_time_s": 21.080000000000005,
+          "worst_case_distance_ms": 40.00000000000625
+        }
+      ]
+    }
+  ],
+  "inputs_sha256": {
+    "results/hit_detection/fuzhou-reference-review/proposal.json": "1dbc86cbca3ab62c62b687ae84f2c0e714a7fbf79a3d22ccadd6b4bd045c7af4",
+    "data/work/hit_frame_reviewed_adaptation/predictions/1_03_02.json": "94e9437841b6dc321613c2c41bd5e1616e0d8573c659f5942a6ae08054b7dc37",
+    "data/work/hit_cut_validation/1_03_02/shuttle.csv": "6bbb04425653dbffdfa84a32008a8be66592b7ef45c8adbbe4aa32a63f8cdba8",
+    "data/work/hit_frame_reviewed_adaptation/predictions/2_02_05.json": "652a5877cee39cd4cae3082daffe7fd79f7389b84089234e38a81b20a445b31f",
+    "data/work/hit_cut_validation/2_02_05/shuttle.csv": "0bb17ebbde255ac27dbdea8424ca8cada58be61f635d7c09f707ef1ec2eed1b3",
+    "data/work/hit_frame_reviewed_adaptation/predictions/3_18_17.json": "43ad32bc8fe893a7860f34198a4702266c4b3ab8c697a1b09fe381c2b8afcdc2",
+    "data/work/hit_cut_validation/3_18_17/shuttle.csv": "75abcccbdea6384252b63ab3d820de732fe3ea25adc0d6430d5a906d1727273c"
+  },
+  "all_inputs_unchanged": true,
+  "script_sha256": "20ad15c17f6d36827f2fc9d57a23d7a8db883697f813447c7708934a32dfb538",
+  "command": "D:/Users/hp/anaconda3/python.exe -m data.work.hit_frame_reviewed_adaptation.verify_intervals"
+}

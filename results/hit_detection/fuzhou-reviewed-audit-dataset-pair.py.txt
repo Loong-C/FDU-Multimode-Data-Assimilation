@@ -1,0 +1,297 @@
+"""Audit the reviewed/raw pair on train-only inputs without running training.
+
+BFMD features/targets are encoded once. A second real build_dataset execution
+replays every augmentation and camera RNG draw, checks each BFMD encoding input
+and frozen encoder/teacher context, then reuses that deterministic encoding.
+All raw records (including perturbations) are independently encoded both times.
+"""
+from collections import Counter
+import copy
+from hashlib import sha256
+import json
+from pathlib import Path
+import sys
+import time
+from unittest.mock import patch
+
+import numpy as np
+import torch
+
+ROOT=Path(__file__).resolve().parents[3]
+sys.path.insert(0,str(ROOT))
+from scripts import train_hit_raw_adaptation as adaptation
+from scripts.hit_exposed_training import load_exposed_raw_training
+from scripts.hit_reviewed_training import apply_fuzhou_review, TAGS, PROPOSAL_SHA256
+
+OUT=Path(__file__).resolve().parent
+MODEL=ROOT/'results/hit_detection/rally_hit_raw.npz'
+INVOCATION=ROOT/'data/work/hit_frame_reviewed_adaptation/invocation.json'
+MODEL_SHA='6c77beb994cc273145c2cbc872846a7e3fa5b29b6afa8c5c2cc2650181c4fed4'
+
+
+def filehash(path,lf=False):
+    payload=Path(path).read_bytes()
+    return sha256(payload.replace(b'\r\n',b'\n') if lf else payload).hexdigest()
+
+
+def arrayhash(array):
+    array=np.asarray(array)
+    return sha256(json.dumps([array.dtype.str,list(array.shape)]).encode()+b'\n'+np.ascontiguousarray(array).tobytes()).hexdigest()
+
+
+def plain(value):
+    if isinstance(value,np.ndarray):
+        return dict(array_sha256=arrayhash(value),shape=list(value.shape),dtype=value.dtype.str)
+    if isinstance(value,torch.Tensor):
+        return plain(value.detach().cpu().numpy())
+    if isinstance(value,dict):
+        return {str(k):plain(v) for k,v in sorted(value.items())}
+    if isinstance(value,(list,tuple)):
+        return [plain(v) for v in value]
+    if isinstance(value,np.generic):
+        return value.item()
+    if isinstance(value,Path):
+        return str(value)
+    return value
+
+
+def valuehash(value):
+    return sha256(json.dumps(plain(value),sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
+
+
+def featurehash(record):
+    return valuehash({key:record[key] for key in ('times_s','xy_px','image_size')})
+
+
+def tensorhash(tensor):
+    return arrayhash(tensor.detach().cpu().numpy())
+
+
+def sequencehash(examples):
+    return valuehash([dict(x=tensorhash(x),y=tensorhash(y),shape=list(x.shape)) for x,y in examples])
+
+
+def main():
+    started=time.perf_counter()
+    torch.set_num_threads(2)
+    assert filehash(MODEL)==MODEL_SHA
+    invocation=json.loads(INVOCATION.read_bytes())
+    assert invocation['parent_model_sha256']==MODEL_SHA
+    source_hashes=dict(invocation['code']['source_lf_sha256'])
+    source_hashes.update(invocation['training_source_lf_sha256'])
+    for path,expected in source_hashes.items():
+        assert filehash(ROOT/path,lf=True)==expected, f'Changed frozen source: {path}'
+    teacher=adaptation.rhm.load_model(MODEL,device='cpu')
+    assert all(not net.training and next(net.parameters()).device.type=='cpu' for net in teacher['networks'])
+    def teacherhash():
+        return valuehash(dict(archive_sha256=filehash(MODEL),
+            norm={k:v for k,v in teacher.items() if k!='networks'},
+            weights=[net.state_dict() for net in teacher['networks']],encoder_source=source_hashes))
+    teacher_before=teacherhash()
+    print('Loading existing 9 + 6 raw sources on CPU',flush=True)
+    old_raw,provenance=adaptation.load_raw_training()
+    new_raw,new_provenance,overlay=apply_fuzhou_review(old_raw,provenance)
+    promoted,promoted_provenance=load_exposed_raw_training()
+    old_raw=old_raw+promoted
+    new_raw=new_raw+promoted
+    assert len(old_raw)==len(new_raw)
+    assert all(featurehash(a)==featurehash(b) for a,b in zip(old_raw,new_raw))
+    for old,new in zip(old_raw,new_raw):
+        if old['match'] not in TAGS:
+            assert old is new and valuehash(old)==valuehash(new)
+    raw_before=[valuehash(r) for r in old_raw], [valuehash(r) for r in new_raw]
+    pre_serve_window=float(teacher.get('pre_serve_window_s',adaptation.kin.PRE_SERVE_WINDOW_S))
+    # This is the only BFMD loader call: training split, never validation/test.
+    bfmd=[adaptation.training.pad_missing_context(r,before_s=pre_serve_window+.25)
+          for r in adaptation.training.iter_rich_rallies('train')]
+    bfmd_before=[valuehash(r) for r in bfmd]
+    bfmd_matches=sorted({r['match'] for r in bfmd})
+    assert len(bfmd_matches)==5
+    print(f'Loaded {len(bfmd)} BFMD train rallies from 5 matches and {len(old_raw)} raw records',flush=True)
+
+    original_encode=adaptation.encode_record
+    original_macro=adaptation.rhm.macro_runs
+    original_perturb=adaptation.perturb_track
+    original_augment=adaptation.training.augment_raw_domain
+    original_camera=adaptation.random_camera_views
+    bfmd_cache=[]
+    raw_cache=[]
+    raw_audit=[]
+    trace=[[],[]]
+    phase=0
+    bfmd_index=raw_index=0
+    active_macro=[]
+    replayed_bfmd_sequences=0
+    gradient_checks=0
+    newly_masked_encoded_rows=0
+    f453=[]
+
+    def macro_capture(*args,**kwargs):
+        for indices,clock,features,clean in original_macro(*args,**kwargs):
+            active_macro.append(dict(indices=indices.copy(),clock=clock.copy(),
+                signature=valuehash(dict(indices=indices,clock=clock,features=features,clean=clean))))
+            yield indices,clock,features,clean
+
+    def perturb_capture(record,rng):
+        before=valuehash(rng.bit_generator.state)
+        output=original_perturb(record,rng)
+        trace[phase].append(dict(kind='perturb',id=record.get('id'),features=featurehash(record),
+            rng_before=before,rng_after=valuehash(rng.bit_generator.state),output=arrayhash(output)))
+        return output
+
+    def augment_capture(record,rng,**kwargs):
+        before=valuehash(rng.bit_generator.state)
+        output=original_augment(record,rng,**kwargs)
+        trace[phase].append(dict(kind='raw-domain',id=record.get('id'),input=valuehash(record),
+            kwargs=kwargs,rng_before=before,rng_after=valuehash(rng.bit_generator.state),output=valuehash(output)))
+        return output
+
+    def camera_capture(record,rng,count,**kwargs):
+        before=valuehash(rng.bit_generator.state)
+        output=original_camera(record,rng,count,**kwargs)
+        trace[phase].append(dict(kind='camera',id=record.get('id'),input=valuehash(record),
+            count=count,kwargs=kwargs,rng_before=before,rng_after=valuehash(rng.bit_generator.state),output=valuehash(output)))
+        return output
+
+    def encode_capture(record,model,*,raw=False):
+        nonlocal bfmd_index,raw_index,replayed_bfmd_sequences,gradient_checks,newly_masked_encoded_rows
+        assert model is teacher
+        if not raw and phase==1:
+            cached=bfmd_cache[bfmd_index]
+            assert valuehash(record)==cached['record_signature'],f'BFMD input changed at call {bfmd_index}'
+            bfmd_index+=1
+            replayed_bfmd_sequences+=len(cached['result'][0])
+            return cached['result']
+        active_macro.clear()
+        result=original_encode(record,model,raw=raw)
+        examples,conversion=result
+        macro=copy.deepcopy(active_macro)
+        if not raw:
+            assert len(macro)==len(examples)
+            bfmd_cache.append(dict(record_signature=valuehash(record),result=result,
+                segment_signatures=[r['signature'] for r in macro]))
+            if len(bfmd_cache)%400==0:
+                print(f'Original BFMD encode calls: {len(bfmd_cache)}',flush=True)
+            return result
+        assert len(macro)==2*len(examples) # teacher scoring, then actual encoding
+        segments=macro[len(examples):]
+        signature=dict(id=record['id'],feature_input_sha256=featurehash(record),
+            macro_signatures=[r['signature'] for r in macro],shapes=[list(x.shape) for x,_ in examples])
+        if phase==0:
+            raw_cache.append(dict(signature=signature,result=result))
+            return result
+        previous=raw_cache[raw_index]
+        raw_index+=1
+        assert signature==previous['signature'],f'Raw features/clock/segments changed: {record["id"]}'
+        allowed=record['match'] in TAGS
+        old_examples,old_conversion=previous['result']
+        row=dict(id=record['id'],reviewed_source=allowed,feature_input_sha256=signature['feature_input_sha256'],
+            segmentation_clock_feature_sha256=valuehash(signature['macro_signatures']),sequences=[],
+            original_conversion=old_conversion,reviewed_conversion=conversion)
+        for seq_index,((old_x,old_y),(new_x,new_y),segment) in enumerate(zip(old_examples,examples,segments,strict=True)):
+            assert torch.equal(old_x,new_x),f'X changed: {record["id"]}'
+            assert old_y.shape==new_y.shape
+            if not allowed:
+                assert torch.equal(old_y,new_y),f'Unrelated y changed: {record["id"]}'
+                assert old_conversion==conversion
+            else:
+                assert torch.equal(old_y[:,1:4],new_y[:,1:4]),'Teacher serve/bounce/live changed'
+                assert torch.all(new_y[:,6]<=old_y[:,6]),'Previously excluded supervision reopened'
+            difference=old_y!=new_y
+            changed_columns=torch.nonzero(difference.any(dim=0)).flatten().tolist()
+            assert not allowed or set(changed_columns)<={0,4,5,6}
+            indices=segment['indices']
+            np.testing.assert_array_equal(new_y[:,6].numpy(),record['loss_mask'][indices].astype(np.float32))
+            masked=new_y[:,6]==0
+            newly_masked=(old_y[:,6]>0)&masked
+            if allowed:
+                logits=torch.linspace(-.4,.4,len(new_y)*5).reshape(1,len(new_y),5).requires_grad_()
+                loss=adaptation.training.compute_loss(logits,new_y[None,:,:6],new_y[None,:,6])
+                loss.backward()
+                assert torch.all(logits.grad[0,masked,:]==0),'Excluded output still has supervised gradient'
+                gradient_checks+=1
+                newly_masked_encoded_rows+=int(newly_masked.sum())
+                if record['match']=='3_18_17':
+                    for source_frame in (453,454):
+                        local=np.flatnonzero(indices==source_frame)
+                        if len(local):
+                            k=int(local[0])
+                            assert new_y[k,6]==0 and torch.all(logits.grad[0,k]==0)
+                            f453.append(dict(record_id=record['id'],source_frame=source_frame,encoded=True,
+                                loss_mask=float(new_y[k,6]),all_five_output_gradients_zero=True))
+            row['sequences'].append(dict(sequence_index=seq_index,length=len(new_x),x_sha256=tensorhash(new_x),
+                original_y_sha256=tensorhash(old_y),reviewed_y_sha256=tensorhash(new_y),
+                changed_columns=changed_columns,changed_rows_per_column=difference.sum(dim=0).tolist(),
+                source_clock_sha256=arrayhash(segment['clock']),source_indices_sha256=arrayhash(indices),
+                newly_masked_rows=int(newly_masked.sum()),all_masked_rows=int(masked.sum())))
+        raw_audit.append(row)
+        print(f'Paired raw encode {raw_index}/{len(raw_cache)}: {record["id"]}',flush=True)
+        return result
+
+    kwargs=dict(max_serve_delay_s=.26,long_serve_delay_probability=0.,camera_views=1,camera_target_policy='visible-events-v2')
+    torch_rng_before=arrayhash(torch.random.get_rng_state().numpy())
+    numpy_rng_before=valuehash(np.random.get_state())
+    with patch.object(adaptation,'encode_record',side_effect=encode_capture), \
+         patch.object(adaptation.rhm,'macro_runs',side_effect=macro_capture), \
+         patch.object(adaptation,'perturb_track',side_effect=perturb_capture), \
+         patch.object(adaptation.training,'augment_raw_domain',side_effect=augment_capture), \
+         patch.object(adaptation,'random_camera_views',side_effect=camera_capture):
+        old_dataset,old_counts,old_conversions=adaptation.build_dataset(bfmd,old_raw,teacher,4,**kwargs)
+        print('Original dataset complete:',old_counts,flush=True)
+        phase=1
+        new_dataset,new_counts,new_conversions=adaptation.build_dataset(bfmd,new_raw,teacher,4,**kwargs)
+    assert old_counts==new_counts
+    assert old_counts['bfmd_sequences']==3653 and old_counts['raw_sequences']==76 and old_counts['raw_repeats']==4
+    assert bfmd_index==len(bfmd_cache) and raw_index==len(raw_cache)
+    assert replayed_bfmd_sequences==3653
+    assert trace[0]==trace[1], 'Augmentation output/RNG state changed'
+    assert torch_rng_before==arrayhash(torch.random.get_rng_state().numpy())
+    assert numpy_rng_before==valuehash(np.random.get_state())
+    prefix=old_counts['bfmd_sequences']
+    assert all(a is b for a,b in zip(old_dataset[:prefix],new_dataset[:prefix]))
+    assert sequencehash(old_dataset[:prefix])==sequencehash(new_dataset[:prefix])
+    all_x_equal=all(torch.equal(a[0],b[0]) for a,b in zip(old_dataset,new_dataset,strict=True))
+    assert all_x_equal
+    for repeat in range(4):
+        start=prefix+repeat*76
+        for dataset in (old_dataset,new_dataset):
+            assert all(dataset[prefix+j] is dataset[start+j] for j in range(76))
+    assert raw_before==([valuehash(r) for r in old_raw],[valuehash(r) for r in new_raw])
+    assert bfmd_before==[valuehash(r) for r in bfmd]
+    assert teacherhash()==teacher_before
+    assert all(filehash(ROOT/path,lf=True)==expected for path,expected in source_hashes.items())
+    assert filehash(MODEL)==MODEL_SHA
+    changed_rows=[row for row in raw_audit if any(s['changed_columns'] for s in row['sequences'])]
+    changed_sequences=sum(bool(s['changed_columns']) for r in raw_audit for s in r['sequences'])
+    changed_channels=Counter()
+    for r in raw_audit:
+        for s in r['sequences']:
+            changed_channels.update({str(k):v for k,v in enumerate(s['changed_rows_per_column']) if v})
+    report=dict(scope='Training input-isolation audit only: five BFMD training matches and 15 already opened raw training/development clips. No validation/test/legacy/sealed-v3 data loaded.',
+        command='D:/Users/hp/anaconda3/python.exe -m data.work.fuzhou_reviewed_training.audit_dataset_pair',
+        script_sha256=filehash(Path(__file__)),invocation_sha256=filehash(INVOCATION),
+        source_lf_sha256=source_hashes,parent_model_sha256=MODEL_SHA,proposal_sha256=PROPOSAL_SHA256,
+        teacher=dict(device='cpu',threads=2,eval=True,full_encoder_weights_norm_source_fingerprint=teacher_before,unchanged_after=True),
+        construction=dict(raw_repeats=4,**kwargs,bfmd_training_matches=bfmd_matches,bfmd_training_rallies=len(bfmd),
+            raw_source_records=len(old_raw),raw_clips=len(provenance)+len(promoted_provenance['clips']),counts=old_counts,
+            methodology='Two actual build_dataset control-flow executions. Every BFMD augmentation/camera output and RNG before/after state was replayed and verified identical. BFMD encode inputs, frozen teacher/normalizer and encoder sources were identical, so second-pass BFMD tensors reused the first deterministic encoding; features were not independently computed twice. Every raw and perturbed raw record was fully encoded independently twice, with teacher CPU inference and macro segmentation captured both times.'),
+        checks=dict(total_examples=len(old_dataset),all_x_bitwise_equal=all_x_equal,bfmd_x_y_identical_sequences=prefix,
+            bfmd_encoding_calls_replayed=len(bfmd_cache),bfmd_aggregate_xy_sha256=sequencehash(old_dataset[:prefix]),
+            raw_encoding_calls=len(raw_cache),raw_unique_sequences=76,raw_repeated_examples=304,
+            raw_calls_with_target_changes=len(changed_rows),raw_unique_sequences_with_target_changes=changed_sequences,
+            changed_rows_per_target_column_before_four_repeats=dict(changed_channels),
+            allowed_changed_columns=[0,4,5,6],unchanged_teacher_aux_columns=[1,2,3],
+            all_unrelated_labels_bitwise_equal=True,all_order_shapes_segments_clocks_equal=True,
+            raw_repeats_identical_objects=True,augmentation_trace_equal=True,
+            augmentation_calls_by_kind=dict(Counter(r['kind'] for r in trace[0])),augmentation_trace_sha256=valuehash(trace[0]),
+            global_numpy_torch_rng_unchanged=True,all_original_records_unchanged=True,
+            gradient_checked_sequences=gradient_checks,newly_masked_encoded_rows_before_four_repeats=newly_masked_encoded_rows,
+            all_masked_five_output_gradients_zero=True,frame453_and_possible_departure454=f453,
+            gradient_scope='Zero direct supervised loss/output gradient at excluded source rows for hit/serve/bounce/live/offset. Input frames remain context; this does not claim zero gradient with respect to their contextual features.'),
+        overlay_counts=overlay['counts'],raw_records=raw_audit,elapsed_s=time.perf_counter()-started)
+    (OUT/'dataset-pair-audit.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+    print(json.dumps(report['checks'],indent=2),flush=True)
+
+
+if __name__=='__main__':
+    main()

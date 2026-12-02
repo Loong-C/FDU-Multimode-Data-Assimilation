@@ -1,0 +1,30 @@
+from pathlib import Path
+import contextlib
+import importlib.util
+import json
+import hashlib
+import sys
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT))
+source = ROOT / 'results/hit_detection/fuzhou-reference-sensitivity/score_model_sensitivity.py'
+spec = importlib.util.spec_from_file_location('frozen_interval_sensitivity', source)
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+module.MODELS = {'frame-reviewed': (
+    'hit_frame_reviewed_adaptation', 'data/work/hit_frame_reviewed_adaptation/development.json',
+    '93f25b5b1650527f1d2adf08d83828e8608ad340fb7e6fbabaa1eab91afcfef8')}
+module.OUT = Path(__file__).resolve().parent / 'interval-sensitivity'
+module.OUT.mkdir(exist_ok=True)
+with (module.OUT / 'run.log').open('w', encoding='utf-8') as log, contextlib.redirect_stdout(log):
+    module.main()
+path = module.OUT / 'model-sensitivity.json'
+report = json.loads(path.read_bytes())
+report['validation']['actual_scores_checked_with_assignment_oracle'] = 24 * len(module.MODELS)
+report['command'] = 'python data/work/hit_frame_reviewed_adaptation/interval_sensitivity.py'
+report['adapter_lf_sha256'] = hashlib.sha256(Path(__file__).read_bytes().replace(b'\r\n',b'\n')).hexdigest()
+report['methods']['independence'] = ('All three clips are training sources. Non-blind source review was frozen before '
+    'this model was trained. This model uses the28 reviewed representative points plus30 interval exclusions in training. Original scoring references and '
+    'source proposal remain unchanged. This is post-hoc timing sensitivity, not independent validation.')
+path.write_text(json.dumps(report, indent=2, allow_nan=False) + '\n', encoding='utf-8')
+print(json.dumps(report['models']['frame-reviewed']['summaries'], indent=2))

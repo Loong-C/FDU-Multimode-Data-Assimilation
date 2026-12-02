@@ -1,0 +1,91 @@
+"""Independently check cached reviewed-model timings against frozen intervals."""
+import csv
+from hashlib import sha256
+import json
+from pathlib import Path
+
+import numpy as np
+from scipy.optimize import linear_sum_assignment
+
+ROOT=Path(__file__).resolve().parents[3]
+WORK=Path(__file__).resolve().parent
+MODEL_SHA='93f25b5b1650527f1d2adf08d83828e8608ad340fb7e6fbabaa1eab91afcfef8'
+PROPOSAL_SHA='1dbc86cbca3ab62c62b687ae84f2c0e714a7fbf79a3d22ccadd6b4bd045c7af4'
+
+
+def digest(path):
+    return sha256(Path(path).read_bytes()).hexdigest()
+
+
+def assign(cost,tolerance):
+    n,m=cost.shape
+    # Every reference may select a dummy; cardinality dominates distance.
+    padded=np.full((n,m+n),100.)
+    padded[:,:m]=np.where(cost<=tolerance+1e-12,cost,1e6)
+    rows,cols=linear_sum_assignment(padded)
+    return [(int(i),int(j)) for i,j in zip(rows,cols) if j<m and cost[i,j]<=tolerance+1e-12]
+
+
+def main():
+    path=ROOT/'results/hit_detection/fuzhou-reference-review/proposal.json'
+    assert digest(path)==PROPOSAL_SHA
+    proposal=json.loads(path.read_bytes())
+    inputs={path.relative_to(ROOT).as_posix():digest(path)}
+    clips=[]
+    rep_errors=[]
+    for clip in proposal['clips']:
+        tag=clip['tag']
+        path=WORK/'predictions'/f'{tag}.json'
+        prediction=json.loads(path.read_bytes())
+        inputs[path.relative_to(ROOT).as_posix()]=digest(path)
+        assert prediction['temporal_model_sha256']==MODEL_SHA
+        assert prediction['video_sha256']==clip['video_sha256']
+        path=ROOT/'data/work/hit_cut_validation'/tag/'shuttle.csv'
+        inputs[path.relative_to(ROOT).as_posix()]=digest(path)
+        assert digest(path)==prediction['shuttle_csv_sha256']
+        with path.open(newline='',encoding='utf-8-sig') as stream:
+            rows=list(csv.DictReader(stream))
+        assert [int(r['frame']) for r in rows]==list(range(clip['decoded_frames']))
+        clock=np.asarray([float(r['t_s']) for r in rows])
+        events=prediction['events']
+        assert all(e['time_s']==clock[e['frame']] and e['peak_time_s']==clock[e['peak_frame']] for e in events)
+        assert [e['frame'] for e in events]==sorted(set(e['frame'] for e in events))
+        times=np.asarray([e['time_s'] for e in events])
+        contacts=clip['contacts']
+        endpoints=np.asarray([[clock[a],clock[b]] for a,b in [c['minimum_reliable_contact_interval_inclusive'] for c in contacts]])
+        worst=np.maximum(abs(endpoints[:,0,None]-times),abs(endpoints[:,1,None]-times))
+        pairs=assign(worst,.1)
+        assert len(pairs)==len(contacts)==len(events)
+        assert len({j for _,j in pairs})==len(events)
+        pairs50=assign(worst,.05)
+        representatives=[c for c in contacts if c['representative_reliable']]
+        reference=np.asarray([clock[c['representative_frame']] for c in representatives])
+        point_pairs=assign(abs(reference[:,None]-times),.1)
+        assert len(point_pairs)==len(representatives)
+        rep_errors.extend(float((times[j]-reference[i])*1000) for i,j in point_pairs)
+        clips.append(dict(tag=tag,reference_count=len(contacts),predicted_count=len(events),
+            worst_case_100ms=dict(tp=len(pairs),fp=len(events)-len(pairs),fn=len(contacts)-len(pairs)),
+            worst_case_50ms=dict(tp=len(pairs50),fp=len(events)-len(pairs50),fn=len(contacts)-len(pairs50)),
+            every_event_on_exact_source_clock=True,
+            matches100=[dict(shot_index=contacts[i]['shot_index'],interval_inclusive=contacts[i]['minimum_reliable_contact_interval_inclusive'],
+                event_frame=events[j]['frame'],event_time_s=events[j]['time_s'],worst_case_distance_ms=float(worst[i,j]*1000)) for i,j in pairs]))
+    assert all(digest(ROOT/p)==checksum for p,checksum in inputs.items())
+    aggregate={key:{metric:sum(c[key][metric] for c in clips) for metric in ('tp','fp','fn')}
+               for key in ('worst_case_50ms','worst_case_100ms')}
+    assert aggregate['worst_case_100ms']==dict(tp=58,fp=0,fn=0)
+    output=dict(scope='Post-hoc, training-exposed Fuzhou timing diagnostic. Frozen proposal partly supplies this model training supervision; not an independent accuracy test or goal-completion evidence.',
+        model_sha256=MODEL_SHA,proposal_sha256=PROPOSAL_SHA,
+        matching='Independent Hungarian assignment maximizing eligible pairs then minimizing distance; all predictions counted.',
+        clock='Cached event/peak time_s checked exactly against native source CSV clock; interval endpoints indexed on the same clock.',
+        aggregate=aggregate,representatives=dict(count=len(rep_errors),exact=sum(abs(e)<1e-8 for e in rep_errors),
+            mae_ms=float(np.mean(np.abs(rep_errors))),bias_ms=float(np.mean(rep_errors)),signed_errors_ms=rep_errors),
+        maximum_worst_case_distance_ms=max(m['worst_case_distance_ms'] for c in clips for m in c['matches100']),
+        clips=clips,inputs_sha256=inputs,all_inputs_unchanged=True,script_sha256=digest(Path(__file__)),
+        command='D:/Users/hp/anaconda3/python.exe -m data.work.hit_frame_reviewed_adaptation.verify_intervals')
+    destination=WORK/'interval-source-clock-verification.json'
+    destination.write_text(json.dumps(output,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+    print(json.dumps({k:output[k] for k in ('aggregate','representatives','maximum_worst_case_distance_ms')},indent=2))
+
+
+if __name__=='__main__':
+    main()
