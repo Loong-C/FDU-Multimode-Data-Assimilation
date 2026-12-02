@@ -1,0 +1,7 @@
+{
+  "reason": "Three conditions still fail the predeclared sampling checks after the first refinement. Increase integration effort solely for those failures; do not choose by truth error or pixel stability.",
+  "sobol_power_per_branch_per_scramble": 14,
+  "selection": "Run only existing refined records whose meets_sampling_diagnostics flag is false.",
+  "diagnostic_thresholds": "Unchanged from posterior.json",
+  "status_if_still_failed": "Report unresolved numerical integration; do not treat its posterior summaries as converged."
+}

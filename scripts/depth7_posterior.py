@@ -18,6 +18,7 @@ from scripts.depth2_evaluate import read,source_digest
 from scripts.depth6_wings import sensor_change
 
 CONFIG=ROOT/"configs/depth7/posterior.json"
+FOLLOWUP=ROOT/"configs/depth7/posterior-followup.json"
 DIRECTIONS=ROOT/"results/depth4/pixel-audit/directions.json"
 OUTPUT=ROOT/"results/depth7/posterior"
 
@@ -27,7 +28,7 @@ def rms(values):
 
 
 def passes(stats,cfg):
-    return (stats["ess"]>=cfg["minimum_combined_ess"] and
+    return bool(stats["ess"]>=cfg["minimum_combined_ess"] and
             stats["maximum_weight"]<=cfg["maximum_normalized_weight"] and
             stats["scramble_path_rms_difference_m"]<=cfg["maximum_scramble_path_rms_difference_m"])
 
@@ -93,6 +94,8 @@ def work(job):
     cfg=read(CONFIG)
     if stage=="refined":
         cfg["sobol_power_per_branch_per_scramble"]=cfg["failed_diagnostic_refinement_power"]
+    elif stage=="extended":
+        cfg["sobol_power_per_branch_per_scramble"]=read(FOLLOWUP)["sobol_power_per_branch_per_scramble"]
     c=create_case(seed,cfg["scenario"])
     record=next(r for r in read(DIRECTIONS) if r["seed"]==seed and r["method"]=="feet_posture_white")
     if record["status"]!="ok":
@@ -133,7 +136,11 @@ def summarize(dest):
             tag=f"{seed}_{sign:+d}.json"
             first=read(dest/"initial"/tag)
             refined=dest/"refined"/tag
-            rows.append(read(refined) if not first["meets_sampling_diagnostics"] and refined.exists() else first)
+            chosen=read(refined) if not first["meets_sampling_diagnostics"] and refined.exists() else first
+            extended=dest/"extended"/tag
+            if not chosen["meets_sampling_diagnostics"] and extended.exists():
+                chosen=read(extended)
+            rows.append(chosen)
     summary=[]
     for r in rows:
         nominal=next(n for n in rows if n["seed"]==r["seed"] and n["sign"]==0)
@@ -149,8 +156,8 @@ def summarize(dest):
         item["prob_any_contact_over_1m"]=r["competition"]["any_contact_prob_abs_los_over_1m"]
         summary.append(item)
     write_json(dest/"summary.json",summary)
-    write_json(dest/"manifest.json",{str(p.relative_to(ROOT)):source_digest(p) for p in
-               (Path(__file__),CONFIG,DIRECTIONS,ROOT/"badminton/depth7_posterior.py",ROOT/"badminton/depth3_rally.py",
+    write_json(dest/"manifest.json",{p.relative_to(ROOT).as_posix():source_digest(p) for p in
+               (Path(__file__),CONFIG,FOLLOWUP,DIRECTIONS,ROOT/"badminton/depth7_posterior.py",ROOT/"badminton/depth3_rally.py",
                 ROOT/"badminton/depth2_rally.py",ROOT/"badminton/rally.py",ROOT/"badminton/depth2_cases.py")})
     import matplotlib
     matplotlib.use("Agg")
@@ -187,14 +194,46 @@ def summarize(dest):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage",choices=["initial","refined","summary"],default="initial")
+    parser.add_argument("--stage",choices=["initial","refined","extended","summary"],default="initial")
     parser.add_argument("--out",type=Path,default=OUTPUT)
     parser.add_argument("--workers",default=3,type=int)
+    parser.add_argument("--resume",action="store_true",help="retain completed JSON/NPZ pairs of the requested stage")
     args=parser.parse_args()
     cfg=read(CONFIG)
+    previous_manifest=args.out/"manifest.json"
+    if args.resume and previous_manifest.exists():
+        for name,expected in read(previous_manifest).items():
+            # CLI-only resume/serialization fixes do not change a draw. All
+            # numerical factors, acquisition code, inputs and settings must match.
+            if name.replace("\\","/")=="scripts/depth7_posterior.py":
+                continue
+            if source_digest(ROOT/name.replace("\\","/"))!=expected:
+                raise ValueError(f"Cannot resume changed numerical inputs: {name}")
     jobs=[(seed,sign,args.stage,str(args.out)) for seed in cfg["seeds"] for sign in (0,-1,1)]
     if args.stage=="refined":
         jobs=[j for j in jobs if not read(args.out/"initial"/f"{j[0]}_{j[1]:+d}.json")["meets_sampling_diagnostics"]]
+    elif args.stage=="extended":
+        jobs=[j for j in jobs if (args.out/"refined"/f"{j[0]}_{j[1]:+d}.json").exists()
+              and not read(args.out/"refined"/f"{j[0]}_{j[1]:+d}.json")["meets_sampling_diagnostics"]]
+    if args.resume and args.stage!="summary":
+        pending=[]
+        power=cfg["sobol_power_per_branch_per_scramble"] if args.stage=="initial" else cfg["failed_diagnostic_refinement_power"]
+        if args.stage=="extended":
+            power=read(FOLLOWUP)["sobol_power_per_branch_per_scramble"]
+        expected=2*len(cfg["scrambles"])*2**power
+        for job in jobs:
+            path=args.out/args.stage/f"{job[0]}_{job[1]:+d}"
+            # A JSON without its complete sample archive is an unfinished job.
+            if not path.with_suffix(".json").exists() or not path.with_suffix(".npz").exists():
+                pending.append(job)
+                continue
+            saved=read(path.with_suffix(".json"))
+            if (saved["seed"],saved["sign"],saved["stage"])!=job[:3] or saved["diagnostics"]["samples"]!=expected:
+                raise ValueError("Existing record is incompatible with the requested sampling stage")
+            with np.load(path.with_suffix(".npz"),allow_pickle=False) as archive:
+                if len(archive["weights"])!=expected or not np.isclose(archive["weights"].sum(),1.):
+                    raise ValueError("Existing sample archive is incomplete")
+        jobs=pending
     if args.stage!="summary" and jobs:
         with ProcessPoolExecutor(max_workers=args.workers) as pool:
             for row in pool.map(work,jobs):

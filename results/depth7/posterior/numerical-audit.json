@@ -1,0 +1,87 @@
+{
+  "proposal_density": [
+    {
+      "correlated": false,
+      "samples_checked": 64,
+      "maximum_log_density_difference": 1.1121237264433148e-09,
+      "clock_probability_sum": 1.0000000000000022
+    },
+    {
+      "correlated": true,
+      "samples_checked": 64,
+      "maximum_log_density_difference": 3.981954321830017e-09,
+      "clock_probability_sum": 1.000000000000003
+    }
+  ],
+  "saved_weights": [
+    {
+      "seed": 87001,
+      "sign": 0,
+      "stage": "refined",
+      "samples": 16384,
+      "input_raw_sha256": "d8490374bf13078c71cd5273e5aaf79c4c220fcbca81cf61d9c731f7b14fbe7e"
+    },
+    {
+      "seed": 87001,
+      "sign": -1,
+      "stage": "refined",
+      "samples": 16384,
+      "input_raw_sha256": "7d5ab72d6167ebc518aa95e5cfd3cdd8ee3f166a5111fe7ee4c4bed52afe3137"
+    },
+    {
+      "seed": 87001,
+      "sign": 1,
+      "stage": "refined",
+      "samples": 16384,
+      "input_raw_sha256": "a022cc0a6ea746b7b6afad16da7189ee55c3540dd4597c5883419d44c201919c"
+    },
+    {
+      "seed": 87012,
+      "sign": 0,
+      "stage": "refined",
+      "samples": 16384,
+      "input_raw_sha256": "39e2190a86eefb9bd00186037d6a2ed64ff0d5c901430517c3135f506164bfa5"
+    },
+    {
+      "seed": 87012,
+      "sign": -1,
+      "stage": "extended",
+      "samples": 65536,
+      "input_raw_sha256": "7ae8c460ba4e8198d40b8c7af485594a3d80e1a178c0179cb4381025310b5834"
+    },
+    {
+      "seed": 87012,
+      "sign": 1,
+      "stage": "extended",
+      "samples": 65536,
+      "input_raw_sha256": "1371fc48fe6bf0cf22a4bf1624848a2d77c6c9fd142320c4e5438349a6753301"
+    },
+    {
+      "seed": 87018,
+      "sign": 0,
+      "stage": "extended",
+      "samples": 65536,
+      "input_raw_sha256": "ce11cf18ecc370e897084d71857998b37392a59d4b1f5d6e6436524a3d726fc3"
+    },
+    {
+      "seed": 87018,
+      "sign": -1,
+      "stage": "initial",
+      "samples": 4096,
+      "input_raw_sha256": "9f53fb0139069e0fd0fd12d972b536889d930d7d03e6d67c57440e73e79be1fd"
+    },
+    {
+      "seed": 87018,
+      "sign": 1,
+      "stage": "initial",
+      "samples": 4096,
+      "input_raw_sha256": "17d1a108a7d9593e0b3aecde2932a4bcaa87873c34d5d0b1a1b02a9e15e83d5c"
+    }
+  ],
+  "source_hashes": {
+    "scripts/depth7_posterior_validate.py": "4164cede0a187d37b681c86f54e5e34e715d8ffceb4971487aeafb8c1fc2ac19",
+    "badminton/depth7_posterior.py": "6a03301aa44bbe573b71744a0f5313af0ade153cdaf93322b665d0ba5e586211",
+    "configs/depth7/posterior.json": "3c70bef34892a7e7bb4faab6bd0dc75fa5f74a3fec111e3ce915455eeb379df0"
+  },
+  "limit": "Correct proposal weights and finite diagnostics do not prove that remote posterior modes were visited."
+}
