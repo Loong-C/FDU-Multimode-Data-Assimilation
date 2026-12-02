@@ -35,6 +35,11 @@ def clean_shuttle_track(times_s, xy_px, image_size):
         raise ValueError("Source timestamps must be finite and strictly increasing")
     if size.shape != (2,) or not np.isfinite(size).all() or np.any(size <= 0):
         raise ValueError("Expected a positive finite image width and height")
+    # Subtract the source origin before window arithmetic. Nanosecond rounding
+    # removes cancellation noise from long source clocks while preserving native
+    # frame spacing, including variable-rate timestamps.
+    if len(t):
+        t = np.round(t - t[0], decimals=9)
 
     raw_xy = np.asarray(xy_px, dtype=float)
     xy = raw_xy / size
@@ -179,7 +184,7 @@ def _quadratic_fit(prefix, start, stop):
 
 def _macro_segment_features(t, xy, seen, glitch, allow_pre_serve):
     """Compute (L, FEATURE_COUNT) continuous features for one rally macro-segment."""
-    t = t - t[0]
+    t = np.round(t - t[0], decimals=9)
     n = len(t)
     row = np.arange(n)
     vis = np.flatnonzero(seen)
@@ -386,8 +391,11 @@ def _macro_segment_features(t, xy, seen, glitch, allow_pre_serve):
 
 def kinematic_features(times_s, xy_px, image_size):
     """Compute (features [N, FEATURE_COUNT], candidate_mask [N], clean_xy_px [N, 2])."""
-    t = np.asarray(times_s, dtype=float)
+    source_t = np.asarray(times_s, dtype=float)
+    t = source_t
     clean_xy, glitch = clean_shuttle_track(t, xy_px, image_size)
+    if len(t):
+        t = np.round(t - t[0], decimals=9)
     size = np.asarray(image_size, dtype=float)
     norm_xy = clean_xy / size
     seen = np.isfinite(norm_xy).all(axis=1)
@@ -399,7 +407,7 @@ def kinematic_features(times_s, xy_px, image_size):
     if len(vis) < 3:
         return features, eligible, clean_xy
 
-    cuts = np.flatnonzero(np.diff(t[vis]) > MACRO_GAP_S) + 1
+    cuts = np.flatnonzero(np.diff(t[vis]) > MACRO_GAP_S + 1e-9) + 1
     groups = np.split(vis, cuts)
 
     # Filter out isolated tiny dead-ball micro-fragments (e.g. 3-6 frames of player holding
@@ -422,15 +430,17 @@ def kinematic_features(times_s, xy_px, image_size):
     prev_end_t = -np.inf
     for g in kept_groups:
         silence = float(t[g[0]] - prev_end_t) if np.isfinite(prev_end_t) else np.inf
-        allow_pre = silence >= SERVE_SILENCE_S
-        lo = int(np.searchsorted(t, t[g[0]] - (PRE_SERVE_WINDOW_S if allow_pre else 0.0)))
+        allow_pre = silence >= SERVE_SILENCE_S - 1e-9
+        # Preserve inclusion of timestamps exactly on a window boundary after
+        # relative-clock quantization, including fractional-rate frame phases.
+        lo = int(np.searchsorted(t, t[g[0]] - (PRE_SERVE_WINDOW_S if allow_pre else 0.0) - 1e-9))
         if np.isfinite(prev_end_t):
             prev_idx = int(np.searchsorted(t, prev_end_t, side="right"))
             lo = max(lo, prev_idx)
-        hi = int(np.searchsorted(t, t[g[-1]] + POST_TAIL_S, side="right"))
+        hi = int(np.searchsorted(t, t[g[-1]] + POST_TAIL_S + 1e-9, side="right"))
         sec = slice(lo, hi)
         f_sec, e_sec, _ = _macro_segment_features(
-            t[sec], norm_xy[sec], seen[sec], glitch[sec], allow_pre
+            source_t[sec], norm_xy[sec], seen[sec], glitch[sec], allow_pre
         )
         features[sec] = f_sec
         eligible[sec] = e_sec

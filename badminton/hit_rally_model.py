@@ -24,6 +24,20 @@ GRU_HIDDEN = 96
 DEFAULT_MODEL = Path(__file__).resolve().parents[1] / "results/hit_detection/rally_hit_v2.npz"
 
 
+def _masked_group_norm(x, mask, norm):
+    """Exclude batch padding from temporal normalization statistics."""
+    if bool(torch.all(mask == 1)):
+        return norm(x)
+    batch, channels, length = x.shape
+    grouped = x.reshape(batch, norm.num_groups, channels // norm.num_groups, length)
+    valid = mask[:, :, None, :]
+    count = valid.sum(dim=(2, 3), keepdim=True) * (channels // norm.num_groups)
+    mean = (grouped * valid).sum(dim=(2, 3), keepdim=True) / count.clamp_min(1)
+    variance = ((grouped - mean).square() * valid).sum(dim=(2, 3), keepdim=True) / count.clamp_min(1)
+    normalized = ((grouped - mean) * torch.rsqrt(variance + norm.eps)).reshape_as(x)
+    return normalized * norm.weight[None, :, None] + norm.bias[None, :, None]
+
+
 class _DilatedResBlock(nn.Module):
     def __init__(self, channels, dilation, dropout=0.18):
         super().__init__()
@@ -35,7 +49,7 @@ class _DilatedResBlock(nn.Module):
     def forward(self, x, mask):
         h = F.silu(self.conv1(x * mask))
         h = self.drop(self.conv2(h))
-        return self.norm(x + h) * mask
+        return _masked_group_norm(x + h, mask, self.norm) * mask
 
 
 class RallyHitNet(nn.Module):
@@ -72,7 +86,8 @@ class RallyHitNet(nn.Module):
         _, seq_len, _ = x.shape
         dev_lengths = lengths.to(x.device)
         mask = (torch.arange(seq_len, device=x.device)[None, :] < dev_lengths[:, None]).float()
-        c = self.stem(x.transpose(1, 2)) * mask[:, None, :]
+        c = self.stem[0](x.transpose(1, 2))
+        c = self.stem[2](_masked_group_norm(c, mask[:, None, :], self.stem[1])) * mask[:, None, :]
         for blk in self.blocks:
             c = blk(c, mask[:, None, :])
         packed = nn.utils.rnn.pack_padded_sequence(
@@ -87,7 +102,7 @@ class RallyHitNet(nn.Module):
 
 def encode_inputs(times_s, raw_features, norm):
     """Build (L, 2*F + 2) float32 tensor input for one contiguous candidate run."""
-    t = np.asarray(times_s, dtype=np.float32)
+    t = np.asarray(times_s, dtype=float)
     obs = np.isfinite(raw_features)
     centered = np.clip((raw_features - norm["center"]) / norm["scale"], -8.0, 8.0)
     vals = np.where(obs, centered, 0.0).astype(np.float32)
@@ -191,7 +206,8 @@ def composite_scores(preds, *, bounce_weight=0.45, live_weight=0.25, serve_boost
     return np.where(preds["eligible"], 1.0 / (1.0 + np.exp(-np.clip(logit, -30, 30))), 0.0)
 
 
-def decode_events(times_s, scores, preds, *, score_cutoff=0.48, separation_s=0.24, offset_gain=0.65):
+def decode_events(times_s, scores, preds, *, score_cutoff=0.48, separation_s=0.24,
+                  offset_gain=0.65, serve_cutoff=None, serve_probability_min=0.30):
     """Decode chronological contact events on native source timestamps."""
     t = np.asarray(times_s, dtype=float)
     if not len(t):
@@ -214,7 +230,15 @@ def decode_events(times_s, scores, preds, *, score_cutoff=0.48, separation_s=0.2
             tie_s[1:-1] += 1e-4 * (sub_s[:-2] + sub_s[2:])
         p_local = find_peaks(np.r_[-1.0, tie_s, -1.0], height=1e-6)[0] - 1
         peaks = run[p_local]
-        peaks = peaks[scores[peaks] >= score_cutoff]
+        accepted = scores[peaks] >= score_cutoff
+        if serve_cutoff is not None:
+            # Only rescue a serve before the first regular contact in a macro-run.
+            # The learned serve head supplies onset evidence without rally labels.
+            first_regular = peaks[accepted][0] if np.any(accepted) else run[-1] + 1
+            accepted |= ((peaks < first_regular)
+                         & (scores[peaks] >= serve_cutoff)
+                         & (preds["p_serve"][peaks] >= serve_probability_min))
+        peaks = peaks[accepted]
         if not len(peaks):
             continue
 
@@ -250,7 +274,7 @@ def decode_events(times_s, scores, preds, *, score_cutoff=0.48, separation_s=0.2
     return events
 
 
-def align_visual_contacts(times_s, clean_seen, events, *, swing_z=None):
+def align_visual_contacts(times_s, clean_seen, events, *, swing_z=None, reach=None, min_swing_z=1.0):
     """Convert BFMD departure-frame convention to visual racket-contact frames.
 
     BFMD manual 'hit' marks the first post-impact departure frame (+1 frame after
@@ -271,14 +295,16 @@ def align_visual_contacts(times_s, clean_seen, events, *, swing_z=None):
             f_vis = max(prev_f + 1, f - 1)
         else:
             f_vis = max(prev_f + 1, f)
-            if swing_z is not None:
+            if swing_z is not None and reach is not None:
                 lo = max(prev_f + 1, f - 2)
-                hi = min(next_f - 1, n - 1, f + 3)
-                if lo <= hi:
+                hi = min(next_f - 1, n - 1, f + 2)
+                side = int(np.argmax(reach[f]))
+                side_reliable = reach[f, side] >= 0.30 and abs(np.diff(reach[f])[0]) >= 0.10
+                if lo <= hi and side_reliable:
                     cand = np.arange(lo, hi + 1)
-                    sw_peak = np.max(swing_z[cand], axis=1)
+                    sw_peak = swing_z[cand, side]
                     best_c = int(cand[int(np.argmax(sw_peak))])
-                    if float(sw_peak.max()) >= 0.65:
+                    if float(sw_peak.max()) >= min_swing_z:
                         f_vis = best_c
         prev_f = f_vis
         aligned.append(
@@ -293,7 +319,8 @@ def align_visual_contacts(times_s, clean_seen, events, *, swing_z=None):
     return aligned
 
 
-def detect(times_s, xy_px, image_size, *, model=None, extra_boost=None, timing="bfmd", swing_z=None):
+def detect(times_s, xy_px, image_size, *, model=None, extra_boost=None, timing="bfmd", swing_z=None,
+           reach=None):
     """Detect racket contacts on native clock. timing='bfmd' (peak) or 'visual'."""
     if model is None:
         model = load_model()
@@ -314,7 +341,7 @@ def detect(times_s, xy_px, image_size, *, model=None, extra_boost=None, timing="
         offset_gain=float(model["offset_gain"]),
     )
     if timing == "visual":
-        events = align_visual_contacts(times_s, preds["clean_seen"], events, swing_z=swing_z)
+        events = align_visual_contacts(times_s, preds["clean_seen"], events, swing_z=swing_z, reach=reach)
     elif timing != "bfmd" and timing != "peak":
         raise ValueError("Expected timing in {'bfmd', 'peak', 'visual'}")
     return events

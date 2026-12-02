@@ -34,6 +34,20 @@ from scripts.train_hit_detector import SEED, STRESS_SEED, match_count, perturb_t
 ENSEMBLE_SEEDS = (SEED, SEED + 10000)
 
 
+def pad_missing_context(record, before_s=0.75, after_s=0.25):
+    """Supply absent background context without exposing annotated rally edges."""
+    times = np.asarray(record["times_s"], dtype=float)
+    dt = float(np.median(np.diff(times))) if len(times) > 1 else 1.0 / FPS
+    before = int(round(before_s / dt))
+    after = int(round(after_s / dt))
+    shift = before * dt
+    clock = np.concatenate((times[0] + np.arange(before) * dt, times + shift,
+                            times[-1] + shift + np.arange(1, after + 1) * dt))
+    xy = np.pad(record["xy_px"], ((before, after), (0, 0)), constant_values=np.nan)
+    return dict(record, times_s=clock, xy_px=xy, hits_s=record["hits_s"] + shift,
+                bounces_s=record["bounces_s"] + shift)
+
+
 def _rich_labels(source):
     windows = set()
     hits = set()
@@ -475,14 +489,21 @@ def main():
     parser.add_argument("--output", type=Path, default=rhm.DEFAULT_MODEL)
     parser.add_argument("--epochs", type=int, default=14)
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    parser.add_argument("--context-padding", action="store_true",
+                        help="Include missing pre/post context for deployment-like macro-segments")
+    parser.add_argument("--threads", type=int, default=4)
     args = parser.parse_args()
 
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     device = torch.device(args.device)
+    torch.set_num_threads(args.threads)
 
     t0 = time.perf_counter()
     train_records = list(iter_rich_rallies("train"))
     dev_records = list(iter_rich_rallies("validation"))
+    if args.context_padding:
+        train_records = [pad_missing_context(r) for r in train_records]
+        dev_records = [pad_missing_context(r) for r in dev_records]
     print(f"Loaded {len(train_records)} train rallies, {len(dev_records)} validation rallies in {time.perf_counter()-t0:.2f}s", flush=True)
 
     t1 = time.perf_counter()
@@ -535,6 +556,8 @@ def main():
 
     model_sha = hashlib.sha256(args.output.read_bytes()).hexdigest()
     review = dict(
+        context_padding=args.context_padding,
+        padding_aware_normalization=True,
         ensemble_seeds=list(ENSEMBLE_SEEDS),
         stress_seed=STRESS_SEED,
         device=str(device),

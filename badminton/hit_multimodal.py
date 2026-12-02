@@ -322,24 +322,25 @@ def extract_player_and_swing_cues(video_path, cache_dir=None):
                 boxes[a + 1 : b, side] = boxes[a, side] + alpha * (boxes[b, side] - boxes[a, side])
                 conf[a + 1 : b, side] = 0.85 * min(conf[a, side], conf[b, side])
 
-    diff_prev = np.zeros_like(grays, dtype=np.float32)
-    diff_next = np.zeros_like(grays, dtype=np.float32)
-    same_prev = np.r_[False, main_view[1:] & main_view[:-1]]
-    same_next = np.r_[main_view[1:] & main_view[:-1], False]
-    diff_prev[1:] = np.where(same_prev[1:, None, None], np.abs(grays[1:].astype(np.float32) - grays[:-1].astype(np.float32)), 0.0)
-    diff_next[:-1] = np.where(same_next[:-1, None, None], np.abs(grays[1:].astype(np.float32) - grays[:-1].astype(np.float32)), 0.0)
-    motion = np.where(
-        (same_prev & same_next)[:, None, None],
-        0.5 * (diff_prev + diff_next),
-        np.maximum(diff_prev, diff_next),
-    )
-
     sx, sy = dw / w, dh / h
     swing_raw = np.zeros((n, 2), dtype=np.float32)
+    # Consume one adjacent-frame difference at a time to keep long clips in memory.
+    next_diff = None
     for fi in range(n):
+        previous_diff = next_diff
+        next_diff = None
         if not main_view[fi]:
             continue
-        m = motion[fi]
+        if fi + 1 < n and main_view[fi + 1]:
+            next_diff = cv2.absdiff(grays[fi + 1], grays[fi]).astype(np.float32)
+        if previous_diff is not None and next_diff is not None:
+            m = (previous_diff + next_diff) * 0.5
+        elif previous_diff is not None:
+            m = previous_diff
+        elif next_diff is not None:
+            m = next_diff
+        else:
+            continue
         for side in (0, 1):
             if conf[fi, side] <= 0 or not np.isfinite(boxes[fi, side]).all():
                 continue
@@ -444,7 +445,7 @@ def reach_and_swing_alignment(times_s, xy_px, cues):
             norm_d2 = (dx / (0.95 * bw_b + 0.025 * w)) ** 2 + (dy / (0.65 * bh_b + 0.025 * h)) ** 2
             reach[i, side] = float(np.exp(-0.5 * min(norm_d2, 25.0)) * (0.65 + 0.35 * min(1.0, pconf[i, side])))
 
-    both_tracked = (pconf[:, 0] > 0.20) & (pconf[:, 1] > 0.20)
+    both_tracked = np.all(pconf > 0.45, axis=1)
     best_side = np.argmax(reach, axis=1)
     max_reach = np.max(reach, axis=1)
     matched_swing = swing_z[np.arange(n), best_side]
@@ -456,7 +457,7 @@ def reach_and_swing_alignment(times_s, xy_px, cues):
         0.22 * np.clip(np.where(max_reach > 0.12, matched_swing, 0.5 * np.max(swing_z, axis=1)), -0.3, 3.0),
         0.12 * np.clip(matched_swing, -0.3, 2.5) * np.clip(max_reach, 0.2, 1.0),
     )
-    far_from_both = both_tracked & (~is_unseen) & (max_reach < 0.015)
+    far_from_both = both_tracked & (~is_unseen) & (clean_xy[:, 1] < 0.22 * h) & (max_reach < 0.015)
     penalty = np.where(far_from_both, -0.75, 0.0)
     boost = np.where(main_view, swing_term + penalty, -8.0).astype(np.float32)
     return reach, boost

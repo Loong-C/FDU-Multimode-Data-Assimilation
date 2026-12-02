@@ -1,0 +1,3672 @@
+{
+  "model_sha256": "3736cb819c840d600f1567a38251dca4455eaa83f4d0465baa7513e2cf1e9f1d",
+  "selection_split": "validation",
+  "baseline": {
+    "policy": {
+      "score_cutoff": 0.5,
+      "separation_s": 0.25,
+      "offset_gain": 0.0
+    },
+    "objective": 0.8940626735843374,
+    "native": {
+      "per_match": [
+        {
+          "match": "china_wang_antonsen",
+          "tolerance_ms": 50,
+          "tp": 531,
+          "fp": 75,
+          "fn": 149,
+          "f1": 0.8258164852255054
+        },
+        {
+          "match": "china_wang_antonsen",
+          "tolerance_ms": 100,
+          "tp": 570,
+          "fp": 36,
+          "fn": 110,
+          "f1": 0.8864696734059098
+        },
+        {
+          "match": "malaysia_shi_antonsen",
+          "tolerance_ms": 50,
+          "tp": 647,
+          "fp": 42,
+          "fn": 71,
+          "f1": 0.9196872778962332
+        },
+        {
+          "match": "malaysia_shi_antonsen",
+          "tolerance_ms": 100,
+          "tp": 673,
+          "fp": 16,
+          "fn": 45,
+          "f1": 0.9566453447050463
+        }
+      ],
+      "first_hits_found": 94,
+      "rallies": 140,
+      "exact_rallies_100ms": 61,
+      "exact_rallies_50ms": 41,
+      "macro_f1_100ms": 0.921557509055478,
+      "macro_f1_50ms": 0.8727518815608692
+    },
+    "stress": {
+      "per_match": [
+        {
+          "match": "china_wang_antonsen",
+          "tolerance_ms": 50,
+          "tp": 514,
+          "fp": 98,
+          "fn": 166,
+          "f1": 0.7956656346749226
+        },
+        {
+          "match": "china_wang_antonsen",
+          "tolerance_ms": 100,
+          "tp": 557,
+          "fp": 55,
+          "fn": 123,
+          "f1": 0.8622291021671826
+        },
+        {
+          "match": "malaysia_shi_antonsen",
+          "tolerance_ms": 50,
+          "tp": 631,
+          "fp": 63,
+          "fn": 87,
+          "f1": 0.8937677053824362
+        },
+        {
+          "match": "malaysia_shi_antonsen",
+          "tolerance_ms": 100,
+          "tp": 673,
+          "fp": 21,
+          "fn": 45,
+          "f1": 0.953257790368272
+        }
+      ],
+      "first_hits_found": 91,
+      "rallies": 140,
+      "exact_rallies_100ms": 50,
+      "exact_rallies_50ms": 31,
+      "macro_f1_100ms": 0.9077434462677273,
+      "macro_f1_50ms": 0.8447166700286795
+    },
+    "raw_domain": {
+      "per_match": [
+        {
+          "match": "china_wang_antonsen",
+          "tolerance_ms": 50,
+          "tp": 540,
+          "fp": 80,
+          "fn": 140,
+          "f1": 0.8307692307692308
+        },
+        {
+          "match": "china_wang_antonsen",
+          "tolerance_ms": 100,
+          "tp": 580,
+          "fp": 40,
+          "fn": 100,
+          "f1": 0.8923076923076924
+        },
+        {
+          "match": "malaysia_shi_antonsen",
+          "tolerance_ms": 50,
+          "tp": 647,
+          "fp": 51,
+          "fn": 71,
+          "f1": 0.9138418079096046
+        },
+        {
+          "match": "malaysia_shi_antonsen",
+          "tolerance_ms": 100,
+          "tp": 683,
+          "fp": 15,
+          "fn": 35,
+          "f1": 0.9646892655367232
+        }
+      ],
+      "first_hits_found": 93,
+      "rallies": 140,
+      "exact_rallies_100ms": 65,
+      "exact_rallies_50ms": 37,
+      "macro_f1_100ms": 0.9284984789222077,
+      "macro_f1_50ms": 0.8723055193394177
+    }
+  },
+  "selected": {
+    "policy": {
+      "score_cutoff": 0.5,
+      "separation_s": 0.25,
+      "offset_gain": 0.0
+    },
+    "objective": 0.8940626735843374,
+    "native": {
+      "per_match": [
+        {
+          "match": "china_wang_antonsen",
+          "tolerance_ms": 50,
+          "tp": 531,
+          "fp": 75,
+          "fn": 149,
+          "f1": 0.8258164852255054
+        },
+        {
+          "match": "china_wang_antonsen",
+          "tolerance_ms": 100,
+          "tp": 570,
+          "fp": 36,
+          "fn": 110,
+          "f1": 0.8864696734059098
+        },
+        {
+          "match": "malaysia_shi_antonsen",
+          "tolerance_ms": 50,
+          "tp": 647,
+          "fp": 42,
+          "fn": 71,
+          "f1": 0.9196872778962332
+        },
+        {
+          "match": "malaysia_shi_antonsen",
+          "tolerance_ms": 100,
+          "tp": 673,
+          "fp": 16,
+          "fn": 45,
+          "f1": 0.9566453447050463
+        }
+      ],
+      "first_hits_found": 94,
+      "rallies": 140,
+      "exact_rallies_100ms": 61,
+      "exact_rallies_50ms": 41,
+      "macro_f1_100ms": 0.921557509055478,
+      "macro_f1_50ms": 0.8727518815608692
+    },
+    "stress": {
+      "per_match": [
+        {
+          "match": "china_wang_antonsen",
+          "tolerance_ms": 50,
+          "tp": 514,
+          "fp": 98,
+          "fn": 166,
+          "f1": 0.7956656346749226
+        },
+        {
+          "match": "china_wang_antonsen",
+          "tolerance_ms": 100,
+          "tp": 557,
+          "fp": 55,
+          "fn": 123,
+          "f1": 0.8622291021671826
+        },
+        {
+          "match": "malaysia_shi_antonsen",
+          "tolerance_ms": 50,
+          "tp": 631,
+          "fp": 63,
+          "fn": 87,
+          "f1": 0.8937677053824362
+        },
+        {
+          "match": "malaysia_shi_antonsen",
+          "tolerance_ms": 100,
+          "tp": 673,
+          "fp": 21,
+          "fn": 45,
+          "f1": 0.953257790368272
+        }
+      ],
+      "first_hits_found": 91,
+      "rallies": 140,
+      "exact_rallies_100ms": 50,
+      "exact_rallies_50ms": 31,
+      "macro_f1_100ms": 0.9077434462677273,
+      "macro_f1_50ms": 0.8447166700286795
+    },
+    "raw_domain": {
+      "per_match": [
+        {
+          "match": "china_wang_antonsen",
+          "tolerance_ms": 50,
+          "tp": 540,
+          "fp": 80,
+          "fn": 140,
+          "f1": 0.8307692307692308
+        },
+        {
+          "match": "china_wang_antonsen",
+          "tolerance_ms": 100,
+          "tp": 580,
+          "fp": 40,
+          "fn": 100,
+          "f1": 0.8923076923076924
+        },
+        {
+          "match": "malaysia_shi_antonsen",
+          "tolerance_ms": 50,
+          "tp": 647,
+          "fp": 51,
+          "fn": 71,
+          "f1": 0.9138418079096046
+        },
+        {
+          "match": "malaysia_shi_antonsen",
+          "tolerance_ms": 100,
+          "tp": 683,
+          "fp": 15,
+          "fn": 35,
+          "f1": 0.9646892655367232
+        }
+      ],
+      "first_hits_found": 93,
+      "rallies": 140,
+      "exact_rallies_100ms": 65,
+      "exact_rallies_50ms": 37,
+      "macro_f1_100ms": 0.9284984789222077,
+      "macro_f1_50ms": 0.8723055193394177
+    }
+  },
+  "trials": [
+    {
+      "policy": {
+        "score_cutoff": 0.5,
+        "separation_s": 0.25,
+        "offset_gain": 0.0
+      },
+      "objective": 0.8940626735843374,
+      "native": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 531,
+            "fp": 75,
+            "fn": 149,
+            "f1": 0.8258164852255054
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 570,
+            "fp": 36,
+            "fn": 110,
+            "f1": 0.8864696734059098
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 647,
+            "fp": 42,
+            "fn": 71,
+            "f1": 0.9196872778962332
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 673,
+            "fp": 16,
+            "fn": 45,
+            "f1": 0.9566453447050463
+          }
+        ],
+        "first_hits_found": 94,
+        "rallies": 140,
+        "exact_rallies_100ms": 61,
+        "exact_rallies_50ms": 41,
+        "macro_f1_100ms": 0.921557509055478,
+        "macro_f1_50ms": 0.8727518815608692
+      },
+      "stress": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 514,
+            "fp": 98,
+            "fn": 166,
+            "f1": 0.7956656346749226
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 557,
+            "fp": 55,
+            "fn": 123,
+            "f1": 0.8622291021671826
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 631,
+            "fp": 63,
+            "fn": 87,
+            "f1": 0.8937677053824362
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 673,
+            "fp": 21,
+            "fn": 45,
+            "f1": 0.953257790368272
+          }
+        ],
+        "first_hits_found": 91,
+        "rallies": 140,
+        "exact_rallies_100ms": 50,
+        "exact_rallies_50ms": 31,
+        "macro_f1_100ms": 0.9077434462677273,
+        "macro_f1_50ms": 0.8447166700286795
+      },
+      "raw_domain": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 540,
+            "fp": 80,
+            "fn": 140,
+            "f1": 0.8307692307692308
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 580,
+            "fp": 40,
+            "fn": 100,
+            "f1": 0.8923076923076924
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 647,
+            "fp": 51,
+            "fn": 71,
+            "f1": 0.9138418079096046
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 683,
+            "fp": 15,
+            "fn": 35,
+            "f1": 0.9646892655367232
+          }
+        ],
+        "first_hits_found": 93,
+        "rallies": 140,
+        "exact_rallies_100ms": 65,
+        "exact_rallies_50ms": 37,
+        "macro_f1_100ms": 0.9284984789222077,
+        "macro_f1_50ms": 0.8723055193394177
+      }
+    },
+    {
+      "policy": {
+        "score_cutoff": 0.5,
+        "separation_s": 0.25,
+        "offset_gain": 0.0,
+        "serve_cutoff": 0.1,
+        "serve_probability_min": 0.05
+      },
+      "objective": 0.8909506980212972,
+      "native": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 533,
+            "fp": 95,
+            "fn": 147,
+            "f1": 0.8149847094801224
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 574,
+            "fp": 54,
+            "fn": 106,
+            "f1": 0.8776758409785933
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 650,
+            "fp": 48,
+            "fn": 68,
+            "f1": 0.9180790960451978
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 677,
+            "fp": 21,
+            "fn": 41,
+            "f1": 0.9562146892655368
+          }
+        ],
+        "first_hits_found": 102,
+        "rallies": 140,
+        "exact_rallies_100ms": 62,
+        "exact_rallies_50ms": 42,
+        "macro_f1_100ms": 0.9169452651220651,
+        "macro_f1_50ms": 0.8665319027626601
+      },
+      "stress": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 519,
+            "fp": 119,
+            "fn": 161,
+            "f1": 0.787556904400607
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 569,
+            "fp": 69,
+            "fn": 111,
+            "f1": 0.8634294385432474
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 634,
+            "fp": 68,
+            "fn": 84,
+            "f1": 0.8929577464788733
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 677,
+            "fp": 25,
+            "fn": 41,
+            "f1": 0.9535211267605633
+          }
+        ],
+        "first_hits_found": 106,
+        "rallies": 140,
+        "exact_rallies_100ms": 55,
+        "exact_rallies_50ms": 34,
+        "macro_f1_100ms": 0.9084752826519054,
+        "macro_f1_50ms": 0.8402573254397401
+      },
+      "raw_domain": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 545,
+            "fp": 103,
+            "fn": 135,
+            "f1": 0.8207831325301205
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 592,
+            "fp": 56,
+            "fn": 88,
+            "f1": 0.891566265060241
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 651,
+            "fp": 60,
+            "fn": 67,
+            "f1": 0.9111266620013996
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 691,
+            "fp": 20,
+            "fn": 27,
+            "f1": 0.967109867039888
+          }
+        ],
+        "first_hits_found": 110,
+        "rallies": 140,
+        "exact_rallies_100ms": 70,
+        "exact_rallies_50ms": 39,
+        "macro_f1_100ms": 0.9293380660500645,
+        "macro_f1_50ms": 0.86595489726576
+      }
+    },
+    {
+      "policy": {
+        "score_cutoff": 0.5,
+        "separation_s": 0.25,
+        "offset_gain": 0.0,
+        "serve_cutoff": 0.1,
+        "serve_probability_min": 0.15
+      },
+      "objective": 0.890923574990674,
+      "native": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 533,
+            "fp": 94,
+            "fn": 147,
+            "f1": 0.8156082631981637
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 574,
+            "fp": 53,
+            "fn": 106,
+            "f1": 0.8783473603672532
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 650,
+            "fp": 48,
+            "fn": 68,
+            "f1": 0.9180790960451978
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 677,
+            "fp": 21,
+            "fn": 41,
+            "f1": 0.9562146892655368
+          }
+        ],
+        "first_hits_found": 102,
+        "rallies": 140,
+        "exact_rallies_100ms": 62,
+        "exact_rallies_50ms": 42,
+        "macro_f1_100ms": 0.917281024816395,
+        "macro_f1_50ms": 0.8668436796216807
+      },
+      "stress": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 517,
+            "fp": 117,
+            "fn": 163,
+            "f1": 0.786910197869102
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 567,
+            "fp": 67,
+            "fn": 113,
+            "f1": 0.863013698630137
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 634,
+            "fp": 68,
+            "fn": 84,
+            "f1": 0.8929577464788733
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 677,
+            "fp": 25,
+            "fn": 41,
+            "f1": 0.9535211267605633
+          }
+        ],
+        "first_hits_found": 105,
+        "rallies": 140,
+        "exact_rallies_100ms": 54,
+        "exact_rallies_50ms": 33,
+        "macro_f1_100ms": 0.9082674126953502,
+        "macro_f1_50ms": 0.8399339721739876
+      },
+      "raw_domain": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 544,
+            "fp": 102,
+            "fn": 136,
+            "f1": 0.8205128205128205
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 591,
+            "fp": 55,
+            "fn": 89,
+            "f1": 0.8914027149321267
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 650,
+            "fp": 59,
+            "fn": 68,
+            "f1": 0.9110021023125437
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 690,
+            "fp": 19,
+            "fn": 28,
+            "f1": 0.9670637701471618
+          }
+        ],
+        "first_hits_found": 109,
+        "rallies": 140,
+        "exact_rallies_100ms": 69,
+        "exact_rallies_50ms": 38,
+        "macro_f1_100ms": 0.9292332425396443,
+        "macro_f1_50ms": 0.8657574614126822
+      }
+    },
+    {
+      "policy": {
+        "score_cutoff": 0.5,
+        "separation_s": 0.25,
+        "offset_gain": 0.0,
+        "serve_cutoff": 0.1,
+        "serve_probability_min": 0.3
+      },
+      "objective": 0.8916044179547864,
+      "native": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 533,
+            "fp": 93,
+            "fn": 147,
+            "f1": 0.8162327718223583
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 574,
+            "fp": 52,
+            "fn": 106,
+            "f1": 0.8790199081163859
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 650,
+            "fp": 46,
+            "fn": 68,
+            "f1": 0.9193776520509194
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 676,
+            "fp": 20,
+            "fn": 42,
+            "f1": 0.9561527581329562
+          }
+        ],
+        "first_hits_found": 101,
+        "rallies": 140,
+        "exact_rallies_100ms": 62,
+        "exact_rallies_50ms": 42,
+        "macro_f1_100ms": 0.917586333124671,
+        "macro_f1_50ms": 0.8678052119366388
+      },
+      "stress": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 517,
+            "fp": 116,
+            "fn": 163,
+            "f1": 0.7875095201827875
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 566,
+            "fp": 67,
+            "fn": 114,
+            "f1": 0.8621477532368621
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 634,
+            "fp": 68,
+            "fn": 84,
+            "f1": 0.8929577464788733
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 677,
+            "fp": 25,
+            "fn": 41,
+            "f1": 0.9535211267605633
+          }
+        ],
+        "first_hits_found": 104,
+        "rallies": 140,
+        "exact_rallies_100ms": 54,
+        "exact_rallies_50ms": 33,
+        "macro_f1_100ms": 0.9078344399987127,
+        "macro_f1_50ms": 0.8402336333308305
+      },
+      "raw_domain": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 544,
+            "fp": 98,
+            "fn": 136,
+            "f1": 0.8229954614220878
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 590,
+            "fp": 52,
+            "fn": 90,
+            "f1": 0.8925869894099848
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 650,
+            "fp": 57,
+            "fn": 68,
+            "f1": 0.9122807017543859
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 690,
+            "fp": 17,
+            "fn": 28,
+            "f1": 0.968421052631579
+          }
+        ],
+        "first_hits_found": 108,
+        "rallies": 140,
+        "exact_rallies_100ms": 69,
+        "exact_rallies_50ms": 38,
+        "macro_f1_100ms": 0.9305040210207819,
+        "macro_f1_50ms": 0.8676380815882369
+      }
+    },
+    {
+      "policy": {
+        "score_cutoff": 0.5,
+        "separation_s": 0.25,
+        "offset_gain": 0.0,
+        "serve_cutoff": 0.1,
+        "serve_probability_min": 0.5
+      },
+      "objective": 0.8923489610505095,
+      "native": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 533,
+            "fp": 89,
+            "fn": 147,
+            "f1": 0.8187403993855606
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 574,
+            "fp": 48,
+            "fn": 106,
+            "f1": 0.8817204301075269
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 650,
+            "fp": 46,
+            "fn": 68,
+            "f1": 0.9193776520509194
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 676,
+            "fp": 20,
+            "fn": 42,
+            "f1": 0.9561527581329562
+          }
+        ],
+        "first_hits_found": 101,
+        "rallies": 140,
+        "exact_rallies_100ms": 62,
+        "exact_rallies_50ms": 42,
+        "macro_f1_100ms": 0.9189365941202415,
+        "macro_f1_50ms": 0.86905902571824
+      },
+      "stress": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 516,
+            "fp": 113,
+            "fn": 164,
+            "f1": 0.7883880825057296
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 564,
+            "fp": 65,
+            "fn": 116,
+            "f1": 0.8617265087853323
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 634,
+            "fp": 67,
+            "fn": 84,
+            "f1": 0.8935870331219169
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 677,
+            "fp": 24,
+            "fn": 41,
+            "f1": 0.9541930937279774
+          }
+        ],
+        "first_hits_found": 102,
+        "rallies": 140,
+        "exact_rallies_100ms": 54,
+        "exact_rallies_50ms": 33,
+        "macro_f1_100ms": 0.9079598012566549,
+        "macro_f1_50ms": 0.8409875578138233
+      },
+      "raw_domain": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 544,
+            "fp": 94,
+            "fn": 136,
+            "f1": 0.8254931714719271
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 589,
+            "fp": 49,
+            "fn": 91,
+            "f1": 0.8937784522003035
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 649,
+            "fp": 57,
+            "fn": 69,
+            "f1": 0.9115168539325843
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 689,
+            "fp": 17,
+            "fn": 29,
+            "f1": 0.9676966292134831
+          }
+        ],
+        "first_hits_found": 107,
+        "rallies": 140,
+        "exact_rallies_100ms": 68,
+        "exact_rallies_50ms": 38,
+        "macro_f1_100ms": 0.9307375407068933,
+        "macro_f1_50ms": 0.8685050127022558
+      }
+    },
+    {
+      "policy": {
+        "score_cutoff": 0.5,
+        "separation_s": 0.25,
+        "offset_gain": 0.0,
+        "serve_cutoff": 0.2,
+        "serve_probability_min": 0.05
+      },
+      "objective": 0.8917343309152708,
+      "native": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 533,
+            "fp": 93,
+            "fn": 147,
+            "f1": 0.8162327718223583
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 574,
+            "fp": 52,
+            "fn": 106,
+            "f1": 0.8790199081163859
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 650,
+            "fp": 47,
+            "fn": 68,
+            "f1": 0.9187279151943463
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 677,
+            "fp": 20,
+            "fn": 41,
+            "f1": 0.9568904593639576
+          }
+        ],
+        "first_hits_found": 102,
+        "rallies": 140,
+        "exact_rallies_100ms": 62,
+        "exact_rallies_50ms": 42,
+        "macro_f1_100ms": 0.9179551837401717,
+        "macro_f1_50ms": 0.8674803435083522
+      },
+      "stress": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 518,
+            "fp": 118,
+            "fn": 162,
+            "f1": 0.7872340425531915
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 568,
+            "fp": 68,
+            "fn": 112,
+            "f1": 0.8632218844984803
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 634,
+            "fp": 68,
+            "fn": 84,
+            "f1": 0.8929577464788733
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 677,
+            "fp": 25,
+            "fn": 41,
+            "f1": 0.9535211267605633
+          }
+        ],
+        "first_hits_found": 105,
+        "rallies": 140,
+        "exact_rallies_100ms": 54,
+        "exact_rallies_50ms": 33,
+        "macro_f1_100ms": 0.9083715056295218,
+        "macro_f1_50ms": 0.8400958945160324
+      },
+      "raw_domain": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 545,
+            "fp": 98,
+            "fn": 135,
+            "f1": 0.8238851095993953
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 591,
+            "fp": 52,
+            "fn": 89,
+            "f1": 0.8934240362811792
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 650,
+            "fp": 58,
+            "fn": 68,
+            "f1": 0.9116409537166901
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 690,
+            "fp": 18,
+            "fn": 28,
+            "f1": 0.967741935483871
+          }
+        ],
+        "first_hits_found": 108,
+        "rallies": 140,
+        "exact_rallies_100ms": 70,
+        "exact_rallies_50ms": 39,
+        "macro_f1_100ms": 0.9305829858825251,
+        "macro_f1_50ms": 0.8677630316580427
+      }
+    },
+    {
+      "policy": {
+        "score_cutoff": 0.5,
+        "separation_s": 0.25,
+        "offset_gain": 0.0,
+        "serve_cutoff": 0.2,
+        "serve_probability_min": 0.15
+      },
+      "objective": 0.8918750580725631,
+      "native": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 533,
+            "fp": 92,
+            "fn": 147,
+            "f1": 0.8168582375478928
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 574,
+            "fp": 51,
+            "fn": 106,
+            "f1": 0.8796934865900383
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 650,
+            "fp": 47,
+            "fn": 68,
+            "f1": 0.9187279151943463
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 677,
+            "fp": 20,
+            "fn": 41,
+            "f1": 0.9568904593639576
+          }
+        ],
+        "first_hits_found": 102,
+        "rallies": 140,
+        "exact_rallies_100ms": 62,
+        "exact_rallies_50ms": 42,
+        "macro_f1_100ms": 0.9182919729769979,
+        "macro_f1_50ms": 0.8677930763711195
+      },
+      "stress": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 517,
+            "fp": 117,
+            "fn": 163,
+            "f1": 0.786910197869102
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 567,
+            "fp": 67,
+            "fn": 113,
+            "f1": 0.863013698630137
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 634,
+            "fp": 68,
+            "fn": 84,
+            "f1": 0.8929577464788733
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 677,
+            "fp": 25,
+            "fn": 41,
+            "f1": 0.9535211267605633
+          }
+        ],
+        "first_hits_found": 105,
+        "rallies": 140,
+        "exact_rallies_100ms": 54,
+        "exact_rallies_50ms": 33,
+        "macro_f1_100ms": 0.9082674126953502,
+        "macro_f1_50ms": 0.8399339721739876
+      },
+      "raw_domain": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 544,
+            "fp": 97,
+            "fn": 136,
+            "f1": 0.8236184708554126
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 590,
+            "fp": 51,
+            "fn": 90,
+            "f1": 0.8932626797880394
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 650,
+            "fp": 57,
+            "fn": 68,
+            "f1": 0.9122807017543859
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 690,
+            "fp": 17,
+            "fn": 28,
+            "f1": 0.968421052631579
+          }
+        ],
+        "first_hits_found": 108,
+        "rallies": 140,
+        "exact_rallies_100ms": 69,
+        "exact_rallies_50ms": 38,
+        "macro_f1_100ms": 0.9308418662098092,
+        "macro_f1_50ms": 0.8679495863048993
+      }
+    },
+    {
+      "policy": {
+        "score_cutoff": 0.5,
+        "separation_s": 0.25,
+        "offset_gain": 0.0,
+        "serve_cutoff": 0.2,
+        "serve_probability_min": 0.3
+      },
+      "objective": 0.8918217365697739,
+      "native": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 533,
+            "fp": 92,
+            "fn": 147,
+            "f1": 0.8168582375478928
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 574,
+            "fp": 51,
+            "fn": 106,
+            "f1": 0.8796934865900383
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 650,
+            "fp": 46,
+            "fn": 68,
+            "f1": 0.9193776520509194
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 676,
+            "fp": 20,
+            "fn": 42,
+            "f1": 0.9561527581329562
+          }
+        ],
+        "first_hits_found": 101,
+        "rallies": 140,
+        "exact_rallies_100ms": 62,
+        "exact_rallies_50ms": 42,
+        "macro_f1_100ms": 0.9179231223614972,
+        "macro_f1_50ms": 0.8681179447994061
+      },
+      "stress": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 517,
+            "fp": 116,
+            "fn": 163,
+            "f1": 0.7875095201827875
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 566,
+            "fp": 67,
+            "fn": 114,
+            "f1": 0.8621477532368621
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 634,
+            "fp": 68,
+            "fn": 84,
+            "f1": 0.8929577464788733
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 677,
+            "fp": 25,
+            "fn": 41,
+            "f1": 0.9535211267605633
+          }
+        ],
+        "first_hits_found": 104,
+        "rallies": 140,
+        "exact_rallies_100ms": 54,
+        "exact_rallies_50ms": 33,
+        "macro_f1_100ms": 0.9078344399987127,
+        "macro_f1_50ms": 0.8402336333308305
+      },
+      "raw_domain": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 544,
+            "fp": 97,
+            "fn": 136,
+            "f1": 0.8236184708554126
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 590,
+            "fp": 51,
+            "fn": 90,
+            "f1": 0.8932626797880394
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 650,
+            "fp": 57,
+            "fn": 68,
+            "f1": 0.9122807017543859
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 690,
+            "fp": 17,
+            "fn": 28,
+            "f1": 0.968421052631579
+          }
+        ],
+        "first_hits_found": 108,
+        "rallies": 140,
+        "exact_rallies_100ms": 69,
+        "exact_rallies_50ms": 38,
+        "macro_f1_100ms": 0.9308418662098092,
+        "macro_f1_50ms": 0.8679495863048993
+      }
+    },
+    {
+      "policy": {
+        "score_cutoff": 0.5,
+        "separation_s": 0.25,
+        "offset_gain": 0.0,
+        "serve_cutoff": 0.2,
+        "serve_probability_min": 0.5
+      },
+      "objective": 0.8923489610505095,
+      "native": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 533,
+            "fp": 89,
+            "fn": 147,
+            "f1": 0.8187403993855606
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 574,
+            "fp": 48,
+            "fn": 106,
+            "f1": 0.8817204301075269
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 650,
+            "fp": 46,
+            "fn": 68,
+            "f1": 0.9193776520509194
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 676,
+            "fp": 20,
+            "fn": 42,
+            "f1": 0.9561527581329562
+          }
+        ],
+        "first_hits_found": 101,
+        "rallies": 140,
+        "exact_rallies_100ms": 62,
+        "exact_rallies_50ms": 42,
+        "macro_f1_100ms": 0.9189365941202415,
+        "macro_f1_50ms": 0.86905902571824
+      },
+      "stress": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 516,
+            "fp": 113,
+            "fn": 164,
+            "f1": 0.7883880825057296
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 564,
+            "fp": 65,
+            "fn": 116,
+            "f1": 0.8617265087853323
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 634,
+            "fp": 67,
+            "fn": 84,
+            "f1": 0.8935870331219169
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 677,
+            "fp": 24,
+            "fn": 41,
+            "f1": 0.9541930937279774
+          }
+        ],
+        "first_hits_found": 102,
+        "rallies": 140,
+        "exact_rallies_100ms": 54,
+        "exact_rallies_50ms": 33,
+        "macro_f1_100ms": 0.9079598012566549,
+        "macro_f1_50ms": 0.8409875578138233
+      },
+      "raw_domain": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 544,
+            "fp": 94,
+            "fn": 136,
+            "f1": 0.8254931714719271
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 589,
+            "fp": 49,
+            "fn": 91,
+            "f1": 0.8937784522003035
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 649,
+            "fp": 57,
+            "fn": 69,
+            "f1": 0.9115168539325843
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 689,
+            "fp": 17,
+            "fn": 29,
+            "f1": 0.9676966292134831
+          }
+        ],
+        "first_hits_found": 107,
+        "rallies": 140,
+        "exact_rallies_100ms": 68,
+        "exact_rallies_50ms": 38,
+        "macro_f1_100ms": 0.9307375407068933,
+        "macro_f1_50ms": 0.8685050127022558
+      }
+    },
+    {
+      "policy": {
+        "score_cutoff": 0.5,
+        "separation_s": 0.25,
+        "offset_gain": 0.0,
+        "serve_cutoff": 0.3,
+        "serve_probability_min": 0.05
+      },
+      "objective": 0.8921059846154149,
+      "native": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 533,
+            "fp": 91,
+            "fn": 147,
+            "f1": 0.8174846625766872
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 574,
+            "fp": 50,
+            "fn": 106,
+            "f1": 0.8803680981595092
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 650,
+            "fp": 47,
+            "fn": 68,
+            "f1": 0.9187279151943463
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 677,
+            "fp": 20,
+            "fn": 41,
+            "f1": 0.9568904593639576
+          }
+        ],
+        "first_hits_found": 102,
+        "rallies": 140,
+        "exact_rallies_100ms": 62,
+        "exact_rallies_50ms": 42,
+        "macro_f1_100ms": 0.9186292787617334,
+        "macro_f1_50ms": 0.8681062888855167
+      },
+      "stress": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 518,
+            "fp": 118,
+            "fn": 162,
+            "f1": 0.7872340425531915
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 568,
+            "fp": 68,
+            "fn": 112,
+            "f1": 0.8632218844984803
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 634,
+            "fp": 67,
+            "fn": 84,
+            "f1": 0.8935870331219169
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 677,
+            "fp": 24,
+            "fn": 41,
+            "f1": 0.9541930937279774
+          }
+        ],
+        "first_hits_found": 105,
+        "rallies": 140,
+        "exact_rallies_100ms": 54,
+        "exact_rallies_50ms": 33,
+        "macro_f1_100ms": 0.9087074891132289,
+        "macro_f1_50ms": 0.8404105378375542
+      },
+      "raw_domain": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 544,
+            "fp": 96,
+            "fn": 136,
+            "f1": 0.8242424242424242
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 589,
+            "fp": 51,
+            "fn": 91,
+            "f1": 0.8924242424242425
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 650,
+            "fp": 57,
+            "fn": 68,
+            "f1": 0.9122807017543859
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 690,
+            "fp": 17,
+            "fn": 28,
+            "f1": 0.968421052631579
+          }
+        ],
+        "first_hits_found": 106,
+        "rallies": 140,
+        "exact_rallies_100ms": 69,
+        "exact_rallies_50ms": 38,
+        "macro_f1_100ms": 0.9304226475279107,
+        "macro_f1_50ms": 0.8682615629984051
+      }
+    },
+    {
+      "policy": {
+        "score_cutoff": 0.5,
+        "separation_s": 0.25,
+        "offset_gain": 0.0,
+        "serve_cutoff": 0.3,
+        "serve_probability_min": 0.15
+      },
+      "objective": 0.892136634353629,
+      "native": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 533,
+            "fp": 90,
+            "fn": 147,
+            "f1": 0.8181120491174213
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 574,
+            "fp": 49,
+            "fn": 106,
+            "f1": 0.8810437452033768
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 650,
+            "fp": 47,
+            "fn": 68,
+            "f1": 0.9187279151943463
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 677,
+            "fp": 20,
+            "fn": 41,
+            "f1": 0.9568904593639576
+          }
+        ],
+        "first_hits_found": 102,
+        "rallies": 140,
+        "exact_rallies_100ms": 62,
+        "exact_rallies_50ms": 42,
+        "macro_f1_100ms": 0.9189671022836672,
+        "macro_f1_50ms": 0.8684199821558838
+      },
+      "stress": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 517,
+            "fp": 117,
+            "fn": 163,
+            "f1": 0.786910197869102
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 567,
+            "fp": 67,
+            "fn": 113,
+            "f1": 0.863013698630137
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 634,
+            "fp": 67,
+            "fn": 84,
+            "f1": 0.8935870331219169
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 677,
+            "fp": 24,
+            "fn": 41,
+            "f1": 0.9541930937279774
+          }
+        ],
+        "first_hits_found": 105,
+        "rallies": 140,
+        "exact_rallies_100ms": 54,
+        "exact_rallies_50ms": 33,
+        "macro_f1_100ms": 0.9086033961790572,
+        "macro_f1_50ms": 0.8402486154955094
+      },
+      "raw_domain": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 543,
+            "fp": 95,
+            "fn": 137,
+            "f1": 0.8239757207890743
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 588,
+            "fp": 50,
+            "fn": 92,
+            "f1": 0.8922610015174507
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 650,
+            "fp": 57,
+            "fn": 68,
+            "f1": 0.9122807017543859
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 690,
+            "fp": 17,
+            "fn": 28,
+            "f1": 0.968421052631579
+          }
+        ],
+        "first_hits_found": 106,
+        "rallies": 140,
+        "exact_rallies_100ms": 69,
+        "exact_rallies_50ms": 38,
+        "macro_f1_100ms": 0.9303410270745148,
+        "macro_f1_50ms": 0.8681282112717301
+      }
+    },
+    {
+      "policy": {
+        "score_cutoff": 0.5,
+        "separation_s": 0.25,
+        "offset_gain": 0.0,
+        "serve_cutoff": 0.3,
+        "serve_probability_min": 0.3
+      },
+      "objective": 0.8920833128508399,
+      "native": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 533,
+            "fp": 90,
+            "fn": 147,
+            "f1": 0.8181120491174213
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 574,
+            "fp": 49,
+            "fn": 106,
+            "f1": 0.8810437452033768
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 650,
+            "fp": 46,
+            "fn": 68,
+            "f1": 0.9193776520509194
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 676,
+            "fp": 20,
+            "fn": 42,
+            "f1": 0.9561527581329562
+          }
+        ],
+        "first_hits_found": 101,
+        "rallies": 140,
+        "exact_rallies_100ms": 62,
+        "exact_rallies_50ms": 42,
+        "macro_f1_100ms": 0.9185982516681666,
+        "macro_f1_50ms": 0.8687448505841704
+      },
+      "stress": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 517,
+            "fp": 116,
+            "fn": 163,
+            "f1": 0.7875095201827875
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 566,
+            "fp": 67,
+            "fn": 114,
+            "f1": 0.8621477532368621
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 634,
+            "fp": 67,
+            "fn": 84,
+            "f1": 0.8935870331219169
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 677,
+            "fp": 24,
+            "fn": 41,
+            "f1": 0.9541930937279774
+          }
+        ],
+        "first_hits_found": 104,
+        "rallies": 140,
+        "exact_rallies_100ms": 54,
+        "exact_rallies_50ms": 33,
+        "macro_f1_100ms": 0.9081704234824197,
+        "macro_f1_50ms": 0.8405482766523522
+      },
+      "raw_domain": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 543,
+            "fp": 95,
+            "fn": 137,
+            "f1": 0.8239757207890743
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 588,
+            "fp": 50,
+            "fn": 92,
+            "f1": 0.8922610015174507
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 650,
+            "fp": 57,
+            "fn": 68,
+            "f1": 0.9122807017543859
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 690,
+            "fp": 17,
+            "fn": 28,
+            "f1": 0.968421052631579
+          }
+        ],
+        "first_hits_found": 106,
+        "rallies": 140,
+        "exact_rallies_100ms": 69,
+        "exact_rallies_50ms": 38,
+        "macro_f1_100ms": 0.9303410270745148,
+        "macro_f1_50ms": 0.8681282112717301
+      }
+    },
+    {
+      "policy": {
+        "score_cutoff": 0.5,
+        "separation_s": 0.25,
+        "offset_gain": 0.0,
+        "serve_cutoff": 0.3,
+        "serve_probability_min": 0.5
+      },
+      "objective": 0.8921749615763129,
+      "native": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 533,
+            "fp": 89,
+            "fn": 147,
+            "f1": 0.8187403993855606
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 574,
+            "fp": 48,
+            "fn": 106,
+            "f1": 0.8817204301075269
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 650,
+            "fp": 46,
+            "fn": 68,
+            "f1": 0.9193776520509194
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 676,
+            "fp": 20,
+            "fn": 42,
+            "f1": 0.9561527581329562
+          }
+        ],
+        "first_hits_found": 101,
+        "rallies": 140,
+        "exact_rallies_100ms": 62,
+        "exact_rallies_50ms": 42,
+        "macro_f1_100ms": 0.9189365941202415,
+        "macro_f1_50ms": 0.86905902571824
+      },
+      "stress": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 516,
+            "fp": 113,
+            "fn": 164,
+            "f1": 0.7883880825057296
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 564,
+            "fp": 65,
+            "fn": 116,
+            "f1": 0.8617265087853323
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 634,
+            "fp": 67,
+            "fn": 84,
+            "f1": 0.8935870331219169
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 677,
+            "fp": 24,
+            "fn": 41,
+            "f1": 0.9541930937279774
+          }
+        ],
+        "first_hits_found": 102,
+        "rallies": 140,
+        "exact_rallies_100ms": 54,
+        "exact_rallies_50ms": 33,
+        "macro_f1_100ms": 0.9079598012566549,
+        "macro_f1_50ms": 0.8409875578138233
+      },
+      "raw_domain": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 543,
+            "fp": 93,
+            "fn": 137,
+            "f1": 0.8252279635258358
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 587,
+            "fp": 49,
+            "fn": 93,
+            "f1": 0.89209726443769
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 649,
+            "fp": 57,
+            "fn": 69,
+            "f1": 0.9115168539325843
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 689,
+            "fp": 17,
+            "fn": 29,
+            "f1": 0.9676966292134831
+          }
+        ],
+        "first_hits_found": 105,
+        "rallies": 140,
+        "exact_rallies_100ms": 68,
+        "exact_rallies_50ms": 38,
+        "macro_f1_100ms": 0.9298969468255865,
+        "macro_f1_50ms": 0.8683724087292101
+      }
+    },
+    {
+      "policy": {
+        "score_cutoff": 0.5,
+        "separation_s": 0.25,
+        "offset_gain": 0.0,
+        "serve_cutoff": 0.35,
+        "serve_probability_min": 0.05
+      },
+      "objective": 0.892128528393591,
+      "native": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 533,
+            "fp": 89,
+            "fn": 147,
+            "f1": 0.8187403993855606
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 574,
+            "fp": 48,
+            "fn": 106,
+            "f1": 0.8817204301075269
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 650,
+            "fp": 46,
+            "fn": 68,
+            "f1": 0.9193776520509194
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 677,
+            "fp": 19,
+            "fn": 41,
+            "f1": 0.9575671852899575
+          }
+        ],
+        "first_hits_found": 102,
+        "rallies": 140,
+        "exact_rallies_100ms": 63,
+        "exact_rallies_50ms": 42,
+        "macro_f1_100ms": 0.9196438076987422,
+        "macro_f1_50ms": 0.86905902571824
+      },
+      "stress": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 516,
+            "fp": 116,
+            "fn": 164,
+            "f1": 0.7865853658536586
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 565,
+            "fp": 67,
+            "fn": 115,
+            "f1": 0.8612804878048781
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 634,
+            "fp": 67,
+            "fn": 84,
+            "f1": 0.8935870331219169
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 677,
+            "fp": 24,
+            "fn": 41,
+            "f1": 0.9541930937279774
+          }
+        ],
+        "first_hits_found": 103,
+        "rallies": 140,
+        "exact_rallies_100ms": 54,
+        "exact_rallies_50ms": 33,
+        "macro_f1_100ms": 0.9077367907664278,
+        "macro_f1_50ms": 0.8400861994877877
+      },
+      "raw_domain": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 543,
+            "fp": 93,
+            "fn": 137,
+            "f1": 0.8252279635258358
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 587,
+            "fp": 49,
+            "fn": 93,
+            "f1": 0.89209726443769
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 649,
+            "fp": 57,
+            "fn": 69,
+            "f1": 0.9115168539325843
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 689,
+            "fp": 17,
+            "fn": 29,
+            "f1": 0.9676966292134831
+          }
+        ],
+        "first_hits_found": 104,
+        "rallies": 140,
+        "exact_rallies_100ms": 68,
+        "exact_rallies_50ms": 38,
+        "macro_f1_100ms": 0.9298969468255865,
+        "macro_f1_50ms": 0.8683724087292101
+      }
+    },
+    {
+      "policy": {
+        "score_cutoff": 0.5,
+        "separation_s": 0.25,
+        "offset_gain": 0.0,
+        "serve_cutoff": 0.35,
+        "serve_probability_min": 0.15
+      },
+      "objective": 0.8922337493042098,
+      "native": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 533,
+            "fp": 89,
+            "fn": 147,
+            "f1": 0.8187403993855606
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 574,
+            "fp": 48,
+            "fn": 106,
+            "f1": 0.8817204301075269
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 650,
+            "fp": 46,
+            "fn": 68,
+            "f1": 0.9193776520509194
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 677,
+            "fp": 19,
+            "fn": 41,
+            "f1": 0.9575671852899575
+          }
+        ],
+        "first_hits_found": 102,
+        "rallies": 140,
+        "exact_rallies_100ms": 63,
+        "exact_rallies_50ms": 42,
+        "macro_f1_100ms": 0.9196438076987422,
+        "macro_f1_50ms": 0.86905902571824
+      },
+      "stress": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 516,
+            "fp": 115,
+            "fn": 164,
+            "f1": 0.7871853546910755
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 565,
+            "fp": 66,
+            "fn": 115,
+            "f1": 0.8619374523264683
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 634,
+            "fp": 67,
+            "fn": 84,
+            "f1": 0.8935870331219169
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 677,
+            "fp": 24,
+            "fn": 41,
+            "f1": 0.9541930937279774
+          }
+        ],
+        "first_hits_found": 103,
+        "rallies": 140,
+        "exact_rallies_100ms": 54,
+        "exact_rallies_50ms": 33,
+        "macro_f1_100ms": 0.908065273027223,
+        "macro_f1_50ms": 0.8403861939064963
+      },
+      "raw_domain": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 543,
+            "fp": 93,
+            "fn": 137,
+            "f1": 0.8252279635258358
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 587,
+            "fp": 49,
+            "fn": 93,
+            "f1": 0.89209726443769
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 649,
+            "fp": 57,
+            "fn": 69,
+            "f1": 0.9115168539325843
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 689,
+            "fp": 17,
+            "fn": 29,
+            "f1": 0.9676966292134831
+          }
+        ],
+        "first_hits_found": 104,
+        "rallies": 140,
+        "exact_rallies_100ms": 68,
+        "exact_rallies_50ms": 38,
+        "macro_f1_100ms": 0.9298969468255865,
+        "macro_f1_50ms": 0.8683724087292101
+      }
+    },
+    {
+      "policy": {
+        "score_cutoff": 0.5,
+        "separation_s": 0.25,
+        "offset_gain": 0.0,
+        "serve_cutoff": 0.35,
+        "serve_probability_min": 0.3
+      },
+      "objective": 0.892180354417916,
+      "native": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 533,
+            "fp": 89,
+            "fn": 147,
+            "f1": 0.8187403993855606
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 574,
+            "fp": 48,
+            "fn": 106,
+            "f1": 0.8817204301075269
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 650,
+            "fp": 45,
+            "fn": 68,
+            "f1": 0.9200283085633404
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 676,
+            "fp": 19,
+            "fn": 42,
+            "f1": 0.9568294409058741
+          }
+        ],
+        "first_hits_found": 101,
+        "rallies": 140,
+        "exact_rallies_100ms": 63,
+        "exact_rallies_50ms": 42,
+        "macro_f1_100ms": 0.9192749355067005,
+        "macro_f1_50ms": 0.8693843539744506
+      },
+      "stress": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 516,
+            "fp": 114,
+            "fn": 164,
+            "f1": 0.7877862595419848
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 564,
+            "fp": 66,
+            "fn": 116,
+            "f1": 0.8610687022900764
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 634,
+            "fp": 67,
+            "fn": 84,
+            "f1": 0.8935870331219169
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 677,
+            "fp": 24,
+            "fn": 41,
+            "f1": 0.9541930937279774
+          }
+        ],
+        "first_hits_found": 102,
+        "rallies": 140,
+        "exact_rallies_100ms": 54,
+        "exact_rallies_50ms": 33,
+        "macro_f1_100ms": 0.9076308980090269,
+        "macro_f1_50ms": 0.8406866463319509
+      },
+      "raw_domain": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 543,
+            "fp": 93,
+            "fn": 137,
+            "f1": 0.8252279635258358
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 587,
+            "fp": 49,
+            "fn": 93,
+            "f1": 0.89209726443769
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 649,
+            "fp": 57,
+            "fn": 69,
+            "f1": 0.9115168539325843
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 689,
+            "fp": 17,
+            "fn": 29,
+            "f1": 0.9676966292134831
+          }
+        ],
+        "first_hits_found": 104,
+        "rallies": 140,
+        "exact_rallies_100ms": 68,
+        "exact_rallies_50ms": 38,
+        "macro_f1_100ms": 0.9298969468255865,
+        "macro_f1_50ms": 0.8683724087292101
+      }
+    },
+    {
+      "policy": {
+        "score_cutoff": 0.5,
+        "separation_s": 0.25,
+        "offset_gain": 0.0,
+        "serve_cutoff": 0.35,
+        "serve_probability_min": 0.5
+      },
+      "objective": 0.89212735592132,
+      "native": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 533,
+            "fp": 89,
+            "fn": 147,
+            "f1": 0.8187403993855606
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 574,
+            "fp": 48,
+            "fn": 106,
+            "f1": 0.8817204301075269
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 650,
+            "fp": 45,
+            "fn": 68,
+            "f1": 0.9200283085633404
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 676,
+            "fp": 19,
+            "fn": 42,
+            "f1": 0.9568294409058741
+          }
+        ],
+        "first_hits_found": 101,
+        "rallies": 140,
+        "exact_rallies_100ms": 63,
+        "exact_rallies_50ms": 42,
+        "macro_f1_100ms": 0.9192749355067005,
+        "macro_f1_50ms": 0.8693843539744506
+      },
+      "stress": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 516,
+            "fp": 112,
+            "fn": 164,
+            "f1": 0.7889908256880734
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 563,
+            "fp": 65,
+            "fn": 117,
+            "f1": 0.8608562691131498
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 634,
+            "fp": 67,
+            "fn": 84,
+            "f1": 0.8935870331219169
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 677,
+            "fp": 24,
+            "fn": 41,
+            "f1": 0.9541930937279774
+          }
+        ],
+        "first_hits_found": 101,
+        "rallies": 140,
+        "exact_rallies_100ms": 54,
+        "exact_rallies_50ms": 33,
+        "macro_f1_100ms": 0.9075246814205636,
+        "macro_f1_50ms": 0.8412889294049952
+      },
+      "raw_domain": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 543,
+            "fp": 93,
+            "fn": 137,
+            "f1": 0.8252279635258358
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 587,
+            "fp": 49,
+            "fn": 93,
+            "f1": 0.89209726443769
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 648,
+            "fp": 57,
+            "fn": 70,
+            "f1": 0.9107519325368939
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 688,
+            "fp": 17,
+            "fn": 30,
+            "f1": 0.9669711876317639
+          }
+        ],
+        "first_hits_found": 104,
+        "rallies": 140,
+        "exact_rallies_100ms": 68,
+        "exact_rallies_50ms": 38,
+        "macro_f1_100ms": 0.929534226034727,
+        "macro_f1_50ms": 0.8679899480313649
+      }
+    },
+    {
+      "policy": {
+        "score_cutoff": 0.5,
+        "separation_s": 0.25,
+        "offset_gain": 0.0,
+        "serve_cutoff": 0.4,
+        "serve_probability_min": 0.05
+      },
+      "objective": 0.8926087514038598,
+      "native": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 533,
+            "fp": 87,
+            "fn": 147,
+            "f1": 0.82
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 573,
+            "fp": 47,
+            "fn": 107,
+            "f1": 0.8815384615384615
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 650,
+            "fp": 45,
+            "fn": 68,
+            "f1": 0.9200283085633404
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 676,
+            "fp": 19,
+            "fn": 42,
+            "f1": 0.9568294409058741
+          }
+        ],
+        "first_hits_found": 100,
+        "rallies": 140,
+        "exact_rallies_100ms": 63,
+        "exact_rallies_50ms": 42,
+        "macro_f1_100ms": 0.9191839512221678,
+        "macro_f1_50ms": 0.8700141542816702
+      },
+      "stress": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 515,
+            "fp": 113,
+            "fn": 165,
+            "f1": 0.7874617737003058
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 564,
+            "fp": 64,
+            "fn": 116,
+            "f1": 0.8623853211009175
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 634,
+            "fp": 67,
+            "fn": 84,
+            "f1": 0.8935870331219169
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 677,
+            "fp": 24,
+            "fn": 41,
+            "f1": 0.9541930937279774
+          }
+        ],
+        "first_hits_found": 102,
+        "rallies": 140,
+        "exact_rallies_100ms": 53,
+        "exact_rallies_50ms": 32,
+        "macro_f1_100ms": 0.9082892074144475,
+        "macro_f1_50ms": 0.8405244034111113
+      },
+      "raw_domain": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 543,
+            "fp": 87,
+            "fn": 137,
+            "f1": 0.8290076335877863
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 585,
+            "fp": 45,
+            "fn": 95,
+            "f1": 0.8931297709923665
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 648,
+            "fp": 57,
+            "fn": 70,
+            "f1": 0.9107519325368939
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 688,
+            "fp": 17,
+            "fn": 30,
+            "f1": 0.9669711876317639
+          }
+        ],
+        "first_hits_found": 102,
+        "rallies": 140,
+        "exact_rallies_100ms": 69,
+        "exact_rallies_50ms": 39,
+        "macro_f1_100ms": 0.9300504793120652,
+        "macro_f1_50ms": 0.8698797830623402
+      }
+    },
+    {
+      "policy": {
+        "score_cutoff": 0.5,
+        "separation_s": 0.25,
+        "offset_gain": 0.0,
+        "serve_cutoff": 0.4,
+        "serve_probability_min": 0.15
+      },
+      "objective": 0.8927144221160214,
+      "native": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 533,
+            "fp": 87,
+            "fn": 147,
+            "f1": 0.82
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 573,
+            "fp": 47,
+            "fn": 107,
+            "f1": 0.8815384615384615
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 650,
+            "fp": 45,
+            "fn": 68,
+            "f1": 0.9200283085633404
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 676,
+            "fp": 19,
+            "fn": 42,
+            "f1": 0.9568294409058741
+          }
+        ],
+        "first_hits_found": 100,
+        "rallies": 140,
+        "exact_rallies_100ms": 63,
+        "exact_rallies_50ms": 42,
+        "macro_f1_100ms": 0.9191839512221678,
+        "macro_f1_50ms": 0.8700141542816702
+      },
+      "stress": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 515,
+            "fp": 112,
+            "fn": 165,
+            "f1": 0.7880642693190513
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 564,
+            "fp": 63,
+            "fn": 116,
+            "f1": 0.8630451415455241
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 634,
+            "fp": 67,
+            "fn": 84,
+            "f1": 0.8935870331219169
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 677,
+            "fp": 24,
+            "fn": 41,
+            "f1": 0.9541930937279774
+          }
+        ],
+        "first_hits_found": 102,
+        "rallies": 140,
+        "exact_rallies_100ms": 53,
+        "exact_rallies_50ms": 32,
+        "macro_f1_100ms": 0.9086191176367509,
+        "macro_f1_50ms": 0.8408256512204841
+      },
+      "raw_domain": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 543,
+            "fp": 87,
+            "fn": 137,
+            "f1": 0.8290076335877863
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 585,
+            "fp": 45,
+            "fn": 95,
+            "f1": 0.8931297709923665
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 648,
+            "fp": 57,
+            "fn": 70,
+            "f1": 0.9107519325368939
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 688,
+            "fp": 17,
+            "fn": 30,
+            "f1": 0.9669711876317639
+          }
+        ],
+        "first_hits_found": 102,
+        "rallies": 140,
+        "exact_rallies_100ms": 69,
+        "exact_rallies_50ms": 39,
+        "macro_f1_100ms": 0.9300504793120652,
+        "macro_f1_50ms": 0.8698797830623402
+      }
+    },
+    {
+      "policy": {
+        "score_cutoff": 0.5,
+        "separation_s": 0.25,
+        "offset_gain": 0.0,
+        "serve_cutoff": 0.4,
+        "serve_probability_min": 0.3
+      },
+      "objective": 0.8926798769078849,
+      "native": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 533,
+            "fp": 87,
+            "fn": 147,
+            "f1": 0.82
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 573,
+            "fp": 47,
+            "fn": 107,
+            "f1": 0.8815384615384615
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 650,
+            "fp": 45,
+            "fn": 68,
+            "f1": 0.9200283085633404
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 676,
+            "fp": 19,
+            "fn": 42,
+            "f1": 0.9568294409058741
+          }
+        ],
+        "first_hits_found": 100,
+        "rallies": 140,
+        "exact_rallies_100ms": 63,
+        "exact_rallies_50ms": 42,
+        "macro_f1_100ms": 0.9191839512221678,
+        "macro_f1_50ms": 0.8700141542816702
+      },
+      "stress": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 515,
+            "fp": 111,
+            "fn": 165,
+            "f1": 0.7886676875957122
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 563,
+            "fp": 63,
+            "fn": 117,
+            "f1": 0.8621745788667687
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 634,
+            "fp": 67,
+            "fn": 84,
+            "f1": 0.8935870331219169
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 677,
+            "fp": 24,
+            "fn": 41,
+            "f1": 0.9541930937279774
+          }
+        ],
+        "first_hits_found": 101,
+        "rallies": 140,
+        "exact_rallies_100ms": 53,
+        "exact_rallies_50ms": 32,
+        "macro_f1_100ms": 0.9081838362973731,
+        "macro_f1_50ms": 0.8411273603588145
+      },
+      "raw_domain": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 543,
+            "fp": 87,
+            "fn": 137,
+            "f1": 0.8290076335877863
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 585,
+            "fp": 45,
+            "fn": 95,
+            "f1": 0.8931297709923665
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 648,
+            "fp": 57,
+            "fn": 70,
+            "f1": 0.9107519325368939
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 688,
+            "fp": 17,
+            "fn": 30,
+            "f1": 0.9669711876317639
+          }
+        ],
+        "first_hits_found": 102,
+        "rallies": 140,
+        "exact_rallies_100ms": 69,
+        "exact_rallies_50ms": 39,
+        "macro_f1_100ms": 0.9300504793120652,
+        "macro_f1_50ms": 0.8698797830623402
+      }
+    },
+    {
+      "policy": {
+        "score_cutoff": 0.5,
+        "separation_s": 0.25,
+        "offset_gain": 0.0,
+        "serve_cutoff": 0.4,
+        "serve_probability_min": 0.5
+      },
+      "objective": 0.8926452787569009,
+      "native": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 533,
+            "fp": 87,
+            "fn": 147,
+            "f1": 0.82
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 573,
+            "fp": 47,
+            "fn": 107,
+            "f1": 0.8815384615384615
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 650,
+            "fp": 45,
+            "fn": 68,
+            "f1": 0.9200283085633404
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 676,
+            "fp": 19,
+            "fn": 42,
+            "f1": 0.9568294409058741
+          }
+        ],
+        "first_hits_found": 100,
+        "rallies": 140,
+        "exact_rallies_100ms": 63,
+        "exact_rallies_50ms": 42,
+        "macro_f1_100ms": 0.9191839512221678,
+        "macro_f1_50ms": 0.8700141542816702
+      },
+      "stress": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 515,
+            "fp": 110,
+            "fn": 165,
+            "f1": 0.789272030651341
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 562,
+            "fp": 63,
+            "fn": 118,
+            "f1": 0.8613026819923372
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 634,
+            "fp": 67,
+            "fn": 84,
+            "f1": 0.8935870331219169
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 677,
+            "fp": 24,
+            "fn": 41,
+            "f1": 0.9541930937279774
+          }
+        ],
+        "first_hits_found": 100,
+        "rallies": 140,
+        "exact_rallies_100ms": 53,
+        "exact_rallies_50ms": 32,
+        "macro_f1_100ms": 0.9077478878601573,
+        "macro_f1_50ms": 0.841429531886629
+      },
+      "raw_domain": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 543,
+            "fp": 87,
+            "fn": 137,
+            "f1": 0.8290076335877863
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 585,
+            "fp": 45,
+            "fn": 95,
+            "f1": 0.8931297709923665
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 648,
+            "fp": 57,
+            "fn": 70,
+            "f1": 0.9107519325368939
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 688,
+            "fp": 17,
+            "fn": 30,
+            "f1": 0.9669711876317639
+          }
+        ],
+        "first_hits_found": 102,
+        "rallies": 140,
+        "exact_rallies_100ms": 69,
+        "exact_rallies_50ms": 39,
+        "macro_f1_100ms": 0.9300504793120652,
+        "macro_f1_50ms": 0.8698797830623402
+      }
+    },
+    {
+      "policy": {
+        "score_cutoff": 0.5,
+        "separation_s": 0.25,
+        "offset_gain": 0.0,
+        "serve_cutoff": 0.45,
+        "serve_probability_min": 0.05
+      },
+      "objective": 0.8928963518372778,
+      "native": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 531,
+            "fp": 81,
+            "fn": 149,
+            "f1": 0.8219814241486069
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 570,
+            "fp": 42,
+            "fn": 110,
+            "f1": 0.8823529411764706
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 649,
+            "fp": 44,
+            "fn": 69,
+            "f1": 0.9199149539333806
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 675,
+            "fp": 18,
+            "fn": 43,
+            "f1": 0.9567682494684621
+          }
+        ],
+        "first_hits_found": 96,
+        "rallies": 140,
+        "exact_rallies_100ms": 63,
+        "exact_rallies_50ms": 43,
+        "macro_f1_100ms": 0.9195605953224664,
+        "macro_f1_50ms": 0.8709481890409938
+      },
+      "stress": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 515,
+            "fp": 107,
+            "fn": 165,
+            "f1": 0.7910906298003072
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 562,
+            "fp": 60,
+            "fn": 118,
+            "f1": 0.8632872503840245
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 632,
+            "fp": 67,
+            "fn": 86,
+            "f1": 0.8920254057868737
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 675,
+            "fp": 24,
+            "fn": 43,
+            "f1": 0.9527170077628794
+          }
+        ],
+        "first_hits_found": 98,
+        "rallies": 140,
+        "exact_rallies_100ms": 51,
+        "exact_rallies_50ms": 31,
+        "macro_f1_100ms": 0.9080021290734519,
+        "macro_f1_50ms": 0.8415580177935904
+      },
+      "raw_domain": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 542,
+            "fp": 84,
+            "fn": 138,
+            "f1": 0.8300153139356815
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 583,
+            "fp": 43,
+            "fn": 97,
+            "f1": 0.892802450229709
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 647,
+            "fp": 53,
+            "fn": 71,
+            "f1": 0.9125528913963329
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 684,
+            "fp": 16,
+            "fn": 34,
+            "f1": 0.9647390691114246
+          }
+        ],
+        "first_hits_found": 96,
+        "rallies": 140,
+        "exact_rallies_100ms": 66,
+        "exact_rallies_50ms": 38,
+        "macro_f1_100ms": 0.9287707596705668,
+        "macro_f1_50ms": 0.8712841026660072
+      }
+    },
+    {
+      "policy": {
+        "score_cutoff": 0.5,
+        "separation_s": 0.25,
+        "offset_gain": 0.0,
+        "serve_cutoff": 0.45,
+        "serve_probability_min": 0.15
+      },
+      "objective": 0.8930027826304011,
+      "native": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 531,
+            "fp": 81,
+            "fn": 149,
+            "f1": 0.8219814241486069
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 570,
+            "fp": 42,
+            "fn": 110,
+            "f1": 0.8823529411764706
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 649,
+            "fp": 44,
+            "fn": 69,
+            "f1": 0.9199149539333806
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 675,
+            "fp": 18,
+            "fn": 43,
+            "f1": 0.9567682494684621
+          }
+        ],
+        "first_hits_found": 96,
+        "rallies": 140,
+        "exact_rallies_100ms": 63,
+        "exact_rallies_50ms": 43,
+        "macro_f1_100ms": 0.9195605953224664,
+        "macro_f1_50ms": 0.8709481890409938
+      },
+      "stress": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 515,
+            "fp": 106,
+            "fn": 165,
+            "f1": 0.7916986933128363
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 562,
+            "fp": 59,
+            "fn": 118,
+            "f1": 0.8639508070714835
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 632,
+            "fp": 67,
+            "fn": 86,
+            "f1": 0.8920254057868737
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 675,
+            "fp": 24,
+            "fn": 43,
+            "f1": 0.9527170077628794
+          }
+        ],
+        "first_hits_found": 98,
+        "rallies": 140,
+        "exact_rallies_100ms": 51,
+        "exact_rallies_50ms": 31,
+        "macro_f1_100ms": 0.9083339074171815,
+        "macro_f1_50ms": 0.841862049549855
+      },
+      "raw_domain": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 542,
+            "fp": 84,
+            "fn": 138,
+            "f1": 0.8300153139356815
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 583,
+            "fp": 43,
+            "fn": 97,
+            "f1": 0.892802450229709
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 647,
+            "fp": 53,
+            "fn": 71,
+            "f1": 0.9125528913963329
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 684,
+            "fp": 16,
+            "fn": 34,
+            "f1": 0.9647390691114246
+          }
+        ],
+        "first_hits_found": 96,
+        "rallies": 140,
+        "exact_rallies_100ms": 66,
+        "exact_rallies_50ms": 38,
+        "macro_f1_100ms": 0.9287707596705668,
+        "macro_f1_50ms": 0.8712841026660072
+      }
+    },
+    {
+      "policy": {
+        "score_cutoff": 0.5,
+        "separation_s": 0.25,
+        "offset_gain": 0.0,
+        "serve_cutoff": 0.45,
+        "serve_probability_min": 0.3
+      },
+      "objective": 0.8929683515221806,
+      "native": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 531,
+            "fp": 81,
+            "fn": 149,
+            "f1": 0.8219814241486069
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 570,
+            "fp": 42,
+            "fn": 110,
+            "f1": 0.8823529411764706
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 649,
+            "fp": 44,
+            "fn": 69,
+            "f1": 0.9199149539333806
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 675,
+            "fp": 18,
+            "fn": 43,
+            "f1": 0.9567682494684621
+          }
+        ],
+        "first_hits_found": 96,
+        "rallies": 140,
+        "exact_rallies_100ms": 63,
+        "exact_rallies_50ms": 43,
+        "macro_f1_100ms": 0.9195605953224664,
+        "macro_f1_50ms": 0.8709481890409938
+      },
+      "stress": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 515,
+            "fp": 105,
+            "fn": 165,
+            "f1": 0.7923076923076923
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 561,
+            "fp": 59,
+            "fn": 119,
+            "f1": 0.8630769230769231
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 632,
+            "fp": 67,
+            "fn": 86,
+            "f1": 0.8920254057868737
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 675,
+            "fp": 24,
+            "fn": 43,
+            "f1": 0.9527170077628794
+          }
+        ],
+        "first_hits_found": 97,
+        "rallies": 140,
+        "exact_rallies_100ms": 51,
+        "exact_rallies_50ms": 31,
+        "macro_f1_100ms": 0.9078969654199012,
+        "macro_f1_50ms": 0.8421665490472829
+      },
+      "raw_domain": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 542,
+            "fp": 84,
+            "fn": 138,
+            "f1": 0.8300153139356815
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 583,
+            "fp": 43,
+            "fn": 97,
+            "f1": 0.892802450229709
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 647,
+            "fp": 53,
+            "fn": 71,
+            "f1": 0.9125528913963329
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 684,
+            "fp": 16,
+            "fn": 34,
+            "f1": 0.9647390691114246
+          }
+        ],
+        "first_hits_found": 96,
+        "rallies": 140,
+        "exact_rallies_100ms": 66,
+        "exact_rallies_50ms": 38,
+        "macro_f1_100ms": 0.9287707596705668,
+        "macro_f1_50ms": 0.8712841026660072
+      }
+    },
+    {
+      "policy": {
+        "score_cutoff": 0.5,
+        "separation_s": 0.25,
+        "offset_gain": 0.0,
+        "serve_cutoff": 0.45,
+        "serve_probability_min": 0.5
+      },
+      "objective": 0.8929683515221806,
+      "native": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 531,
+            "fp": 81,
+            "fn": 149,
+            "f1": 0.8219814241486069
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 570,
+            "fp": 42,
+            "fn": 110,
+            "f1": 0.8823529411764706
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 649,
+            "fp": 44,
+            "fn": 69,
+            "f1": 0.9199149539333806
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 675,
+            "fp": 18,
+            "fn": 43,
+            "f1": 0.9567682494684621
+          }
+        ],
+        "first_hits_found": 96,
+        "rallies": 140,
+        "exact_rallies_100ms": 63,
+        "exact_rallies_50ms": 43,
+        "macro_f1_100ms": 0.9195605953224664,
+        "macro_f1_50ms": 0.8709481890409938
+      },
+      "stress": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 515,
+            "fp": 105,
+            "fn": 165,
+            "f1": 0.7923076923076923
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 561,
+            "fp": 59,
+            "fn": 119,
+            "f1": 0.8630769230769231
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 632,
+            "fp": 67,
+            "fn": 86,
+            "f1": 0.8920254057868737
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 675,
+            "fp": 24,
+            "fn": 43,
+            "f1": 0.9527170077628794
+          }
+        ],
+        "first_hits_found": 97,
+        "rallies": 140,
+        "exact_rallies_100ms": 51,
+        "exact_rallies_50ms": 31,
+        "macro_f1_100ms": 0.9078969654199012,
+        "macro_f1_50ms": 0.8421665490472829
+      },
+      "raw_domain": {
+        "per_match": [
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 50,
+            "tp": 542,
+            "fp": 84,
+            "fn": 138,
+            "f1": 0.8300153139356815
+          },
+          {
+            "match": "china_wang_antonsen",
+            "tolerance_ms": 100,
+            "tp": 583,
+            "fp": 43,
+            "fn": 97,
+            "f1": 0.892802450229709
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 50,
+            "tp": 647,
+            "fp": 53,
+            "fn": 71,
+            "f1": 0.9125528913963329
+          },
+          {
+            "match": "malaysia_shi_antonsen",
+            "tolerance_ms": 100,
+            "tp": 684,
+            "fp": 16,
+            "fn": 34,
+            "f1": 0.9647390691114246
+          }
+        ],
+        "first_hits_found": 96,
+        "rallies": 140,
+        "exact_rallies_100ms": 66,
+        "exact_rallies_50ms": 38,
+        "macro_f1_100ms": 0.9287707596705668,
+        "macro_f1_50ms": 0.8712841026660072
+      }
+    }
+  ]
+}

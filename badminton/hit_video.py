@@ -7,42 +7,101 @@ from tempfile import TemporaryDirectory
 
 from filelock import FileLock
 import numpy as np
+import torch
 
 from scripts.stage7_fetch_tracknet import DEFAULT_DIR, digest
 from .hit_tcn import DEFAULT_MODEL, detect, load_model
+from . import hit_rally_model as rally
+from . import hit_multimodal as multimodal
 from .hit_timing import DEFAULT_CALIBRATION, apply
 from .video_rally import read_shuttle
 from .video_shuttle import detect_shuttle
 
 
 def predict_video(video, output, *, cache_dir=None, device="auto", model_path=DEFAULT_MODEL,
-                  checkpoint_dir=DEFAULT_DIR, timing="visual"):
+                  checkpoint_dir=DEFAULT_DIR, timing="visual", mode="track"):
     video, output, model_path = Path(video), Path(output), Path(model_path)
     if output.suffix.lower() != ".json":
         raise ValueError("Choose a .json file for the hit predictions")
     if cache_dir is None:
         cache_dir = DEFAULT_DIR.parent.parent / "hit_detection" / digest(video)
     cache_dir = Path(cache_dir)
-    if output.resolve() in {p.resolve() for p in (video, model_path, DEFAULT_CALIBRATION, cache_dir / "shuttle.json")}:
+    protected = [video, model_path, DEFAULT_CALIBRATION]
+    protected.extend(cache_dir / name for name in (
+        "shuttle.json", "shuttle.csv", "shuttle-heatmaps.npz",
+        "player_swing_cues.json", "player_swing_cues.npz",
+    ))
+    if output.resolve() in {p.resolve() for p in protected}:
         raise ValueError("Choose an output file distinct from the input and detector metadata")
+    if timing not in ("peak", "visual"):
+        raise ValueError("Expected timing='peak' or 'visual'")
+    if mode not in ("track", "heatmap", "multimodal"):
+        raise ValueError("Expected mode='track', 'heatmap', or 'multimodal'")
 
     model_sha = digest(model_path)
+    with np.load(model_path, allow_pickle=False) as archive:
+        native_clock = int(archive["version"]) == rally.MODEL_VERSION
+    if not native_clock and mode != "track":
+        raise ValueError("Heatmap and multimodal modes require a RallyHitNet v2 model")
     calibration = None
-    if timing == "visual":
+    if timing == "visual" and not native_clock:
         calibration = json.loads(DEFAULT_CALIBRATION.read_text(encoding="utf-8"))
         if calibration["model_sha256"] != model_sha:
             raise ValueError("The raw-video timing calibration belongs to a different contact model")
-    elif timing != "peak":
-        raise ValueError("Expected timing='peak' or 'visual'")
-    model = load_model(model_path)
+    model_device = ("cuda" if torch.cuda.is_available() else "cpu") if device in (None, "auto") else device
+    model = rally.load_model(model_path, device=model_device) if native_clock else load_model(model_path)
+    if digest(model_path) != model_sha:
+        raise ValueError("Contact model changed during loading")
     meta = detect_shuttle(video, cache_dir, device=device, checkpoint_dir=checkpoint_dir)
+    cues = None
+    provenance = {}
+    if mode == "multimodal":
+        multimodal.extract_player_and_swing_cues(video, cache_dir=cache_dir)
+        with FileLock(str(cache_dir / ".swing.lock"), timeout=600):
+            cue_meta = json.loads((cache_dir / "player_swing_cues.json").read_text(encoding="utf-8"))
+            if (cue_meta.get("video_sha256") != meta["cache_key"]["video_sha256"]
+                    or cue_meta.get("version") != multimodal.CUE_CACHE_VERSION):
+                raise ValueError("Player cue cache changed during inference. Use a separate cache directory.")
+            cue_path = cache_dir / "player_swing_cues.npz"
+            with np.load(cue_path, allow_pickle=False) as archive:
+                cues = {name: archive[name] for name in archive.files}
+            provenance["player_cues_sha256"] = digest(cue_path)
     # An explicitly shared cache can be reused for another movie by a concurrent run.
     with FileLock(str(cache_dir / ".shuttle.lock"), timeout=600):
         track = cache_dir / "shuttle.csv"
         if digest(track) != meta["output_sha256"]["shuttle.csv"]:
             raise ValueError("Shuttle cache changed during inference. Use a separate cache directory.")
         times, xy, _ = read_shuttle(track)
-    events = detect(times, xy, (meta["width"], meta["height"]), model=model)
+        size = (meta["width"], meta["height"])
+        if len(times) != meta["frames"]:
+            raise ValueError("Shuttle cache has an unexpected source frame count")
+        if cues is not None and (cues["main_view"].shape != (len(times),)
+                                 or cues["swing_z"].shape != (len(times), 2)
+                                 or not np.array_equal(cues["image_size"], size)):
+            raise ValueError("Player cues do not match the source video dimensions or frame count")
+        inference_xy = xy
+        if mode != "track":
+            heatmaps = cache_dir / "shuttle-heatmaps.npz"
+            heatmap_sha = digest(heatmaps)
+            if heatmap_sha != meta["output_sha256"].get("shuttle-heatmaps.npz"):
+                raise ValueError("Heatmap cache changed during inference. Use a separate cache directory.")
+            inference_xy, _, recovered = multimodal.enhance_shuttle_from_heatmaps(
+                times, xy, heatmaps, size, main_view=None if cues is None else cues["main_view"])
+            provenance.update(heatmap_sha256=heatmap_sha, recovered_shuttle_frames=int(recovered.sum()))
+    if digest(video) != meta["cache_key"]["video_sha256"]:
+        raise ValueError("Source video changed during inference")
+    if native_clock:
+        extra = {}
+        if cues is not None:
+            reach, boost = multimodal.reach_and_swing_alignment(times, inference_xy, cues)
+            extra = dict(extra_boost=boost, swing_z=cues["swing_z"], reach=reach)
+        events = rally.detect(times, inference_xy, size, model=model, timing=timing, **extra)
+        if cues is not None:
+            events = [event for event in events if cues["main_view"][event["frame"]]
+                      and cues["main_view"][event["peak_frame"]]]
+            provenance["excluded_camera_frames"] = int((~cues["main_view"].astype(bool)).sum())
+    else:
+        events = detect(times, xy, size, model=model)
     if calibration is not None:
         events = apply(times, xy, events, calibration["offset_s"])
     seen = int(np.isfinite(xy).all(axis=1).sum())
@@ -58,6 +117,8 @@ def predict_video(video, output, *, cache_dir=None, device="auto", model_path=DE
         source_frames=len(times), visible_shuttle_frames=seen, image_size=[meta["width"], meta["height"]],
         detector=meta["source"], shuttle_csv_sha256=meta["output_sha256"]["shuttle.csv"],
         temporal_model_sha256=model_sha, timing=timing, event_count=len(events), events=events,
+        contact_model_family="RallyHitNet" if native_clock else "ContactTCN", mode=mode,
+        **provenance,
     )
     if calibration is not None:
         report["timing_offset_s"] = calibration["offset_s"]
@@ -77,11 +138,14 @@ def main():
     parser.add_argument("--device", default="auto")
     parser.add_argument("--checkpoint-dir", type=Path, default=DEFAULT_DIR)
     parser.add_argument("--model", type=Path, default=DEFAULT_MODEL)
+    parser.add_argument("--mode", choices=["track", "heatmap", "multimodal"], default="track",
+                        help="Use shuttle coordinates, heatmap recovery, or heatmaps plus player cues (v2 only)")
     parser.add_argument("--timing", choices=["peak", "visual"], default="visual",
-                        help="Use timing calibrated on raw video (default) or the original model peaks")
+                        help="Use visual contact timing (default) or the original model peaks")
     args = parser.parse_args()
     report = predict_video(args.video, args.output, cache_dir=args.cache_dir, device=args.device,
-                           model_path=args.model, checkpoint_dir=args.checkpoint_dir, timing=args.timing)
+                           model_path=args.model, checkpoint_dir=args.checkpoint_dir, timing=args.timing,
+                           mode=args.mode)
     print(f"{report['status']} | {report['event_count']} hits | "
           f"{report['visible_shuttle_frames']}/{report['source_frames']} frames with shuttle | {args.output}")
 

@@ -1,0 +1,354 @@
+{
+  "context_padding": true,
+  "padding_aware_normalization": true,
+  "ensemble_seeds": [
+    7613,
+    17613
+  ],
+  "stress_seed": 90671,
+  "device": "cuda",
+  "torch_version": "2.11.0+cu128",
+  "feature_count": 104,
+  "train_matches": [
+    "china_shi_wang",
+    "indonesia_chen_vitidsarn",
+    "indonesia_shi_antonsen",
+    "malaysia",
+    "malaysia_shi_li"
+  ],
+  "validation_matches": [
+    "china_wang_antonsen",
+    "malaysia_shi_antonsen"
+  ],
+  "members": [
+    {
+      "seed": 7613,
+      "selected_epoch": 12,
+      "checkpoints": {
+        "6": {
+          "score_cutoff": 0.45,
+          "separation_s": 0.22,
+          "bounce_weight": 0.4,
+          "live_weight": 0.35,
+          "serve_boost": 0.25,
+          "offset_gain": 0.7,
+          "objective": 0.8767137331407595,
+          "native_macro_f1_100ms": 0.9164852294313284,
+          "native_macro_f1_50ms": 0.8511110269663062,
+          "stress_macro_f1_100ms": 0.903456878662511,
+          "raw_aug_macro_f1_100ms": 0.9058890098805561,
+          "raw_aug_macro_f1_50ms": 0.8320358252631657
+        },
+        "8": {
+          "score_cutoff": 0.45,
+          "separation_s": 0.25,
+          "bounce_weight": 0.6,
+          "live_weight": 0.22,
+          "serve_boost": 0.25,
+          "offset_gain": 0.7,
+          "objective": 0.8797393215091358,
+          "native_macro_f1_100ms": 0.9155657481631587,
+          "native_macro_f1_50ms": 0.8559379469769248,
+          "stress_macro_f1_100ms": 0.9029958315477813,
+          "raw_aug_macro_f1_100ms": 0.9121738120134775,
+          "raw_aug_macro_f1_50ms": 0.8456698036481933
+        },
+        "10": {
+          "score_cutoff": 0.45,
+          "separation_s": 0.22,
+          "bounce_weight": 0.4,
+          "live_weight": 0.22,
+          "serve_boost": 0.25,
+          "offset_gain": 0.7,
+          "objective": 0.8862285418641962,
+          "native_macro_f1_100ms": 0.9250958202472725,
+          "native_macro_f1_50ms": 0.8665686834341284,
+          "stress_macro_f1_100ms": 0.906590636060487,
+          "raw_aug_macro_f1_100ms": 0.9162257889768338,
+          "raw_aug_macro_f1_50ms": 0.8486291550793261
+        },
+        "12": {
+          "score_cutoff": 0.5,
+          "separation_s": 0.22,
+          "bounce_weight": 0.4,
+          "live_weight": 0.22,
+          "serve_boost": 0.25,
+          "offset_gain": 0.7,
+          "objective": 0.8910713991742263,
+          "native_macro_f1_100ms": 0.9254915430077071,
+          "native_macro_f1_50ms": 0.8740545162921629,
+          "stress_macro_f1_100ms": 0.910065695606806,
+          "raw_aug_macro_f1_100ms": 0.9166959691252143,
+          "raw_aug_macro_f1_50ms": 0.8578312607204117
+        },
+        "14": {
+          "score_cutoff": 0.45,
+          "separation_s": 0.25,
+          "bounce_weight": 0.4,
+          "live_weight": 0.35,
+          "serve_boost": 0.25,
+          "offset_gain": 0.7,
+          "objective": 0.8884788662035623,
+          "native_macro_f1_100ms": 0.9307279012356106,
+          "native_macro_f1_50ms": 0.8641852407643271,
+          "stress_macro_f1_100ms": 0.9092791466513466,
+          "raw_aug_macro_f1_100ms": 0.9177816015385997,
+          "raw_aug_macro_f1_50ms": 0.8530536024908275
+        }
+      }
+    },
+    {
+      "seed": 17613,
+      "selected_epoch": 14,
+      "checkpoints": {
+        "6": {
+          "score_cutoff": 0.45,
+          "separation_s": 0.22,
+          "bounce_weight": 0.6,
+          "live_weight": 0.35,
+          "serve_boost": 0.25,
+          "offset_gain": 0.7,
+          "objective": 0.8752907138060102,
+          "native_macro_f1_100ms": 0.9211164061694768,
+          "native_macro_f1_50ms": 0.8460515732124259,
+          "stress_macro_f1_100ms": 0.9011112834293937,
+          "raw_aug_macro_f1_100ms": 0.9062370690945039,
+          "raw_aug_macro_f1_50ms": 0.8377555095331408
+        },
+        "8": {
+          "score_cutoff": 0.45,
+          "separation_s": 0.25,
+          "bounce_weight": 0.6,
+          "live_weight": 0.35,
+          "serve_boost": 0.25,
+          "offset_gain": 0.0,
+          "objective": 0.8817901736346787,
+          "native_macro_f1_100ms": 0.9219124719124718,
+          "native_macro_f1_50ms": 0.8608045108045108,
+          "stress_macro_f1_100ms": 0.9016425004697699,
+          "raw_aug_macro_f1_100ms": 0.915537142670409,
+          "raw_aug_macro_f1_50ms": 0.8418114848613267
+        },
+        "10": {
+          "score_cutoff": 0.45,
+          "separation_s": 0.25,
+          "bounce_weight": 0.4,
+          "live_weight": 0.35,
+          "serve_boost": 0.25,
+          "offset_gain": 0.7,
+          "objective": 0.8838012449745007,
+          "native_macro_f1_100ms": 0.9212461392472311,
+          "native_macro_f1_50ms": 0.856749781348318,
+          "stress_macro_f1_100ms": 0.9066728199100191,
+          "raw_aug_macro_f1_100ms": 0.9162309368191721,
+          "raw_aug_macro_f1_50ms": 0.8453376906318083
+        },
+        "12": {
+          "score_cutoff": 0.5,
+          "separation_s": 0.22,
+          "bounce_weight": 0.4,
+          "live_weight": 0.22,
+          "serve_boost": 0.25,
+          "offset_gain": 0.0,
+          "objective": 0.8906498941790308,
+          "native_macro_f1_100ms": 0.9261032957531012,
+          "native_macro_f1_50ms": 0.874899952331859,
+          "stress_macro_f1_100ms": 0.90755258927415,
+          "raw_aug_macro_f1_100ms": 0.912234755995539,
+          "raw_aug_macro_f1_50ms": 0.8583469060511921
+        },
+        "14": {
+          "score_cutoff": 0.5,
+          "separation_s": 0.22,
+          "bounce_weight": 0.6,
+          "live_weight": 0.35,
+          "serve_boost": 0.25,
+          "offset_gain": 0.7,
+          "objective": 0.8938550139365089,
+          "native_macro_f1_100ms": 0.9269933208436784,
+          "native_macro_f1_50ms": 0.8771422027170401,
+          "stress_macro_f1_100ms": 0.9158240821871559,
+          "raw_aug_macro_f1_100ms": 0.9164607661393989,
+          "raw_aug_macro_f1_50ms": 0.8541899516934359
+        }
+      }
+    }
+  ],
+  "selected_policy": {
+    "score_cutoff": 0.45,
+    "separation_s": 0.22,
+    "bounce_weight": 0.4,
+    "live_weight": 0.35,
+    "serve_boost": 0.25,
+    "offset_gain": 0.0,
+    "objective": 0.8970928895967032,
+    "native_macro_f1_100ms": 0.9298880495952331,
+    "native_macro_f1_50ms": 0.8766514189412862,
+    "stress_macro_f1_100ms": 0.920005862944122,
+    "raw_aug_macro_f1_100ms": 0.9218279055944,
+    "raw_aug_macro_f1_50ms": 0.8585973566389471
+  },
+  "validation_native": {
+    "per_match": [
+      {
+        "match": "china_wang_antonsen",
+        "tolerance_s": 0.05,
+        "tp": 545,
+        "fp": 91,
+        "fn": 135,
+        "precision": 0.8569182389937107,
+        "recall": 0.8014705882352942,
+        "f1": 0.8282674772036475,
+        "mae_ms": 12.721712538226306
+      },
+      {
+        "match": "china_wang_antonsen",
+        "tolerance_s": 0.1,
+        "tp": 589,
+        "fp": 47,
+        "fn": 91,
+        "precision": 0.9261006289308176,
+        "recall": 0.8661764705882353,
+        "f1": 0.8951367781155015,
+        "mae_ms": 17.487266553480488
+      },
+      {
+        "match": "malaysia_shi_antonsen",
+        "tolerance_s": 0.05,
+        "tp": 654,
+        "fp": 42,
+        "fn": 64,
+        "precision": 0.9396551724137931,
+        "recall": 0.9108635097493036,
+        "f1": 0.925035360678925,
+        "mae_ms": 10.142711518858293
+      },
+      {
+        "match": "malaysia_shi_antonsen",
+        "tolerance_s": 0.1,
+        "tp": 682,
+        "fp": 14,
+        "fn": 36,
+        "precision": 0.9798850574712644,
+        "recall": 0.9498607242339833,
+        "f1": 0.9646393210749646,
+        "mae_ms": 12.756598240469208
+      }
+    ],
+    "first_hit_recall_100ms": 0.6928571428571428,
+    "first_hits_found": 97,
+    "first_hits_total": 140,
+    "exact_rallies_100ms": 63,
+    "exact_rallies_50ms": 39,
+    "rallies": 140
+  },
+  "validation_stress": {
+    "per_match": [
+      {
+        "match": "china_wang_antonsen",
+        "tolerance_s": 0.05,
+        "tp": 535,
+        "fp": 112,
+        "fn": 145,
+        "precision": 0.8268933539412674,
+        "recall": 0.7867647058823529,
+        "f1": 0.8063300678221552,
+        "mae_ms": 13.27102803738317
+      },
+      {
+        "match": "china_wang_antonsen",
+        "tolerance_s": 0.1,
+        "tp": 584,
+        "fp": 63,
+        "fn": 96,
+        "precision": 0.9026275115919629,
+        "recall": 0.8588235294117647,
+        "f1": 0.880180859080633,
+        "mae_ms": 18.4931506849315
+      },
+      {
+        "match": "malaysia_shi_antonsen",
+        "tolerance_s": 0.05,
+        "tp": 645,
+        "fp": 56,
+        "fn": 73,
+        "precision": 0.920114122681883,
+        "recall": 0.8983286908077994,
+        "f1": 0.9090909090909091,
+        "mae_ms": 10.852713178294561
+      },
+      {
+        "match": "malaysia_shi_antonsen",
+        "tolerance_s": 0.1,
+        "tp": 681,
+        "fp": 20,
+        "fn": 37,
+        "precision": 0.9714693295292439,
+        "recall": 0.9484679665738162,
+        "f1": 0.959830866807611,
+        "mae_ms": 14.292706803720016
+      }
+    ],
+    "first_hit_recall_100ms": 0.6928571428571428,
+    "first_hits_found": 97,
+    "first_hits_total": 140,
+    "exact_rallies_100ms": 56,
+    "exact_rallies_50ms": 31,
+    "rallies": 140
+  },
+  "validation_raw_domain": {
+    "per_match": [
+      {
+        "match": "china_wang_antonsen",
+        "tolerance_s": 0.05,
+        "tp": 538,
+        "fp": 115,
+        "fn": 142,
+        "precision": 0.8238897396630934,
+        "recall": 0.7911764705882353,
+        "f1": 0.8072018004501126,
+        "mae_ms": 13.023543990087157
+      },
+      {
+        "match": "china_wang_antonsen",
+        "tolerance_s": 0.1,
+        "tp": 593,
+        "fp": 60,
+        "fn": 87,
+        "precision": 0.9081163859111792,
+        "recall": 0.8720588235294118,
+        "f1": 0.8897224306076519,
+        "mae_ms": 18.68465430016899
+      },
+      {
+        "match": "malaysia_shi_antonsen",
+        "tolerance_s": 0.05,
+        "tp": 642,
+        "fp": 51,
+        "fn": 76,
+        "precision": 0.9264069264069265,
+        "recall": 0.8941504178272981,
+        "f1": 0.9099929128277817,
+        "mae_ms": 12.814122533748936
+      },
+      {
+        "match": "malaysia_shi_antonsen",
+        "tolerance_s": 0.1,
+        "tp": 673,
+        "fp": 20,
+        "fn": 45,
+        "precision": 0.9711399711399712,
+        "recall": 0.9373259052924791,
+        "f1": 0.9539333805811481,
+        "mae_ms": 15.898959881129473
+      }
+    ],
+    "first_hit_recall_100ms": 0.6571428571428571,
+    "first_hits_found": 92,
+    "first_hits_total": 140,
+    "exact_rallies_100ms": 56,
+    "exact_rallies_50ms": 28,
+    "rallies": 140
+  },
+  "model_sha256": "9b1b92492d32b55a6106a4121eeccf4ba38b5a31c2791e9aff8f3926172500e0"
+}

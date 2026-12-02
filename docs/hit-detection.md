@@ -1,5 +1,20 @@
 # 从比赛原片检测击球
 
+2026-12-02 的持续开发以全部可评分击球零误报、零漏报为目标，按 ±100 ms 计事件匹配，同时报告 ±50 ms 时刻精度。当前尚未达到目标。下文既有全英和原片独立测试表对应 ContactTCN。RallyHitNet 的最新实验使用训练与开发验证数据，后续独立测试需要先冻结模型及推理策略。
+
+本轮整场审计发现，人工回合裁切会影响模型的首拍预测。相同 v2 权重在两场 BFMD 验证比赛上，裁切推理首拍命中 94/140，完整时间轴推理为 78/140，且在人工回合窗外检出 23 次。仅在回合前补 15 帧无球观测即可复现大部分退化。训练现已支持 `--context-padding`，并修正变长批次的归一化统计，以免补齐区域改变真实帧的特征。运动学窗口也改用稳定的相对时钟，源视频时间戳继续用于输出。
+
+上下文模型已训练并归档为 `results/hit_detection/rally_hit_context.npz`，SHA-256 为 `9b1b92492d32b55a6106a4121eeccf4ba38b5a31c2791e9aff8f3926172500e0`。在修复后的同一套推理代码上，按两场验证比赛的完整原时钟推理，以所有已知击球和全部预测作全局匹配，±100 ms F1 从 91.03% 提高到 92.97%，±50 ms 从 86.19% 提高到 87.84%。回合内首拍命中由 78/140 提高到 95/140，窗外检出由 23 降到 5。新模型全局 ±100 ms 为 1269 命中、63 多报、129 漏报，仍有改进空间。上述指标来自开发验证集。[完整时钟对照](../results/hit_detection/context-full-clock-comparison.json)
+
+公开 MP4 入口现可显式选择 v2 权重。`track` 使用自动球心，`heatmap` 加入短缺口热图恢复，`multimodal` 进一步使用球员可及范围、挥拍动作与主机位判断。遮挡期的挥拍校时要求击球侧证据明确，匹配同一名球员的动作峰。
+
+```powershell
+python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_v2.npz --mode multimodal --output hits-v2.json
+python -m scripts.audit_hit_full_clock --output data/work/hit_v2_audit/full-clock.json
+python -m scripts.train_hit_rally --context-padding --output data/work/hit_v3_context/rally_hit_context.npz --epochs 14
+python -m unittest scripts.validate_hit_detector scripts.validate_hit_rally scripts.validate_hit_kinematics scripts.validate_hit_video
+```
+
 在两场留出的全英公开赛男单比赛上，2,087 个有人工时间标记的击球中，检测器在 ±100 ms 内找回 1,850 个，多报 136 个，漏报 237 个。190 个回合中有 57 个做到了每拍都找回且零误报。原片对照显示，发球前的多报明显减少，首拍漏检和逐帧定位仍会影响三维航段的划分。
 
 ## 检查自己的视频
