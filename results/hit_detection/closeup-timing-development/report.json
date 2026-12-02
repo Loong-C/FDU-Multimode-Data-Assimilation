@@ -1,0 +1,2761 @@
+{
+  "scope": "15 already exposed development clips only; v3 unseen six excluded",
+  "script_sha256": "3d7b3b133128a7d8c45c147d30e9a94c490c73c87f7535705d745bea8bb7f69f",
+  "dependencies": {
+    "numpy": "2.0.2",
+    "opencv": "5.0.0",
+    "ffmpeg_binary_sha256": "2ce797a0f88d7f067180338fb227f7b1928ea727bd9a4d7a1d022f7c52af71a3"
+  },
+  "reference_sha256": {
+    "configs\\hit-events\\blind-raw-v2.json": "c83bb91134f5ada56c3443454ab50f1f2d7a4a3cbe884baa99d7486672735396",
+    "configs\\hit-events\\development-reference-corrections.json": "bec39a265262321c8b9b183ee77eac0daf74549cf36589985810e6795a6c7faa"
+  },
+  "hit_network_used": false,
+  "audio_method": "Bundled ffmpeg stream inspection",
+  "feature_names": [
+    "shoulder_relative_speed_per_s",
+    "acceleration_per_s2",
+    "forearm_omega_per_s",
+    "wrist_elevation_body_heights",
+    "elbow_angle_deg",
+    "elbow_angle_speed_deg_s",
+    "shoulder_wrist_distance_body_heights"
+  ],
+  "notes": [
+    "Exploratory both-hand rules are not a contact detector.",
+    "Thresholds 120/140/160 degrees are a sensitivity sweep, not selected production parameters.",
+    "Pose derivatives are undefined at each valid run endpoint; no across-cut derivative.",
+    "Old nine label-complement negatives differ from the old six explicit reviewed negative windows."
+  ],
+  "clips": [
+    {
+      "id": "1_03_02",
+      "video": "data\\raw\\tracknetv3\\Professional\\match4\\video\\1_03_02.mp4",
+      "video_sha256": "a1a98a4a7a0a07f1b63ed3bbbdb4a7e812743ce3852415af0a261d2ae253e304",
+      "frames": 358,
+      "fps": 25,
+      "streams": [
+        "Duration: 00:00:14.32, start: 0.000000, bitrate: 2715 kb/s",
+        "Stream #0:0[0x1](und): Video: mpeg4 (Simple Profile) (mp4v / 0x7634706D), yuv420p, 1280x720 [SAR 1:1 DAR 16:9], 2713 kb/s, 25 fps, 25 tbr, 12800 tbn (default)"
+      ],
+      "has_audio": false,
+      "nonmain_runs": [],
+      "sources": {
+        "data\\work\\hit_cut_validation\\1_03_02\\player_swing_cues.npz": "1acf07648b3e9383e9669d4b59ed9a4128fc3c23f64fdfd101d3e5d4b9a2b62e",
+        "data\\work\\hit_cut_validation\\1_03_02\\wrist_pose.npz": "8c4a6911dcbef6f5e3d538c5dd56a2d9d2b25ab1eee04acce3a1f841bf798f36"
+      },
+      "closeups": [],
+      "native_fps": 25.0,
+      "native_image_size": [
+        1280,
+        720
+      ],
+      "decoded_frames": 358,
+      "candidate_evaluation": {
+        "extension_120": {
+          "candidates": 1,
+          "matched": 1,
+          "unmatched": 0,
+          "missed": 15,
+          "frames": [
+            121
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        },
+        "extension_140": {
+          "candidates": 2,
+          "matched": 0,
+          "unmatched": 2,
+          "missed": 16,
+          "frames": [
+            82,
+            288
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [
+            82
+          ],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        },
+        "extension_160": {
+          "candidates": 1,
+          "matched": 0,
+          "unmatched": 1,
+          "missed": 16,
+          "frames": [
+            82
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [
+            82
+          ],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        },
+        "impulse_peaks": {
+          "candidates": 41,
+          "matched": 8,
+          "unmatched": 33,
+          "missed": 8,
+          "frames": [
+            18,
+            20,
+            23,
+            27,
+            35,
+            38,
+            43,
+            53,
+            59,
+            60,
+            88,
+            95,
+            98,
+            120,
+            135,
+            150,
+            157,
+            160,
+            168,
+            183,
+            189,
+            191,
+            193,
+            194,
+            198,
+            209,
+            222,
+            224,
+            232,
+            248,
+            273,
+            286,
+            289,
+            291,
+            292,
+            297,
+            309,
+            312,
+            316,
+            343,
+            349
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [
+            35,
+            38,
+            60,
+            98,
+            135,
+            168,
+            189,
+            191,
+            193,
+            194,
+            198,
+            222,
+            224,
+            232,
+            273,
+            289,
+            291,
+            292,
+            309,
+            312,
+            343,
+            349
+          ],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        }
+      }
+    },
+    {
+      "id": "2_02_05",
+      "video": "data\\raw\\tracknetv3\\Professional\\match4\\video\\2_02_05.mp4",
+      "video_sha256": "608aa78c323fac1441af223d381334e7778915e276c0da4644bcaa95aa3a6995",
+      "frames": 476,
+      "fps": 25,
+      "streams": [
+        "Duration: 00:00:19.04, start: 0.000000, bitrate: 2743 kb/s",
+        "Stream #0:0[0x1](und): Video: mpeg4 (Simple Profile) (mp4v / 0x7634706D), yuv420p, 1280x720 [SAR 1:1 DAR 16:9], 2742 kb/s, 25 fps, 25 tbr, 12800 tbn (default)"
+      ],
+      "has_audio": false,
+      "nonmain_runs": [
+        [
+          475,
+          475
+        ]
+      ],
+      "sources": {
+        "data\\work\\hit_cut_validation\\2_02_05\\player_swing_cues.npz": "1ae1f5a2c57567f147a43cf8db1d6a9eeb53a3ddd2996a92b9bd3d2f76bd68f1",
+        "data\\work\\hit_cut_validation\\2_02_05\\wrist_pose.npz": "ec4623b1a433f54319460d960b571651643c3f844331d43758bba2476de5cbc5"
+      },
+      "closeups": [],
+      "native_fps": 25.0,
+      "native_image_size": [
+        1280,
+        720
+      ],
+      "decoded_frames": 476,
+      "candidate_evaluation": {
+        "extension_120": {
+          "candidates": 2,
+          "matched": 0,
+          "unmatched": 2,
+          "missed": 18,
+          "frames": [
+            73,
+            402
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [
+            73,
+            402
+          ],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        },
+        "extension_140": {
+          "candidates": 6,
+          "matched": 2,
+          "unmatched": 4,
+          "missed": 16,
+          "frames": [
+            73,
+            190,
+            202,
+            211,
+            396,
+            402
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [
+            73,
+            202,
+            402
+          ],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        },
+        "extension_160": {
+          "candidates": 6,
+          "matched": 2,
+          "unmatched": 4,
+          "missed": 16,
+          "frames": [
+            73,
+            205,
+            212,
+            217,
+            392,
+            402
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [
+            73,
+            217,
+            402
+          ],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        },
+        "impulse_peaks": {
+          "candidates": 53,
+          "matched": 9,
+          "unmatched": 44,
+          "missed": 9,
+          "frames": [
+            8,
+            20,
+            23,
+            25,
+            32,
+            37,
+            38,
+            50,
+            57,
+            58,
+            70,
+            84,
+            98,
+            119,
+            138,
+            143,
+            155,
+            156,
+            163,
+            186,
+            188,
+            191,
+            194,
+            199,
+            209,
+            211,
+            215,
+            233,
+            240,
+            250,
+            257,
+            264,
+            266,
+            276,
+            278,
+            286,
+            287,
+            293,
+            306,
+            318,
+            319,
+            321,
+            325,
+            330,
+            358,
+            375,
+            382,
+            387,
+            397,
+            399,
+            404,
+            428,
+            429
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [
+            8,
+            32,
+            50,
+            70,
+            98,
+            138,
+            155,
+            156,
+            186,
+            199,
+            250,
+            257,
+            264,
+            266,
+            276,
+            306,
+            325,
+            330,
+            358,
+            375,
+            382,
+            397,
+            399,
+            404
+          ],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        }
+      }
+    },
+    {
+      "id": "3_18_17",
+      "video": "data\\raw\\tracknetv3\\Professional\\match4\\video\\3_18_17.mp4",
+      "video_sha256": "828b5b89224a242c36b4c6c5d7618a29384e8c7d59769f35e9569df34ada42db",
+      "frames": 556,
+      "fps": 25,
+      "streams": [
+        "Duration: 00:00:22.24, start: 0.000000, bitrate: 2773 kb/s",
+        "Stream #0:0[0x1](und): Video: mpeg4 (Simple Profile) (mp4v / 0x7634706D), yuv420p, 1280x720 [SAR 1:1 DAR 16:9], 2771 kb/s, 25 fps, 25 tbr, 12800 tbn (default)"
+      ],
+      "has_audio": false,
+      "nonmain_runs": [],
+      "sources": {
+        "data\\work\\hit_cut_validation\\3_18_17\\player_swing_cues.npz": "cd4f5bdb776ff0858dd8dec4db38bcb2494546a66891ae54fe5aa84da5727a99",
+        "data\\work\\hit_cut_validation\\3_18_17\\wrist_pose.npz": "baf92ddc5600c4855faddefa005a570223fe08473efdcc7e59aad06e6639fa9b"
+      },
+      "closeups": [],
+      "native_fps": 25.0,
+      "native_image_size": [
+        1280,
+        720
+      ],
+      "decoded_frames": 556,
+      "candidate_evaluation": {
+        "extension_120": {
+          "candidates": 3,
+          "matched": 0,
+          "unmatched": 3,
+          "missed": 24,
+          "frames": [
+            92,
+            256,
+            504
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [
+            92,
+            256
+          ],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        },
+        "extension_140": {
+          "candidates": 3,
+          "matched": 0,
+          "unmatched": 3,
+          "missed": 24,
+          "frames": [
+            93,
+            257,
+            504
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [
+            257
+          ],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        },
+        "extension_160": {
+          "candidates": 1,
+          "matched": 0,
+          "unmatched": 1,
+          "missed": 24,
+          "frames": [
+            505
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        },
+        "impulse_peaks": {
+          "candidates": 73,
+          "matched": 11,
+          "unmatched": 62,
+          "missed": 13,
+          "frames": [
+            22,
+            25,
+            56,
+            60,
+            65,
+            76,
+            77,
+            80,
+            86,
+            90,
+            92,
+            95,
+            102,
+            103,
+            112,
+            118,
+            121,
+            133,
+            134,
+            135,
+            140,
+            146,
+            149,
+            155,
+            162,
+            178,
+            180,
+            186,
+            188,
+            194,
+            197,
+            202,
+            206,
+            208,
+            240,
+            256,
+            261,
+            274,
+            284,
+            319,
+            321,
+            328,
+            332,
+            347,
+            348,
+            365,
+            366,
+            373,
+            375,
+            390,
+            392,
+            399,
+            422,
+            431,
+            436,
+            460,
+            472,
+            475,
+            490,
+            492,
+            493,
+            501,
+            503,
+            506,
+            508,
+            518,
+            519,
+            527,
+            539,
+            540,
+            547,
+            548,
+            551
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [
+            25,
+            86,
+            90,
+            92,
+            118,
+            121,
+            140,
+            146,
+            162,
+            178,
+            194,
+            208,
+            256,
+            274,
+            284,
+            319,
+            332,
+            365,
+            366,
+            373,
+            375,
+            392,
+            399,
+            422,
+            436,
+            460,
+            472,
+            475,
+            501,
+            539,
+            540,
+            547,
+            548,
+            551
+          ],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        }
+      }
+    },
+    {
+      "id": "match1_1_01_00",
+      "video": "data\\raw\\tracknetv3\\Professional\\match1\\video\\1_01_00.mp4",
+      "video_sha256": "81d967be45e1d8471bffe4e1cb2eec435f785fdc88756ae9c7b75e964d51a1a4",
+      "frames": 651,
+      "fps": 29.97,
+      "streams": [
+        "Duration: 00:00:21.72, start: 0.000000, bitrate: 2859 kb/s",
+        "Stream #0:0[0x1](und): Video: mpeg4 (Simple Profile) (mp4v / 0x7634706D), yuv420p, 1280x720 [SAR 1:1 DAR 16:9], 2858 kb/s, 29.97 fps, 29.97 tbr, 11988 tbn (default)"
+      ],
+      "has_audio": false,
+      "nonmain_runs": [],
+      "sources": {
+        "data\\work\\hit_cut_validation\\match1_1_01_00\\player_swing_cues.npz": "60eaee9d654a0493d3aafb2652be036e607c4b03cbd22fecefd68598a5a9cb69",
+        "data\\work\\hit_cut_validation\\match1_1_01_00\\wrist_pose.npz": "d785a3ea33d53cce96baba57ffddb7b5d3258ad6d3c30c272a3095561badbbb7"
+      },
+      "closeups": [],
+      "native_fps": 29.97,
+      "native_image_size": [
+        1280,
+        720
+      ],
+      "decoded_frames": 651,
+      "candidate_evaluation": {
+        "extension_120": {
+          "candidates": 5,
+          "matched": 3,
+          "unmatched": 2,
+          "missed": 7,
+          "frames": [
+            371,
+            383,
+            423,
+            434,
+            569
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [
+            371,
+            423
+          ],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        },
+        "extension_140": {
+          "candidates": 6,
+          "matched": 4,
+          "unmatched": 2,
+          "missed": 6,
+          "frames": [
+            371,
+            383,
+            423,
+            435,
+            491,
+            540
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [
+            371,
+            423
+          ],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        },
+        "extension_160": {
+          "candidates": 5,
+          "matched": 1,
+          "unmatched": 4,
+          "missed": 9,
+          "frames": [
+            158,
+            337,
+            372,
+            423,
+            540
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [
+            158,
+            337,
+            372,
+            423
+          ],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        },
+        "impulse_peaks": {
+          "candidates": 66,
+          "matched": 6,
+          "unmatched": 60,
+          "missed": 4,
+          "frames": [
+            6,
+            13,
+            30,
+            34,
+            39,
+            41,
+            49,
+            56,
+            57,
+            64,
+            70,
+            76,
+            106,
+            115,
+            125,
+            207,
+            221,
+            263,
+            312,
+            322,
+            327,
+            329,
+            336,
+            340,
+            346,
+            352,
+            358,
+            359,
+            365,
+            370,
+            376,
+            381,
+            383,
+            405,
+            413,
+            422,
+            427,
+            431,
+            433,
+            442,
+            443,
+            453,
+            472,
+            483,
+            498,
+            515,
+            520,
+            521,
+            527,
+            528,
+            530,
+            535,
+            536,
+            538,
+            539,
+            543,
+            544,
+            564,
+            575,
+            577,
+            585,
+            596,
+            609,
+            614,
+            628,
+            646
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [
+            6,
+            13,
+            30,
+            34,
+            39,
+            41,
+            49,
+            56,
+            57,
+            64,
+            70,
+            76,
+            106,
+            115,
+            125,
+            207,
+            221,
+            263,
+            312,
+            322,
+            336,
+            340,
+            346,
+            352,
+            358,
+            359,
+            365,
+            370,
+            376,
+            413,
+            422,
+            427,
+            442,
+            443,
+            453,
+            472,
+            483,
+            498,
+            520,
+            521,
+            527,
+            528,
+            530,
+            575,
+            577,
+            596,
+            609,
+            614,
+            628,
+            646
+          ],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        }
+      }
+    },
+    {
+      "id": "match1_1_02_00",
+      "video": "data\\raw\\tracknetv3\\Professional\\match1\\video\\1_02_00.mp4",
+      "video_sha256": "0a9b0c01c0b6b37db28d11eed3099b8f29c1a291f464f3dda0665be85a857da2",
+      "frames": 500,
+      "fps": 29.97,
+      "streams": [
+        "Duration: 00:00:16.68, start: 0.000000, bitrate: 3107 kb/s",
+        "Stream #0:0[0x1](und): Video: mpeg4 (Simple Profile) (mp4v / 0x7634706D), yuv420p, 1280x720 [SAR 1:1 DAR 16:9], 3106 kb/s, 29.97 fps, 29.97 tbr, 11988 tbn (default)"
+      ],
+      "has_audio": false,
+      "nonmain_runs": [],
+      "sources": {
+        "data\\work\\hit_cut_validation\\match1_1_02_00\\player_swing_cues.npz": "900e5fc9120f9a964ab408ae79ff63f872964c13c5b3098df2074d6feb4f53f6",
+        "data\\work\\hit_cut_validation\\match1_1_02_00\\wrist_pose.npz": "2bdf2ba9af8ff57f0ce4a7e1b2b886541df846b6e12fb094cfb30a9f54f7d678"
+      },
+      "closeups": [],
+      "native_fps": 29.97,
+      "native_image_size": [
+        1280,
+        720
+      ],
+      "decoded_frames": 500,
+      "candidate_evaluation": {
+        "extension_120": {
+          "candidates": 1,
+          "matched": 0,
+          "unmatched": 1,
+          "missed": 18,
+          "frames": [
+            312
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        },
+        "extension_140": {
+          "candidates": 2,
+          "matched": 2,
+          "unmatched": 0,
+          "missed": 16,
+          "frames": [
+            103,
+            394
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        },
+        "extension_160": {
+          "candidates": 3,
+          "matched": 2,
+          "unmatched": 1,
+          "missed": 16,
+          "frames": [
+            30,
+            99,
+            395
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        },
+        "impulse_peaks": {
+          "candidates": 59,
+          "matched": 13,
+          "unmatched": 46,
+          "missed": 5,
+          "frames": [
+            8,
+            14,
+            21,
+            45,
+            52,
+            55,
+            58,
+            59,
+            65,
+            68,
+            99,
+            104,
+            109,
+            115,
+            121,
+            134,
+            143,
+            145,
+            148,
+            152,
+            164,
+            184,
+            185,
+            189,
+            200,
+            216,
+            221,
+            224,
+            226,
+            235,
+            240,
+            245,
+            251,
+            268,
+            284,
+            287,
+            288,
+            299,
+            305,
+            313,
+            327,
+            336,
+            343,
+            349,
+            351,
+            366,
+            368,
+            372,
+            386,
+            391,
+            394,
+            415,
+            417,
+            424,
+            431,
+            433,
+            440,
+            443,
+            489
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [
+            21,
+            45,
+            58,
+            59,
+            65,
+            68,
+            109,
+            134,
+            148,
+            152,
+            164,
+            184,
+            185,
+            189,
+            226,
+            235,
+            251,
+            268,
+            299,
+            327,
+            336,
+            349,
+            351,
+            386,
+            415,
+            417,
+            424,
+            440,
+            443,
+            489
+          ],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        }
+      }
+    },
+    {
+      "id": "fuzhou_3_02_00",
+      "video": "data\\raw\\tracknetv3\\Professional\\match4\\video\\3_02_00.mp4",
+      "video_sha256": "439a0af8cb29ea50e249cdc9935850f1e25010f2893d6725055baaabd16cf658",
+      "frames": 354,
+      "fps": 25,
+      "streams": [
+        "Duration: 00:00:14.16, start: 0.000000, bitrate: 2754 kb/s",
+        "Stream #0:0[0x1](und): Video: mpeg4 (Simple Profile) (mp4v / 0x7634706D), yuv420p, 1280x720 [SAR 1:1 DAR 16:9], 2752 kb/s, 25 fps, 25 tbr, 12800 tbn (default)"
+      ],
+      "has_audio": false,
+      "nonmain_runs": [],
+      "sources": {
+        "data\\work\\hit_cut_validation\\fuzhou_3_02_00\\player_swing_cues.npz": "1557c3599a61d355f4082fd6bbaae262527f866913b457eda80e2e8278811725",
+        "data\\work\\hit_cut_validation\\fuzhou_3_02_00\\wrist_pose.npz": "87140c0f297327e58edbb26f1145226db0ddc3a243da6a3de2dfc4ae7662c1b5"
+      },
+      "closeups": [],
+      "native_fps": 25.0,
+      "native_image_size": [
+        1280,
+        720
+      ],
+      "decoded_frames": 354,
+      "candidate_evaluation": {
+        "extension_120": {
+          "candidates": 2,
+          "matched": 2,
+          "unmatched": 0,
+          "missed": 11,
+          "frames": [
+            152,
+            222
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        },
+        "extension_140": {
+          "candidates": 3,
+          "matched": 3,
+          "unmatched": 0,
+          "missed": 10,
+          "frames": [
+            152,
+            223,
+            274
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        },
+        "extension_160": {
+          "candidates": 1,
+          "matched": 1,
+          "unmatched": 0,
+          "missed": 12,
+          "frames": [
+            153
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        },
+        "impulse_peaks": {
+          "candidates": 25,
+          "matched": 9,
+          "unmatched": 16,
+          "missed": 4,
+          "frames": [
+            5,
+            42,
+            45,
+            57,
+            67,
+            74,
+            81,
+            83,
+            99,
+            101,
+            106,
+            121,
+            139,
+            153,
+            156,
+            173,
+            186,
+            215,
+            222,
+            247,
+            254,
+            262,
+            276,
+            283,
+            286
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [
+            5,
+            45,
+            67,
+            83,
+            106,
+            139,
+            186,
+            215,
+            254,
+            262,
+            283,
+            286
+          ],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        }
+      }
+    },
+    {
+      "id": "fuzhou_3_07_05",
+      "video": "data\\raw\\tracknetv3\\Professional\\match4\\video\\3_07_05.mp4",
+      "video_sha256": "949ff5be9c3605e0cd6b5b455acd68935d0b50f9d734a0b5daa0ec80051d461b",
+      "frames": 167,
+      "fps": 25,
+      "streams": [
+        "Duration: 00:00:06.68, start: 0.000000, bitrate: 2669 kb/s",
+        "Stream #0:0[0x1](und): Video: mpeg4 (Simple Profile) (mp4v / 0x7634706D), yuv420p, 1280x720 [SAR 1:1 DAR 16:9], 2667 kb/s, 25 fps, 25 tbr, 12800 tbn (default)"
+      ],
+      "has_audio": false,
+      "nonmain_runs": [],
+      "sources": {
+        "data\\work\\hit_cut_validation\\fuzhou_3_07_05\\player_swing_cues.npz": "0d6161b24e53e32ee47f445828131758d1e287edfa5b7a6a95791351e20ceb00",
+        "data\\work\\hit_cut_validation\\fuzhou_3_07_05\\wrist_pose.npz": "723744ae6cce5b15fd9a0ec21114e312f6e32f737239115302c0b7827854fbae"
+      },
+      "closeups": [],
+      "native_fps": 25.0,
+      "native_image_size": [
+        1280,
+        720
+      ],
+      "decoded_frames": 167,
+      "candidate_evaluation": {
+        "extension_120": {
+          "candidates": 0,
+          "matched": 0,
+          "unmatched": 0,
+          "missed": 5,
+          "frames": [],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        },
+        "extension_140": {
+          "candidates": 0,
+          "matched": 0,
+          "unmatched": 0,
+          "missed": 5,
+          "frames": [],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        },
+        "extension_160": {
+          "candidates": 0,
+          "matched": 0,
+          "unmatched": 0,
+          "missed": 5,
+          "frames": [],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        },
+        "impulse_peaks": {
+          "candidates": 9,
+          "matched": 2,
+          "unmatched": 7,
+          "missed": 3,
+          "frames": [
+            40,
+            45,
+            50,
+            53,
+            90,
+            95,
+            121,
+            132,
+            145
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [
+            40,
+            121,
+            132,
+            145
+          ],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        }
+      }
+    },
+    {
+      "id": "bangkok_1_02_00",
+      "video": "data\\raw\\monotrack\\TrackNetV2\\Test\\match3\\video\\1_02_00.mp4",
+      "video_sha256": "764947ee4424f82ea982fba454a15cca190e96d38fa7b78d9763d34b5775fb3c",
+      "frames": 707,
+      "fps": 30,
+      "streams": [
+        "Duration: 00:00:23.57, start: 0.000000, bitrate: 3063 kb/s",
+        "Stream #0:0[0x1](und): Video: mpeg4 (Simple Profile) (mp4v / 0x7634706D), yuv420p, 1280x720 [SAR 1:1 DAR 16:9], 3061 kb/s, 30 fps, 30 tbr, 15360 tbn (default)"
+      ],
+      "has_audio": false,
+      "nonmain_runs": [],
+      "sources": {
+        "data\\work\\hit_cut_validation\\bangkok_1_02_00\\player_swing_cues.npz": "e73bba8279dd86cf9291ac90f6fa3b0e8bc87706c04819eb34b637dcbb25aef9",
+        "data\\work\\hit_cut_validation\\bangkok_1_02_00\\wrist_pose.npz": "118eee0b1682d80f72c927b2d64539ec5bd0ffb6557d66657dc320a9322db7d3"
+      },
+      "closeups": [],
+      "native_fps": 30.0,
+      "native_image_size": [
+        1280,
+        720
+      ],
+      "decoded_frames": 707,
+      "candidate_evaluation": {
+        "extension_120": {
+          "candidates": 2,
+          "matched": 1,
+          "unmatched": 1,
+          "missed": 21,
+          "frames": [
+            21,
+            78
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        },
+        "extension_140": {
+          "candidates": 3,
+          "matched": 2,
+          "unmatched": 1,
+          "missed": 20,
+          "frames": [
+            22,
+            78,
+            300
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [
+            22
+          ],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        },
+        "extension_160": {
+          "candidates": 1,
+          "matched": 1,
+          "unmatched": 0,
+          "missed": 21,
+          "frames": [
+            476
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        },
+        "impulse_peaks": {
+          "candidates": 51,
+          "matched": 10,
+          "unmatched": 41,
+          "missed": 12,
+          "frames": [
+            21,
+            39,
+            54,
+            56,
+            69,
+            83,
+            90,
+            96,
+            102,
+            121,
+            125,
+            133,
+            173,
+            179,
+            191,
+            240,
+            259,
+            282,
+            291,
+            351,
+            400,
+            414,
+            460,
+            467,
+            472,
+            478,
+            479,
+            485,
+            488,
+            493,
+            500,
+            501,
+            508,
+            514,
+            519,
+            520,
+            521,
+            528,
+            535,
+            536,
+            545,
+            546,
+            583,
+            587,
+            604,
+            613,
+            630,
+            635,
+            640,
+            641,
+            645
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [
+            39,
+            54,
+            56,
+            69,
+            102,
+            125,
+            133,
+            191,
+            259,
+            282,
+            291,
+            351,
+            414,
+            467,
+            485,
+            488,
+            493,
+            508,
+            514,
+            519,
+            520,
+            521,
+            535,
+            536,
+            545,
+            546,
+            604,
+            640,
+            641,
+            645
+          ],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        }
+      }
+    },
+    {
+      "id": "bangkok_1_05_02",
+      "video": "data\\raw\\monotrack\\TrackNetV2\\Test\\match3\\video\\1_05_02.mp4",
+      "video_sha256": "b7bdf045d61c147fa430cf6f5694515dd31f549a3eb4590b30b517cb5618d4e1",
+      "frames": 779,
+      "fps": 30,
+      "streams": [
+        "Duration: 00:00:25.97, start: 0.000000, bitrate: 3060 kb/s",
+        "Stream #0:0[0x1](und): Video: mpeg4 (Simple Profile) (mp4v / 0x7634706D), yuv420p, 1280x720 [SAR 1:1 DAR 16:9], 3059 kb/s, 30 fps, 30 tbr, 15360 tbn (default)"
+      ],
+      "has_audio": false,
+      "nonmain_runs": [],
+      "sources": {
+        "data\\work\\hit_cut_validation\\bangkok_1_05_02\\player_swing_cues.npz": "985ac6298dc1f347039b4248efcbf5c670e7e9bc82c6d086bd24a2d67996f74f",
+        "data\\work\\hit_cut_validation\\bangkok_1_05_02\\wrist_pose.npz": "db54b2369f4033c014dadd54fc1bf84251c36768bb6f9f0c72bf4fa0219a2559"
+      },
+      "closeups": [],
+      "native_fps": 30.0,
+      "native_image_size": [
+        1280,
+        720
+      ],
+      "decoded_frames": 779,
+      "candidate_evaluation": {
+        "extension_120": {
+          "candidates": 7,
+          "matched": 4,
+          "unmatched": 3,
+          "missed": 22,
+          "frames": [
+            2,
+            46,
+            265,
+            346,
+            371,
+            373,
+            441
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [
+            46,
+            265
+          ],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        },
+        "extension_140": {
+          "candidates": 6,
+          "matched": 4,
+          "unmatched": 2,
+          "missed": 22,
+          "frames": [
+            2,
+            11,
+            265,
+            347,
+            374,
+            442
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [
+            11,
+            265
+          ],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        },
+        "extension_160": {
+          "candidates": 3,
+          "matched": 0,
+          "unmatched": 3,
+          "missed": 26,
+          "frames": [
+            7,
+            11,
+            266
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [
+            11,
+            266
+          ],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        },
+        "impulse_peaks": {
+          "candidates": 79,
+          "matched": 14,
+          "unmatched": 65,
+          "missed": 12,
+          "frames": [
+            11,
+            17,
+            20,
+            26,
+            32,
+            37,
+            46,
+            57,
+            64,
+            72,
+            103,
+            108,
+            114,
+            119,
+            125,
+            126,
+            131,
+            144,
+            149,
+            151,
+            155,
+            172,
+            179,
+            191,
+            198,
+            212,
+            217,
+            227,
+            232,
+            238,
+            245,
+            263,
+            277,
+            283,
+            297,
+            299,
+            305,
+            310,
+            313,
+            328,
+            340,
+            354,
+            355,
+            360,
+            361,
+            373,
+            420,
+            425,
+            434,
+            441,
+            449,
+            479,
+            484,
+            487,
+            491,
+            496,
+            498,
+            504,
+            510,
+            521,
+            539,
+            545,
+            555,
+            556,
+            587,
+            589,
+            593,
+            600,
+            611,
+            625,
+            626,
+            635,
+            643,
+            659,
+            665,
+            713,
+            725,
+            739,
+            749
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [
+            11,
+            17,
+            20,
+            26,
+            32,
+            37,
+            46,
+            57,
+            108,
+            114,
+            119,
+            144,
+            149,
+            151,
+            191,
+            212,
+            227,
+            232,
+            238,
+            263,
+            277,
+            297,
+            299,
+            305,
+            328,
+            340,
+            354,
+            355,
+            360,
+            361,
+            420,
+            425,
+            434,
+            449,
+            479,
+            484,
+            487,
+            504,
+            510,
+            521,
+            600,
+            611,
+            625,
+            626,
+            635,
+            643,
+            665,
+            713,
+            725,
+            739,
+            749
+          ],
+          "confirmed_negative_windows": 0,
+          "confirmed_negative_frames": 0
+        }
+      }
+    },
+    {
+      "id": "professional_match3_1_01_00",
+      "video": "data\\raw\\tracknetv3\\Professional\\match3\\video\\1_01_00.mp4",
+      "video_sha256": "17a1591e900dd31e3513b832f79e3a05e826a47bc1cf715d064d677820072bd5",
+      "frames": 453,
+      "fps": 29.97,
+      "streams": [
+        "Duration: 00:00:15.12, start: 0.000000, bitrate: 6222 kb/s",
+        "Stream #0:0[0x1](und): Video: mpeg4 (Simple Profile) (mp4v / 0x7634706D), yuv420p, 1280x720 [SAR 1:1 DAR 16:9], 6221 kb/s, 29.97 fps, 29.97 tbr, 11988 tbn (default)"
+      ],
+      "has_audio": false,
+      "nonmain_runs": [],
+      "sources": {
+        "data\\work\\hit_native_v2_frozen\\17a1591e900dd31e3513b832f79e3a05e826a47bc1cf715d064d677820072bd5\\player_swing_cues.npz": "b49eba30a423b4eae9eea7e67dd0a5747b67390470d3d528bce7523880059a63",
+        "data\\work\\hit_native_v2_frozen\\17a1591e900dd31e3513b832f79e3a05e826a47bc1cf715d064d677820072bd5\\wrist_pose.npz": "c29ff19800c667fbfc21359dfd90d307492b048172c9c22aa9f2681bdbf7dda1"
+      },
+      "closeups": [],
+      "native_fps": 29.97,
+      "native_image_size": [
+        1280,
+        720
+      ],
+      "decoded_frames": 453,
+      "candidate_evaluation": {
+        "extension_120": {
+          "candidates": 6,
+          "matched": 2,
+          "unmatched": 4,
+          "missed": 11,
+          "frames": [
+            69,
+            70,
+            82,
+            192,
+            202,
+            341
+          ],
+          "false_in_confirmed_windows": [
+            69,
+            70,
+            192,
+            341
+          ],
+          "outside_200ms_reference_guard": [
+            69,
+            70,
+            192,
+            341
+          ],
+          "confirmed_negative_windows": 5,
+          "confirmed_negative_frames": 167
+        },
+        "extension_140": {
+          "candidates": 8,
+          "matched": 2,
+          "unmatched": 6,
+          "missed": 11,
+          "frames": [
+            69,
+            71,
+            82,
+            192,
+            199,
+            203,
+            285,
+            342
+          ],
+          "false_in_confirmed_windows": [
+            69,
+            71,
+            192,
+            342
+          ],
+          "outside_200ms_reference_guard": [
+            69,
+            71,
+            192,
+            285,
+            342
+          ],
+          "confirmed_negative_windows": 5,
+          "confirmed_negative_frames": 167
+        },
+        "extension_160": {
+          "candidates": 6,
+          "matched": 2,
+          "unmatched": 4,
+          "missed": 11,
+          "frames": [
+            69,
+            83,
+            193,
+            199,
+            204,
+            285
+          ],
+          "false_in_confirmed_windows": [
+            69,
+            193
+          ],
+          "outside_200ms_reference_guard": [
+            69,
+            193,
+            285
+          ],
+          "confirmed_negative_windows": 5,
+          "confirmed_negative_frames": 167
+        },
+        "impulse_peaks": {
+          "candidates": 50,
+          "matched": 5,
+          "unmatched": 45,
+          "missed": 8,
+          "frames": [
+            22,
+            38,
+            41,
+            46,
+            50,
+            55,
+            66,
+            69,
+            71,
+            86,
+            90,
+            103,
+            105,
+            108,
+            125,
+            132,
+            136,
+            140,
+            148,
+            157,
+            182,
+            196,
+            199,
+            203,
+            206,
+            209,
+            215,
+            219,
+            225,
+            239,
+            249,
+            252,
+            271,
+            278,
+            284,
+            289,
+            308,
+            317,
+            327,
+            332,
+            340,
+            353,
+            356,
+            366,
+            372,
+            388,
+            401,
+            409,
+            417,
+            423
+          ],
+          "false_in_confirmed_windows": [
+            66,
+            69,
+            71,
+            182,
+            308,
+            317,
+            327,
+            332,
+            340,
+            409,
+            417,
+            423
+          ],
+          "outside_200ms_reference_guard": [
+            22,
+            38,
+            41,
+            66,
+            69,
+            71,
+            90,
+            105,
+            108,
+            132,
+            136,
+            140,
+            182,
+            196,
+            215,
+            219,
+            225,
+            249,
+            252,
+            271,
+            278,
+            284,
+            308,
+            317,
+            327,
+            332,
+            340,
+            388,
+            417,
+            423
+          ],
+          "confirmed_negative_windows": 5,
+          "confirmed_negative_frames": 167
+        }
+      }
+    },
+    {
+      "id": "professional_match3_1_08_10",
+      "video": "data\\raw\\tracknetv3\\Professional\\match3\\video\\1_08_10.mp4",
+      "video_sha256": "9c0a2790a0092a4dbf4e7c40ca5c28d25700f8f222e730f8ffebeaad0f0fb30e",
+      "frames": 140,
+      "fps": 29.97,
+      "streams": [
+        "Duration: 00:00:04.67, start: 0.000000, bitrate: 6455 kb/s",
+        "Stream #0:0[0x1](und): Video: mpeg4 (Simple Profile) (mp4v / 0x7634706D), yuv420p, 1280x720 [SAR 1:1 DAR 16:9], 6452 kb/s, 29.97 fps, 29.97 tbr, 11988 tbn (default)"
+      ],
+      "has_audio": false,
+      "nonmain_runs": [],
+      "sources": {
+        "data\\work\\hit_native_v2_frozen\\9c0a2790a0092a4dbf4e7c40ca5c28d25700f8f222e730f8ffebeaad0f0fb30e\\player_swing_cues.npz": "3e431f359cc2c94d3e76cb2419b1903fcaa62e7aebebba45d87d6ec71f77c4f0",
+        "data\\work\\hit_native_v2_frozen\\9c0a2790a0092a4dbf4e7c40ca5c28d25700f8f222e730f8ffebeaad0f0fb30e\\wrist_pose.npz": "1ef7b394dca4ed8336ecbabe5635b10b55cafd0bc7a197f6b10c4aeaa79cb751"
+      },
+      "closeups": [],
+      "native_fps": 29.97,
+      "native_image_size": [
+        1280,
+        720
+      ],
+      "decoded_frames": 140,
+      "candidate_evaluation": {
+        "extension_120": {
+          "candidates": 2,
+          "matched": 1,
+          "unmatched": 1,
+          "missed": 2,
+          "frames": [
+            20,
+            32
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [
+            20
+          ],
+          "confirmed_negative_windows": 1,
+          "confirmed_negative_frames": 85
+        },
+        "extension_140": {
+          "candidates": 2,
+          "matched": 1,
+          "unmatched": 1,
+          "missed": 2,
+          "frames": [
+            23,
+            33
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [
+            23
+          ],
+          "confirmed_negative_windows": 1,
+          "confirmed_negative_frames": 85
+        },
+        "extension_160": {
+          "candidates": 0,
+          "matched": 0,
+          "unmatched": 0,
+          "missed": 3,
+          "frames": [],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [],
+          "confirmed_negative_windows": 1,
+          "confirmed_negative_frames": 85
+        },
+        "impulse_peaks": {
+          "candidates": 13,
+          "matched": 1,
+          "unmatched": 12,
+          "missed": 2,
+          "frames": [
+            24,
+            29,
+            43,
+            48,
+            68,
+            71,
+            82,
+            84,
+            98,
+            101,
+            115,
+            121,
+            136
+          ],
+          "false_in_confirmed_windows": [
+            68,
+            71,
+            82,
+            84,
+            98,
+            101,
+            115,
+            121,
+            136
+          ],
+          "outside_200ms_reference_guard": [
+            24,
+            43,
+            68,
+            71,
+            82,
+            84,
+            98,
+            101,
+            115,
+            121,
+            136
+          ],
+          "confirmed_negative_windows": 1,
+          "confirmed_negative_frames": 85
+        }
+      }
+    },
+    {
+      "id": "professional_match3_1_12_17",
+      "video": "data\\raw\\tracknetv3\\Professional\\match3\\video\\1_12_17.mp4",
+      "video_sha256": "72580530a3add59831636b3da68f612502b9862770a5d8ffa0b8814d401398a3",
+      "frames": 348,
+      "fps": 29.97,
+      "streams": [
+        "Duration: 00:00:11.61, start: 0.000000, bitrate: 6056 kb/s",
+        "Stream #0:0[0x1](und): Video: mpeg4 (Simple Profile) (mp4v / 0x7634706D), yuv420p, 1280x720 [SAR 1:1 DAR 16:9], 6055 kb/s, 29.97 fps, 29.97 tbr, 11988 tbn (default)"
+      ],
+      "has_audio": false,
+      "nonmain_runs": [],
+      "sources": {
+        "data\\work\\hit_native_v2_frozen\\72580530a3add59831636b3da68f612502b9862770a5d8ffa0b8814d401398a3\\player_swing_cues.npz": "656143699a5fed1079bf37e2750a204d6799e987e992033f1189505704480c6c",
+        "data\\work\\hit_native_v2_frozen\\72580530a3add59831636b3da68f612502b9862770a5d8ffa0b8814d401398a3\\wrist_pose.npz": "b5928c11fc28f68c8fa897aa39677f2713376626465c1cfe87b11f721f7a50e8"
+      },
+      "closeups": [],
+      "native_fps": 29.97,
+      "native_image_size": [
+        1280,
+        720
+      ],
+      "decoded_frames": 348,
+      "candidate_evaluation": {
+        "extension_120": {
+          "candidates": 1,
+          "matched": 1,
+          "unmatched": 0,
+          "missed": 7,
+          "frames": [
+            136
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [],
+          "confirmed_negative_windows": 6,
+          "confirmed_negative_frames": 239
+        },
+        "extension_140": {
+          "candidates": 1,
+          "matched": 1,
+          "unmatched": 0,
+          "missed": 7,
+          "frames": [
+            137
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [],
+          "confirmed_negative_windows": 6,
+          "confirmed_negative_frames": 239
+        },
+        "extension_160": {
+          "candidates": 0,
+          "matched": 0,
+          "unmatched": 0,
+          "missed": 8,
+          "frames": [],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [],
+          "confirmed_negative_windows": 6,
+          "confirmed_negative_frames": 239
+        },
+        "impulse_peaks": {
+          "candidates": 32,
+          "matched": 5,
+          "unmatched": 27,
+          "missed": 3,
+          "frames": [
+            21,
+            36,
+            61,
+            75,
+            82,
+            85,
+            90,
+            98,
+            106,
+            113,
+            137,
+            138,
+            158,
+            159,
+            171,
+            179,
+            183,
+            192,
+            194,
+            197,
+            209,
+            223,
+            228,
+            257,
+            259,
+            264,
+            265,
+            274,
+            289,
+            294,
+            299,
+            304
+          ],
+          "false_in_confirmed_windows": [
+            21,
+            36,
+            61,
+            75,
+            113,
+            158,
+            159,
+            171,
+            192,
+            194,
+            197,
+            257,
+            259,
+            264,
+            265,
+            274,
+            289
+          ],
+          "outside_200ms_reference_guard": [
+            21,
+            36,
+            61,
+            75,
+            90,
+            113,
+            158,
+            159,
+            171,
+            192,
+            194,
+            197,
+            257,
+            259,
+            264,
+            265,
+            274,
+            289,
+            294
+          ],
+          "confirmed_negative_windows": 6,
+          "confirmed_negative_frames": 239
+        }
+      }
+    },
+    {
+      "id": "professional_match4_1_15_10",
+      "video": "data\\raw\\tracknetv3\\Professional\\match4\\video\\1_15_10.mp4",
+      "video_sha256": "01f29220088f5f31ee10aa7bd9fa7097b0c8cb7fcc9c2be2e7f3274f24ba2004",
+      "frames": 402,
+      "fps": 25.0,
+      "streams": [
+        "Duration: 00:00:16.08, start: 0.000000, bitrate: 2821 kb/s",
+        "Stream #0:0[0x1](und): Video: mpeg4 (Simple Profile) (mp4v / 0x7634706D), yuv420p, 1280x720 [SAR 1:1 DAR 16:9], 2819 kb/s, 25 fps, 25 tbr, 12800 tbn (default)"
+      ],
+      "has_audio": false,
+      "nonmain_runs": [
+        [
+          202,
+          246
+        ]
+      ],
+      "sources": {
+        "data\\work\\hit_native_v2_frozen\\01f29220088f5f31ee10aa7bd9fa7097b0c8cb7fcc9c2be2e7f3274f24ba2004\\player_swing_cues.npz": "f423ec0138b6c5f8837ad34addef50f5da2f4ab35bf74942cb5ca106d1d4f97d",
+        "data\\work\\hit_native_v2_frozen\\01f29220088f5f31ee10aa7bd9fa7097b0c8cb7fcc9c2be2e7f3274f24ba2004\\wrist_pose.npz": "e39dd69b48580e84d8f405b86270ad230f228ffc530280f423080019451bf7e5",
+        "data\\work\\hit_native_v2_development\\reproduced-cpu-closeups\\professional_match4_1_15_10-closeup-pose.npz": "aab0bc5396d72ef4b8fa6d922577b8ae21b19814d2c138102b63f5eed39205fb",
+        "data\\work\\hit_native_v2_frozen\\01f29220088f5f31ee10aa7bd9fa7097b0c8cb7fcc9c2be2e7f3274f24ba2004\\shuttle.csv": "8699e7774398dd0a5aac0361d8670a9ab8d2bf8f365de08963901e1a8508f4f9"
+      },
+      "closeups": [
+        {
+          "range_inclusive": [
+            202,
+            246
+          ],
+          "candidates": {
+            "extension_120": [],
+            "extension_140": [],
+            "extension_160": [],
+            "impulse_peaks": [
+              {
+                "frame": 215,
+                "actor": 0,
+                "hand": 0
+              }
+            ]
+          },
+          "quality_counts": [
+            41,
+            1
+          ],
+          "shirt_appearance_identity": [
+            {
+              "anchor": "before",
+              "distances_far_near": [
+                0.5213288442641937,
+                0.5700174140155686
+              ],
+              "preferred_actor": 0
+            },
+            {
+              "anchor": "after",
+              "distances_far_near": [
+                0.32233306485138374,
+                0.6742624370703829
+              ],
+              "preferred_actor": 0
+            }
+          ],
+          "outgoing_backprojection_sensitivity": {
+            "first_visible_frame": 247,
+            "fits": []
+          }
+        }
+      ],
+      "native_fps": 25.0,
+      "native_image_size": [
+        1280,
+        720
+      ],
+      "decoded_frames": 402,
+      "candidate_evaluation": {
+        "extension_120": {
+          "candidates": 3,
+          "matched": 3,
+          "unmatched": 0,
+          "missed": 13,
+          "frames": [
+            28,
+            103,
+            335
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [],
+          "confirmed_negative_windows": 4,
+          "confirmed_negative_frames": 129
+        },
+        "extension_140": {
+          "candidates": 2,
+          "matched": 2,
+          "unmatched": 0,
+          "missed": 14,
+          "frames": [
+            29,
+            306
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [],
+          "confirmed_negative_windows": 4,
+          "confirmed_negative_frames": 129
+        },
+        "extension_160": {
+          "candidates": 1,
+          "matched": 1,
+          "unmatched": 0,
+          "missed": 15,
+          "frames": [
+            308
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [],
+          "confirmed_negative_windows": 4,
+          "confirmed_negative_frames": 129
+        },
+        "impulse_peaks": {
+          "candidates": 23,
+          "matched": 3,
+          "unmatched": 20,
+          "missed": 13,
+          "frames": [
+            6,
+            18,
+            35,
+            43,
+            61,
+            77,
+            84,
+            90,
+            95,
+            107,
+            109,
+            131,
+            142,
+            148,
+            159,
+            175,
+            215,
+            254,
+            276,
+            293,
+            335,
+            341,
+            363
+          ],
+          "false_in_confirmed_windows": [
+            6,
+            18,
+            84,
+            90,
+            95,
+            215,
+            363
+          ],
+          "outside_200ms_reference_guard": [
+            6,
+            18,
+            35,
+            84,
+            90,
+            95,
+            109,
+            131,
+            159,
+            215,
+            254,
+            276,
+            293,
+            363
+          ],
+          "confirmed_negative_windows": 4,
+          "confirmed_negative_frames": 129
+        }
+      }
+    },
+    {
+      "id": "professional_match4_2_05_07",
+      "video": "data\\raw\\tracknetv3\\Professional\\match4\\video\\2_05_07.mp4",
+      "video_sha256": "e9e034131d0e33291a064c20c976a60cca0356c865b09b1c7fcbf6d65841ae72",
+      "frames": 405,
+      "fps": 25.0,
+      "streams": [
+        "Duration: 00:00:16.20, start: 0.000000, bitrate: 2851 kb/s",
+        "Stream #0:0[0x1](und): Video: mpeg4 (Simple Profile) (mp4v / 0x7634706D), yuv420p, 1280x720 [SAR 1:1 DAR 16:9], 2850 kb/s, 25 fps, 25 tbr, 12800 tbn (default)"
+      ],
+      "has_audio": false,
+      "nonmain_runs": [
+        [
+          276,
+          315
+        ]
+      ],
+      "sources": {
+        "data\\work\\hit_native_v2_frozen\\e9e034131d0e33291a064c20c976a60cca0356c865b09b1c7fcbf6d65841ae72\\player_swing_cues.npz": "7d296cef4e620b41e0f76816e3864ca6974c0117eb2a5ae4d299a66f491d300c",
+        "data\\work\\hit_native_v2_frozen\\e9e034131d0e33291a064c20c976a60cca0356c865b09b1c7fcbf6d65841ae72\\wrist_pose.npz": "00c575a40048395354729f66c783770b94a97a10267a92af248cac107be01ed7",
+        "data\\work\\hit_native_v2_development\\reproduced-cpu-closeups\\professional_match4_2_05_07-closeup-pose.npz": "9a78394525eb292f2dcccb67a135f32137bf9efe54f162a8e2d9339fd7b705a8",
+        "data\\work\\hit_native_v2_frozen\\e9e034131d0e33291a064c20c976a60cca0356c865b09b1c7fcbf6d65841ae72\\shuttle.csv": "036e5934a7e3ac201feabd989f6e0985b864835f404593d4853f42de24cfbe3c"
+      },
+      "closeups": [
+        {
+          "range_inclusive": [
+            276,
+            315
+          ],
+          "candidates": {
+            "extension_120": [
+              {
+                "frame": 314,
+                "actor": 0,
+                "hand": 1
+              }
+            ],
+            "extension_140": [],
+            "extension_160": [],
+            "impulse_peaks": [
+              {
+                "frame": 287,
+                "actor": 0,
+                "hand": 0
+              },
+              {
+                "frame": 311,
+                "actor": 0,
+                "hand": 0
+              },
+              {
+                "frame": 286,
+                "actor": 0,
+                "hand": 1
+              }
+            ]
+          },
+          "quality_counts": [
+            33,
+            39
+          ],
+          "shirt_appearance_identity": [
+            {
+              "anchor": "before",
+              "distances_far_near": [
+                0.9042756897245102,
+                0.5075455389819801
+              ],
+              "preferred_actor": 1
+            },
+            {
+              "anchor": "after",
+              "distances_far_near": [
+                0.9347679594886706,
+                0.6089266200121739
+              ],
+              "preferred_actor": 1
+            }
+          ],
+          "outgoing_backprojection_sensitivity": {
+            "first_visible_frame": 322,
+            "fits": [
+              {
+                "degree": 1,
+                "fit_frames": [
+                  322,
+                  323,
+                  324,
+                  325
+                ],
+                "residual_rms_px": 0.4743416490252644,
+                "estimated_intersections": [
+                  {
+                    "hand": 1,
+                    "closest_frame": 306,
+                    "distance_px": 63.48520702314159
+                  }
+                ]
+              },
+              {
+                "degree": 2,
+                "fit_frames": [
+                  322,
+                  323,
+                  324,
+                  325
+                ],
+                "residual_rms_px": 0.3162277660168604,
+                "estimated_intersections": [
+                  {
+                    "hand": 1,
+                    "closest_frame": 309,
+                    "distance_px": 13.852574397277403
+                  }
+                ]
+              },
+              {
+                "degree": 1,
+                "fit_frames": [
+                  322,
+                  323,
+                  324,
+                  325,
+                  326,
+                  327
+                ],
+                "residual_rms_px": 1.9980148878482835,
+                "estimated_intersections": [
+                  {
+                    "hand": 1,
+                    "closest_frame": 306,
+                    "distance_px": 92.85013925578085
+                  }
+                ]
+              },
+              {
+                "degree": 2,
+                "fit_frames": [
+                  322,
+                  323,
+                  324,
+                  325,
+                  326,
+                  327
+                ],
+                "residual_rms_px": 0.5900968443520312,
+                "estimated_intersections": [
+                  {
+                    "hand": 1,
+                    "closest_frame": 313,
+                    "distance_px": 13.515624359922676
+                  }
+                ]
+              },
+              {
+                "degree": 1,
+                "fit_frames": [
+                  322,
+                  323,
+                  324,
+                  325,
+                  326,
+                  327,
+                  328,
+                  329
+                ],
+                "residual_rms_px": 3.0330520539391457,
+                "estimated_intersections": [
+                  {
+                    "hand": 1,
+                    "closest_frame": 306,
+                    "distance_px": 119.13910607351497
+                  }
+                ]
+              },
+              {
+                "degree": 2,
+                "fit_frames": [
+                  322,
+                  323,
+                  324,
+                  325,
+                  326,
+                  327,
+                  328,
+                  329
+                ],
+                "residual_rms_px": 0.6879057244377967,
+                "estimated_intersections": [
+                  {
+                    "hand": 1,
+                    "closest_frame": 312,
+                    "distance_px": 0.5582923451021812
+                  }
+                ]
+              },
+              {
+                "degree": 1,
+                "fit_frames": [
+                  322,
+                  323,
+                  324,
+                  325,
+                  326,
+                  327,
+                  328,
+                  329,
+                  330,
+                  331
+                ],
+                "residual_rms_px": 4.422600359448463,
+                "estimated_intersections": [
+                  {
+                    "hand": 1,
+                    "closest_frame": 306,
+                    "distance_px": 147.69689185338146
+                  }
+                ]
+              },
+              {
+                "degree": 2,
+                "fit_frames": [
+                  322,
+                  323,
+                  324,
+                  325,
+                  326,
+                  327,
+                  328,
+                  329,
+                  330,
+                  331
+                ],
+                "residual_rms_px": 0.7794228634059648,
+                "estimated_intersections": [
+                  {
+                    "hand": 1,
+                    "closest_frame": 312,
+                    "distance_px": 10.148429091261908
+                  }
+                ]
+              },
+              {
+                "degree": 1,
+                "fit_frames": [
+                  322,
+                  323,
+                  324,
+                  325,
+                  326,
+                  327,
+                  328,
+                  329,
+                  330,
+                  331,
+                  332,
+                  333
+                ],
+                "residual_rms_px": 5.572568162751868,
+                "estimated_intersections": [
+                  {
+                    "hand": 1,
+                    "closest_frame": 306,
+                    "distance_px": 171.85061144904458
+                  }
+                ]
+              },
+              {
+                "degree": 2,
+                "fit_frames": [
+                  322,
+                  323,
+                  324,
+                  325,
+                  326,
+                  327,
+                  328,
+                  329,
+                  330,
+                  331,
+                  332,
+                  333
+                ],
+                "residual_rms_px": 1.0016636178527731,
+                "estimated_intersections": [
+                  {
+                    "hand": 1,
+                    "closest_frame": 311,
+                    "distance_px": 0.2090780571004602
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "native_fps": 25.0,
+      "native_image_size": [
+        1280,
+        720
+      ],
+      "decoded_frames": 405,
+      "candidate_evaluation": {
+        "extension_120": {
+          "candidates": 1,
+          "matched": 1,
+          "unmatched": 0,
+          "missed": 13,
+          "frames": [
+            314
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [],
+          "confirmed_negative_windows": 6,
+          "confirmed_negative_frames": 134
+        },
+        "extension_140": {
+          "candidates": 0,
+          "matched": 0,
+          "unmatched": 0,
+          "missed": 14,
+          "frames": [],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [],
+          "confirmed_negative_windows": 6,
+          "confirmed_negative_frames": 134
+        },
+        "extension_160": {
+          "candidates": 1,
+          "matched": 0,
+          "unmatched": 1,
+          "missed": 14,
+          "frames": [
+            260
+          ],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [],
+          "confirmed_negative_windows": 6,
+          "confirmed_negative_frames": 134
+        },
+        "impulse_peaks": {
+          "candidates": 36,
+          "matched": 4,
+          "unmatched": 32,
+          "missed": 10,
+          "frames": [
+            3,
+            23,
+            27,
+            38,
+            54,
+            56,
+            91,
+            97,
+            101,
+            111,
+            116,
+            127,
+            129,
+            138,
+            144,
+            152,
+            165,
+            182,
+            191,
+            195,
+            213,
+            219,
+            220,
+            246,
+            249,
+            259,
+            271,
+            286,
+            287,
+            311,
+            323,
+            346,
+            356,
+            368,
+            374,
+            396
+          ],
+          "false_in_confirmed_windows": [
+            3,
+            27,
+            38,
+            111,
+            116,
+            182,
+            286,
+            287,
+            368,
+            374,
+            396
+          ],
+          "outside_200ms_reference_guard": [
+            3,
+            27,
+            38,
+            101,
+            111,
+            116,
+            138,
+            152,
+            165,
+            182,
+            246,
+            249,
+            271,
+            286,
+            287,
+            323,
+            346,
+            356,
+            368,
+            374,
+            396
+          ],
+          "confirmed_negative_windows": 6,
+          "confirmed_negative_frames": 134
+        }
+      }
+    },
+    {
+      "id": "professional_match4_2_14_17",
+      "video": "data\\raw\\tracknetv3\\Professional\\match4\\video\\2_14_17.mp4",
+      "video_sha256": "806168aa3544395ac337faf86dd07f718795785dd78f1716cd10ef3cc22a2876",
+      "frames": 197,
+      "fps": 25.0,
+      "streams": [
+        "Duration: 00:00:07.88, start: 0.000000, bitrate: 2781 kb/s",
+        "Stream #0:0[0x1](und): Video: mpeg4 (Simple Profile) (mp4v / 0x7634706D), yuv420p, 1280x720 [SAR 1:1 DAR 16:9], 2779 kb/s, 25 fps, 25 tbr, 12800 tbn (default)"
+      ],
+      "has_audio": false,
+      "nonmain_runs": [],
+      "sources": {
+        "data\\work\\hit_native_v2_frozen\\806168aa3544395ac337faf86dd07f718795785dd78f1716cd10ef3cc22a2876\\player_swing_cues.npz": "5fcde10929c402adf3c6919458e3b0051b8801f62dc543689e8b18ba354957b3",
+        "data\\work\\hit_native_v2_frozen\\806168aa3544395ac337faf86dd07f718795785dd78f1716cd10ef3cc22a2876\\wrist_pose.npz": "34123a27e6d209e27a7469daaca8fbf13ff4c8b59900d18af4f5695af56d8b5c"
+      },
+      "closeups": [],
+      "native_fps": 25.0,
+      "native_image_size": [
+        1280,
+        720
+      ],
+      "decoded_frames": 197,
+      "candidate_evaluation": {
+        "extension_120": {
+          "candidates": 0,
+          "matched": 0,
+          "unmatched": 0,
+          "missed": 8,
+          "frames": [],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [],
+          "confirmed_negative_windows": 5,
+          "confirmed_negative_frames": 67
+        },
+        "extension_140": {
+          "candidates": 0,
+          "matched": 0,
+          "unmatched": 0,
+          "missed": 8,
+          "frames": [],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [],
+          "confirmed_negative_windows": 5,
+          "confirmed_negative_frames": 67
+        },
+        "extension_160": {
+          "candidates": 0,
+          "matched": 0,
+          "unmatched": 0,
+          "missed": 8,
+          "frames": [],
+          "false_in_confirmed_windows": [],
+          "outside_200ms_reference_guard": [],
+          "confirmed_negative_windows": 5,
+          "confirmed_negative_frames": 67
+        },
+        "impulse_peaks": {
+          "candidates": 21,
+          "matched": 3,
+          "unmatched": 18,
+          "missed": 5,
+          "frames": [
+            15,
+            16,
+            22,
+            33,
+            39,
+            44,
+            50,
+            113,
+            117,
+            125,
+            129,
+            132,
+            135,
+            136,
+            139,
+            142,
+            146,
+            147,
+            158,
+            181,
+            186
+          ],
+          "false_in_confirmed_windows": [
+            22,
+            33,
+            39,
+            113,
+            117,
+            125,
+            129
+          ],
+          "outside_200ms_reference_guard": [
+            22,
+            33,
+            39,
+            113,
+            117,
+            125,
+            129,
+            132,
+            146,
+            147,
+            181,
+            186
+          ],
+          "confirmed_negative_windows": 5,
+          "confirmed_negative_frames": 67
+        }
+      }
+    }
+  ],
+  "summary": {
+    "extension_120": {
+      "candidates": 36,
+      "matched": 19,
+      "unmatched": 17,
+      "missed": 195,
+      "false_in_confirmed_windows": 4
+    },
+    "extension_140": {
+      "candidates": 44,
+      "matched": 23,
+      "unmatched": 21,
+      "missed": 191,
+      "false_in_confirmed_windows": 4
+    },
+    "extension_160": {
+      "candidates": 29,
+      "matched": 10,
+      "unmatched": 19,
+      "missed": 204,
+      "false_in_confirmed_windows": 2
+    },
+    "impulse_peaks": {
+      "candidates": 631,
+      "matched": 103,
+      "unmatched": 528,
+      "missed": 111,
+      "false_in_confirmed_windows": 63
+    }
+  }
+}

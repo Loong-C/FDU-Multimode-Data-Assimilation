@@ -1,0 +1,32 @@
+{
+  "raw_splits_read": [
+    "train"
+  ],
+  "source_lf_sha256": {
+    "scripts/train_hit_raw_adaptation.py": "ea7ac3e53ec0242c949b4df45e0fee8a24368bbca7c2f302907c31fa9974774d",
+    "scripts/train_hit_rally.py": "a76d44c0edb5bb379d166585141d0efcf0141d6107b8c6f5e23955cac969f2a8",
+    "badminton/hit_rally_model.py": "1588e1151dc230d47c235241cdcbf7fd35e175082c6d62127352a0e1b5f03cf7",
+    "badminton/hit_kinematics.py": "1d6518a17248e7d50c451d44d364eb9a3acb9c44619ffb851d7d58e2d72712f6"
+  },
+  "source_rallies": 461,
+  "camera_crops": 1844,
+  "encoded_sequences": 1802,
+  "encoded_frames": 329366,
+  "actual_encode_record_called_for_both_policies": true,
+  "kinematics": "One real macro_runs computation per camera slice, shared immutable outputs supplied to both actual encoder branches to isolate target semantics.",
+  "source_clock_xy_hit_bounce_arrays_unchanged": true,
+  "random_crop_rng_states_identical": true,
+  "X_valid_live_bitwise_identical": true,
+  "concatenated_array_sha256": {
+    "source-context-v1": {
+      "X": "83db9368a87343e67905f730d46b8d956ce004028625916b3a63595d24e59301",
+      "valid": "2d6786d9f1196c1e9cb3a3c423ac6b6e4ad50050b44bcdbf692916b613cc6ada",
+      "live": "71f98c5e0261de93a6f11c9e85d5aed3c7fccf9af8244b220577e58bf00cde0d"
+    },
+    "visible-events-v2": {
+      "X": "83db9368a87343e67905f730d46b8d956ce004028625916b3a63595d24e59301",
+      "valid": "2d6786d9f1196c1e9cb3a3c423ac6b6e4ad50050b44bcdbf692916b613cc6ada",
+      "live": "71f98c5e0261de93a6f11c9e85d5aed3c7fccf9af8244b220577e58bf00cde0d"
+    }
+  }
+}

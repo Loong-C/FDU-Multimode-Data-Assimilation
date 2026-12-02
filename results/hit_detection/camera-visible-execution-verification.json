@@ -1,0 +1,133 @@
+{
+  "started_at_utc": "2026-12-02T14:09:42.438138+00:00",
+  "training_process_exit_code": 1,
+  "training_stdout_finished_with_saved_and_selected_policy": true,
+  "python_traceback_observed": false,
+  "training_exit_evidence": "Root observed completed exec session 92503; termination cause remains unexplained.",
+  "note": "Training process exit is not reported as successful. The archive and reported outputs are independently validated below; this does not diagnose the process exit 1.",
+  "model_sha256": "5c85407398218d1fac1653c54f880e223536548f284a5a41e1571e9821f6c3eb",
+  "before": {
+    "data\\work\\hit_camera_visible_events\\rally_hit_camera_visible.npz": "5c85407398218d1fac1653c54f880e223536548f284a5a41e1571e9821f6c3eb",
+    "data\\work\\hit_camera_visible_events\\rally_hit_camera_visible.training.json": "386bfc6f285b16981b453c3ae65ea9088617bae76a0a38f16e72df8859f96899",
+    "data\\work\\hit_camera_visible_events\\rally_hit_camera_visible.validation.json": "7b7d0374ed5c2b923ccd57183361ee8c8c28bc6d16019f262bf1915757ebc8bb",
+    "data\\work\\hit_camera_visible_events\\invocation.json": "037afcd40414d4e9fc4d710c771eae004a1c521a2cb7ee282a72de207ad5e1c8"
+  },
+  "source_lf_sha256": {
+    "scripts/train_hit_raw_adaptation.py": "ea7ac3e53ec0242c949b4df45e0fee8a24368bbca7c2f302907c31fa9974774d",
+    "scripts/train_hit_rally.py": "a76d44c0edb5bb379d166585141d0efcf0141d6107b8c6f5e23955cac969f2a8",
+    "scripts/train_hit_detector.py": "cbff66395452f4d5f4e116748a26702abc6605ac0a708e775ff302cd2ed74826",
+    "scripts/hit_training_data.py": "0e5a77eb0b993123dd38c05bd2acde44c814b41f66d2dfcd2925f04557c132fd",
+    "badminton/event_scores.py": "e52ba3dfd450d3a297c18f9523b768f795f1ab46655c4ae8079e972d0ae9133e",
+    "badminton/hit_detector.py": "9d03e8685f68268969111f981252d9bd2263564cc8624e30ebd8b4863c238be2",
+    "badminton/hit_flight.py": "9c3322d77cd5dd910462d5a58e1daee5e73047e0c89371417d277f78a1a710b6",
+    "badminton/hit_kinematics.py": "1d6518a17248e7d50c451d44d364eb9a3acb9c44619ffb851d7d58e2d72712f6",
+    "badminton/hit_multimodal.py": "650c9e851980006c7b6efa455a8109050c81264f8b622c968cca0ded4e33e197",
+    "badminton/hit_rally_model.py": "1588e1151dc230d47c235241cdcbf7fd35e175082c6d62127352a0e1b5f03cf7",
+    "badminton/hit_tcn.py": "34d75cdd555d9ed8d474c9947ec1ce2598b990f3d595587a5d8d732460d5ff24",
+    "badminton/hit_timing.py": "b38660044659e3c391b43639a383c4af4d4328c98aabb161b4ed324094382b46",
+    "badminton/hit_video.py": "45bf3b3e97a3e6c94cd66c6b34808fc0d12a879df9835a14aa14d732da138fef",
+    "badminton/hit_wrist.py": "2d3a008c0f369685cdbe4cba32a1ba50b29cbd257a3d5eb83605e72d48bff848",
+    "badminton/reconstruct.py": "aa8024c0fcac7875e7899cd57afd7e34a97ad5b0c9a3037de02748ce6e1baca4",
+    "badminton/video_players.py": "91eaf29c05655d28c69c95860770b53ee280736b4203663a7a89f89043f71b64",
+    "badminton/video_rally.py": "8f11096758ae290c46fb47c44cdf76b0022f7aeb53cd8c5e470e241e4d5bac88",
+    "badminton/video_shuttle.py": "4a5c82b8f1dcc16eccc6f4794b5279e3d79a986f5311754277ef294849543c97",
+    "results/hit_detection/raw-timing-calibration.json": "b649a58476643d6daa5146230fc3e990230c76f40833b5e9837c0421c781eeeb",
+    "scripts/evaluate_hit_native.py": "ccfbbd5eccf66ffb72dff5c3d811fc21cf6fdfbcacccc999efb42bcc12257300",
+    "scripts/evaluate_hit_timing.py": "12576526edbe3c8aa2eaa446ddcd006fc330491dd7fcdef07ef54934f63633d4",
+    "scripts/stage7_fetch_tracknet.py": "c883c3f3162556fa18833f8a09638c55c8d350b600682f9b95486294eca80437",
+    "scripts/stage75_real.py": "4177526471e33a7234edca72550957416d9a4c11077e909b1857c39784f29d5d"
+  },
+  "zip_crc_check": "passed",
+  "zip_entries": 108,
+  "all_numeric_arrays_finite": true,
+  "normalization_scale_positive": true,
+  "strict_model_load": "passed",
+  "members": [
+    {
+      "member": 0,
+      "parameter_arrays": 48,
+      "parameter_values": 476453,
+      "finite": true,
+      "weights_sha256": "86365caf106b2c42420a4f6aef35a3bcb02f5dc8676fb8fabffcdbfc96fe6490",
+      "identical_to_parent": false,
+      "selected_epoch": 4
+    },
+    {
+      "member": 1,
+      "parameter_arrays": 48,
+      "parameter_values": 476453,
+      "finite": true,
+      "weights_sha256": "290bc3f6dbdcbd24920ecb40a3c41996f0b782b69c9a6010431687949ac4df05",
+      "identical_to_parent": true,
+      "selected_epoch": 0
+    }
+  ],
+  "reports_agree_on_model_parent_policy_and_members": true,
+  "synthetic_forward": {
+    "frames": 240,
+    "eligible_frames": 225,
+    "all_head_outputs_finite": true,
+    "decoded_events": 12,
+    "accuracy_estimate": false
+  },
+  "validation_split": "validation",
+  "legacy_or_bfmd_test_or_v3_opened": false,
+  "independent_full_clock_command": [
+    "D:\\Users\\hp\\anaconda3\\python.exe",
+    "-m",
+    "scripts.audit_hit_full_clock",
+    "--model",
+    "data\\work\\hit_camera_visible_events\\rally_hit_camera_visible.npz",
+    "--split",
+    "validation",
+    "--device",
+    "cpu",
+    "--threads",
+    "2",
+    "--output",
+    "data\\work\\hit_camera_visible_events\\full-clock.json"
+  ],
+  "independent_full_clock_validation_exit_code": 0,
+  "after": {
+    "data\\work\\hit_camera_visible_events\\rally_hit_camera_visible.npz": "5c85407398218d1fac1653c54f880e223536548f284a5a41e1571e9821f6c3eb",
+    "data\\work\\hit_camera_visible_events\\rally_hit_camera_visible.training.json": "386bfc6f285b16981b453c3ae65ea9088617bae76a0a38f16e72df8859f96899",
+    "data\\work\\hit_camera_visible_events\\rally_hit_camera_visible.validation.json": "7b7d0374ed5c2b923ccd57183361ee8c8c28bc6d16019f262bf1915757ebc8bb",
+    "data\\work\\hit_camera_visible_events\\invocation.json": "037afcd40414d4e9fc4d710c771eae004a1c521a2cb7ee282a72de207ad5e1c8"
+  },
+  "artifact_and_source_hashes_unchanged": true,
+  "real_validation_inference_verified": true,
+  "full_clock_sha256": "050bd6eb25a4e0346b6455e03b9f33ec5ebfca643b00815d11031939f8ee7e99",
+  "validation_summary": {
+    "50ms": {
+      "tp": 1202,
+      "fp": 126,
+      "fn": 196,
+      "exact_rallies": 44,
+      "rallies": 140,
+      "first_hits": 140,
+      "first_hits_found": 74,
+      "abs_error_frames": 396,
+      "precision": 0.9051204819277109,
+      "recall": 0.8597997138769671,
+      "f1": 0.8818782098312545,
+      "mae_ms": 10.98169717138103
+    },
+    "100ms": {
+      "tp": 1272,
+      "fp": 56,
+      "fn": 126,
+      "exact_rallies": 65,
+      "rallies": 140,
+      "first_hits": 140,
+      "first_hits_found": 100,
+      "abs_error_frames": 551,
+      "precision": 0.9578313253012049,
+      "recall": 0.9098712446351931,
+      "f1": 0.9332355099046221,
+      "mae_ms": 14.439203354297694
+    }
+  },
+  "finished_at_utc": "2026-12-02T14:10:09.191422+00:00",
+  "elapsed_seconds": 26.765999999945052,
+  "independent_verification_status": "passed_with_training_exit_1_unexplained"
+}

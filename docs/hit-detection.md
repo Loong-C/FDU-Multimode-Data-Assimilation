@@ -36,7 +36,13 @@
 
 两项合用，六段开发片的 ±100 ms 与 ±50 ms 均为 58/2/4，F1 95.08%；旧九段为 152/0/0（±100 ms）、137/15/15（±50 ms）。此时三次主机位低分触拍和一次特写区间仍漏检，两个边界多报仍在。新候选在两场 BFMD 验证的完整时钟全局为 1273/62/125（±100 ms，F1 93.16%）与 1201/134/197（±50 ms，F1 87.89%），没有重开 BFMD test 来选择权重。训练进程在完整写出文件后返回退出码 1、无 traceback，原因未定位；独立模型加载、全部有限张量、散列与 30 次正式推理均另行验证，推理正常退出。[模型开发对照](../results/hit_detection/camera-crop-adaptation-development.json) · [两因素完整对照](../results/hit_detection/camera-stationary-development-factorial.json) · [静止岛合成与实片检查](../results/hit_detection/stationary-flight-development.json) · [训练退出与产物验证](../results/hit_detection/camera-crop-training-verification.json)
 
+裁剪目标随后做了独立审计。旧策略保留源回合标签，导致实际编码窗口外的高斯目标落到边缘：1802 个裁剪编码序列中有 81 个较强边界目标来自窗外，另有 237 帧 offset 被监督指向窗外。新增可选 `--camera-target-policy visible-events-v2` 后，这些监督全部消除；输入特征、有效掩码和 live 目标按位不变，后续触拍也不会被改成发球，默认 v1 保持可复现。对应六轮配对训练的 `rally_hit_camera_visible.npz` 在 15 段完整视频上的预测与 camera v1 逐帧相同；102 个固定裁剪窗口中，增强球心模式的 ±100 ms 从 191/16/22 变为 190/16/23，未显示边界改善。两场验证完整时钟全局仍为 1273/62/125（±100 ms），±50 ms 为 1202/133/196。此次修正消除了目标语义问题，尚未减少完整视频的错误。[训练目标与输入审计](../results/hit_detection/camera-target-audit/README.md) · [裁剪配对结果](../results/hit_detection/camera-visible-window-comparison.json) · [完整视频结果](../results/hit_detection/camera-visible-development.json) · [训练与独立产物检查](../results/hit_detection/camera-visible-execution-verification.json)
+
+剩余三次主视角漏拍另做了视觉研究。三条事后规则各补回同一场比赛的一个案例，开发六片可到 61/2/1；但留出该场后，没有剩余弱阳性可验证规则选择，尚未接入生产。15 段全部无音轨。特写研究发现，双手取最大腕峰会把非持拍臂抬起误作击球，单独用肘伸展也在确认无触拍窗口内产生误候选；二维出射球路外推仍无法可靠定位切镜前的接触。因此没有把 f320 直接移到特写末帧。[弱峰完整消融](../results/hit_detection/weak-visual-development.md) · [特写与负例诊断](../results/hit_detection/closeup-timing-development/findings.md)
+
 下一轮参考另从三场未用于本项目击球训练的比赛中，事先按文件名各取前两片，约 100 秒，共复核 98 个定时触拍、1 个存在不确定事件。参考先行封存，预测尚未开启。来源为新加坡 Chou/Jorgensen、世锦赛 Sindhu/Tai、印尼大师赛 Ginting/Axelsen，身份由官方表与画面共同确认。这些源片属于上游 TrackNet 的训练分区，只能检验击球模型的未见比赛表现，不能宣称整个预训练流水线从未见过这些像素。[新参考及暴露说明](../configs/hit-events/unseen-matches-v3.json) · [预选来源与下载校验](../results/hit_detection/unseen-source-candidates.json)
+
+训练入口现提供可选 `--include-exposed-v2`，明确把首轮已经打开的六片提升为训练资料，原始参考与首次成绩保留。加载器核验冻结清单、原片及原缓存散列，在八个主机位时段内保留原时钟，覆盖全部 61 个确认点；只给确认点附近和明确无触拍窗口监督，不确定事件、区间接触及未审区域屏蔽。1166 个原帧有监督，已确认无触拍的 f0 可作负例，未单独确认的 f320 不被强制当负例。分段记录不使用旧版按局部帧号除帧率的评分函数，训练后仍需对完整原片单独评测。[可选加载器](../scripts/hit_exposed_training.py)
 
 ```powershell
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_v2.npz --mode multimodal --output hits-v2.json

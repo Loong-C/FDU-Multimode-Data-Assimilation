@@ -1,9 +1,11 @@
-"""Warm-start contact detection with nine explicitly promoted raw training clips.
+"""Warm-start contact detection with explicitly promoted raw training clips.
 
 Only the two BFMD validation matches select checkpoints and decoder policies.
 Raw references supervise hit/timing targets. The frozen warm-start model supplies
 soft auxiliary targets where the raw references lack exhaustive serve/live/bounce
 annotations. Cut edits, non-main views and left-censored openings have no loss.
+An opt-in extension adds six already-opened development clips with sparse,
+reviewed supervision and independent camera segments on their original clocks.
 """
 
 import argparse
@@ -298,6 +300,8 @@ def main():
                         help="Additional label-independent partial camera views per BFMD train variant")
     parser.add_argument("--camera-target-policy", choices=CAMERA_TARGET_POLICIES, default="source-context-v1",
                         help="Camera views only: retain full source targets (v1) or encoded-window events (v2)")
+    parser.add_argument("--include-exposed-v2", action="store_true",
+                        help="Explicitly promote the six opened native-v2 development clips into training")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--threads", type=int, default=4)
     args = parser.parse_args()
@@ -308,6 +312,13 @@ def main():
     long_probability = visibility["long_probability_within_delayed_augmentation"] if args.max_serve_delay > .26 else 0.
     print("Training serve visibility", json.dumps(visibility), flush=True)
     raw_records, provenance = load_raw_training()
+    diagnostic_records = raw_records
+    promoted_provenance = None
+    if args.include_exposed_v2:
+        from scripts.hit_exposed_training import load_exposed_raw_training
+
+        promoted, promoted_provenance = load_exposed_raw_training()
+        raw_records = raw_records + promoted
     pre_serve_window = float(teacher.get("pre_serve_window_s", kin.PRE_SERVE_WINDOW_S))
     bfmd = [training.pad_missing_context(r, before_s=pre_serve_window + .25)
             for r in training.iter_rich_rallies("train")]
@@ -317,7 +328,10 @@ def main():
     raw_rng = np.random.default_rng(STRESS_SEED + 77)
     groups = [validation, [dict(r, xy_px=perturb_track(r, stress_rng)) for r in validation],
               [training.augment_raw_domain(r, raw_rng) for r in validation]]
-    baseline_raw = raw_metrics(raw_records, teacher)
+    # The historical nine-clip diagnostic uses frame/fps references. Promoted
+    # camera segments retain absolute source times and sparse labels; score their
+    # full clips separately with evaluate_hit_native after training instead.
+    baseline_raw = raw_metrics(diagnostic_records, teacher)
     dataset, counts, conversions = build_dataset(
         bfmd, raw_records, teacher, args.raw_repeats, max_serve_delay_s=args.max_serve_delay,
         long_serve_delay_probability=long_probability, camera_views=args.camera_views,
@@ -385,6 +399,7 @@ def main():
                                       "whole-rally range. Crop geometry, uncropped/raw targets and validation groups unchanged."),
                   epochs=args.epochs, learning_rate=args.learning_rate, dataset=counts,
                   raw_training_sources=provenance, raw_timing_conversion=conversions,
+                  opened_raw_training_sources=promoted_provenance,
                   timing_assumption="Visible departure targets shift one source frame after visual contact; "
                                     "hidden-contact targets stay in their gap. Noninvertible boundary cases are recorded.",
                   raw_auxiliary_targets="Frozen parent model soft serve, bounce and live probabilities",
@@ -393,7 +408,8 @@ def main():
                   validation_native=training.detailed_dev_metrics(scored[0], policy),
                   validation_stress=training.detailed_dev_metrics(scored[1], policy),
                   validation_raw_domain=training.detailed_dev_metrics(scored[2], policy),
-                  raw_training_baseline=baseline_raw, raw_training_after=raw_metrics(raw_records, model))
+                  raw_metric_scope="Historical nine full clips only; promoted sparse camera segments are not scored here",
+                  raw_training_baseline=baseline_raw, raw_training_after=raw_metrics(diagnostic_records, model))
     args.output.with_suffix(".validation.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print("Saved", args.output, report["model_sha256"], flush=True)
     print("Selected policy", json.dumps(policy), flush=True)
