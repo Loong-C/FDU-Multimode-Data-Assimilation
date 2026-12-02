@@ -1,0 +1,13 @@
+# 原生时钟回合检测器检查点
+
+本检查点保存原有未提交的原生帧运动学、多模态输入、RallyHitNet 双模型集成、训练入口、模型及已有验证记录。它们保留在 `codex/robust-hit-detection` 分支，与允许人工事件的单目三维深度研究分开。
+
+- 运动学特征：[hit_kinematics.py](../badminton/hit_kinematics.py)，104 个原始特征。
+- 图像补充信号：[hit_multimodal.py](../badminton/hit_multimodal.py)。
+- 模型及序列推理：[hit_rally_model.py](../badminton/hit_rally_model.py)。
+- 训练入口：`python -m scripts.train_hit_rally`。
+- 已有训练/验证记录：[rally_hit_v2.validation.json](../results/hit_detection/rally_hit_v2.validation.json)。记录中的两场验证比赛用于模型和解码策略选择，不能当作新独立测试。
+
+整理时未重新训练或改动算法。四个 Python 文件通过编译；归档模型可在 CPU 加载为两个集成成员，两个不同长度的合成输入均产生有限的五头输出。模型 SHA-256 为 `3736cb819c840d600f1567a38251dca4455eaa83f4d0465baa7513e2cf1e9f1d`，与已有验证记录一致。这些检查确认文件完整和基本推理可运行，不替代完整比赛测试。
+
+生成的三维回放站点目录 `artifacts/depth2-replay-root/` 留在本地并加入忽略规则，避免将可再生成的资源重复提交。
