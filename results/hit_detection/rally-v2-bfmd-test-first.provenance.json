@@ -1,0 +1,70 @@
+{
+  "status": "completed_and_verified",
+  "seal": "configs/hit-events/rally-v2-bfmd-freeze.json",
+  "seal_commit": "86c6927c175e870bffc547d391ab917f9813e75c",
+  "execution_git_revision": "86c6927c175e870bffc547d391ab917f9813e75c",
+  "started_at_utc": "2026-12-02T13:14:49.126801+00:00",
+  "command": [
+    "D:\\Users\\hp\\anaconda3\\python.exe",
+    "-m",
+    "scripts.evaluate_hit_bfmd",
+    "--model",
+    "results/hit_detection/rally_hit_raw.npz",
+    "--expect-sha256",
+    "6c77beb994cc273145c2cbc872846a7e3fa5b29b6afa8c5c2cc2650181c4fed4",
+    "--split",
+    "test",
+    "--device",
+    "cpu",
+    "--threads",
+    "2",
+    "--output",
+    "results/hit_detection/rally-v2-bfmd-test-first.json"
+  ],
+  "before": {
+    "seal_lf_sha256": "595ddafd6eb8675b0b1859559f5bb3e39c464b9c4de6dc234d49967ab01e226b",
+    "model_sha256": "6c77beb994cc273145c2cbc872846a7e3fa5b29b6afa8c5c2cc2650181c4fed4",
+    "manifest_lf_sha256": "e88aedf507ab19328585ce317f7e7093cc1a05974b4130b5eecdf4431fe6ad0c",
+    "source_lf_sha256": {
+      "scripts/evaluate_hit_bfmd.py": "f60989a2644ff20743d72f60cb29885d0bdc675062e027c976cf6b820678f4cf",
+      "badminton/hit_rally_model.py": "1588e1151dc230d47c235241cdcbf7fd35e175082c6d62127352a0e1b5f03cf7",
+      "badminton/hit_kinematics.py": "1d6518a17248e7d50c451d44d364eb9a3acb9c44619ffb851d7d58e2d72712f6",
+      "scripts/hit_training_data.py": "0e5a77eb0b993123dd38c05bd2acde44c814b41f66d2dfcd2925f04557c132fd",
+      "badminton/event_scores.py": "e52ba3dfd450d3a297c18f9523b768f795f1ab46655c4ae8079e972d0ae9133e"
+    },
+    "test_source_sha256": {
+      "data/raw/bfmd/england_shi_lee/shot_type.json": "5fb81ed3e486e514dd59eb2d481af5666c6474c03f9d59d494d88e2b2984cfae",
+      "data/raw/bfmd/england_shi_lee/shuttle.json": "0cad372bd369873c55ddd3b1ae289b7f0690c8dd58ac5cf2b70864c835577241",
+      "data/raw/bfmd/england_shi_li/shot_type.json": "a46c95378ee15ecf70d9c710d24efcc7caaefe39bb23f31194cc35143bf158d2",
+      "data/raw/bfmd/england_shi_li/shuttle.json": "283895fbcd30b0888aba7ec0f3c3fc68faf6b5a453c84dbf6c7eeb7c964d42bd"
+    }
+  },
+  "legacy_opened": false,
+  "model_or_policy_selection_after_six_clip_results": false,
+  "returncode": 0,
+  "finished_at_utc": "2026-12-02T13:15:09.268213+00:00",
+  "elapsed_seconds": 20.141000000061467,
+  "after": {
+    "seal_lf_sha256": "595ddafd6eb8675b0b1859559f5bb3e39c464b9c4de6dc234d49967ab01e226b",
+    "model_sha256": "6c77beb994cc273145c2cbc872846a7e3fa5b29b6afa8c5c2cc2650181c4fed4",
+    "manifest_lf_sha256": "e88aedf507ab19328585ce317f7e7093cc1a05974b4130b5eecdf4431fe6ad0c",
+    "source_lf_sha256": {
+      "scripts/evaluate_hit_bfmd.py": "f60989a2644ff20743d72f60cb29885d0bdc675062e027c976cf6b820678f4cf",
+      "badminton/hit_rally_model.py": "1588e1151dc230d47c235241cdcbf7fd35e175082c6d62127352a0e1b5f03cf7",
+      "badminton/hit_kinematics.py": "1d6518a17248e7d50c451d44d364eb9a3acb9c44619ffb851d7d58e2d72712f6",
+      "scripts/hit_training_data.py": "0e5a77eb0b993123dd38c05bd2acde44c814b41f66d2dfcd2925f04557c132fd",
+      "badminton/event_scores.py": "e52ba3dfd450d3a297c18f9523b768f795f1ab46655c4ae8079e972d0ae9133e"
+    },
+    "test_source_sha256": {
+      "data/raw/bfmd/england_shi_lee/shot_type.json": "5fb81ed3e486e514dd59eb2d481af5666c6474c03f9d59d494d88e2b2984cfae",
+      "data/raw/bfmd/england_shi_lee/shuttle.json": "0cad372bd369873c55ddd3b1ae289b7f0690c8dd58ac5cf2b70864c835577241",
+      "data/raw/bfmd/england_shi_li/shot_type.json": "a46c95378ee15ecf70d9c710d24efcc7caaefe39bb23f31194cc35143bf158d2",
+      "data/raw/bfmd/england_shi_li/shuttle.json": "283895fbcd30b0888aba7ec0f3c3fc68faf6b5a453c84dbf6c7eeb7c964d42bd"
+    }
+  },
+  "report": "results/hit_detection/rally-v2-bfmd-test-first.json",
+  "report_sha256": "8a2f88c233ef813c4f1938ad43cfc06c89fde4001fd9c7d3f835770cbb897619",
+  "hashes_unchanged": true,
+  "first_report_retained": true,
+  "production_modified": false
+}

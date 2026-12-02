@@ -155,12 +155,39 @@ def training_serve_visibility():
                 long_probability_within_delayed_augmentation=min(1.0, long_count / (len(delays) * .38)))
 
 
+def random_camera_views(record, rng, count):
+    """Simulate shot cuts independently of contact labels, retaining their source clock.
+
+    Keep the original hits and bounces even when they fall outside the crop. This
+    preserves the original serve identity and live target instead of relabeling
+    the first retained contact as a new serve or the last as the rally ending.
+    """
+    if count < 0:
+        raise ValueError("Camera crop count must be nonnegative")
+    times = np.asarray(record["times_s"])
+    n = len(times)
+    minimum = max(3, int(np.ceil(.6 / np.median(np.diff(times))))) if n > 1 else n
+    if n <= minimum:
+        return []
+    views = []
+    for index in range(count):
+        length = int(rng.integers(minimum, n))
+        kind = int(rng.integers(3))
+        start = 0 if kind == 0 else n-length if kind == 1 else int(rng.integers(n-length+1))
+        stop = start + length
+        views.append(dict(record, id=record["id"] + f"/camera-{index}",
+                          times_s=times[start:stop].copy(), xy_px=record["xy_px"][start:stop].copy()))
+    return views
+
+
 def build_dataset(bfmd, raw, teacher, raw_repeats, *, max_serve_delay_s=.26,
-                  long_serve_delay_probability=0.):
+                  long_serve_delay_probability=0., camera_views=0):
     dataset, conversions = [], []
     stress = np.random.default_rng(SEED)
     raw_rng1 = np.random.default_rng(SEED + 101)
     raw_rng2 = np.random.default_rng(SEED + 202)
+    camera_rng = np.random.default_rng(SEED + 303)
+    camera_sequences = 0
     for record in bfmd:
         variants = [record, dict(record, xy_px=perturb_track(record, stress)),
                     training.augment_raw_domain(record, raw_rng1, max_serve_delay_s=max_serve_delay_s,
@@ -170,6 +197,10 @@ def build_dataset(bfmd, raw, teacher, raw_repeats, *, max_serve_delay_s=.26,
         for variant in variants:
             examples, _ = encode_record(variant, teacher)
             dataset.extend(examples)
+            for view in random_camera_views(variant, camera_rng, camera_views):
+                examples, _ = encode_record(view, teacher)
+                dataset.extend(examples)
+                camera_sequences += len(examples)
     raw_examples = []
     for record in raw:
         for variant in (record, dict(record, id=record["id"] + "/perturbed",
@@ -177,7 +208,8 @@ def build_dataset(bfmd, raw, teacher, raw_repeats, *, max_serve_delay_s=.26,
             examples, conversion = encode_record(variant, teacher, raw=True)
             raw_examples.extend(examples)
             conversions.append(conversion)
-    counts = dict(bfmd_sequences=len(dataset), raw_sequences=len(raw_examples), raw_repeats=raw_repeats)
+    counts = dict(bfmd_sequences=len(dataset), camera_cut_sequences=camera_sequences,
+                  raw_sequences=len(raw_examples), raw_repeats=raw_repeats)
     dataset.extend(raw_examples * raw_repeats)
     return dataset, counts, conversions
 
@@ -226,6 +258,8 @@ def main():
     parser.add_argument("--raw-repeats", type=int, default=4)
     parser.add_argument("--max-serve-delay", type=float, default=.26,
                         help="Training-only long-delay maximum; validation retains the 0.26 s protocol")
+    parser.add_argument("--camera-views", type=int, default=0,
+                        help="Additional label-independent partial camera views per BFMD train variant")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--threads", type=int, default=4)
     args = parser.parse_args()
@@ -248,7 +282,7 @@ def main():
     baseline_raw = raw_metrics(raw_records, teacher)
     dataset, counts, conversions = build_dataset(
         bfmd, raw_records, teacher, args.raw_repeats, max_serve_delay_s=args.max_serve_delay,
-        long_serve_delay_probability=long_probability)
+        long_serve_delay_probability=long_probability, camera_views=args.camera_views)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     print("Dataset", json.dumps(counts), flush=True)
     members, histories = [], []
@@ -300,6 +334,9 @@ def main():
                   training_augmentation_max_serve_delay_s=args.max_serve_delay,
                   training_long_delay_probability=long_probability,
                   validation_augmentation_max_serve_delay_s=.26,
+                  training_camera_views=args.camera_views,
+                  camera_cut_targets="Original source-clock targets, including original serve/live boundaries; "
+                                     "crop endpoints sampled without consulting labels. Validation groups unchanged.",
                   epochs=args.epochs, learning_rate=args.learning_rate, dataset=counts,
                   raw_training_sources=provenance, raw_timing_conversion=conversions,
                   timing_assumption="Visible departure targets shift one source frame after visual contact; "
