@@ -1,0 +1,32 @@
+{
+  "scope": "Supplementary development scoring and future training. Original published reference files and their scores remain separately reproducible.",
+  "review_date": "2026-12-02",
+  "review_method": "Model-error-triggered review of consecutive source pixels by the visual-review assistant and the primary assistant. This is development adjudication, not independent blind annotation.",
+  "evidence": "results/hit_detection/development-raw-reference-proposal.json",
+  "corrections": [
+    {
+      "clip": "match1_1_01_00",
+      "source_sha256": "81d967be45e1d8471bffe4e1cb2eec435f785fdc88756ae9c7b75e964d51a1a4",
+      "original_frame": null,
+      "reviewed_frame": 568,
+      "supported_frame_interval": [567, 570],
+      "decision": "Add the far player's overhead contact between the near player's separate contacts around frames 540 and 590. Sequential and positioned decoding agree pixel-for-pixel."
+    },
+    {
+      "clip": "3_18_17",
+      "source_sha256": "828b5b89224a242c36b4c6c5d7618a29384e8c7d59769f35e9569df34ada42db",
+      "original_frame": 450,
+      "reviewed_frame": 453,
+      "supported_frame_interval": [452, 454],
+      "decision": "Use the visible low racket contact immediately before the shuttle changes from descending to rising. The original time came from a broadcast offset."
+    },
+    {
+      "clip": "3_18_17",
+      "source_sha256": "828b5b89224a242c36b4c6c5d7618a29384e8c7d59769f35e9569df34ada42db",
+      "original_frame": 506,
+      "reviewed_frame": 508,
+      "supported_frame_interval": [507, 509],
+      "decision": "Use the representative frame of the visually supported racket-contact bracket. Motion blur prevents resolving an exact sub-frame contact time."
+    }
+  ]
+}

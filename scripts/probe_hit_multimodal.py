@@ -48,7 +48,7 @@ def clips():
                ROOT / f"data/work/stage7/auto/{tag}/shuttle", origins[tag]["video_sha256"])
 
 
-def reference(group, tag):
+def _source_reference(group, tag):
     if group == "fuzhou":
         spec = read(ROOT / "configs/fuzhou2019.json")
         labels = build_events(spec["match"], tag, spec["rallies"][tag],
@@ -63,6 +63,19 @@ def reference(group, tag):
     label = read(ROOT / "configs/stage7/real_events.json")[tag]
     frames = label["reference_hit_frames"] if tag.startswith("fuzhou") else label["contact_frames"]
     return [f for f in frames if f is not None], label["fps"]
+
+
+def reference(group, tag, corrections=None):
+    frames, fps = _source_reference(group, tag)
+    frames = list(frames)
+    for change in (corrections or {}).get("corrections", []):
+        if change["clip"] != tag:
+            continue
+        original = change["original_frame"]
+        if original is not None:
+            frames.remove(original)
+        frames.append(change["reviewed_frame"])
+    return sorted(frames), fps
 
 
 def score(frames, fps, events):
@@ -80,10 +93,13 @@ def score(frames, fps, events):
     return result
 
 
-def evaluate(visual, rally, item, model):
+def evaluate(visual, rally, item, model, corrections=None):
     group, tag, video, cache, expected_sha = item
     if digest(video) != expected_sha:
         raise ValueError(f"Unexpected source video for {tag}")
+    for change in (corrections or {}).get("corrections", []):
+        if change["clip"] == tag and change["source_sha256"] != expected_sha:
+            raise ValueError(f"Reviewed reference belongs to a different video for {tag}")
     try:
         meta = read(cache / "shuttle.json")
         for name in ("shuttle.csv", "shuttle-heatmaps.npz"):
@@ -128,7 +144,7 @@ def evaluate(visual, rally, item, model):
                        visual_candidates=[dict(frame=p["frame"], score=p["confidence"],
                                                sources=p["sources"]) for p in pool])
     # The reviewed contact times enter scoring only after every candidate sequence is fixed.
-    frames, fps = reference(group, tag)
+    frames, fps = reference(group, tag, corrections)
     return dict(source_sha256=expected_sha, cache_sha256=meta["output_sha256"], diagnostics=signals,
                 cue_sha256=digest(cue_cache / "player_swing_cues.npz"),
                 recovered_frames=np.flatnonzero(recovered).tolist(),
@@ -143,6 +159,8 @@ def main():
     parser.add_argument("--groups", nargs="+", choices=("fuzhou", "match1", "stage7b"),
                         default=("fuzhou", "match1", "stage7b"))
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--reference-corrections", type=Path,
+                        help="Optional reviewed development reference overlay for supplementary scores")
     args = parser.parse_args()
     package = args.implementation_root.resolve() / "badminton"
     badminton.__path__.insert(0, str(package))
@@ -154,11 +172,15 @@ def main():
     files = ("hit_multimodal.py", "hit_rally_model.py", "hit_kinematics.py")
     code = {f: sha256((package / f).read_text(encoding="utf-8").encode()).hexdigest() for f in files}
     report = dict(model_sha256=digest(args.model), code_lf_sha256=code, clips={})
+    corrections = read(args.reference_corrections) if args.reference_corrections else None
+    if corrections is not None:
+        report["reference_corrections_sha256"] = digest(args.reference_corrections)
+        report["reference_review_scope"] = corrections["scope"]
     for item in clips():
         group, tag = item[:2]
         if group not in args.groups:
             continue
-        record = evaluate(visual, rally, item, model)
+        record = evaluate(visual, rally, item, model, corrections)
         report["clips"].setdefault(group, {})[tag] = record
         for method, rows in record["modes"].items():
             print(tag, method, *(tuple(m[k] for k in ("tp", "fp", "fn")) for m in rows.values()), flush=True)

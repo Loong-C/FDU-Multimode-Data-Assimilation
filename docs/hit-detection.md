@@ -8,6 +8,12 @@
 
 相同源视频及观测缓存的九段原片开发对照共包含 151 个参考击球。旧 v2 权重结合热图恢复，在 ±100 ms 下为 147 命中、3 多报、4 漏报，在 ±50 ms 下为 128 命中、22 多报、23 漏报。加入球员融合后，±100 ms 为 147/4/4。上下文新权重在完整多模态下为 145/6/6，原片适应能力仍需改进。福州三段均无音轨。放宽弱热图恢复及局部折线重定位的开发实验未提高总命中数。[旧实现对照](../results/hit_detection/multimodal-archived-development.json) · [修复后原权重](../results/hit_detection/multimodal-development.json) · [上下文权重](../results/hit_detection/multimodal-context-development.json)
 
+第二轮以这九段原片作为训练样本，结合五场 BFMD 训练比赛进行低学习率微调，归档权重为 `rally_hit_raw.npz`。两场 BFMD 验证比赛决定检查点和阈值。完整时间轴上的全局 ±100 ms 为 1275 命中、64 多报、123 漏报，F1 为 93.17%，回合内首拍命中 100/140。九段训练原片按原参考及增强球心模式评分为 147/3/4，±50 ms 为 131/19/20。[训练来源和选择记录](../results/hit_detection/rally_hit_raw.validation.json) · [整场验证](../results/hit_detection/raw-adaptation-full-clock.json)
+
+错误驱动的逐帧审阅确认 `match1_1_01_00` 的 568 附近有一拍漏标，并为 `3_18_17` 的 450、506 提供了偏后的触拍区间。主代理和图像审阅代理都检查了原始像素，在单独的开发参考修订文件中采用 568、453、508 作为代表帧，分别记录支持区间 567–570、452–454、507–509。此修订属于看过错误后的开发数据审定。按修订参考补充评分，原 v2 与微调模型在增强球心模式下均为 150 命中、0 多报、2 漏报，微调模型 ±50 ms 为 134/16/18。剩余两次漏拍分别位于 `3_18_17` 的 526 和 `fuzhou_3_02_00` 的 223，均有真实挥拍画面及连续球心缺失。[像素证据及取景坐标](../results/hit_detection/development-raw-reference-proposal.json) · [修订记录](../configs/hit-events/development-reference-corrections.json) · [微调模型补充训练评分](../results/hit_detection/raw-adaptation-reviewed-training.json)
+
+已下载开发比赛的自动球员框和部分姿态元数据。审计发现发布文件的可用性紧贴人工回合窗，直接使用可用性会引入边界信息。两场验证比赛的整场视频公开下载遇到登录验证，完整原片姿态验证仍待取得视频。球员框几何侧别实验仅用于开发诊断。[元数据来源、散列与可用性审计](../results/hit_detection/bfmd-visual-source-audit.json)
+
 公开 MP4 入口现可显式选择 v2 权重。`track` 使用自动球心，`heatmap` 加入短缺口热图恢复，`multimodal` 进一步使用球员可及范围、挥拍动作与主机位判断。遮挡期的挥拍校时要求击球侧证据明确，匹配同一名球员的动作峰。
 
 ```powershell

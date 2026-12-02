@@ -1,0 +1,488 @@
+{
+  "schema_version": 1,
+  "purpose": "Development visual-observation source audit for automatic hit detection",
+  "splits": [
+    "train",
+    "validation"
+  ],
+  "public_sources": [
+    "https://github.com/Ning-D/BFMD",
+    "https://arxiv.org/html/2603.25533v1#S5.SS2",
+    "https://ning-d.github.io/BFMD-Dataset/",
+    "https://drive.google.com/drive/folders/1wQr4DpMbx-e8jFnvOH9WUJXxfXgTC1IJ"
+  ],
+  "source_indices_sha256": {
+    "match_index.csv": "cf740ac2632ed52ba75b663e0698cd926357e230e94985a1edca5d92ee165fd1",
+    "Badminton_video_list.csv": "af0d3ab37965759af62ea7fbf64fa35638e4251d6464e37ae0e086834df61398"
+  },
+  "provenance": {
+    "paper_methods": "BFMD section 5.2 describes automatic YOLOX player detection, OC-SORT tracking, and MMPose top-down pose estimation.",
+    "player_export": "Published player_bbox files use origin=manual in Label Studio exports and include 0-based decode-order metadata.",
+    "availability": "Published player observations are restricted to manually selected rally intervals. Pose keys encode these intervals. Bounding-box valid-run starts reproduce rally starts within two frames.",
+    "inference_restriction": "Use geometry and keypoint values as development observations. Keep reference intervals, interval keys, and observation availability out of serve/live/hit features. Validate deployment with observations extracted from full source pixels.",
+    "evaluation_scope": "The source audit uses manual event labels to count observation coverage. The counts characterize evidence availability for development."
+  },
+  "video_release_check": {
+    "drive_root_has_videos": false,
+    "annotations_has_videos": false,
+    "official_video_spec": "1280x720, 30fps, zero-based decoded frames",
+    "yt_dlp_version": "2026.06.09",
+    "node_version": "v24.16.0"
+  },
+  "video_access": {
+    "status": "Both validation YouTube URLs require sign-in verification during public yt-dlp extraction.",
+    "recovery": "China was retried with the installed Node runtime. Malaysia was checked with Node. Both returned the same sign-in requirement.",
+    "observed_video_metadata": "FPS, decoded-frame alignment and SHA-256 require the unavailable media files. Index sizes and durations are publisher metadata.",
+    "raw_videos_downloaded": 0
+  },
+  "matches": {
+    "indonesia_chen_vitidsarn": {
+      "source": {
+        "match_name": "KAPAL-API-Indonesia-Open-2025-Chou-Tien-Chen-TPE-6-vs.-Kunlavut-Vitidsarn-THA-2-SF",
+        "split": "train",
+        "youtube_url": "https://www.youtube.com/watch?v=ISFs9Gku1LA",
+        "video_duration_s": 4155.0,
+        "video_release_size_mb": 845.2,
+        "files": {
+          "player_bbox": {
+            "id": "19mMu3s55asjXzJrg-MAkhDWg24vMOAae",
+            "source_url": "https://drive.usercontent.google.com/download?id=19mMu3s55asjXzJrg-MAkhDWg24vMOAae&export=download&confirm=t",
+            "listing": "Unknown KAPAL-API-Indonesia-Open-2025-Chou-Tien-Chen-TPE-6-vs.-Kunlavut-Vitidsarn-THA-2-SF.json Shared 30 Jul 8.7 MB Download",
+            "path": "data\\raw\\bfmd\\indonesia_chen_vitidsarn\\player_bbox.json",
+            "bytes": 9169249,
+            "sha256": "2a70dff042601883d030e52d989ad60ab05139547b8c88f99243525b504ef166",
+            "available": true
+          },
+          "pose": {
+            "id": "1dyo-2A8aFIII44Kb7JDqPUxFc7mVX4Jr",
+            "source_url": "https://drive.usercontent.google.com/download?id=1dyo-2A8aFIII44Kb7JDqPUxFc7mVX4Jr&export=download&confirm=t",
+            "listing": "Unknown KAPAL-API-Indonesia-Open-2025-Chou-Tien-Chen-TPE-6-vs.-Kunlavut-Vitidsarn-THA-2-SF.json Shared 30 Jul 128.4 MB Download",
+            "path": "data\\raw\\bfmd\\indonesia_chen_vitidsarn\\pose.json",
+            "available": false
+          }
+        }
+      },
+      "availability_audit": {
+        "split": "train",
+        "source_frames": 124652,
+        "rallies": 81,
+        "bbox_sha256": "2a70dff042601883d030e52d989ad60ab05139547b8c88f99243525b504ef166",
+        "frame_indexing": "0-based decode order (shifted -1 from 1-based Label Studio export, 2026-07-10)",
+        "bbox_tracks": [
+          {
+            "labels": [
+              "Top_Player"
+            ],
+            "origin": "manual",
+            "enabled_rows": 26956
+          },
+          {
+            "labels": [
+              "Bottom_Player"
+            ],
+            "origin": "manual",
+            "enabled_rows": 26933
+          }
+        ],
+        "bbox_available_frames": 26956,
+        "bbox_available_outside_manual_rallies": 79,
+        "bbox_available_inside_manual_rallies": 26877,
+        "manual_rally_frames": 27116,
+        "bbox_run_starts_within_2_frames_of_rally_starts": 79,
+        "bbox_runs": 79,
+        "hidden_shuttle_serves": 30,
+        "hidden_serves_with_bbox": 29
+      }
+    },
+    "indonesia_shi_antonsen": {
+      "source": {
+        "match_name": "KAPAL-API-Indonesia-Open-2025-Shi-Yu-Qi-CHN-1-vs.-Anders-Antonsen-DEN-3-SF",
+        "split": "train",
+        "youtube_url": "https://www.youtube.com/watch?v=67HGajaYmUM",
+        "video_duration_s": 4690.0,
+        "video_release_size_mb": 977.9,
+        "files": {
+          "player_bbox": {
+            "id": "1Ir9KuGu9H1K_nkWbCXrhAnCYmOr2uwbb",
+            "source_url": "https://drive.usercontent.google.com/download?id=1Ir9KuGu9H1K_nkWbCXrhAnCYmOr2uwbb&export=download&confirm=t",
+            "listing": "Unknown KAPAL-API-Indonesia-Open-2025-Shi-Yu-Qi-CHN-1-vs.-Anders-Antonsen-DEN-3-SF.json Shared 30 Jul 9.9 MB Download",
+            "path": "data\\raw\\bfmd\\indonesia_shi_antonsen\\player_bbox.json",
+            "bytes": 10388251,
+            "sha256": "16402232e3e3016b29b9ae518070e5eafeb568e0ecea0bf3ef4136be9129eb29",
+            "available": true
+          },
+          "pose": {
+            "id": "1oNI8N1BINhpHlLchY9kzCD9igvClVO_S",
+            "source_url": "https://drive.usercontent.google.com/download?id=1oNI8N1BINhpHlLchY9kzCD9igvClVO_S&export=download&confirm=t",
+            "listing": "Unknown KAPAL-API-Indonesia-Open-2025-Shi-Yu-Qi-CHN-1-vs.-Anders-Antonsen-DEN-3-SF.json Shared 30 Jul 142.6 MB Download",
+            "path": "data\\raw\\bfmd\\indonesia_shi_antonsen\\pose.json",
+            "available": false
+          }
+        }
+      },
+      "availability_audit": {
+        "split": "train",
+        "source_frames": 140702,
+        "rallies": 109,
+        "bbox_sha256": "16402232e3e3016b29b9ae518070e5eafeb568e0ecea0bf3ef4136be9129eb29",
+        "frame_indexing": "0-based decode order (shifted -1 from 1-based Label Studio export, 2026-07-10)",
+        "bbox_tracks": [
+          {
+            "labels": [
+              "Top_Player"
+            ],
+            "origin": "manual",
+            "enabled_rows": 30485
+          },
+          {
+            "labels": [
+              "Bottom_Player"
+            ],
+            "origin": "manual",
+            "enabled_rows": 30485
+          }
+        ],
+        "bbox_available_frames": 30485,
+        "bbox_available_outside_manual_rallies": 105,
+        "bbox_available_inside_manual_rallies": 30380,
+        "manual_rally_frames": 30822,
+        "bbox_run_starts_within_2_frames_of_rally_starts": 105,
+        "bbox_runs": 105,
+        "hidden_shuttle_serves": 43,
+        "hidden_serves_with_bbox": 41
+      }
+    },
+    "malaysia": {
+      "source": {
+        "match_name": "PETRONAS-Malaysia-Open-2025-Kodai-Naraok-JPN-8-vs.-Anders-Antonsen-DEN-2-SF",
+        "split": "train",
+        "youtube_url": "https://www.youtube.com/watch?v=Bxhh21Rsk0E",
+        "video_duration_s": 4135.0,
+        "video_release_size_mb": 659.7,
+        "files": {
+          "player_bbox": {
+            "id": "100v4gznBeBvHLU0hiig4x1c-KKBUk6ot",
+            "source_url": "https://drive.usercontent.google.com/download?id=100v4gznBeBvHLU0hiig4x1c-KKBUk6ot&export=download&confirm=t",
+            "listing": "Unknown PETRONAS-Malaysia-Open-2025-Kodai-Naraok-JPN-8-vs.-Anders-Antonsen-DEN-2-SF.json Shared 30 Jul 12.1 MB Download",
+            "path": "data\\raw\\bfmd\\malaysia\\player_bbox.json",
+            "bytes": 12738817,
+            "sha256": "49b7dfb84260b6d81a63a9171e4c5a00b61159ee25838adc7b0332c8501c4e8b",
+            "available": true
+          },
+          "pose": {
+            "id": "11alosIr7znUiPOfw53wlPNZD-neTaYc_",
+            "source_url": "https://drive.usercontent.google.com/download?id=11alosIr7znUiPOfw53wlPNZD-neTaYc_&export=download&confirm=t",
+            "listing": "Unknown PETRONAS-Malaysia-Open-2025-Kodai-Naraok-JPN-8-vs.-Anders-Antonsen-DEN-2-SF.json Shared 30 Jul 184.5 MB Download",
+            "path": "data\\raw\\bfmd\\malaysia\\pose.json",
+            "available": true,
+            "bytes": 193481043,
+            "sha256": "635deb793642d00bdfe2c6f4cf2628663bf17e42f3ce5557651fe3d54546dfe4"
+          }
+        }
+      },
+      "availability_audit": {
+        "split": "train",
+        "source_frames": 124052,
+        "rallies": 70,
+        "bbox_sha256": "49b7dfb84260b6d81a63a9171e4c5a00b61159ee25838adc7b0332c8501c4e8b",
+        "frame_indexing": "0-based decode order (shifted -1 from 1-based Label Studio export, 2026-07-10)",
+        "bbox_tracks": [
+          {
+            "labels": [
+              "Top_Player"
+            ],
+            "origin": "manual",
+            "enabled_rows": 37387
+          },
+          {
+            "labels": [
+              "Bottom_Player"
+            ],
+            "origin": "manual",
+            "enabled_rows": 37407
+          }
+        ],
+        "bbox_available_frames": 37407,
+        "bbox_available_outside_manual_rallies": 70,
+        "bbox_available_inside_manual_rallies": 37337,
+        "manual_rally_frames": 37337,
+        "bbox_run_starts_within_2_frames_of_rally_starts": 70,
+        "bbox_runs": 70,
+        "hidden_shuttle_serves": 30,
+        "hidden_serves_with_bbox": 30,
+        "pose": {
+          "sha256": "635deb793642d00bdfe2c6f4cf2628663bf17e42f3ce5557651fe3d54546dfe4",
+          "rally_keys": 70,
+          "available_frames": 37322,
+          "available_outside_manual_rallies": 0,
+          "serves_with_pose": 68,
+          "hidden_serves_with_pose": 30,
+          "hidden_serves_with_confident_player_wrist": 30,
+          "out_of_video_frames": 0
+        }
+      }
+    },
+    "malaysia_shi_antonsen": {
+      "source": {
+        "match_name": "PETRONAS-Malaysia-Open-2025-Shi-Yu-Qi-CHN-1-vs.-Anders-Antonsen-DEN-2-F",
+        "split": "validation",
+        "youtube_url": "https://www.youtube.com/watch?v=eKPtHLGFxLE",
+        "video_duration_s": 3215.0,
+        "video_release_size_mb": 570.7,
+        "files": {
+          "player_bbox": {
+            "id": "1GOxfy_oVrRu7K1eZOM1X0MFLbpBNHDYC",
+            "source_url": "https://drive.usercontent.google.com/download?id=1GOxfy_oVrRu7K1eZOM1X0MFLbpBNHDYC&export=download&confirm=t",
+            "listing": "Unknown PETRONAS-Malaysia-Open-2025-Shi-Yu-Qi-CHN-1-vs.-Anders-Antonsen-DEN-2-F.json Shared 30 Jul 7.2 MB Download",
+            "path": "data\\raw\\bfmd\\malaysia_shi_antonsen\\player_bbox.json",
+            "bytes": 7505705,
+            "sha256": "2292f55cf1ddd6a39bc19e928e521d85e51b9a4caf0340ff2b46696293f4d6d9",
+            "available": true
+          },
+          "pose": {
+            "id": "1xJAG1qlA44K1Vi2w4EozKvEEbSpVbtZS",
+            "source_url": "https://drive.usercontent.google.com/download?id=1xJAG1qlA44K1Vi2w4EozKvEEbSpVbtZS&export=download&confirm=t",
+            "listing": "Unknown PETRONAS-Malaysia-Open-2025-Shi-Yu-Qi-CHN-1-vs.-Anders-Antonsen-DEN-2-F.json Shared 30 Jul 109.2 MB Download",
+            "path": "data\\raw\\bfmd\\malaysia_shi_antonsen\\pose.json",
+            "available": true,
+            "bytes": 114490434,
+            "sha256": "39856fe90303551a2e481abd0994afb7526e5b86f6289ec9a0d1d96da9125dca"
+          }
+        },
+        "video_download_status": "blocked_youtube_sign_in_required",
+        "video_downloaded": false,
+        "video_retry": "public extraction with local Node runtime; no cookies used"
+      },
+      "availability_audit": {
+        "split": "validation",
+        "source_frames": 96452,
+        "rallies": 65,
+        "bbox_sha256": "2292f55cf1ddd6a39bc19e928e521d85e51b9a4caf0340ff2b46696293f4d6d9",
+        "frame_indexing": "0-based decode order (shifted -1 from 1-based Label Studio export, 2026-07-10)",
+        "bbox_tracks": [
+          {
+            "labels": [
+              "Top_Player"
+            ],
+            "origin": "manual",
+            "enabled_rows": 22068
+          },
+          {
+            "labels": [
+              "Bottom_Player"
+            ],
+            "origin": "manual",
+            "enabled_rows": 22068
+          }
+        ],
+        "bbox_available_frames": 22068,
+        "bbox_available_outside_manual_rallies": 65,
+        "bbox_available_inside_manual_rallies": 22003,
+        "manual_rally_frames": 22003,
+        "bbox_run_starts_within_2_frames_of_rally_starts": 65,
+        "bbox_runs": 65,
+        "hidden_shuttle_serves": 32,
+        "hidden_serves_with_bbox": 32,
+        "pose": {
+          "sha256": "39856fe90303551a2e481abd0994afb7526e5b86f6289ec9a0d1d96da9125dca",
+          "rally_keys": 65,
+          "available_frames": 21878,
+          "available_outside_manual_rallies": 0,
+          "serves_with_pose": 59,
+          "hidden_serves_with_pose": 26,
+          "hidden_serves_with_confident_player_wrist": 26,
+          "out_of_video_frames": 0
+        }
+      }
+    },
+    "malaysia_shi_li": {
+      "source": {
+        "match_name": "PETRONAS-Malaysia-Open-2025-Shi-Yu-Qi-CHN-1-vs.-Li-Shi-Feng-CHN-7-SF",
+        "split": "train",
+        "youtube_url": "https://www.youtube.com/watch?v=TDn26B6iAjg",
+        "video_duration_s": 4490.0,
+        "video_release_size_mb": 754.7,
+        "files": {
+          "player_bbox": {
+            "id": "14ZTa4lKcMKzHt4B9Adf0Mi_SzVM1ObHV",
+            "source_url": "https://drive.usercontent.google.com/download?id=14ZTa4lKcMKzHt4B9Adf0Mi_SzVM1ObHV&export=download&confirm=t",
+            "listing": "Unknown PETRONAS-Malaysia-Open-2025-Shi-Yu-Qi-CHN-1-vs.-Li-Shi-Feng-CHN-7-SF.json Shared 30 Jul 10.8 MB Download",
+            "path": "data\\raw\\bfmd\\malaysia_shi_li\\player_bbox.json",
+            "bytes": 11349086,
+            "sha256": "5cd1ce76a9d3547650653250e5efe1ca5230a4602784a0b2afde338f5c71246d",
+            "available": true
+          },
+          "pose": {
+            "id": "1auBCop_BFCM2WpCDzw4j04uELdjVa8jO",
+            "source_url": "https://drive.usercontent.google.com/download?id=1auBCop_BFCM2WpCDzw4j04uELdjVa8jO&export=download&confirm=t",
+            "listing": "Unknown PETRONAS-Malaysia-Open-2025-Shi-Yu-Qi-CHN-1-vs.-Li-Shi-Feng-CHN-7-SF.json Shared 30 Jul 161 MB Download",
+            "path": "data\\raw\\bfmd\\malaysia_shi_li\\pose.json",
+            "available": false
+          }
+        }
+      },
+      "availability_audit": {
+        "split": "train",
+        "source_frames": 134702,
+        "rallies": 95,
+        "bbox_sha256": "5cd1ce76a9d3547650653250e5efe1ca5230a4602784a0b2afde338f5c71246d",
+        "frame_indexing": "0-based decode order (shifted -1 from 1-based Label Studio export, 2026-07-10)",
+        "bbox_tracks": [
+          {
+            "labels": [
+              "Top_Player"
+            ],
+            "origin": "manual",
+            "enabled_rows": 33310
+          },
+          {
+            "labels": [
+              "Bottom_Player"
+            ],
+            "origin": "manual",
+            "enabled_rows": 33310
+          }
+        ],
+        "bbox_available_frames": 33310,
+        "bbox_available_outside_manual_rallies": 94,
+        "bbox_available_inside_manual_rallies": 33216,
+        "manual_rally_frames": 33365,
+        "bbox_run_starts_within_2_frames_of_rally_starts": 94,
+        "bbox_runs": 94,
+        "hidden_shuttle_serves": 40,
+        "hidden_serves_with_bbox": 39
+      }
+    },
+    "china_shi_wang": {
+      "source": {
+        "match_name": "VICTOR-China-Open-2025-Shi-Yu-Qi-CHN-3-vs.-Wang-Zheng-Xing-CHN-F",
+        "split": "train",
+        "youtube_url": "https://www.youtube.com/watch?v=voPcKnC2KgY",
+        "video_duration_s": 4965.0,
+        "video_release_size_mb": 914.1,
+        "files": {
+          "player_bbox": {
+            "id": "1qI3Xiknk1sRZ6lNSGtvieJU_hqD3U5UY",
+            "source_url": "https://drive.usercontent.google.com/download?id=1qI3Xiknk1sRZ6lNSGtvieJU_hqD3U5UY&export=download&confirm=t",
+            "listing": "Unknown VICTOR-China-Open-2025-Shi-Yu-Qi-CHN-3-vs.-Wang-Zheng-Xing-CHN-F.json Shared 30 Jul 8.5 MB Download",
+            "path": "data\\raw\\bfmd\\china_shi_wang\\player_bbox.json",
+            "bytes": 8950549,
+            "sha256": "8cd90cddccffe448c1558fad3f7afae5841e432489203ac2685b0c20ea52d102",
+            "available": true
+          },
+          "pose": {
+            "id": "1Tghx-nzDaUDaVfYRZ3niod90q3hejOT-",
+            "source_url": "https://drive.usercontent.google.com/download?id=1Tghx-nzDaUDaVfYRZ3niod90q3hejOT-&export=download&confirm=t",
+            "listing": "Unknown VICTOR-China-Open-2025-Shi-Yu-Qi-CHN-3-vs.-Wang-Zheng-Xing-CHN-F.json Shared 30 Jul 125.7 MB Download",
+            "path": "data\\raw\\bfmd\\china_shi_wang\\pose.json",
+            "available": false
+          }
+        }
+      },
+      "availability_audit": {
+        "split": "train",
+        "source_frames": 148952,
+        "rallies": 106,
+        "bbox_sha256": "8cd90cddccffe448c1558fad3f7afae5841e432489203ac2685b0c20ea52d102",
+        "frame_indexing": "0-based decode order (shifted -1 from 1-based Label Studio export, 2026-07-10)",
+        "bbox_tracks": [
+          {
+            "labels": [
+              "Top_Player"
+            ],
+            "origin": "manual",
+            "enabled_rows": 26333
+          },
+          {
+            "labels": [
+              "Bottom_Player"
+            ],
+            "origin": "manual",
+            "enabled_rows": 26333
+          }
+        ],
+        "bbox_available_frames": 26333,
+        "bbox_available_outside_manual_rallies": 104,
+        "bbox_available_inside_manual_rallies": 26229,
+        "manual_rally_frames": 26461,
+        "bbox_run_starts_within_2_frames_of_rally_starts": 104,
+        "bbox_runs": 104,
+        "hidden_shuttle_serves": 33,
+        "hidden_serves_with_bbox": 31
+      }
+    },
+    "china_wang_antonsen": {
+      "source": {
+        "match_name": "VICTOR-China-Open-2025-Wang-Zheng-Xing-CHN-vs.-Anders-Antonsen-DEN-2-SF",
+        "split": "validation",
+        "youtube_url": "https://www.youtube.com/watch?v=y-YPKEW5VUs",
+        "video_duration_s": 3665.0,
+        "video_release_size_mb": 641.3,
+        "files": {
+          "player_bbox": {
+            "id": "1A3-6BmaIuRyceRTPAVKsjicuW8RQkeTM",
+            "source_url": "https://drive.usercontent.google.com/download?id=1A3-6BmaIuRyceRTPAVKsjicuW8RQkeTM&export=download&confirm=t",
+            "listing": "Unknown VICTOR-China-Open-2025-Wang-Zheng-Xing-CHN-vs.-Anders-Antonsen-DEN-2-SF.json Shared 30 Jul 6 MB Download",
+            "path": "data\\raw\\bfmd\\china_wang_antonsen\\player_bbox.json",
+            "bytes": 6248488,
+            "sha256": "ca476ca0b16600fee7c5e6e7b657cad54d73a15ad714d9c29a01eabb6bdfe02e",
+            "available": true
+          },
+          "pose": {
+            "id": "1CSEqT-UUJ45wZmfZSBHPhBa4oPZzMgG2",
+            "source_url": "https://drive.usercontent.google.com/download?id=1CSEqT-UUJ45wZmfZSBHPhBa4oPZzMgG2&export=download&confirm=t",
+            "listing": "Unknown VICTOR-China-Open-2025-Wang-Zheng-Xing-CHN-vs.-Anders-Antonsen-DEN-2-SF.json Shared 30 Jul 88.5 MB Download",
+            "path": "data\\raw\\bfmd\\china_wang_antonsen\\pose.json",
+            "available": true,
+            "bytes": 92771557,
+            "sha256": "a171422df3615fa0fe4da2e429097716a04fc5f3e38b6aa6b06ff72044afa0e0"
+          }
+        },
+        "video_download_status": "blocked_youtube_sign_in_required",
+        "video_downloaded": false,
+        "video_retry": "public extraction with local Node runtime; no cookies used"
+      },
+      "availability_audit": {
+        "split": "validation",
+        "source_frames": 109952,
+        "rallies": 75,
+        "bbox_sha256": "ca476ca0b16600fee7c5e6e7b657cad54d73a15ad714d9c29a01eabb6bdfe02e",
+        "frame_indexing": "0-based decode order (shifted -1 from 1-based Label Studio export, 2026-07-10)",
+        "bbox_tracks": [
+          {
+            "labels": [
+              "Bottom_Player"
+            ],
+            "origin": "manual",
+            "enabled_rows": 18390
+          },
+          {
+            "labels": [
+              "Top_Player"
+            ],
+            "origin": "manual",
+            "enabled_rows": 18390
+          }
+        ],
+        "bbox_available_frames": 18390,
+        "bbox_available_outside_manual_rallies": 68,
+        "bbox_available_inside_manual_rallies": 18322,
+        "manual_rally_frames": 19171,
+        "bbox_run_starts_within_2_frames_of_rally_starts": 68,
+        "bbox_runs": 68,
+        "hidden_shuttle_serves": 26,
+        "hidden_serves_with_bbox": 22,
+        "pose": {
+          "sha256": "a171422df3615fa0fe4da2e429097716a04fc5f3e38b6aa6b06ff72044afa0e0",
+          "rally_keys": 75,
+          "available_frames": 17868,
+          "available_outside_manual_rallies": 0,
+          "serves_with_pose": 48,
+          "hidden_serves_with_pose": 8,
+          "hidden_serves_with_confident_player_wrist": 8,
+          "out_of_video_frames": 0
+        }
+      }
+    }
+  }
+}

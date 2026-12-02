@@ -1,0 +1,274 @@
+"""Warm-start contact detection with nine explicitly promoted raw training clips.
+
+Only the two BFMD validation matches select checkpoints and decoder policies.
+Raw references supervise hit/timing targets. The frozen warm-start model supplies
+soft auxiliary targets where the raw references lack exhaustive serve/live/bounce
+annotations. Cut edits, non-main views and left-censored openings have no loss.
+"""
+
+import argparse
+import copy
+import json
+import os
+from pathlib import Path
+import time
+
+import numpy as np
+import torch
+from torch.nn.utils.rnn import pad_sequence
+
+from badminton import hit_kinematics as kin, hit_multimodal as visual, hit_rally_model as rhm
+from badminton.video_rally import read_shuttle
+from scripts import train_hit_rally as training
+from scripts.probe_hit_multimodal import ROOT, clips, reference, score, read
+from scripts.stage7_fetch_tracknet import digest
+from scripts.train_hit_detector import SEED, STRESS_SEED, perturb_track
+
+
+# Development-frame review identified disputed supervision. The published
+# reference lists remain unchanged for scoring. These windows only mask loss.
+DISPUTED_REFERENCE_WINDOWS = {
+    "match1_1_01_00": [(563, 575)],
+    "3_18_17": [(445, 460)],
+}
+
+
+def raw_loss_mask(group, tag, times, main_view, hit_frames):
+    valid = np.asarray(main_view, dtype=bool).copy()
+    intervals = []
+    if group == "match1":
+        spec = read(ROOT / "configs/stage75/real-reference.json")[tag]
+        left_censored = not spec["source_complete"]
+        intervals = spec.get("omitted_video_transitions", [])
+    elif group == "stage7b" and tag != "bangkok_1_05_02":
+        spec = read(ROOT / "configs/stage7/real_events.json")[tag]
+        left_censored = spec.get("opening") == "left_censored_service"
+    else:
+        left_censored = False
+    if left_censored:
+        valid[times < times[hit_frames[0]] - .12] = False
+    for start, stop in intervals:
+        valid[(times >= times[start] - .12) & (times <= times[stop] + .12)] = False
+    disputed = DISPUTED_REFERENCE_WINDOWS.get(tag, [])
+    for start, stop in disputed:
+        valid[start:stop] = False
+    # Keep the complete context as input while withholding ambiguous supervision.
+    cut_frames = np.flatnonzero(~np.asarray(main_view, dtype=bool))
+    for frame in cut_frames:
+        valid[np.abs(times - times[frame]) <= .12] = False
+    return valid, dict(left_censored=left_censored, omitted_transitions=intervals,
+                       disputed_reference_windows=disputed,
+                       excluded_loss_frames=np.flatnonzero(~valid).tolist())
+
+
+def load_raw_training():
+    records, provenance = [], []
+    for group, tag, video, cache, expected_sha in clips():
+        if digest(video) != expected_sha:
+            raise ValueError(f"Unexpected source movie for {tag}")
+        try:
+            meta = read(cache / "shuttle.json")
+        except (FileNotFoundError, PermissionError):
+            cache = ROOT / f"data/work/hit_v2_probe/{tag}/shuttle"
+            meta = read(cache / "shuttle.json")
+        if meta["cache_key"]["video_sha256"] != expected_sha:
+            raise ValueError(f"Unexpected detector cache for {tag}")
+        for name in ("shuttle.csv", "shuttle-heatmaps.npz"):
+            if digest(cache / name) != meta["output_sha256"][name]:
+                raise ValueError(f"Changed cached detector output for {tag}: {name}")
+        cue_cache = cache if group == "fuzhou" else ROOT / f"data/work/hit_v2_probe/{tag}"
+        cues = visual.extract_player_and_swing_cues(video, cache_dir=cue_cache)
+        times, xy, _ = read_shuttle(cache / "shuttle.csv")
+        size = cues["image_size"]
+        enhanced, _, _ = visual.enhance_shuttle_from_heatmaps(
+            times, xy, cache / "shuttle-heatmaps.npz", size, main_view=cues["main_view"])
+        frames, fps = reference(group, tag)
+        loss_mask, excluded = raw_loss_mask(group, tag, times, cues["main_view"], frames)
+        for variant, points in (("track", xy), ("enhanced", enhanced)):
+            records.append(dict(id=f"{tag}/{variant}", match=tag, split="train", fps=fps,
+                                image_size=size, times_s=times, xy_px=points,
+                                visual_frames=np.asarray(frames, dtype=int), loss_mask=loss_mask,
+                                hits_s=times[frames], bounces_s=np.array([], dtype=float)))
+        provenance.append(dict(id=tag, group=group, use="training", source_sha256=expected_sha,
+                               cache_sha256=meta["output_sha256"], contacts=len(frames),
+                               reference_note="bangkok_1_02_00 uses model-assisted reviewed contact_frames"
+                               if tag == "bangkok_1_02_00" else "existing project development reference",
+                               **excluded))
+    return records, provenance
+
+
+def encode_record(record, teacher, *, raw=False):
+    times = record["times_s"]
+    hits = record["hits_s"]
+    conversion = None
+    if raw:
+        predictions = rhm.score_track(times, record["xy_px"], record["image_size"], teacher)
+        clean_seen = predictions["clean_seen"]
+        frames = record["visual_frames"]
+        departure = np.minimum(frames + 1, len(times) - 1)
+        # Prefer an exact inverse of align_visual_contacts. A visible next frame
+        # shifts back onto contact. An unseen contact frame remains in its gap.
+        target = np.where(clean_seen[departure] | clean_seen[frames], departure, frames)
+        aligned = np.where(clean_seen[target], np.maximum(0, target - 1), target)
+        hits = times[target]
+        conversion = dict(id=record["id"], shifted_contacts=int((target != frames).sum()),
+                          gap_contacts=int((target == frames).sum()),
+                          noninvertible_visual_frames=frames[aligned != frames].tolist())
+    examples = []
+    for indices, clock, features, _ in rhm.macro_runs(times, record["xy_px"], record["image_size"]):
+        targets = training.build_sequence_targets(clock, hits, record["bounces_s"])
+        valid = np.ones(len(indices), dtype=np.float32)
+        if raw:
+            targets[:, 1:4] = np.column_stack([predictions[key][indices]
+                                               for key in ("p_serve", "p_bounce", "p_live")])
+            valid = record["loss_mask"][indices].astype(np.float32)
+        x = torch.from_numpy(rhm.encode_inputs(clock, features, teacher))
+        y = torch.from_numpy(np.column_stack((targets, valid)).astype(np.float32))
+        examples.append((x, y))
+    return examples, conversion
+
+
+def build_dataset(bfmd, raw, teacher, raw_repeats):
+    dataset, conversions = [], []
+    stress = np.random.default_rng(SEED)
+    raw_rng1 = np.random.default_rng(SEED + 101)
+    raw_rng2 = np.random.default_rng(SEED + 202)
+    for record in bfmd:
+        variants = [record, dict(record, xy_px=perturb_track(record, stress)),
+                    training.augment_raw_domain(record, raw_rng1),
+                    training.augment_raw_domain(record, raw_rng2)]
+        for variant in variants:
+            examples, _ = encode_record(variant, teacher)
+            dataset.extend(examples)
+    raw_examples = []
+    for record in raw:
+        for variant in (record, dict(record, id=record["id"] + "/perturbed",
+                                     xy_px=perturb_track(record, stress))):
+            examples, conversion = encode_record(variant, teacher, raw=True)
+            raw_examples.extend(examples)
+            conversions.append(conversion)
+    counts = dict(bfmd_sequences=len(dataset), raw_sequences=len(raw_examples), raw_repeats=raw_repeats)
+    dataset.extend(raw_examples * raw_repeats)
+    return dataset, counts, conversions
+
+
+def adaptation_epoch(net, dataset, rng, optimizer, scheduler, device):
+    net.train()
+    order = rng.permutation(len(dataset)).tolist()
+    batches = []
+    for start in range(0, len(order), 256):
+        pool = sorted(order[start:start + 256], key=lambda index: len(dataset[index][0]))
+        batches.extend(pool[offset:offset + 32] for offset in range(0, len(pool), 32))
+    rng.shuffle(batches)
+    losses = []
+    for batch in batches:
+        inputs, targets = zip(*(dataset[index] for index in batch))
+        lengths = torch.tensor([len(x) for x in inputs], dtype=torch.long)
+        x = pad_sequence(inputs, batch_first=True).to(device)
+        y = pad_sequence(targets, batch_first=True).to(device)
+        mask = (torch.arange(x.shape[1], device=device)[None, :] < lengths.to(device)[:, None]).float()
+        mask *= y[:, :, 6]
+        loss = training.compute_loss(net(x, lengths), y[:, :, :6], mask)
+        optimizer.zero_grad(set_to_none=True)
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(net.parameters(), 4.)
+        optimizer.step()
+        losses.append(float(loss.detach()))
+    scheduler.step()
+    return float(np.mean(losses))
+
+
+def raw_metrics(records, model):
+    rows = {}
+    for record in records:
+        events = rhm.detect(record["times_s"], record["xy_px"], record["image_size"],
+                            model=model, timing="visual")
+        rows[record["id"]] = score(record["visual_frames"].tolist(), record["fps"], events)
+    return rows
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", type=Path, default=Path("data/work/hit_v3_context/rally_hit_context.npz"))
+    parser.add_argument("--output", type=Path, default=Path("data/work/hit_raw_adaptation/rally_hit_raw.npz"))
+    parser.add_argument("--epochs", type=int, default=6)
+    parser.add_argument("--learning-rate", type=float, default=2e-4)
+    parser.add_argument("--raw-repeats", type=int, default=4)
+    parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    parser.add_argument("--threads", type=int, default=4)
+    args = parser.parse_args()
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+    torch.set_num_threads(args.threads)
+    teacher = rhm.load_model(args.model, device=args.device)
+    raw_records, provenance = load_raw_training()
+    bfmd = [training.pad_missing_context(r) for r in training.iter_rich_rallies("train")]
+    validation = [training.pad_missing_context(r) for r in training.iter_rich_rallies("validation")]
+    stress_rng = np.random.default_rng(STRESS_SEED)
+    raw_rng = np.random.default_rng(STRESS_SEED + 77)
+    groups = [validation, [dict(r, xy_px=perturb_track(r, stress_rng)) for r in validation],
+              [training.augment_raw_domain(r, raw_rng) for r in validation]]
+    baseline_raw = raw_metrics(raw_records, teacher)
+    dataset, counts, conversions = build_dataset(bfmd, raw_records, teacher, args.raw_repeats)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    print("Dataset", json.dumps(counts), flush=True)
+    members, histories = [], []
+    for index, source in enumerate(teacher["networks"]):
+        seed = SEED + index * 10000
+        torch.manual_seed(seed)
+        net = copy.deepcopy(source)
+        rng = np.random.default_rng(seed)
+        optimizer = torch.optim.AdamW(net.parameters(), lr=args.learning_rate, weight_decay=.015)
+        scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+            optimizer, T_max=args.epochs, eta_min=args.learning_rate * .1)
+        wrapped = dict(teacher, networks=[net])
+        baseline = training.evaluate_policy_grid(training.score_validation_groups(groups, wrapped))
+        history = {"0": baseline}
+        best = (baseline["objective"], 0, copy.deepcopy(net.state_dict()))
+        for epoch in range(1, args.epochs + 1):
+            started = time.perf_counter()
+            loss = adaptation_epoch(net, dataset, rng, optimizer, scheduler, args.device)
+            print(f"Member {index} epoch {epoch} loss {loss:.5f} ({time.perf_counter()-started:.1f}s)", flush=True)
+            if epoch % 2 == 0 or epoch == args.epochs:
+                net.eval()
+                policy = training.evaluate_policy_grid(training.score_validation_groups(groups, wrapped))
+                history[str(epoch)] = policy
+                print("Validation", index, epoch, json.dumps(policy), flush=True)
+                if policy["objective"] > best[0]:
+                    best = (policy["objective"], epoch, copy.deepcopy(net.state_dict()))
+        net.load_state_dict(best[2])
+        net.eval()
+        members.append(net)
+        histories.append(dict(seed=seed, selected_epoch=best[1], checkpoints=history))
+        args.output.with_suffix(".training.json").write_text(
+            json.dumps(dict(parent_model_sha256=digest(args.model), members=histories), indent=2) + "\n",
+            encoding="utf-8")
+    model = dict(teacher, networks=members)
+    scored = training.score_validation_groups(groups, model)
+    policy = training.evaluate_policy_grid(scored)
+    model.update(policy)
+    parameters = {f"m{i}_param_{key}": value.detach().cpu().numpy()
+                  for i, net in enumerate(members) for key, value in net.state_dict().items()}
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(args.output, version=rhm.MODEL_VERSION, feature_count=kin.FEATURE_COUNT,
+                        ensemble_size=len(members), center=teacher["center"], scale=teacher["scale"],
+                        **{key: policy[key] for key in ("score_cutoff", "separation_s", "bounce_weight",
+                                                       "live_weight", "serve_boost", "offset_gain")}, **parameters)
+    report = dict(parent_model_sha256=digest(args.model), model_sha256=digest(args.output),
+                  epochs=args.epochs, learning_rate=args.learning_rate, dataset=counts,
+                  raw_training_sources=provenance, raw_timing_conversion=conversions,
+                  timing_assumption="Visible departure targets shift one source frame after visual contact; "
+                                    "hidden-contact targets stay in their gap. Noninvertible boundary cases are recorded.",
+                  raw_auxiliary_targets="Frozen parent model soft serve, bounce and live probabilities",
+                  validation_selection="Only BFMD validation native/stress/raw-augmentation groups",
+                  members=histories, selected_policy=policy,
+                  validation_native=training.detailed_dev_metrics(scored[0], policy),
+                  validation_stress=training.detailed_dev_metrics(scored[1], policy),
+                  validation_raw_domain=training.detailed_dev_metrics(scored[2], policy),
+                  raw_training_baseline=baseline_raw, raw_training_after=raw_metrics(raw_records, model))
+    args.output.with_suffix(".validation.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print("Saved", args.output, report["model_sha256"], flush=True)
+    print("Selected policy", json.dumps(policy), flush=True)
+
+
+if __name__ == "__main__":
+    main()

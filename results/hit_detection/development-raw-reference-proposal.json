@@ -1,0 +1,151 @@
+{
+  "status": "development review proposal pending adjudication",
+  "scope": "Previously used development footage. Discrepancies selected after scoring the detector. Observations below come from original consecutive video frames with no detector or label overlay. Estimates are frame brackets; exposure time and motion blur limit finer timing.",
+  "clock": "Zero-based decoded source frame. All contact and examination intervals include both endpoints. Crop rectangles use [left,top,right,bottom) source pixels.",
+  "sources": {
+    "3_18_17": {
+      "path": "data/raw/tracknetv3/Professional/match4/video/3_18_17.mp4",
+      "sha256": "828b5b89224a242c36b4c6c5d7618a29384e8c7d59769f35e9569df34ada42db",
+      "fps": 25.0,
+      "frames": 556
+    },
+    "match1_1_01_00": {
+      "path": "data/raw/tracknetv3/Professional/match1/video/1_01_00.mp4",
+      "sha256": "81d967be45e1d8471bffe4e1cb2eec435f785fdc88756ae9c7b75e964d51a1a4",
+      "fps": 29.97,
+      "frames": 651
+    }
+  },
+  "scored_references": {
+    "3_18_17": [
+      "configs/fuzhou2019.json",
+      "data/raw/shuttleset/set3.csv"
+    ],
+    "match1_1_01_00": [
+      "configs/stage75/real-reference.json"
+    ]
+  },
+  "proposals": [
+    {
+      "clip": "match1_1_01_00",
+      "original": null,
+      "adjacent_scored_frames": [
+        540,
+        590
+      ],
+      "proposed": {
+        "kind": "add_contact_interval",
+        "frames": [
+          567,
+          570
+        ],
+        "hitter_side": "far"
+      },
+      "evidence": "The shuttle descends onto the raised racket of the far player in white at frames 567–568. The player jumps, extends the racket through the shuttle, follows through and lands by frame 571. The near player in dark clothing hits two distinct returns around frames 540 and 590. Frame 568 is 28 frames after the first and 22 frames before the second.",
+      "review_views": [
+        {
+          "first_frame": 534,
+          "last_frame": 548,
+          "crop_xyxy": [
+            392,
+            325,
+            662,
+            560
+          ]
+        },
+        {
+          "first_frame": 558,
+          "last_frame": 577,
+          "crop_xyxy": [
+            545,
+            192,
+            815,
+            412
+          ]
+        },
+        {
+          "first_frame": 584,
+          "last_frame": 598,
+          "crop_xyxy": [
+            580,
+            320,
+            850,
+            555
+          ]
+        }
+      ],
+      "alignment_check": "Sequentially decoded every frame from frame zero. Frames 540, 568 and 590 are byte-identical to independent positioned reads. Their decoded timestamps are 18.018018, 18.952286 and 19.686353 s.",
+      "training_suggestion": "Mask negative contact supervision in frames 566–571 pending adjudication. Include target-kernel support in the masking logic."
+    },
+    {
+      "clip": "3_18_17",
+      "original": {
+        "shot_index": 20,
+        "frame": 450,
+        "timing_source": "ShuttleSet broadcast frame minus per-rally offset"
+      },
+      "proposed": {
+        "kind": "review_contact_interval",
+        "frames": [
+          452,
+          454
+        ],
+        "hitter_side": "far"
+      },
+      "evidence": "The white shuttle continues downward alongside the lunging player from frames 448 through 452. It reaches the low racket around frame 453 and moves upward and right in frame 454. At frame 450 the visible approach is still in progress.",
+      "review_views": [
+        {
+          "first_frame": 445,
+          "last_frame": 459,
+          "crop_xyxy": [
+            620,
+            222,
+            890,
+            452
+          ]
+        }
+      ],
+      "training_suggestion": "Prefer interval supervision, or mask exact offset loss over frames 449–455 pending adjudication."
+    },
+    {
+      "clip": "3_18_17",
+      "original": {
+        "shot_index": 22,
+        "frame": 506,
+        "timing_source": "ShuttleSet broadcast frame minus per-rally offset"
+      },
+      "proposed": {
+        "kind": "review_contact_interval",
+        "frames": [
+          507,
+          509
+        ],
+        "hitter_side": "far"
+      },
+      "evidence": "An approaching white shuttle is visible in front of the dark background at frame 506. At frame 507 the shuttle and racket head draw together. In frames 508–509 the player follows through and the outgoing shuttle accelerates downward. The transition is blurred; the imagery supports a contact bracket, with 507–508 the clearest change of motion.",
+      "review_views": [
+        {
+          "first_frame": 500,
+          "last_frame": 514,
+          "crop_xyxy": [
+            572,
+            190,
+            842,
+            420
+          ]
+        },
+        {
+          "first_frame": 503,
+          "last_frame": 511,
+          "crop_xyxy": [
+            683,
+            225,
+            793,
+            306
+          ]
+        }
+      ],
+      "training_suggestion": "Prefer interval supervision, or mask exact offset loss over frames 505–510 pending adjudication."
+    }
+  ]
+}
