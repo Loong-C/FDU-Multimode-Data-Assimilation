@@ -1,0 +1,2509 @@
+{
+  "policy": {
+    "max_anchor_s": 0.35,
+    "leg_window_s": 0.18,
+    "min_leg_span_s": 0.08,
+    "min_samples": 3,
+    "max_sample_gap_s": 0.121,
+    "min_speed_body_s": 1.0,
+    "max_leg_rmse_body": 0.04,
+    "max_angle_degrees": 12.0,
+    "max_relative_speed_change": 0.25,
+    "max_projection_gap_body": 0.12,
+    "max_joint_rmse_body": 0.04
+  },
+  "synthetic": [
+    {
+      "fps": 25,
+      "scenario": "straight",
+      "ambiguous_contact_counterexample": false,
+      "original_count": 1,
+      "rejected_frames": [
+        21
+      ],
+      "proposals": [
+        {
+          "frame": 21,
+          "original_event": {
+            "frame": 21,
+            "time_s": 0.84,
+            "peak_frame": 21,
+            "peak_time_s": 0.84,
+            "source": "wrist_flight",
+            "score": 0.9999999998598492,
+            "score_kind": "inverse_normalized_flight_distance",
+            "player_side": "far",
+            "wrist_impulse": 4.315563917160034,
+            "tracking_gap_s": 0.48,
+            "flight_distance_body_heights": 1.401508731326604e-10,
+            "network_hit_probability": 0.0
+          },
+          "continuity": {
+            "reject": true,
+            "left_missing": null,
+            "right_missing": null,
+            "reason": "continuous_straight_flight",
+            "left_frames": [
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            "right_frames": [
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "angle_degrees": 0.0,
+            "relative_speed_change": 5.11590769747269e-15,
+            "projection_gap_body": 4.591667681496435e-15,
+            "joint_rmse_body": 7.89949701225356e-16,
+            "leg_rmse_body": [
+              5.202026960012952e-16,
+              6.69571078867065e-16
+            ],
+            "speed_body_s": [
+              2.0000000000000018,
+              2.0000000000000124
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "fps": 25,
+      "scenario": "straight_with_1px_noise",
+      "ambiguous_contact_counterexample": false,
+      "original_count": 1,
+      "rejected_frames": [
+        21
+      ],
+      "proposals": [
+        {
+          "frame": 21,
+          "original_event": {
+            "frame": 21,
+            "time_s": 0.84,
+            "peak_frame": 21,
+            "peak_time_s": 0.84,
+            "source": "wrist_flight",
+            "score": 0.9878216681875932,
+            "score_kind": "inverse_normalized_flight_distance",
+            "player_side": "far",
+            "wrist_impulse": 4.315563917160034,
+            "tracking_gap_s": 0.48,
+            "flight_distance_body_heights": 0.012328472035596299,
+            "network_hit_probability": 0.0
+          },
+          "continuity": {
+            "reject": true,
+            "left_missing": null,
+            "right_missing": null,
+            "reason": "continuous_straight_flight",
+            "left_frames": [
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            "right_frames": [
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "angle_degrees": 1.9872122044199763,
+            "relative_speed_change": 0.005211750509356013,
+            "projection_gap_body": 0.0992685975235007,
+            "joint_rmse_body": 0.012935811246735344,
+            "leg_rmse_body": [
+              0.010069321093715042,
+              0.008975019855326819
+            ],
+            "speed_body_s": [
+              1.8793559830673525,
+              1.86956124856534
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "fps": 25,
+      "scenario": "reverse",
+      "ambiguous_contact_counterexample": false,
+      "original_count": 1,
+      "rejected_frames": [],
+      "proposals": [
+        {
+          "frame": 21,
+          "original_event": {
+            "frame": 21,
+            "time_s": 0.84,
+            "peak_frame": 21,
+            "peak_time_s": 0.84,
+            "source": "wrist_flight",
+            "score": 0.9999999998598492,
+            "score_kind": "inverse_normalized_flight_distance",
+            "player_side": "far",
+            "wrist_impulse": 4.315563917160034,
+            "tracking_gap_s": 0.48,
+            "flight_distance_body_heights": 1.401508731326604e-10,
+            "network_hit_probability": 0.0
+          },
+          "continuity": {
+            "reject": false,
+            "left_missing": null,
+            "right_missing": null,
+            "reason": "flight_change_or_uncertainty",
+            "left_frames": [
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            "right_frames": [
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "angle_degrees": 180.0,
+            "relative_speed_change": 1.1368683772161591e-15,
+            "projection_gap_body": 1.7288250917028504e-15,
+            "joint_rmse_body": 0.11399096189584239,
+            "leg_rmse_body": [
+              5.202026960012952e-16,
+              4.881588903719395e-16
+            ],
+            "speed_body_s": [
+              2.0000000000000018,
+              1.9999999999999998
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "fps": 25,
+      "scenario": "right_angle",
+      "ambiguous_contact_counterexample": false,
+      "original_count": 1,
+      "rejected_frames": [],
+      "proposals": [
+        {
+          "frame": 21,
+          "original_event": {
+            "frame": 21,
+            "time_s": 0.84,
+            "peak_frame": 21,
+            "peak_time_s": 0.84,
+            "source": "wrist_flight",
+            "score": 0.9999999998598492,
+            "score_kind": "inverse_normalized_flight_distance",
+            "player_side": "far",
+            "wrist_impulse": 4.315563917160034,
+            "tracking_gap_s": 0.48,
+            "flight_distance_body_heights": 1.4015087757182338e-10,
+            "network_hit_probability": 0.0
+          },
+          "continuity": {
+            "reject": false,
+            "left_missing": null,
+            "right_missing": null,
+            "reason": "flight_change_or_uncertainty",
+            "left_frames": [
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            "right_frames": [
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "angle_degrees": 89.99999999999973,
+            "relative_speed_change": 1.9895196601282744e-15,
+            "projection_gap_body": 2.8136056859613248e-15,
+            "joint_rmse_body": 0.08060378215052749,
+            "leg_rmse_body": [
+              5.202026960012952e-16,
+              6.725804022493794e-16
+            ],
+            "speed_body_s": [
+              2.0000000000000018,
+              2.0000000000000058
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "fps": 25,
+      "scenario": "double_speed",
+      "ambiguous_contact_counterexample": false,
+      "original_count": 1,
+      "rejected_frames": [],
+      "proposals": [
+        {
+          "frame": 21,
+          "original_event": {
+            "frame": 21,
+            "time_s": 0.84,
+            "peak_frame": 21,
+            "peak_time_s": 0.84,
+            "source": "wrist_flight",
+            "score": 0.9999999998598492,
+            "score_kind": "inverse_normalized_flight_distance",
+            "player_side": "far",
+            "wrist_impulse": 4.315563917160034,
+            "tracking_gap_s": 0.48,
+            "flight_distance_body_heights": 1.401508731326604e-10,
+            "network_hit_probability": 0.0
+          },
+          "continuity": {
+            "reject": false,
+            "left_missing": null,
+            "right_missing": null,
+            "reason": "flight_change_or_uncertainty",
+            "left_frames": [
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            "right_frames": [
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "angle_degrees": 0.0,
+            "relative_speed_change": 0.5000000000000002,
+            "projection_gap_body": 2.21980646867526e-15,
+            "joint_rmse_body": 0.056995480947921145,
+            "leg_rmse_body": [
+              5.202026960012952e-16,
+              7.599818421295445e-16
+            ],
+            "speed_body_s": [
+              2.0000000000000018,
+              4.000000000000005
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "fps": 25,
+      "scenario": "weak_speed_change_10pct",
+      "ambiguous_contact_counterexample": true,
+      "original_count": 1,
+      "rejected_frames": [
+        21
+      ],
+      "proposals": [
+        {
+          "frame": 21,
+          "original_event": {
+            "frame": 21,
+            "time_s": 0.84,
+            "peak_frame": 21,
+            "peak_time_s": 0.84,
+            "source": "wrist_flight",
+            "score": 0.9999999998598492,
+            "score_kind": "inverse_normalized_flight_distance",
+            "player_side": "far",
+            "wrist_impulse": 4.315563917160034,
+            "tracking_gap_s": 0.48,
+            "flight_distance_body_heights": 1.401508731326604e-10,
+            "network_hit_probability": 0.0
+          },
+          "continuity": {
+            "reject": true,
+            "left_missing": null,
+            "right_missing": null,
+            "reason": "continuous_straight_flight",
+            "left_frames": [
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            "right_frames": [
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "angle_degrees": 0.0,
+            "relative_speed_change": 0.09090909090908941,
+            "projection_gap_body": 2.049518613753201e-15,
+            "joint_rmse_body": 0.005699548094792128,
+            "leg_rmse_body": [
+              5.202026960012952e-16,
+              1.4139621912173366e-15
+            ],
+            "speed_body_s": [
+              2.0000000000000018,
+              2.1999999999999984
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "fps": 25,
+      "scenario": "one_leg_only",
+      "ambiguous_contact_counterexample": false,
+      "original_count": 1,
+      "rejected_frames": [],
+      "proposals": [
+        {
+          "frame": 21,
+          "original_event": {
+            "frame": 21,
+            "time_s": 0.84,
+            "peak_frame": 21,
+            "peak_time_s": 0.84,
+            "source": "wrist_flight",
+            "score": 0.9999999998598492,
+            "score_kind": "inverse_normalized_flight_distance",
+            "player_side": "far",
+            "wrist_impulse": 4.315563917160034,
+            "tracking_gap_s": 0.48,
+            "flight_distance_body_heights": 1.401508731326604e-10,
+            "network_hit_probability": 0.0
+          },
+          "continuity": {
+            "reject": false,
+            "left_missing": "insufficient_observed_leg",
+            "right_missing": null,
+            "reason": "two_sided_evidence_unavailable"
+          }
+        }
+      ]
+    },
+    {
+      "fps": 25,
+      "scenario": "camera_cut",
+      "ambiguous_contact_counterexample": false,
+      "original_count": 0,
+      "rejected_frames": [],
+      "proposals": []
+    },
+    {
+      "fps": 30,
+      "scenario": "straight",
+      "ambiguous_contact_counterexample": false,
+      "original_count": 1,
+      "rejected_frames": [
+        25
+      ],
+      "proposals": [
+        {
+          "frame": 25,
+          "original_event": {
+            "frame": 25,
+            "time_s": 0.8333333333333334,
+            "peak_frame": 25,
+            "peak_time_s": 0.8333333333333334,
+            "source": "wrist_flight",
+            "score": 0.9715601425120919,
+            "score_kind": "inverse_normalized_flight_distance",
+            "player_side": "far",
+            "wrist_impulse": 5.178152923583984,
+            "tracking_gap_s": 0.5,
+            "flight_distance_body_heights": 0.02927235921223911,
+            "network_hit_probability": 0.0
+          },
+          "continuity": {
+            "reject": true,
+            "left_missing": null,
+            "right_missing": null,
+            "reason": "continuous_straight_flight",
+            "left_frames": [
+              12,
+              13,
+              14,
+              15,
+              16,
+              17
+            ],
+            "right_frames": [
+              32,
+              33,
+              34,
+              35,
+              36,
+              37
+            ],
+            "angle_degrees": 0.0,
+            "relative_speed_change": 2.415845301584343e-15,
+            "projection_gap_body": 2.481819080425819e-15,
+            "joint_rmse_body": 7.996894650420043e-16,
+            "leg_rmse_body": [
+              6.640185654720287e-16,
+              5.411332257568737e-16
+            ],
+            "speed_body_s": [
+              1.9999999999999931,
+              1.999999999999998
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "fps": 30,
+      "scenario": "straight_with_1px_noise",
+      "ambiguous_contact_counterexample": false,
+      "original_count": 1,
+      "rejected_frames": [
+        25
+      ],
+      "proposals": [
+        {
+          "frame": 25,
+          "original_event": {
+            "frame": 25,
+            "time_s": 0.8333333333333334,
+            "peak_frame": 25,
+            "peak_time_s": 0.8333333333333334,
+            "source": "wrist_flight",
+            "score": 0.9927268043306768,
+            "score_kind": "inverse_normalized_flight_distance",
+            "player_side": "far",
+            "wrist_impulse": 5.178152923583984,
+            "tracking_gap_s": 0.5,
+            "flight_distance_body_heights": 0.007326482610920382,
+            "network_hit_probability": 0.0
+          },
+          "continuity": {
+            "reject": true,
+            "left_missing": null,
+            "right_missing": null,
+            "reason": "continuous_straight_flight",
+            "left_frames": [
+              12,
+              13,
+              14,
+              15,
+              16,
+              17
+            ],
+            "right_frames": [
+              32,
+              33,
+              34,
+              35,
+              36,
+              37
+            ],
+            "angle_degrees": 1.7063392117689926,
+            "relative_speed_change": 0.09127013749886238,
+            "projection_gap_body": 0.039931828275345915,
+            "joint_rmse_body": 0.014584780335516738,
+            "leg_rmse_body": [
+              0.015475914001693849,
+              0.010009607909991997
+            ],
+            "speed_body_s": [
+              2.0713792519229575,
+              1.8823241827876587
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "fps": 30,
+      "scenario": "reverse",
+      "ambiguous_contact_counterexample": false,
+      "original_count": 1,
+      "rejected_frames": [],
+      "proposals": [
+        {
+          "frame": 25,
+          "original_event": {
+            "frame": 25,
+            "time_s": 0.8333333333333334,
+            "peak_frame": 25,
+            "peak_time_s": 0.8333333333333334,
+            "source": "wrist_flight",
+            "score": 0.9974010794423533,
+            "score_kind": "inverse_normalized_flight_distance",
+            "player_side": "far",
+            "wrist_impulse": 5.178152923583984,
+            "tracking_gap_s": 0.5,
+            "flight_distance_body_heights": 0.002605692545570264,
+            "network_hit_probability": 0.0
+          },
+          "continuity": {
+            "reject": false,
+            "left_missing": null,
+            "right_missing": null,
+            "reason": "flight_change_or_uncertainty",
+            "left_frames": [
+              12,
+              13,
+              14,
+              15,
+              16,
+              17
+            ],
+            "right_frames": [
+              32,
+              33,
+              34,
+              35,
+              36,
+              37
+            ],
+            "angle_degrees": 180.0,
+            "relative_speed_change": 6.821210263296939e-15,
+            "projection_gap_body": 0.02666666666667112,
+            "joint_rmse_body": 0.11412572611608418,
+            "leg_rmse_body": [
+              6.640185654720287e-16,
+              7.933510073809309e-16
+            ],
+            "speed_body_s": [
+              1.9999999999999931,
+              2.0000000000000067
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "fps": 30,
+      "scenario": "right_angle",
+      "ambiguous_contact_counterexample": false,
+      "original_count": 1,
+      "rejected_frames": [],
+      "proposals": [
+        {
+          "frame": 25,
+          "original_event": {
+            "frame": 25,
+            "time_s": 0.8333333333333334,
+            "peak_frame": 25,
+            "peak_time_s": 0.8333333333333334,
+            "source": "wrist_flight",
+            "score": 0.9796425118293747,
+            "score_kind": "inverse_normalized_flight_distance",
+            "player_side": "far",
+            "wrist_impulse": 5.178152923583984,
+            "tracking_gap_s": 0.5,
+            "flight_distance_body_heights": 0.020780527513664125,
+            "network_hit_probability": 0.0
+          },
+          "continuity": {
+            "reject": false,
+            "left_missing": null,
+            "right_missing": null,
+            "reason": "flight_change_or_uncertainty",
+            "left_frames": [
+              12,
+              13,
+              14,
+              15,
+              16,
+              17
+            ],
+            "right_frames": [
+              32,
+              33,
+              34,
+              35,
+              36,
+              37
+            ],
+            "angle_degrees": 90.00000000000021,
+            "relative_speed_change": 3.5527136788005005e-15,
+            "projection_gap_body": 0.018856180831644916,
+            "joint_rmse_body": 0.08069907484452178,
+            "leg_rmse_body": [
+              6.640185654720287e-16,
+              1.2972676148241317e-15
+            ],
+            "speed_body_s": [
+              1.9999999999999931,
+              2.0000000000000004
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "fps": 30,
+      "scenario": "double_speed",
+      "ambiguous_contact_counterexample": false,
+      "original_count": 1,
+      "rejected_frames": [],
+      "proposals": [
+        {
+          "frame": 25,
+          "original_event": {
+            "frame": 25,
+            "time_s": 0.8333333333333334,
+            "peak_frame": 25,
+            "peak_time_s": 0.8333333333333334,
+            "source": "wrist_flight",
+            "score": 0.9715601425120896,
+            "score_kind": "inverse_normalized_flight_distance",
+            "player_side": "far",
+            "wrist_impulse": 5.178152923583984,
+            "tracking_gap_s": 0.5,
+            "flight_distance_body_heights": 0.029272359212241382,
+            "network_hit_probability": 0.0
+          },
+          "continuity": {
+            "reject": false,
+            "left_missing": null,
+            "right_missing": null,
+            "reason": "flight_change_or_uncertainty",
+            "left_frames": [
+              12,
+              13,
+              14,
+              15,
+              16,
+              17
+            ],
+            "right_frames": [
+              32,
+              33,
+              34,
+              35,
+              36,
+              37
+            ],
+            "angle_degrees": 0.0,
+            "relative_speed_change": 0.5000000000000013,
+            "projection_gap_body": 0.013333333333330302,
+            "joint_rmse_body": 0.05706286305804213,
+            "leg_rmse_body": [
+              6.640185654720287e-16,
+              4.888478940886949e-16
+            ],
+            "speed_body_s": [
+              1.9999999999999931,
+              3.9999999999999964
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "fps": 30,
+      "scenario": "weak_speed_change_10pct",
+      "ambiguous_contact_counterexample": true,
+      "original_count": 1,
+      "rejected_frames": [
+        25
+      ],
+      "proposals": [
+        {
+          "frame": 25,
+          "original_event": {
+            "frame": 25,
+            "time_s": 0.8333333333333334,
+            "peak_frame": 25,
+            "peak_time_s": 0.8333333333333334,
+            "source": "wrist_flight",
+            "score": 0.9715601425120896,
+            "score_kind": "inverse_normalized_flight_distance",
+            "player_side": "far",
+            "wrist_impulse": 5.178152923583984,
+            "tracking_gap_s": 0.5,
+            "flight_distance_body_heights": 0.029272359212241382,
+            "network_hit_probability": 0.0
+          },
+          "continuity": {
+            "reject": true,
+            "left_missing": null,
+            "right_missing": null,
+            "reason": "continuous_straight_flight",
+            "left_frames": [
+              12,
+              13,
+              14,
+              15,
+              16,
+              17
+            ],
+            "right_frames": [
+              32,
+              33,
+              34,
+              35,
+              36,
+              37
+            ],
+            "angle_degrees": 0.0,
+            "relative_speed_change": 0.09090909090908895,
+            "projection_gap_body": 0.001333333333327289,
+            "joint_rmse_body": 0.005706286305804232,
+            "leg_rmse_body": [
+              6.640185654720287e-16,
+              8.184103489446194e-16
+            ],
+            "speed_body_s": [
+              1.9999999999999931,
+              2.1999999999999877
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "fps": 30,
+      "scenario": "one_leg_only",
+      "ambiguous_contact_counterexample": false,
+      "original_count": 1,
+      "rejected_frames": [],
+      "proposals": [
+        {
+          "frame": 25,
+          "original_event": {
+            "frame": 25,
+            "time_s": 0.8333333333333334,
+            "peak_frame": 25,
+            "peak_time_s": 0.8333333333333334,
+            "source": "wrist_flight",
+            "score": 0.9715601425120919,
+            "score_kind": "inverse_normalized_flight_distance",
+            "player_side": "far",
+            "wrist_impulse": 5.178152923583984,
+            "tracking_gap_s": 0.5,
+            "flight_distance_body_heights": 0.02927235921223911,
+            "network_hit_probability": 0.0
+          },
+          "continuity": {
+            "reject": false,
+            "left_missing": "insufficient_observed_leg",
+            "right_missing": null,
+            "reason": "two_sided_evidence_unavailable"
+          }
+        }
+      ]
+    },
+    {
+      "fps": 30,
+      "scenario": "camera_cut",
+      "ambiguous_contact_counterexample": false,
+      "original_count": 0,
+      "rejected_frames": [],
+      "proposals": []
+    },
+    {
+      "fps": 60,
+      "scenario": "straight",
+      "ambiguous_contact_counterexample": false,
+      "original_count": 1,
+      "rejected_frames": [
+        49
+      ],
+      "proposals": [
+        {
+          "frame": 49,
+          "original_event": {
+            "frame": 49,
+            "time_s": 0.8166666666666667,
+            "peak_frame": 49,
+            "peak_time_s": 0.8166666666666667,
+            "source": "wrist_flight",
+            "score": 0.8787095419548624,
+            "score_kind": "inverse_normalized_flight_distance",
+            "player_side": "far",
+            "wrist_impulse": 7.718033428192139,
+            "tracking_gap_s": 0.4666666666666667,
+            "flight_distance_body_heights": 0.1380324808756521,
+            "network_hit_probability": 0.0
+          },
+          "continuity": {
+            "reject": true,
+            "left_missing": null,
+            "right_missing": null,
+            "reason": "continuous_straight_flight",
+            "left_frames": [
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35
+            ],
+            "right_frames": [
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70,
+              71,
+              72,
+              73
+            ],
+            "angle_degrees": 0.0,
+            "relative_speed_change": 7.105427357600999e-16,
+            "projection_gap_body": 8.526512829121202e-16,
+            "joint_rmse_body": 3.059912057346736e-16,
+            "leg_rmse_body": [
+              1.0530338361519312e-15,
+              1.0175679246455986e-15
+            ],
+            "speed_body_s": [
+              1.9999999999999993,
+              2.000000000000001
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "fps": 60,
+      "scenario": "straight_with_1px_noise",
+      "ambiguous_contact_counterexample": false,
+      "original_count": 1,
+      "rejected_frames": [
+        49
+      ],
+      "proposals": [
+        {
+          "frame": 49,
+          "original_event": {
+            "frame": 49,
+            "time_s": 0.8166666666666667,
+            "peak_frame": 49,
+            "peak_time_s": 0.8166666666666667,
+            "source": "wrist_flight",
+            "score": 0.8860452653834642,
+            "score_kind": "inverse_normalized_flight_distance",
+            "player_side": "far",
+            "wrist_impulse": 7.718033428192139,
+            "tracking_gap_s": 0.4666666666666667,
+            "flight_distance_body_heights": 0.12861051130070464,
+            "network_hit_probability": 0.0
+          },
+          "continuity": {
+            "reject": true,
+            "left_missing": null,
+            "right_missing": null,
+            "reason": "continuous_straight_flight",
+            "left_frames": [
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35
+            ],
+            "right_frames": [
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70,
+              71,
+              72,
+              73
+            ],
+            "angle_degrees": 1.081847976700728,
+            "relative_speed_change": 0.0014671398801198619,
+            "projection_gap_body": 0.023040921849118278,
+            "joint_rmse_body": 0.013491083140097733,
+            "leg_rmse_body": [
+              0.010597759529168702,
+              0.015577505264265374
+            ],
+            "speed_body_s": [
+              1.9477896565064319,
+              1.9506515351658908
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "fps": 60,
+      "scenario": "reverse",
+      "ambiguous_contact_counterexample": false,
+      "original_count": 1,
+      "rejected_frames": [],
+      "proposals": [
+        {
+          "frame": 49,
+          "original_event": {
+            "frame": 49,
+            "time_s": 0.8166666666666667,
+            "peak_frame": 49,
+            "peak_time_s": 0.8166666666666667,
+            "source": "wrist_flight",
+            "score": 0.9572133779878403,
+            "score_kind": "inverse_normalized_flight_distance",
+            "player_side": "far",
+            "wrist_impulse": 7.718033428192139,
+            "tracking_gap_s": 0.4666666666666667,
+            "flight_distance_body_heights": 0.04469914754231866,
+            "network_hit_probability": 0.0
+          },
+          "continuity": {
+            "reject": false,
+            "left_missing": null,
+            "right_missing": null,
+            "reason": "flight_change_or_uncertainty",
+            "left_frames": [
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35
+            ],
+            "right_frames": [
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70,
+              71,
+              72,
+              73
+            ],
+            "angle_degrees": 180.0,
+            "relative_speed_change": 2.842170943040401e-16,
+            "projection_gap_body": 0.09333333333333343,
+            "joint_rmse_body": 0.10568732809923201,
+            "leg_rmse_body": [
+              1.0530338361519312e-15,
+              1.0907151859103656e-15
+            ],
+            "speed_body_s": [
+              1.9999999999999993,
+              2.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "fps": 60,
+      "scenario": "right_angle",
+      "ambiguous_contact_counterexample": false,
+      "original_count": 1,
+      "rejected_frames": [],
+      "proposals": [
+        {
+          "frame": 49,
+          "original_event": {
+            "frame": 49,
+            "time_s": 0.8166666666666667,
+            "peak_frame": 49,
+            "peak_time_s": 0.8166666666666667,
+            "source": "wrist_flight",
+            "score": 0.9069523075717187,
+            "score_kind": "inverse_normalized_flight_distance",
+            "player_side": "far",
+            "wrist_impulse": 7.718033428192139,
+            "tracking_gap_s": 0.4666666666666667,
+            "flight_distance_body_heights": 0.1025938096760654,
+            "network_hit_probability": 0.0
+          },
+          "continuity": {
+            "reject": false,
+            "left_missing": null,
+            "right_missing": null,
+            "reason": "flight_change_or_uncertainty",
+            "left_frames": [
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35
+            ],
+            "right_frames": [
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70,
+              71,
+              72,
+              73
+            ],
+            "angle_degrees": 89.9999999999999,
+            "relative_speed_change": 1.4210854715202006e-16,
+            "projection_gap_body": 0.0659966329107438,
+            "joint_rmse_body": 0.0747322263844545,
+            "leg_rmse_body": [
+              1.0530338361519312e-15,
+              9.308824791545693e-16
+            ],
+            "speed_body_s": [
+              1.9999999999999993,
+              1.9999999999999998
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "fps": 60,
+      "scenario": "double_speed",
+      "ambiguous_contact_counterexample": false,
+      "original_count": 1,
+      "rejected_frames": [],
+      "proposals": [
+        {
+          "frame": 49,
+          "original_event": {
+            "frame": 49,
+            "time_s": 0.8166666666666667,
+            "peak_frame": 49,
+            "peak_time_s": 0.8166666666666667,
+            "source": "wrist_flight",
+            "score": 0.8787095419548624,
+            "score_kind": "inverse_normalized_flight_distance",
+            "player_side": "far",
+            "wrist_impulse": 7.718033428192139,
+            "tracking_gap_s": 0.4666666666666667,
+            "flight_distance_body_heights": 0.1380324808756521,
+            "network_hit_probability": 0.0
+          },
+          "continuity": {
+            "reject": false,
+            "left_missing": null,
+            "right_missing": null,
+            "reason": "flight_change_or_uncertainty",
+            "left_frames": [
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35
+            ],
+            "right_frames": [
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70,
+              71,
+              72,
+              73
+            ],
+            "angle_degrees": 0.0,
+            "relative_speed_change": 0.5000000000000001,
+            "projection_gap_body": 0.04666666666666572,
+            "joint_rmse_body": 0.05284366404961606,
+            "leg_rmse_body": [
+              1.0530338361519312e-15,
+              7.712521043003655e-16
+            ],
+            "speed_body_s": [
+              1.9999999999999993,
+              3.9999999999999996
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "fps": 60,
+      "scenario": "weak_speed_change_10pct",
+      "ambiguous_contact_counterexample": true,
+      "original_count": 1,
+      "rejected_frames": [
+        49
+      ],
+      "proposals": [
+        {
+          "frame": 49,
+          "original_event": {
+            "frame": 49,
+            "time_s": 0.8166666666666667,
+            "peak_frame": 49,
+            "peak_time_s": 0.8166666666666667,
+            "source": "wrist_flight",
+            "score": 0.8787095419548624,
+            "score_kind": "inverse_normalized_flight_distance",
+            "player_side": "far",
+            "wrist_impulse": 7.718033428192139,
+            "tracking_gap_s": 0.4666666666666667,
+            "flight_distance_body_heights": 0.1380324808756521,
+            "network_hit_probability": 0.0
+          },
+          "continuity": {
+            "reject": true,
+            "left_missing": null,
+            "right_missing": null,
+            "reason": "continuous_straight_flight",
+            "left_frames": [
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35
+            ],
+            "right_frames": [
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70,
+              71,
+              72,
+              73
+            ],
+            "angle_degrees": 0.0,
+            "relative_speed_change": 0.09090909090909047,
+            "projection_gap_body": 0.00466666666666498,
+            "joint_rmse_body": 0.005284366404961541,
+            "leg_rmse_body": [
+              1.0530338361519312e-15,
+              6.69296833072695e-16
+            ],
+            "speed_body_s": [
+              1.9999999999999993,
+              2.1999999999999984
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "fps": 60,
+      "scenario": "one_leg_only",
+      "ambiguous_contact_counterexample": false,
+      "original_count": 1,
+      "rejected_frames": [],
+      "proposals": [
+        {
+          "frame": 49,
+          "original_event": {
+            "frame": 49,
+            "time_s": 0.8166666666666667,
+            "peak_frame": 49,
+            "peak_time_s": 0.8166666666666667,
+            "source": "wrist_flight",
+            "score": 0.8787095419548624,
+            "score_kind": "inverse_normalized_flight_distance",
+            "player_side": "far",
+            "wrist_impulse": 7.718033428192139,
+            "tracking_gap_s": 0.4666666666666667,
+            "flight_distance_body_heights": 0.1380324808756521,
+            "network_hit_probability": 0.0
+          },
+          "continuity": {
+            "reject": false,
+            "left_missing": "insufficient_observed_leg",
+            "right_missing": null,
+            "reason": "two_sided_evidence_unavailable"
+          }
+        }
+      ]
+    },
+    {
+      "fps": 60,
+      "scenario": "camera_cut",
+      "ambiguous_contact_counterexample": false,
+      "original_count": 0,
+      "rejected_frames": [],
+      "proposals": []
+    }
+  ],
+  "limitations": "This is image-plane evidence, not proof of no physical contact. Small tangential contacts or 3D motion can leave an almost continuous 2D path. One missing or unreliable side must keep the proposal. Development clips were already used in model development; no claim of independent accuracy.",
+  "protocol": "Research only; no network probability threshold, no production mutation, no new six-video evaluation data. Cached baseline predictions and all observations are frozen before reading references.",
+  "probe_lf_sha256": "1e4410a6cb9e7d7ae3461a23f4c1ce05fc74a06e3efe59697b15e8d3adcf8c83",
+  "wrist_module_lf_sha256": "2d3a008c0f369685cdbe4cba32a1ba50b29cbd257a3d5eb83605e72d48bff848",
+  "development": [
+    {
+      "group": "fuzhou",
+      "tag": "1_03_02",
+      "provenance": {
+        "source_sha256": "a1a98a4a7a0a07f1b63ed3bbbdb4a7e812743ce3852415af0a261d2ae253e304",
+        "track_sha256": "6bbb04425653dbffdfa84a32008a8be66592b7ef45c8adbbe4aa32a63f8cdba8",
+        "wrist_cache_sha256": "8c4a6911dcbef6f5e3d538c5dd56a2d9d2b25ab1eee04acce3a1f841bf798f36",
+        "player_cues_sha256": "1acf07648b3e9383e9669d4b59ed9a4128fc3c23f64fdfd101d3e5d4b9a2b62e"
+      },
+      "baseline_frames": [
+        4,
+        21,
+        43,
+        55,
+        78,
+        90,
+        121,
+        146,
+        158,
+        181,
+        211,
+        246,
+        265,
+        284,
+        300,
+        321
+      ],
+      "original_frames": [
+        4,
+        21,
+        43,
+        55,
+        78,
+        90,
+        121,
+        146,
+        158,
+        181,
+        211,
+        246,
+        265,
+        284,
+        300,
+        321
+      ],
+      "filtered_frames": [
+        4,
+        21,
+        43,
+        55,
+        78,
+        90,
+        121,
+        146,
+        158,
+        181,
+        211,
+        246,
+        265,
+        284,
+        300,
+        321
+      ],
+      "original_additions": [],
+      "additions": [],
+      "candidates": {
+        "120": {
+          "reject": false,
+          "left_missing": null,
+          "right_missing": null,
+          "reason": "flight_change_or_uncertainty",
+          "left_frames": [
+            111,
+            112,
+            113,
+            114,
+            115
+          ],
+          "right_frames": [
+            123,
+            124,
+            125,
+            126,
+            127
+          ],
+          "angle_degrees": 154.1450362818171,
+          "relative_speed_change": 0.40784482751265544,
+          "projection_gap_body": 0.25739993646311,
+          "joint_rmse_body": 0.15352737474793304,
+          "leg_rmse_body": [
+            0.004841930090909971,
+            0.03262469356237349
+          ],
+          "speed_body_s": [
+            2.0406595696757384,
+            3.446156792152906
+          ]
+        }
+      },
+      "scores": {
+        "reviewed": {
+          "original_frames": {
+            "50ms": [
+              12,
+              4,
+              4
+            ],
+            "100ms": [
+              16,
+              0,
+              0
+            ]
+          },
+          "filtered_frames": {
+            "50ms": [
+              12,
+              4,
+              4
+            ],
+            "100ms": [
+              16,
+              0,
+              0
+            ]
+          }
+        },
+        "original": {
+          "original_frames": {
+            "50ms": [
+              12,
+              4,
+              4
+            ],
+            "100ms": [
+              16,
+              0,
+              0
+            ]
+          },
+          "filtered_frames": {
+            "50ms": [
+              12,
+              4,
+              4
+            ],
+            "100ms": [
+              16,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "group": "fuzhou",
+      "tag": "2_02_05",
+      "provenance": {
+        "source_sha256": "608aa78c323fac1441af223d381334e7778915e276c0da4644bcaa95aa3a6995",
+        "track_sha256": "0bb17ebbde255ac27dbdea8424ca8cada58be61f635d7c09f707ef1ec2eed1b3",
+        "wrist_cache_sha256": "427f51810efe4193084411b0bd5541d3ef3d621bd24badf0809a830cf1646c79",
+        "player_cues_sha256": "393ae6076594328923a5f98a3529ce5f15868bc89a70aa4f15ea54c343e0caa2"
+      },
+      "baseline_frames": [
+        21,
+        39,
+        58,
+        80,
+        120,
+        133,
+        147,
+        168,
+        190,
+        211,
+        237,
+        283,
+        296,
+        320,
+        343,
+        368,
+        392,
+        430
+      ],
+      "original_frames": [
+        21,
+        39,
+        58,
+        80,
+        120,
+        133,
+        147,
+        168,
+        190,
+        211,
+        237,
+        283,
+        296,
+        320,
+        343,
+        368,
+        392,
+        430
+      ],
+      "filtered_frames": [
+        21,
+        39,
+        58,
+        80,
+        120,
+        133,
+        147,
+        168,
+        190,
+        211,
+        237,
+        283,
+        296,
+        320,
+        343,
+        368,
+        392,
+        430
+      ],
+      "original_additions": [],
+      "additions": [],
+      "candidates": {},
+      "scores": {
+        "reviewed": {
+          "original_frames": {
+            "50ms": [
+              13,
+              5,
+              5
+            ],
+            "100ms": [
+              18,
+              0,
+              0
+            ]
+          },
+          "filtered_frames": {
+            "50ms": [
+              13,
+              5,
+              5
+            ],
+            "100ms": [
+              18,
+              0,
+              0
+            ]
+          }
+        },
+        "original": {
+          "original_frames": {
+            "50ms": [
+              13,
+              5,
+              5
+            ],
+            "100ms": [
+              18,
+              0,
+              0
+            ]
+          },
+          "filtered_frames": {
+            "50ms": [
+              13,
+              5,
+              5
+            ],
+            "100ms": [
+              18,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "group": "fuzhou",
+      "tag": "3_18_17",
+      "provenance": {
+        "source_sha256": "828b5b89224a242c36b4c6c5d7618a29384e8c7d59769f35e9569df34ada42db",
+        "track_sha256": "75abcccbdea6384252b63ab3d820de732fe3ea25adc0d6430d5a906d1727273c",
+        "wrist_cache_sha256": "baf92ddc5600c4855faddefa005a570223fe08473efdcc7e59aad06e6639fa9b",
+        "player_cues_sha256": "cd4f5bdb776ff0858dd8dec4db38bcb2494546a66891ae54fe5aa84da5727a99"
+      },
+      "baseline_frames": [
+        20,
+        46,
+        62,
+        79,
+        99,
+        111,
+        132,
+        153,
+        186,
+        199,
+        220,
+        244,
+        267,
+        303,
+        326,
+        351,
+        386,
+        414,
+        427,
+        453,
+        488,
+        509,
+        518
+      ],
+      "original_frames": [
+        20,
+        46,
+        62,
+        79,
+        99,
+        111,
+        132,
+        153,
+        186,
+        199,
+        220,
+        244,
+        267,
+        303,
+        326,
+        351,
+        386,
+        414,
+        427,
+        453,
+        488,
+        509,
+        518,
+        527
+      ],
+      "filtered_frames": [
+        20,
+        46,
+        62,
+        79,
+        99,
+        111,
+        132,
+        153,
+        186,
+        199,
+        220,
+        244,
+        267,
+        303,
+        326,
+        351,
+        386,
+        414,
+        427,
+        453,
+        488,
+        509,
+        518,
+        527
+      ],
+      "original_additions": [
+        527
+      ],
+      "additions": [
+        527
+      ],
+      "candidates": {
+        "527": {
+          "reject": false,
+          "left_missing": "anchor_too_far",
+          "right_missing": null,
+          "reason": "two_sided_evidence_unavailable"
+        }
+      },
+      "scores": {
+        "reviewed": {
+          "original_frames": {
+            "50ms": [
+              20,
+              4,
+              4
+            ],
+            "100ms": [
+              24,
+              0,
+              0
+            ]
+          },
+          "filtered_frames": {
+            "50ms": [
+              20,
+              4,
+              4
+            ],
+            "100ms": [
+              24,
+              0,
+              0
+            ]
+          }
+        },
+        "original": {
+          "original_frames": {
+            "50ms": [
+              18,
+              6,
+              6
+            ],
+            "100ms": [
+              22,
+              2,
+              2
+            ]
+          },
+          "filtered_frames": {
+            "50ms": [
+              18,
+              6,
+              6
+            ],
+            "100ms": [
+              22,
+              2,
+              2
+            ]
+          }
+        }
+      }
+    },
+    {
+      "group": "match1",
+      "tag": "match1_1_01_00",
+      "provenance": {
+        "source_sha256": "81d967be45e1d8471bffe4e1cb2eec435f785fdc88756ae9c7b75e964d51a1a4",
+        "track_sha256": "a37f0b996a7e70c243df36ea05d8ee5252fbe9bf20fbd0415fdbc364027b606a",
+        "wrist_cache_sha256": "d785a3ea33d53cce96baba57ffddb7b5d3258ad6d3c30c272a3095561badbbb7",
+        "player_cues_sha256": "60eaee9d654a0493d3aafb2652be036e607c4b03cbd22fecefd68598a5a9cb69"
+      },
+      "baseline_frames": [
+        329,
+        384,
+        404,
+        435,
+        464,
+        491,
+        514,
+        540,
+        568,
+        590
+      ],
+      "original_frames": [
+        329,
+        384,
+        404,
+        435,
+        464,
+        491,
+        514,
+        540,
+        568,
+        590
+      ],
+      "filtered_frames": [
+        329,
+        384,
+        404,
+        435,
+        464,
+        491,
+        514,
+        540,
+        568,
+        590
+      ],
+      "original_additions": [],
+      "additions": [],
+      "candidates": {},
+      "scores": {
+        "reviewed": {
+          "original_frames": {
+            "50ms": [
+              10,
+              0,
+              0
+            ],
+            "100ms": [
+              10,
+              0,
+              0
+            ]
+          },
+          "filtered_frames": {
+            "50ms": [
+              10,
+              0,
+              0
+            ],
+            "100ms": [
+              10,
+              0,
+              0
+            ]
+          }
+        },
+        "original": {
+          "original_frames": {
+            "50ms": [
+              9,
+              1,
+              0
+            ],
+            "100ms": [
+              9,
+              1,
+              0
+            ]
+          },
+          "filtered_frames": {
+            "50ms": [
+              9,
+              1,
+              0
+            ],
+            "100ms": [
+              9,
+              1,
+              0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "group": "match1",
+      "tag": "match1_1_02_00",
+      "provenance": {
+        "source_sha256": "0a9b0c01c0b6b37db28d11eed3099b8f29c1a291f464f3dda0665be85a857da2",
+        "track_sha256": "aa00cbae8aac6fc73d46a1790a49a34b2f10c7ea0edbc292a4dfaa1346edfa2b",
+        "wrist_cache_sha256": "2bdf2ba9af8ff57f0ce4a7e1b2b886541df846b6e12fb094cfb30a9f54f7d678",
+        "player_cues_sha256": "900e5fc9120f9a964ab408ae79ff63f872964c13c5b3098df2074d6feb4f53f6"
+      },
+      "baseline_frames": [
+        13,
+        29,
+        51,
+        76,
+        104,
+        117,
+        142,
+        170,
+        200,
+        221,
+        246,
+        285,
+        310,
+        343,
+        368,
+        395,
+        430,
+        456
+      ],
+      "original_frames": [
+        13,
+        29,
+        51,
+        76,
+        104,
+        117,
+        142,
+        170,
+        200,
+        221,
+        246,
+        285,
+        310,
+        343,
+        368,
+        395,
+        430,
+        456
+      ],
+      "filtered_frames": [
+        13,
+        29,
+        51,
+        76,
+        104,
+        117,
+        142,
+        170,
+        200,
+        221,
+        246,
+        285,
+        310,
+        343,
+        368,
+        395,
+        430,
+        456
+      ],
+      "original_additions": [],
+      "additions": [],
+      "candidates": {},
+      "scores": {
+        "reviewed": {
+          "original_frames": {
+            "50ms": [
+              18,
+              0,
+              0
+            ],
+            "100ms": [
+              18,
+              0,
+              0
+            ]
+          },
+          "filtered_frames": {
+            "50ms": [
+              18,
+              0,
+              0
+            ],
+            "100ms": [
+              18,
+              0,
+              0
+            ]
+          }
+        },
+        "original": {
+          "original_frames": {
+            "50ms": [
+              18,
+              0,
+              0
+            ],
+            "100ms": [
+              18,
+              0,
+              0
+            ]
+          },
+          "filtered_frames": {
+            "50ms": [
+              18,
+              0,
+              0
+            ],
+            "100ms": [
+              18,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "group": "stage7b",
+      "tag": "fuzhou_3_02_00",
+      "provenance": {
+        "source_sha256": "439a0af8cb29ea50e249cdc9935850f1e25010f2893d6725055baaabd16cf658",
+        "track_sha256": "40ba96df106698ff66866d4ca8a461da5691bceaa7cf7c3866997e063c9a8ac3",
+        "wrist_cache_sha256": "87140c0f297327e58edbb26f1145226db0ddc3a243da6a3de2dfc4ae7662c1b5",
+        "player_cues_sha256": "1557c3599a61d355f4082fd6bbaae262527f866913b457eda80e2e8278811725"
+      },
+      "baseline_frames": [
+        11,
+        39,
+        56,
+        75,
+        96,
+        119,
+        154,
+        170,
+        191,
+        244,
+        274,
+        301
+      ],
+      "original_frames": [
+        11,
+        39,
+        56,
+        75,
+        96,
+        119,
+        154,
+        170,
+        191,
+        222,
+        244,
+        274,
+        301
+      ],
+      "filtered_frames": [
+        11,
+        39,
+        56,
+        75,
+        96,
+        119,
+        154,
+        170,
+        191,
+        222,
+        244,
+        274,
+        301
+      ],
+      "original_additions": [
+        222
+      ],
+      "additions": [
+        222
+      ],
+      "candidates": {
+        "222": {
+          "reject": false,
+          "left_missing": null,
+          "right_missing": "anchor_too_far",
+          "reason": "two_sided_evidence_unavailable"
+        }
+      },
+      "scores": {
+        "reviewed": {
+          "original_frames": {
+            "50ms": [
+              13,
+              0,
+              0
+            ],
+            "100ms": [
+              13,
+              0,
+              0
+            ]
+          },
+          "filtered_frames": {
+            "50ms": [
+              13,
+              0,
+              0
+            ],
+            "100ms": [
+              13,
+              0,
+              0
+            ]
+          }
+        },
+        "original": {
+          "original_frames": {
+            "50ms": [
+              13,
+              0,
+              0
+            ],
+            "100ms": [
+              13,
+              0,
+              0
+            ]
+          },
+          "filtered_frames": {
+            "50ms": [
+              13,
+              0,
+              0
+            ],
+            "100ms": [
+              13,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "group": "stage7b",
+      "tag": "fuzhou_3_07_05",
+      "provenance": {
+        "source_sha256": "949ff5be9c3605e0cd6b5b455acd68935d0b50f9d734a0b5daa0ec80051d461b",
+        "track_sha256": "2fe327ffa14a3dae1d679dd39b459949c657b5138be2dfed4ca0833b173e1145",
+        "wrist_cache_sha256": "723744ae6cce5b15fd9a0ec21114e312f6e32f737239115302c0b7827854fbae",
+        "player_cues_sha256": "0d6161b24e53e32ee47f445828131758d1e287edfa5b7a6a95791351e20ceb00"
+      },
+      "baseline_frames": [
+        19,
+        50,
+        66,
+        90,
+        116
+      ],
+      "original_frames": [
+        19,
+        50,
+        66,
+        90,
+        116
+      ],
+      "filtered_frames": [
+        19,
+        50,
+        66,
+        90,
+        116
+      ],
+      "original_additions": [],
+      "additions": [],
+      "candidates": {},
+      "scores": {
+        "reviewed": {
+          "original_frames": {
+            "50ms": [
+              4,
+              1,
+              1
+            ],
+            "100ms": [
+              5,
+              0,
+              0
+            ]
+          },
+          "filtered_frames": {
+            "50ms": [
+              4,
+              1,
+              1
+            ],
+            "100ms": [
+              5,
+              0,
+              0
+            ]
+          }
+        },
+        "original": {
+          "original_frames": {
+            "50ms": [
+              4,
+              1,
+              1
+            ],
+            "100ms": [
+              5,
+              0,
+              0
+            ]
+          },
+          "filtered_frames": {
+            "50ms": [
+              4,
+              1,
+              1
+            ],
+            "100ms": [
+              5,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "group": "stage7b",
+      "tag": "bangkok_1_02_00",
+      "provenance": {
+        "source_sha256": "764947ee4424f82ea982fba454a15cca190e96d38fa7b78d9763d34b5775fb3c",
+        "track_sha256": "c5ca2320499a0fed669c5796376e5051c77aec8c8a4d830e8f7f81eb6f8da3bf",
+        "wrist_cache_sha256": "118eee0b1682d80f72c927b2d64539ec5bd0ffb6557d66657dc320a9322db7d3",
+        "player_cues_sha256": "e73bba8279dd86cf9291ac90f6fa3b0e8bc87706c04819eb34b637dcbb25aef9"
+      },
+      "baseline_frames": [
+        15,
+        79,
+        95,
+        118,
+        153,
+        179,
+        213,
+        237,
+        268,
+        300,
+        337,
+        366,
+        399,
+        426,
+        457,
+        476,
+        501,
+        528,
+        564,
+        582,
+        616,
+        634
+      ],
+      "original_frames": [
+        15,
+        79,
+        95,
+        118,
+        153,
+        179,
+        213,
+        237,
+        268,
+        300,
+        337,
+        366,
+        399,
+        426,
+        457,
+        476,
+        501,
+        528,
+        564,
+        582,
+        616,
+        634
+      ],
+      "filtered_frames": [
+        15,
+        79,
+        95,
+        118,
+        153,
+        179,
+        213,
+        237,
+        268,
+        300,
+        337,
+        366,
+        399,
+        426,
+        457,
+        476,
+        501,
+        528,
+        564,
+        582,
+        616,
+        634
+      ],
+      "original_additions": [],
+      "additions": [],
+      "candidates": {},
+      "scores": {
+        "reviewed": {
+          "original_frames": {
+            "50ms": [
+              21,
+              1,
+              1
+            ],
+            "100ms": [
+              22,
+              0,
+              0
+            ]
+          },
+          "filtered_frames": {
+            "50ms": [
+              21,
+              1,
+              1
+            ],
+            "100ms": [
+              22,
+              0,
+              0
+            ]
+          }
+        },
+        "original": {
+          "original_frames": {
+            "50ms": [
+              21,
+              1,
+              1
+            ],
+            "100ms": [
+              22,
+              0,
+              0
+            ]
+          },
+          "filtered_frames": {
+            "50ms": [
+              21,
+              1,
+              1
+            ],
+            "100ms": [
+              22,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "group": "stage7b",
+      "tag": "bangkok_1_05_02",
+      "provenance": {
+        "source_sha256": "b7bdf045d61c147fa430cf6f5694515dd31f549a3eb4590b30b517cb5618d4e1",
+        "track_sha256": "3dd18dd8365bad2b490c72f7e679ec3389013a52648861bdc71ea4322c8fd92d",
+        "wrist_cache_sha256": "db54b2369f4033c014dadd54fc1bf84251c36768bb6f9f0c72bf4fa0219a2559",
+        "player_cues_sha256": "985ac6298dc1f347039b4248efcbf5c670e7e9bc82c6d086bd24a2d67996f74f"
+      },
+      "baseline_frames": [
+        0,
+        66,
+        80,
+        101,
+        130,
+        161,
+        174,
+        200,
+        221,
+        245,
+        284,
+        312,
+        347,
+        373,
+        403,
+        443,
+        468,
+        498,
+        537,
+        551,
+        573,
+        592,
+        618,
+        654,
+        684,
+        702
+      ],
+      "original_frames": [
+        0,
+        66,
+        80,
+        101,
+        130,
+        161,
+        174,
+        200,
+        221,
+        245,
+        284,
+        312,
+        347,
+        373,
+        403,
+        443,
+        468,
+        498,
+        537,
+        551,
+        573,
+        592,
+        618,
+        654,
+        684,
+        702
+      ],
+      "filtered_frames": [
+        0,
+        66,
+        80,
+        101,
+        130,
+        161,
+        174,
+        200,
+        221,
+        245,
+        284,
+        312,
+        347,
+        373,
+        403,
+        443,
+        468,
+        498,
+        537,
+        551,
+        573,
+        592,
+        618,
+        654,
+        684,
+        702
+      ],
+      "original_additions": [],
+      "additions": [],
+      "candidates": {},
+      "scores": {
+        "reviewed": {
+          "original_frames": {
+            "50ms": [
+              25,
+              1,
+              1
+            ],
+            "100ms": [
+              26,
+              0,
+              0
+            ]
+          },
+          "filtered_frames": {
+            "50ms": [
+              25,
+              1,
+              1
+            ],
+            "100ms": [
+              26,
+              0,
+              0
+            ]
+          }
+        },
+        "original": {
+          "original_frames": {
+            "50ms": [
+              25,
+              1,
+              1
+            ],
+            "100ms": [
+              26,
+              0,
+              0
+            ]
+          },
+          "filtered_frames": {
+            "50ms": [
+              25,
+              1,
+              1
+            ],
+            "100ms": [
+              26,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "totals": {
+    "reviewed": {
+      "original_frames": {
+        "50ms": [
+          136,
+          16,
+          16
+        ],
+        "100ms": [
+          152,
+          0,
+          0
+        ]
+      },
+      "filtered_frames": {
+        "50ms": [
+          136,
+          16,
+          16
+        ],
+        "100ms": [
+          152,
+          0,
+          0
+        ]
+      }
+    },
+    "original": {
+      "original_frames": {
+        "50ms": [
+          133,
+          19,
+          18
+        ],
+        "100ms": [
+          149,
+          3,
+          2
+        ]
+      },
+      "filtered_frames": {
+        "50ms": [
+          133,
+          19,
+          18
+        ],
+        "100ms": [
+          149,
+          3,
+          2
+        ]
+      }
+    }
+  }
+}

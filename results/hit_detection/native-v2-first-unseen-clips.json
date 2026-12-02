@@ -1,0 +1,3393 @@
+{
+  "freeze": {
+    "source_lf_sha256": {
+      "badminton/event_scores.py": "e52ba3dfd450d3a297c18f9523b768f795f1ab46655c4ae8079e972d0ae9133e",
+      "badminton/hit_detector.py": "9d03e8685f68268969111f981252d9bd2263564cc8624e30ebd8b4863c238be2",
+      "badminton/hit_kinematics.py": "1d6518a17248e7d50c451d44d364eb9a3acb9c44619ffb851d7d58e2d72712f6",
+      "badminton/hit_multimodal.py": "7d3bf023145f0dbede1b01569edb01517a96b6cdc1d423fff920e1a76036301c",
+      "badminton/hit_rally_model.py": "1588e1151dc230d47c235241cdcbf7fd35e175082c6d62127352a0e1b5f03cf7",
+      "badminton/hit_tcn.py": "34d75cdd555d9ed8d474c9947ec1ce2598b990f3d595587a5d8d732460d5ff24",
+      "badminton/hit_timing.py": "b38660044659e3c391b43639a383c4af4d4328c98aabb161b4ed324094382b46",
+      "badminton/hit_video.py": "d80e381f07694d15384bdf13d10db07abc2d893510c2b459ccca89acad1556c3",
+      "badminton/hit_wrist.py": "2d3a008c0f369685cdbe4cba32a1ba50b29cbd257a3d5eb83605e72d48bff848",
+      "badminton/reconstruct.py": "aa8024c0fcac7875e7899cd57afd7e34a97ad5b0c9a3037de02748ce6e1baca4",
+      "badminton/video_players.py": "91eaf29c05655d28c69c95860770b53ee280736b4203663a7a89f89043f71b64",
+      "badminton/video_rally.py": "8f11096758ae290c46fb47c44cdf76b0022f7aeb53cd8c5e470e241e4d5bac88",
+      "badminton/video_shuttle.py": "4a5c82b8f1dcc16eccc6f4794b5279e3d79a986f5311754277ef294849543c97",
+      "results/hit_detection/raw-timing-calibration.json": "b649a58476643d6daa5146230fc3e990230c76f40833b5e9837c0421c781eeeb",
+      "scripts/evaluate_hit_native.py": "82fbce8094931a7cc4116a34343e154718857a84e8b655a567cc9f6fb2f040c7",
+      "scripts/evaluate_hit_timing.py": "12576526edbe3c8aa2eaa446ddcd006fc330491dd7fcdef07ef54934f63633d4",
+      "scripts/stage7_fetch_tracknet.py": "c883c3f3162556fa18833f8a09638c55c8d350b600682f9b95486294eca80437",
+      "scripts/stage75_real.py": "4177526471e33a7234edca72550957416d9a4c11077e909b1857c39784f29d5d"
+    },
+    "code_sha256": "61e26e4f816b5c835a10ca8fc562c4b816ef98c79ff68b26880463b26be2a4c4",
+    "git_head": "73b87fad9bc123484b7a6785d9b7828eba02c4cb",
+    "manifest": "configs\\hit-events\\blind-raw-v2.json",
+    "manifest_sha256": "c83bb91134f5ada56c3443454ab50f1f2d7a4a3cbe884baa99d7486672735396",
+    "manifest_lf_sha256": "c83bb91134f5ada56c3443454ab50f1f2d7a4a3cbe884baa99d7486672735396",
+    "model": "results\\hit_detection\\rally_hit_raw.npz",
+    "model_sha256": "6c77beb994cc273145c2cbc872846a7e3fa5b29b6afa8c5c2cc2650181c4fed4",
+    "mode": "pose",
+    "timing": "visual",
+    "expected_code_sha256": "61e26e4f816b5c835a10ca8fc562c4b816ef98c79ff68b26880463b26be2a4c4",
+    "expected_manifest_sha256": "c83bb91134f5ada56c3443454ab50f1f2d7a4a3cbe884baa99d7486672735396",
+    "device": "auto",
+    "python": "3.12.9",
+    "opencv": "5.0.0",
+    "libraries": {
+      "numpy": "2.0.2",
+      "scipy": "1.17.1",
+      "torch": "2.11.0+cu128",
+      "torchvision": "0.26.0+cu128",
+      "Pillow": "10.4.0"
+    }
+  },
+  "clips": {
+    "professional_match3_1_01_00": {
+      "reference": {
+        "video": "data/raw/tracknetv3/Professional/match3/video/1_01_00.mp4",
+        "video_sha256": "17a1591e900dd31e3513b832f79e3a05e826a47bc1cf715d064d677820072bd5",
+        "fps": 29.97,
+        "decoded_clock": "data/work/blind_raw_v2_review/match3_1_01_00/source.json",
+        "reviewed_sheets": [
+          "data/work/blind_raw_v2_review/match3_1_01_00/contacts-00.jpg",
+          "data/work/blind_raw_v2_review/match3_1_01_00/contacts-01.jpg",
+          "data/work/blind_raw_v2_review/match3_1_01_00/contacts-02.jpg",
+          "data/work/blind_raw_v2_review/match3_1_01_00/ending-detail-00.jpg",
+          "data/work/blind_raw_v2_review/match3_1_01_00/live-00.jpg",
+          "data/work/blind_raw_v2_review/match3_1_01_00/live-01.jpg",
+          "data/work/blind_raw_v2_review/match3_1_01_00/live-02.jpg",
+          "data/work/blind_raw_v2_review/match3_1_01_00/live-03.jpg",
+          "data/work/blind_raw_v2_review/match3_1_01_00/live-04.jpg",
+          "data/work/blind_raw_v2_review/match3_1_01_00/live-05.jpg",
+          "data/work/blind_raw_v2_review/match3_1_01_00/overview-00.jpg",
+          "data/work/blind_raw_v2_review/match3_1_01_00/overview-01.jpg",
+          "data/work/blind_raw_v2_review/match3_1_01_00/refined-00.jpg",
+          "data/work/blind_raw_v2_review/match3_1_01_00/serve-detail-00.jpg"
+        ],
+        "left_truncated": false,
+        "camera_cuts": [],
+        "contacts": [
+          {
+            "frame": 28,
+            "side": "far",
+            "confidence": "medium",
+            "evidence": "Far player makes the low service action: the racket rises through the held/released shuttle and the shuttle leaves across the net by frame 29. Enlarged frames 18-33 separate preparation from departure.",
+            "range_inclusive": [
+              27,
+              29
+            ]
+          },
+          {
+            "frame": 51,
+            "side": "near",
+            "confidence": "high",
+            "evidence": "Near player meets the short serve with a forehand lift; the visible descending shuttle changes to a rapid up-left flight.",
+            "range_inclusive": [
+              51,
+              52
+            ]
+          },
+          {
+            "frame": 82,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Far player reaches overhead in the left rear court. The incoming lift reaches the extended racket and is redirected steeply down-left.",
+            "range_inclusive": [
+              82,
+              83
+            ]
+          },
+          {
+            "frame": 99,
+            "side": "near",
+            "confidence": "high",
+            "evidence": "Near player lunges left and blocks low. The descending shuttle at the racket rises after frame 99.",
+            "range_inclusive": [
+              99,
+              100
+            ]
+          },
+          {
+            "frame": 126,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Far player reaches to the left forecourt and taps the dropping shuttle upward with the racket extended.",
+            "range_inclusive": [
+              126,
+              127
+            ]
+          },
+          {
+            "frame": 153,
+            "side": "near",
+            "confidence": "high",
+            "evidence": "Near player takes the net return low on the left and lifts it steeply toward the far baseline.",
+            "range_inclusive": [
+              153,
+              154
+            ]
+          },
+          {
+            "frame": 204,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Far player waits below the high lift, then takes it overhead on the right. Incoming descent changes to leftward outgoing flight at the extended racket.",
+            "range_inclusive": [
+              204,
+              205
+            ]
+          },
+          {
+            "frame": 234,
+            "side": "near",
+            "confidence": "high",
+            "evidence": "Near player lunges deeply left and scoops the shuttle just above the court. The visible outgoing shuttle rises after frame 234.",
+            "range_inclusive": [
+              234,
+              235
+            ]
+          },
+          {
+            "frame": 263,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Far player reaches forward in the left forecourt for a short return; the shuttle changes from descending to rising beside the racket.",
+            "range_inclusive": [
+              263,
+              264
+            ]
+          },
+          {
+            "frame": 292,
+            "side": "near",
+            "confidence": "high",
+            "evidence": "Near player lunges very low on the left and lifts the short shot high above the image. The shuttle is by the racket at frame 292 and rises rapidly by 293.",
+            "range_inclusive": [
+              292,
+              293
+            ]
+          },
+          {
+            "frame": 357,
+            "side": "far",
+            "confidence": "medium",
+            "evidence": "Far player attacks the descending high lift overhead. Frame 357 shows full racket extension at the briefly occluded shuttle; frame 358 shows the steep outgoing shot.",
+            "range_inclusive": [
+              356,
+              358
+            ]
+          },
+          {
+            "frame": 368,
+            "side": "near",
+            "confidence": "high",
+            "evidence": "Near player blocks the fast incoming shuttle in front of the body and sends it steeply upward. The visible reversal coincides with the short racket stroke.",
+            "range_inclusive": [
+              368,
+              369
+            ]
+          },
+          {
+            "frame": 404,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Far player strikes overhead from the central rear court and redirects the shuttle quickly to the near right.",
+            "range_inclusive": [
+              404,
+              405
+            ]
+          }
+        ],
+        "interval_only_contacts": [],
+        "confirmed_no_contact_windows": [
+          {
+            "kind": "before_serve",
+            "start_frame": 0,
+            "end_frame_exclusive": 22,
+            "evidence": "Both players prepare for service; no competitive racket contact occurs in this window."
+          },
+          {
+            "kind": "between_contacts",
+            "start_frame": 57,
+            "end_frame_exclusive": 77,
+            "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+          },
+          {
+            "kind": "between_contacts",
+            "start_frame": 160,
+            "end_frame_exclusive": 196,
+            "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+          },
+          {
+            "kind": "between_contacts",
+            "start_frame": 300,
+            "end_frame_exclusive": 345,
+            "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+          },
+          {
+            "kind": "terminal_flight_and_post_rally",
+            "start_frame": 409,
+            "end_frame_exclusive": 453,
+            "evidence": "Final flight, missed reach or net/floor interaction, and post-point movements were reviewed. No additional competitive racket contact occurs."
+          }
+        ],
+        "non_contact_events": [
+          {
+            "frame": 428,
+            "kind": "ground_bounce",
+            "evidence": "Final shot passes beyond the near player racket on the right. The shuttle reaches the floor near the sideline and rebounds slightly; no intervening racket contact is visible.",
+            "range_inclusive": [
+              427,
+              429
+            ]
+          }
+        ],
+        "review_status": "complete",
+        "boundary_notes": "Service preparation is visible at frame 0. The last near-side reach misses the shuttle: consecutive frames 416-432 show it outside the racket and continuing to the floor without a redirected flight. The clip includes the floor bounce and post-point walk.",
+        "id": "professional_match3_1_01_00",
+        "decoded_frames": 453,
+        "evaluation_group": "unseen_clips_match_isolation_unverified",
+        "scene_identity": "Professional/match3 shows CHANGZHOU CHINA / VICTOR boards and a near-player jersey reading TAI T Y / CHINESE TAIPEI. This women singles broadcast differs from the seven fitted BFMD men singles matches. The exact opposing player, event year and match isolation from every other raw/upstream training source were not independently verified; independent-match generalization is not claimed.",
+        "ball_csv": "data/raw/tracknetv3/Professional/match3/csv/1_01_00_ball.csv",
+        "ball_csv_sha256": "5fd68c8deb20fb62dc9cff7fe8f9b1e4903dffb26bd9687b06160e0822ffbe41",
+        "visible_csv_frames": 344,
+        "max_abs_timestamp_error_s": 1.7763568394002505e-15,
+        "uncertain_contacts": [],
+        "uncertain_windows": []
+      },
+      "prediction": {
+        "status": "ok",
+        "source": "1_01_00.mp4",
+        "video_sha256": "17a1591e900dd31e3513b832f79e3a05e826a47bc1cf715d064d677820072bd5",
+        "time_source": "decoded PTS relative to first frame",
+        "frame_index_origin": 0,
+        "fps": 29.97,
+        "source_frames": 453,
+        "visible_shuttle_frames": 346,
+        "image_size": [
+          1280,
+          720
+        ],
+        "detector": "automatic_raw_TrackNetV3",
+        "shuttle_csv_sha256": "e53ad2a28fbfb85f022c2fb6b508c8c57790fc85916ee899639af8ebd943971d",
+        "temporal_model_sha256": "6c77beb994cc273145c2cbc872846a7e3fa5b29b6afa8c5c2cc2650181c4fed4",
+        "timing": "visual",
+        "event_count": 13,
+        "events": [
+          {
+            "frame": 29,
+            "time_s": 0.9676343009676344,
+            "score": 0.7581888163236545,
+            "peak_frame": 30,
+            "peak_time_s": 1.001001001001001
+          },
+          {
+            "frame": 51,
+            "time_s": 1.7017017017017018,
+            "score": 0.7733857955437458,
+            "peak_frame": 52,
+            "peak_time_s": 1.7350684017350684
+          },
+          {
+            "frame": 82,
+            "time_s": 2.7360694027360695,
+            "score": 0.7302415954315061,
+            "peak_frame": 83,
+            "peak_time_s": 2.7694361027694363
+          },
+          {
+            "frame": 100,
+            "time_s": 3.3366700033366703,
+            "score": 0.7036901420499964,
+            "peak_frame": 101,
+            "peak_time_s": 3.3700367033700367
+          },
+          {
+            "frame": 126,
+            "time_s": 4.2042042042042045,
+            "score": 0.7421203827243813,
+            "peak_frame": 127,
+            "peak_time_s": 4.237570904237571
+          },
+          {
+            "frame": 154,
+            "time_s": 5.138471805138472,
+            "score": 0.7367069245959136,
+            "peak_frame": 155,
+            "peak_time_s": 5.171838505171839
+          },
+          {
+            "frame": 205,
+            "time_s": 6.8401735068401734,
+            "score": 0.6683738726867275,
+            "peak_frame": 206,
+            "peak_time_s": 6.873540206873541
+          },
+          {
+            "frame": 235,
+            "time_s": 7.841174507841175,
+            "score": 0.6243049650218275,
+            "peak_frame": 236,
+            "peak_time_s": 7.874541207874541
+          },
+          {
+            "frame": 264,
+            "time_s": 8.80880880880881,
+            "score": 0.6633504135199721,
+            "peak_frame": 265,
+            "peak_time_s": 8.842175508842177
+          },
+          {
+            "frame": 292,
+            "time_s": 9.743076409743077,
+            "score": 0.7908503510764878,
+            "peak_frame": 293,
+            "peak_time_s": 9.776443109776444
+          },
+          {
+            "frame": 357,
+            "time_s": 11.911911911911913,
+            "score": 0.7286736637819841,
+            "peak_frame": 358,
+            "peak_time_s": 11.94527861194528
+          },
+          {
+            "frame": 368,
+            "time_s": 12.278945612278946,
+            "score": 0.7695045914716221,
+            "peak_frame": 369,
+            "peak_time_s": 12.312312312312313
+          },
+          {
+            "frame": 404,
+            "time_s": 13.480146813480147,
+            "score": 0.6044221621949248,
+            "peak_frame": 405,
+            "peak_time_s": 13.513513513513514
+          }
+        ],
+        "contact_model_family": "RallyHitNet",
+        "mode": "pose",
+        "player_cues_sha256": "b49eba30a423b4eae9eea7e67dd0a5747b67390470d3d528bce7523880059a63",
+        "heatmap_sha256": "af0ad6e42f57a2eca4e5adcdf15d4c1075113fbcc76f527af756d2f1c797c271",
+        "recovered_shuttle_frames": 1,
+        "wrist_pose": {
+          "version": 1,
+          "video_sha256": "17a1591e900dd31e3513b832f79e3a05e826a47bc1cf715d064d677820072bd5",
+          "pose_sha256": "9d89c599319a18fb7d2e28451a883476164543182bafca5f09eb2cf767ed2f3f",
+          "frames": 453,
+          "player_cues_sha256": "b49eba30a423b4eae9eea7e67dd0a5747b67390470d3d528bce7523880059a63",
+          "input_boxes_and_view_sha256": "7ef1ee9296656f41efe183a59f2cdd84bb5ef9d5a152c1b8a83fccbd79f551a1",
+          "joint_order": [
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        "excluded_camera_frames": 0
+      },
+      "native_clock": {
+        "first_time_s": 0.0,
+        "last_time_s": 15.08174841508175,
+        "little_endian_float64_seconds_sha256": "036ad0cdbc5e20f0bc5f58d924f453bc2b0d285c0c8205253b697242ef114068"
+      },
+      "scores": {
+        "50ms": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 0,
+          "mae_ms": 15.400015400015455,
+          "bias_ms": 15.400015400015455,
+          "point_matches": [
+            {
+              "reference_frame": 28,
+              "detected_frame": 29,
+              "error_ms": 33.366700033366726
+            },
+            {
+              "reference_frame": 51,
+              "detected_frame": 51,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 82,
+              "detected_frame": 82,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 99,
+              "detected_frame": 100,
+              "error_ms": 33.36670003336684
+            },
+            {
+              "reference_frame": 126,
+              "detected_frame": 126,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 153,
+              "detected_frame": 154,
+              "error_ms": 33.36670003336728
+            },
+            {
+              "reference_frame": 204,
+              "detected_frame": 205,
+              "error_ms": 33.36670003336639
+            },
+            {
+              "reference_frame": 234,
+              "detected_frame": 235,
+              "error_ms": 33.36670003336639
+            },
+            {
+              "reference_frame": 263,
+              "detected_frame": 264,
+              "error_ms": 33.36670003336728
+            },
+            {
+              "reference_frame": 292,
+              "detected_frame": 292,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 357,
+              "detected_frame": 357,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 368,
+              "detected_frame": 368,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 404,
+              "detected_frame": 404,
+              "error_ms": 0.0
+            }
+          ],
+          "missed_point_frames": [],
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "interval_only_missed": 0,
+          "interval_matches": [],
+          "missed_intervals": [],
+          "extra_detected_frames": [],
+          "all_confirmed": {
+            "tp": 13,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact": true
+          }
+        },
+        "100ms": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 0,
+          "mae_ms": 15.400015400015455,
+          "bias_ms": 15.400015400015455,
+          "point_matches": [
+            {
+              "reference_frame": 28,
+              "detected_frame": 29,
+              "error_ms": 33.366700033366726
+            },
+            {
+              "reference_frame": 51,
+              "detected_frame": 51,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 82,
+              "detected_frame": 82,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 99,
+              "detected_frame": 100,
+              "error_ms": 33.36670003336684
+            },
+            {
+              "reference_frame": 126,
+              "detected_frame": 126,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 153,
+              "detected_frame": 154,
+              "error_ms": 33.36670003336728
+            },
+            {
+              "reference_frame": 204,
+              "detected_frame": 205,
+              "error_ms": 33.36670003336639
+            },
+            {
+              "reference_frame": 234,
+              "detected_frame": 235,
+              "error_ms": 33.36670003336639
+            },
+            {
+              "reference_frame": 263,
+              "detected_frame": 264,
+              "error_ms": 33.36670003336728
+            },
+            {
+              "reference_frame": 292,
+              "detected_frame": 292,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 357,
+              "detected_frame": 357,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 368,
+              "detected_frame": 368,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 404,
+              "detected_frame": 404,
+              "error_ms": 0.0
+            }
+          ],
+          "missed_point_frames": [],
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "interval_only_missed": 0,
+          "interval_matches": [],
+          "missed_intervals": [],
+          "extra_detected_frames": [],
+          "all_confirmed": {
+            "tp": 13,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact": true
+          }
+        }
+      },
+      "reviewed_windows": {
+        "confirmed_no_contact_windows": [
+          {
+            "reference": {
+              "kind": "before_serve",
+              "start_frame": 0,
+              "end_frame_exclusive": 22,
+              "evidence": "Both players prepare for service; no competitive racket contact occurs in this window."
+            },
+            "detected_frames": [],
+            "false_positive_frames": {
+              "50ms": [],
+              "100ms": []
+            }
+          },
+          {
+            "reference": {
+              "kind": "between_contacts",
+              "start_frame": 57,
+              "end_frame_exclusive": 77,
+              "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+            },
+            "detected_frames": [],
+            "false_positive_frames": {
+              "50ms": [],
+              "100ms": []
+            }
+          },
+          {
+            "reference": {
+              "kind": "between_contacts",
+              "start_frame": 160,
+              "end_frame_exclusive": 196,
+              "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+            },
+            "detected_frames": [],
+            "false_positive_frames": {
+              "50ms": [],
+              "100ms": []
+            }
+          },
+          {
+            "reference": {
+              "kind": "between_contacts",
+              "start_frame": 300,
+              "end_frame_exclusive": 345,
+              "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+            },
+            "detected_frames": [],
+            "false_positive_frames": {
+              "50ms": [],
+              "100ms": []
+            }
+          },
+          {
+            "reference": {
+              "kind": "terminal_flight_and_post_rally",
+              "start_frame": 409,
+              "end_frame_exclusive": 453,
+              "evidence": "Final flight, missed reach or net/floor interaction, and post-point movements were reviewed. No additional competitive racket contact occurs."
+            },
+            "detected_frames": [],
+            "false_positive_frames": {
+              "50ms": [],
+              "100ms": []
+            }
+          }
+        ],
+        "uncertain_contacts": [],
+        "uncertain_windows": []
+      }
+    },
+    "professional_match3_1_08_10": {
+      "reference": {
+        "video": "data/raw/tracknetv3/Professional/match3/video/1_08_10.mp4",
+        "video_sha256": "9c0a2790a0092a4dbf4e7c40ca5c28d25700f8f222e730f8ffebeaad0f0fb30e",
+        "fps": 29.97,
+        "decoded_clock": "data/work/blind_raw_v2_review/match3_1_08_10/source.json",
+        "reviewed_sheets": [
+          "data/work/blind_raw_v2_review/match3_1_08_10/overview-00.jpg",
+          "data/work/blind_raw_v2_review/match3_1_08_10/overview-01.jpg",
+          "data/work/blind_raw_v2_review/match3_1_08_10/first-00.jpg",
+          "data/work/blind_raw_v2_review/match3_1_08_10/near-overhead-00.jpg",
+          "data/work/blind_raw_v2_review/match3_1_08_10/far-return-00.jpg",
+          "data/work/blind_raw_v2_review/match3_1_08_10/landing-00.jpg"
+        ],
+        "left_truncated": true,
+        "left_truncation_evidence": "Frame 0 already shows incoming shuttle flight toward the far forecourt. The preceding contact occurs before the clip.",
+        "camera_cuts": [],
+        "contacts": [
+          {
+            "frame": 7,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Far player lunges forward and meets the descending shuttle with an underhand racket. The next frames show clear upward outgoing flight.",
+            "range_inclusive": [
+              7,
+              8
+            ]
+          },
+          {
+            "frame": 34,
+            "side": "near",
+            "confidence": "high",
+            "evidence": "Near player jumps and strikes overhead. Incoming descent continues through frame 34, then the shuttle leaves rightward and upward at frame 35. Frames 24-41 show the full preparation, racket strike and follow-through.",
+            "range_inclusive": [
+              34,
+              35
+            ]
+          },
+          {
+            "frame": 50,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Far player raises the racket beside the head and redirects the approaching shuttle diagonally toward the near right forecourt. Outgoing horizontal displacement begins between frames 50 and 51.",
+            "range_inclusive": [
+              50,
+              51
+            ]
+          }
+        ],
+        "interval_only_contacts": [],
+        "confirmed_no_contact_windows": [
+          {
+            "kind": "terminal_flight_and_post_rally",
+            "start_frame": 55,
+            "end_frame_exclusive": 140,
+            "evidence": "Final flight, missed reach or net/floor interaction, and post-point movements were reviewed. No additional competitive racket contact occurs."
+          }
+        ],
+        "non_contact_events": [
+          {
+            "frame": 74,
+            "evidence": "Shuttle reaches the floor ahead of the approaching near player, then rises slightly. The racket remains away from the ground-contact point.",
+            "range_inclusive": [
+              73,
+              74
+            ],
+            "kind": "ground_bounce"
+          }
+        ],
+        "review_status": "complete",
+        "id": "professional_match3_1_08_10",
+        "decoded_frames": 140,
+        "evaluation_group": "unseen_clips_match_isolation_unverified",
+        "scene_identity": "Professional/match3 shows CHANGZHOU CHINA / VICTOR boards and a near-player jersey reading TAI T Y / CHINESE TAIPEI. This women singles broadcast differs from the seven fitted BFMD men singles matches. The exact opposing player, event year and match isolation from every other raw/upstream training source were not independently verified; independent-match generalization is not claimed.",
+        "ball_csv": "data/raw/tracknetv3/Professional/match3/csv/1_08_10_ball.csv",
+        "ball_csv_sha256": "32c796b5d1eee1e8e3ee1dc6628d9d4cedd2d9aed50c78ebca0dc6c022ee7b9e",
+        "visible_csv_frames": 139,
+        "max_abs_timestamp_error_s": 8.881784197001252e-16,
+        "uncertain_contacts": [],
+        "uncertain_windows": []
+      },
+      "prediction": {
+        "status": "ok",
+        "source": "1_08_10.mp4",
+        "video_sha256": "9c0a2790a0092a4dbf4e7c40ca5c28d25700f8f222e730f8ffebeaad0f0fb30e",
+        "time_source": "decoded PTS relative to first frame",
+        "frame_index_origin": 0,
+        "fps": 29.97,
+        "source_frames": 140,
+        "visible_shuttle_frames": 139,
+        "image_size": [
+          1280,
+          720
+        ],
+        "detector": "automatic_raw_TrackNetV3",
+        "shuttle_csv_sha256": "722b8a2b383e5e947c9c50b3ebe18313d1fe1e35d520b54b10bf61b3ea20e450",
+        "temporal_model_sha256": "6c77beb994cc273145c2cbc872846a7e3fa5b29b6afa8c5c2cc2650181c4fed4",
+        "timing": "visual",
+        "event_count": 3,
+        "events": [
+          {
+            "frame": 7,
+            "time_s": 0.2335669002335669,
+            "score": 0.8355929756078857,
+            "peak_frame": 8,
+            "peak_time_s": 0.26693360026693363
+          },
+          {
+            "frame": 34,
+            "time_s": 1.1344678011344678,
+            "score": 0.8226024676875752,
+            "peak_frame": 35,
+            "peak_time_s": 1.1678345011678346
+          },
+          {
+            "frame": 49,
+            "time_s": 1.6349683016349683,
+            "score": 0.7179851168670982,
+            "peak_frame": 50,
+            "peak_time_s": 1.6683350016683351
+          }
+        ],
+        "contact_model_family": "RallyHitNet",
+        "mode": "pose",
+        "player_cues_sha256": "3e431f359cc2c94d3e76cb2419b1903fcaa62e7aebebba45d87d6ec71f77c4f0",
+        "heatmap_sha256": "a2486a149f633b40feda4c91713436a02285333dd93c0be050666f0a6c811ff1",
+        "recovered_shuttle_frames": 0,
+        "wrist_pose": {
+          "version": 1,
+          "video_sha256": "9c0a2790a0092a4dbf4e7c40ca5c28d25700f8f222e730f8ffebeaad0f0fb30e",
+          "pose_sha256": "9d89c599319a18fb7d2e28451a883476164543182bafca5f09eb2cf767ed2f3f",
+          "frames": 140,
+          "player_cues_sha256": "3e431f359cc2c94d3e76cb2419b1903fcaa62e7aebebba45d87d6ec71f77c4f0",
+          "input_boxes_and_view_sha256": "8a5f5b62d597aef3f550d03a7b170139244b3770758f684677a267f4abb9f5b7",
+          "joint_order": [
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        "excluded_camera_frames": 0
+      },
+      "native_clock": {
+        "first_time_s": 0.0,
+        "last_time_s": 4.637971304637971,
+        "little_endian_float64_seconds_sha256": "bfa12954fdb6e1b81bcffc0070bef980a9b18ba98c7c722129a9b68c2be87774"
+      },
+      "scores": {
+        "50ms": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "mae_ms": 11.122233344455612,
+          "bias_ms": -11.122233344455612,
+          "point_matches": [
+            {
+              "reference_frame": 7,
+              "detected_frame": 7,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 34,
+              "detected_frame": 34,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 50,
+              "detected_frame": 49,
+              "error_ms": -33.36670003336684
+            }
+          ],
+          "missed_point_frames": [],
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "interval_only_missed": 0,
+          "interval_matches": [],
+          "missed_intervals": [],
+          "extra_detected_frames": [],
+          "all_confirmed": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact": true
+          }
+        },
+        "100ms": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "mae_ms": 11.122233344455612,
+          "bias_ms": -11.122233344455612,
+          "point_matches": [
+            {
+              "reference_frame": 7,
+              "detected_frame": 7,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 34,
+              "detected_frame": 34,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 50,
+              "detected_frame": 49,
+              "error_ms": -33.36670003336684
+            }
+          ],
+          "missed_point_frames": [],
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "interval_only_missed": 0,
+          "interval_matches": [],
+          "missed_intervals": [],
+          "extra_detected_frames": [],
+          "all_confirmed": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact": true
+          }
+        }
+      },
+      "reviewed_windows": {
+        "confirmed_no_contact_windows": [
+          {
+            "reference": {
+              "kind": "terminal_flight_and_post_rally",
+              "start_frame": 55,
+              "end_frame_exclusive": 140,
+              "evidence": "Final flight, missed reach or net/floor interaction, and post-point movements were reviewed. No additional competitive racket contact occurs."
+            },
+            "detected_frames": [],
+            "false_positive_frames": {
+              "50ms": [],
+              "100ms": []
+            }
+          }
+        ],
+        "uncertain_contacts": [],
+        "uncertain_windows": []
+      }
+    },
+    "professional_match3_1_12_17": {
+      "reference": {
+        "video": "data/raw/tracknetv3/Professional/match3/video/1_12_17.mp4",
+        "video_sha256": "72580530a3add59831636b3da68f612502b9862770a5d8ffa0b8814d401398a3",
+        "fps": 29.97,
+        "decoded_clock": "data/work/blind_raw_v2_review/match3_1_12_17/source.json",
+        "reviewed_sheets": [
+          "data/work/blind_raw_v2_review/match3_1_12_17/far-lift-00.jpg",
+          "data/work/blind_raw_v2_review/match3_1_12_17/far-net-00.jpg",
+          "data/work/blind_raw_v2_review/match3_1_12_17/far-stroke-00.jpg",
+          "data/work/blind_raw_v2_review/match3_1_12_17/late-00.jpg",
+          "data/work/blind_raw_v2_review/match3_1_12_17/live-00.jpg",
+          "data/work/blind_raw_v2_review/match3_1_12_17/live-01.jpg",
+          "data/work/blind_raw_v2_review/match3_1_12_17/live-02.jpg",
+          "data/work/blind_raw_v2_review/match3_1_12_17/live-03.jpg",
+          "data/work/blind_raw_v2_review/match3_1_12_17/near-net-00.jpg",
+          "data/work/blind_raw_v2_review/match3_1_12_17/near-stroke-00.jpg",
+          "data/work/blind_raw_v2_review/match3_1_12_17/net-ending-00.jpg",
+          "data/work/blind_raw_v2_review/match3_1_12_17/overview-00.jpg",
+          "data/work/blind_raw_v2_review/match3_1_12_17/overview-01.jpg",
+          "data/work/blind_raw_v2_review/match3_1_12_17/overview-02.jpg",
+          "data/work/blind_raw_v2_review/match3_1_12_17/return-00.jpg",
+          "data/work/blind_raw_v2_review/match3_1_12_17/serve-00.jpg"
+        ],
+        "left_truncated": false,
+        "camera_cuts": [],
+        "contacts": [
+          {
+            "frame": 83,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Far player makes an underhand serve; shuttle separates upward from the racket after frame 83.",
+            "range_inclusive": [
+              82,
+              84
+            ]
+          },
+          {
+            "frame": 103,
+            "side": "near",
+            "confidence": "high",
+            "evidence": "Near player meets descending serve with a forehand lift; outgoing shuttle rises steeply by frame 104.",
+            "range_inclusive": [
+              102,
+              103
+            ]
+          },
+          {
+            "frame": 137,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Far player reaches left for an overhead/side stroke; incoming vertical fall changes rightward after frame 137.",
+            "range_inclusive": [
+              137,
+              138
+            ]
+          },
+          {
+            "frame": 152,
+            "side": "near",
+            "confidence": "high",
+            "evidence": "Near player blocks/drives the falling shuttle at head height. Racket and shuttle meet at frame 152 and outgoing flight moves right/up at 153.",
+            "range_inclusive": [
+              152,
+              153
+            ]
+          },
+          {
+            "frame": 178,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Far player lunges right at the net. Shuttle reaches the string region at 178 and is returned left/up after the stroke.",
+            "range_inclusive": [
+              178,
+              179
+            ]
+          },
+          {
+            "frame": 204,
+            "side": "near",
+            "confidence": "high",
+            "evidence": "Near player advances and brushes a net shot. Continuous incoming/downward and outgoing/upward positions bracket contact at 204.",
+            "range_inclusive": [
+              204,
+              205
+            ]
+          },
+          {
+            "frame": 228,
+            "side": "far",
+            "confidence": "medium",
+            "evidence": "Far forecourt underhand lift is partly occluded by the near player. Racket action and very fast upward outgoing shuttle at frame 230 bound the event.",
+            "range_inclusive": [
+              227,
+              229
+            ]
+          },
+          {
+            "frame": 302,
+            "side": "near",
+            "confidence": "high",
+            "evidence": "Near player jumps and swings overhead; outgoing shuttle departs down/left by frame 303.",
+            "range_inclusive": [
+              301,
+              303
+            ]
+          }
+        ],
+        "interval_only_contacts": [],
+        "confirmed_no_contact_windows": [
+          {
+            "kind": "before_serve",
+            "start_frame": 0,
+            "end_frame_exclusive": 80,
+            "evidence": "Both players prepare for service; no competitive racket contact occurs in this window."
+          },
+          {
+            "kind": "between_contacts",
+            "start_frame": 108,
+            "end_frame_exclusive": 132,
+            "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+          },
+          {
+            "kind": "between_contacts",
+            "start_frame": 157,
+            "end_frame_exclusive": 174,
+            "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+          },
+          {
+            "kind": "between_contacts",
+            "start_frame": 184,
+            "end_frame_exclusive": 201,
+            "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+          },
+          {
+            "kind": "between_contacts",
+            "start_frame": 236,
+            "end_frame_exclusive": 294,
+            "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+          },
+          {
+            "kind": "terminal_flight_and_post_rally",
+            "start_frame": 305,
+            "end_frame_exclusive": 348,
+            "evidence": "Final flight, missed reach or net/floor interaction, and post-point movements were reviewed. No additional competitive racket contact occurs."
+          }
+        ],
+        "non_contact_events": [
+          {
+            "frame": 306,
+            "evidence": "Final near-side overhead strikes the net and loses horizontal speed. Far player lunges but the racket remains separated from the shuttle; it falls on the near side.",
+            "range_inclusive": [
+              305,
+              307
+            ],
+            "kind": "net_collision"
+          },
+          {
+            "frame": 325,
+            "evidence": "Shuttle descends to the near forecourt floor and makes a small bounce. No racket is at this position.",
+            "range_inclusive": [
+              324,
+              326
+            ],
+            "kind": "ground_bounce"
+          }
+        ],
+        "review_status": "complete",
+        "id": "professional_match3_1_12_17",
+        "decoded_frames": 348,
+        "evaluation_group": "unseen_clips_match_isolation_unverified",
+        "scene_identity": "Professional/match3 shows CHANGZHOU CHINA / VICTOR boards and a near-player jersey reading TAI T Y / CHINESE TAIPEI. This women singles broadcast differs from the seven fitted BFMD men singles matches. The exact opposing player, event year and match isolation from every other raw/upstream training source were not independently verified; independent-match generalization is not claimed.",
+        "ball_csv": "data/raw/tracknetv3/Professional/match3/csv/1_12_17_ball.csv",
+        "ball_csv_sha256": "a169412991fda76b1caaecdc5332c0cce725dd9456412575c3929292622e88b4",
+        "visible_csv_frames": 205,
+        "max_abs_timestamp_error_s": 1.7763568394002505e-15,
+        "uncertain_contacts": [],
+        "uncertain_windows": []
+      },
+      "prediction": {
+        "status": "ok",
+        "source": "1_12_17.mp4",
+        "video_sha256": "72580530a3add59831636b3da68f612502b9862770a5d8ffa0b8814d401398a3",
+        "time_source": "decoded PTS relative to first frame",
+        "frame_index_origin": 0,
+        "fps": 29.97,
+        "source_frames": 348,
+        "visible_shuttle_frames": 213,
+        "image_size": [
+          1280,
+          720
+        ],
+        "detector": "automatic_raw_TrackNetV3",
+        "shuttle_csv_sha256": "85255e0965f60b75960a3c10abd5fcc4be756750b8fd0c0787137ae00c24b439",
+        "temporal_model_sha256": "6c77beb994cc273145c2cbc872846a7e3fa5b29b6afa8c5c2cc2650181c4fed4",
+        "timing": "visual",
+        "event_count": 8,
+        "events": [
+          {
+            "frame": 82,
+            "time_s": 2.7360694027360695,
+            "score": 0.6456428799478446,
+            "peak_frame": 83,
+            "peak_time_s": 2.7694361027694363
+          },
+          {
+            "frame": 102,
+            "time_s": 3.4034034034034035,
+            "score": 0.7487056205638416,
+            "peak_frame": 103,
+            "peak_time_s": 3.4367701034367704
+          },
+          {
+            "frame": 137,
+            "time_s": 4.571237904571238,
+            "score": 0.7312677451393765,
+            "peak_frame": 138,
+            "peak_time_s": 4.604604604604605
+          },
+          {
+            "frame": 152,
+            "time_s": 5.071738405071739,
+            "score": 0.7761606695147041,
+            "peak_frame": 153,
+            "peak_time_s": 5.105105105105105
+          },
+          {
+            "frame": 178,
+            "time_s": 5.939272605939273,
+            "score": 0.7177912508963609,
+            "peak_frame": 179,
+            "peak_time_s": 5.97263930597264
+          },
+          {
+            "frame": 204,
+            "time_s": 6.806806806806807,
+            "score": 0.7251000650598689,
+            "peak_frame": 205,
+            "peak_time_s": 6.8401735068401734
+          },
+          {
+            "frame": 249,
+            "time_s": 8.308308308308309,
+            "score": 0.5880861391206024,
+            "peak_frame": 249,
+            "peak_time_s": 8.308308308308309
+          },
+          {
+            "frame": 302,
+            "time_s": 10.076743410076745,
+            "score": 0.6921673227506212,
+            "peak_frame": 303,
+            "peak_time_s": 10.11011011011011
+          }
+        ],
+        "contact_model_family": "RallyHitNet",
+        "mode": "pose",
+        "player_cues_sha256": "656143699a5fed1079bf37e2750a204d6799e987e992033f1189505704480c6c",
+        "heatmap_sha256": "a7aa7576af60194130e0d9d7797c0bcf3716ec9844fbb2236bfc863dc68a3881",
+        "recovered_shuttle_frames": 3,
+        "wrist_pose": {
+          "version": 1,
+          "video_sha256": "72580530a3add59831636b3da68f612502b9862770a5d8ffa0b8814d401398a3",
+          "pose_sha256": "9d89c599319a18fb7d2e28451a883476164543182bafca5f09eb2cf767ed2f3f",
+          "frames": 348,
+          "player_cues_sha256": "656143699a5fed1079bf37e2750a204d6799e987e992033f1189505704480c6c",
+          "input_boxes_and_view_sha256": "0f72339f17e8fbf9c3b7ee757a2bba2dbba202fa310a211c786496ac2b41fe98",
+          "joint_order": [
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        "excluded_camera_frames": 0
+      },
+      "native_clock": {
+        "first_time_s": 0.0,
+        "last_time_s": 11.578244911578246,
+        "little_endian_float64_seconds_sha256": "e13558f301f8afdc8644c2f27ea4c0c5d58e173e870b3e010e67d89213f5c948"
+      },
+      "scores": {
+        "50ms": {
+          "tp": 7,
+          "fp": 1,
+          "fn": 1,
+          "mae_ms": 9.53334286667624,
+          "bias_ms": -9.53334286667624,
+          "point_matches": [
+            {
+              "reference_frame": 83,
+              "detected_frame": 82,
+              "error_ms": -33.36670003336684
+            },
+            {
+              "reference_frame": 103,
+              "detected_frame": 102,
+              "error_ms": -33.36670003336684
+            },
+            {
+              "reference_frame": 137,
+              "detected_frame": 137,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 152,
+              "detected_frame": 152,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 178,
+              "detected_frame": 178,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 204,
+              "detected_frame": 204,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 302,
+              "detected_frame": 302,
+              "error_ms": 0.0
+            }
+          ],
+          "missed_point_frames": [
+            228
+          ],
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "interval_only_missed": 0,
+          "interval_matches": [],
+          "missed_intervals": [],
+          "extra_detected_frames": [
+            249
+          ],
+          "all_confirmed": {
+            "tp": 7,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.875,
+            "recall": 0.875,
+            "f1": 0.875,
+            "exact": false
+          }
+        },
+        "100ms": {
+          "tp": 7,
+          "fp": 1,
+          "fn": 1,
+          "mae_ms": 9.53334286667624,
+          "bias_ms": -9.53334286667624,
+          "point_matches": [
+            {
+              "reference_frame": 83,
+              "detected_frame": 82,
+              "error_ms": -33.36670003336684
+            },
+            {
+              "reference_frame": 103,
+              "detected_frame": 102,
+              "error_ms": -33.36670003336684
+            },
+            {
+              "reference_frame": 137,
+              "detected_frame": 137,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 152,
+              "detected_frame": 152,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 178,
+              "detected_frame": 178,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 204,
+              "detected_frame": 204,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 302,
+              "detected_frame": 302,
+              "error_ms": 0.0
+            }
+          ],
+          "missed_point_frames": [
+            228
+          ],
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "interval_only_missed": 0,
+          "interval_matches": [],
+          "missed_intervals": [],
+          "extra_detected_frames": [
+            249
+          ],
+          "all_confirmed": {
+            "tp": 7,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.875,
+            "recall": 0.875,
+            "f1": 0.875,
+            "exact": false
+          }
+        }
+      },
+      "reviewed_windows": {
+        "confirmed_no_contact_windows": [
+          {
+            "reference": {
+              "kind": "before_serve",
+              "start_frame": 0,
+              "end_frame_exclusive": 80,
+              "evidence": "Both players prepare for service; no competitive racket contact occurs in this window."
+            },
+            "detected_frames": [],
+            "false_positive_frames": {
+              "50ms": [],
+              "100ms": []
+            }
+          },
+          {
+            "reference": {
+              "kind": "between_contacts",
+              "start_frame": 108,
+              "end_frame_exclusive": 132,
+              "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+            },
+            "detected_frames": [],
+            "false_positive_frames": {
+              "50ms": [],
+              "100ms": []
+            }
+          },
+          {
+            "reference": {
+              "kind": "between_contacts",
+              "start_frame": 157,
+              "end_frame_exclusive": 174,
+              "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+            },
+            "detected_frames": [],
+            "false_positive_frames": {
+              "50ms": [],
+              "100ms": []
+            }
+          },
+          {
+            "reference": {
+              "kind": "between_contacts",
+              "start_frame": 184,
+              "end_frame_exclusive": 201,
+              "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+            },
+            "detected_frames": [],
+            "false_positive_frames": {
+              "50ms": [],
+              "100ms": []
+            }
+          },
+          {
+            "reference": {
+              "kind": "between_contacts",
+              "start_frame": 236,
+              "end_frame_exclusive": 294,
+              "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+            },
+            "detected_frames": [
+              249
+            ],
+            "false_positive_frames": {
+              "50ms": [
+                249
+              ],
+              "100ms": [
+                249
+              ]
+            }
+          },
+          {
+            "reference": {
+              "kind": "terminal_flight_and_post_rally",
+              "start_frame": 305,
+              "end_frame_exclusive": 348,
+              "evidence": "Final flight, missed reach or net/floor interaction, and post-point movements were reviewed. No additional competitive racket contact occurs."
+            },
+            "detected_frames": [],
+            "false_positive_frames": {
+              "50ms": [],
+              "100ms": []
+            }
+          }
+        ],
+        "uncertain_contacts": [],
+        "uncertain_windows": []
+      }
+    },
+    "professional_match4_1_15_10": {
+      "reference": {
+        "video": "data/raw/tracknetv3/Professional/match4/video/1_15_10.mp4",
+        "video_sha256": "01f29220088f5f31ee10aa7bd9fa7097b0c8cb7fcc9c2be2e7f3274f24ba2004",
+        "fps": 25.0,
+        "decoded_clock": "data/work/blind_raw_v2_review/match4_1_15_10/source.json",
+        "reviewed_sheets": [
+          "data/work/blind_raw_v2_review/match4_1_15_10/contacts-00.jpg",
+          "data/work/blind_raw_v2_review/match4_1_15_10/contacts-01.jpg",
+          "data/work/blind_raw_v2_review/match4_1_15_10/contacts-02.jpg",
+          "data/work/blind_raw_v2_review/match4_1_15_10/cut-00.jpg",
+          "data/work/blind_raw_v2_review/match4_1_15_10/cut-01.jpg",
+          "data/work/blind_raw_v2_review/match4_1_15_10/early-00.jpg",
+          "data/work/blind_raw_v2_review/match4_1_15_10/early-01.jpg",
+          "data/work/blind_raw_v2_review/match4_1_15_10/ending-00.jpg",
+          "data/work/blind_raw_v2_review/match4_1_15_10/late-00.jpg",
+          "data/work/blind_raw_v2_review/match4_1_15_10/late-01.jpg",
+          "data/work/blind_raw_v2_review/match4_1_15_10/middle-00.jpg",
+          "data/work/blind_raw_v2_review/match4_1_15_10/middle-01.jpg",
+          "data/work/blind_raw_v2_review/match4_1_15_10/overhead-cut-00.jpg",
+          "data/work/blind_raw_v2_review/match4_1_15_10/overhead-cut-detail-00.jpg",
+          "data/work/blind_raw_v2_review/match4_1_15_10/overhead2-detail-00.jpg",
+          "data/work/blind_raw_v2_review/match4_1_15_10/overview-00.jpg",
+          "data/work/blind_raw_v2_review/match4_1_15_10/overview-01.jpg",
+          "data/work/blind_raw_v2_review/match4_1_15_10/overview-02.jpg"
+        ],
+        "left_truncated": true,
+        "camera_cuts": [
+          {
+            "range_inclusive": [
+              202,
+              246
+            ],
+            "kind": "far_player_closeup",
+            "evidence": "Camera shows only the far player retreating for the high lift. The next contact occurs after the main court camera returns at 247."
+          }
+        ],
+        "contacts": [
+          {
+            "frame": 29,
+            "side": "near",
+            "confidence": "medium",
+            "evidence": "Near rear-court overhead swing, incoming shuttle before the racket and outgoing flight visible at frame 32. Motion blur hides exact ball/string overlap.",
+            "range_inclusive": [
+              28,
+              30
+            ]
+          },
+          {
+            "frame": 42,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Far player blocks on the right forecourt; outgoing shuttle changes sharply leftward at 43.",
+            "range_inclusive": [
+              42,
+              43
+            ]
+          },
+          {
+            "frame": 57,
+            "side": "near",
+            "confidence": "medium",
+            "evidence": "Near player reaches left and drives/blocks the shuttle. Racket sweep and subsequent ascending flight confirm the contact despite a short ball occlusion.",
+            "range_inclusive": [
+              56,
+              59
+            ]
+          },
+          {
+            "frame": 74,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Far player lifts the incoming shuttle with a short underhand stroke; clear upward departure at 75.",
+            "range_inclusive": [
+              73,
+              75
+            ]
+          },
+          {
+            "frame": 103,
+            "side": "near",
+            "confidence": "medium",
+            "evidence": "Near player performs an overhead stroke. Enlarged continuous frames show racket acceleration and extension at 102-104; ball is obscured.",
+            "range_inclusive": [
+              102,
+              104
+            ]
+          },
+          {
+            "frame": 124,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Far player returns a descending shuttle on the left; incoming and outgoing positions bracket 123-125.",
+            "range_inclusive": [
+              123,
+              125
+            ]
+          },
+          {
+            "frame": 147,
+            "side": "near",
+            "confidence": "medium",
+            "evidence": "Near player takes a low forehand/underhand shuttle in front-left. Racket action and incoming/outgoing flight confirm a contact during the occluded frames.",
+            "range_inclusive": [
+              146,
+              149
+            ]
+          },
+          {
+            "frame": 171,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Far forecourt racket meets shuttle at the bottom of its descent and lifts it.",
+            "range_inclusive": [
+              170,
+              172
+            ]
+          },
+          {
+            "frame": 193,
+            "side": "near",
+            "confidence": "high",
+            "evidence": "Near forecourt lunge and high lift. Shuttle leaves rapidly upward at 194.",
+            "range_inclusive": [
+              193,
+              194
+            ]
+          },
+          {
+            "frame": 248,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Camera returns from close-up at 247. Full-source upper crop clearly shows incoming shuttle, racket meeting it overhead at 248, and fast downward outgoing flight at 249.",
+            "range_inclusive": [
+              248,
+              249
+            ]
+          },
+          {
+            "frame": 260,
+            "side": "near",
+            "confidence": "medium",
+            "evidence": "Near player blocks the smash very low on the left; arm/racket moves across the incoming ball region and outgoing cross-court flight is visible afterward.",
+            "range_inclusive": [
+              259,
+              261
+            ]
+          },
+          {
+            "frame": 285,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Far player lunges to the right forecourt, meeting a descending shuttle with an underhand lift.",
+            "range_inclusive": [
+              285,
+              286
+            ]
+          },
+          {
+            "frame": 307,
+            "side": "near",
+            "confidence": "high",
+            "evidence": "Near player strikes overhead, reversing the shuttle upward/left between 307 and 309.",
+            "range_inclusive": [
+              307,
+              308
+            ]
+          },
+          {
+            "frame": 321,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Far right-side block redirects the shuttle sharply left at 322.",
+            "range_inclusive": [
+              321,
+              322
+            ]
+          },
+          {
+            "frame": 335,
+            "side": "near",
+            "confidence": "medium",
+            "evidence": "Near player jumps/steps into a fast forehand drive; incoming shuttle at 334 and outgoing flight by 339 bracket the brief occlusion.",
+            "range_inclusive": [
+              334,
+              337
+            ]
+          },
+          {
+            "frame": 345,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Far player intercepts the flat return in front of the body and flicks upward; outgoing vertical displacement begins at 346.",
+            "range_inclusive": [
+              345,
+              346
+            ]
+          }
+        ],
+        "interval_only_contacts": [],
+        "confirmed_no_contact_windows": [
+          {
+            "kind": "between_contacts",
+            "start_frame": 0,
+            "end_frame_exclusive": 24,
+            "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+          },
+          {
+            "kind": "between_contacts",
+            "start_frame": 80,
+            "end_frame_exclusive": 96,
+            "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+          },
+          {
+            "kind": "between_contacts",
+            "start_frame": 200,
+            "end_frame_exclusive": 238,
+            "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+          },
+          {
+            "kind": "terminal_flight_and_post_rally",
+            "start_frame": 351,
+            "end_frame_exclusive": 402,
+            "evidence": "Final flight, missed reach or net/floor interaction, and post-point movements were reviewed. No additional competitive racket contact occurs."
+          }
+        ],
+        "non_contact_events": [
+          {
+            "frame": 376,
+            "evidence": "The final floating shuttle drops near the net/forecourt and bounces while both players have stopped attempting returns. No racket reaches the bounce point.",
+            "range_inclusive": [
+              375,
+              377
+            ],
+            "kind": "ground_bounce"
+          }
+        ],
+        "review_status": "complete",
+        "left_truncation_evidence": "At frame 0 the shuttle is already rising from the far side toward the near rear court; the preceding far-side stroke is before this clip.",
+        "id": "professional_match4_1_15_10",
+        "decoded_frames": 402,
+        "evaluation_group": "unseen_clips_from_training_match",
+        "scene_identity": "Professional/match4 is the Fuzhou MOMOTA / CHOU T.C. broadcast. Nine existing raw training clips include this same match. These are unseen clips from a training match, not independent-match validation.",
+        "ball_csv": "data/raw/tracknetv3/Professional/match4/csv/1_15_10_ball.csv",
+        "ball_csv_sha256": "3b4610ff23ca0efbfaaa80cfb4a9639c8391817b9b7e78af780ad753dfabbdc9",
+        "visible_csv_frames": 291,
+        "max_abs_timestamp_error_s": 3.552713678800501e-15,
+        "uncertain_contacts": [],
+        "uncertain_windows": []
+      },
+      "prediction": {
+        "status": "ok",
+        "source": "1_15_10.mp4",
+        "video_sha256": "01f29220088f5f31ee10aa7bd9fa7097b0c8cb7fcc9c2be2e7f3274f24ba2004",
+        "time_source": "decoded PTS relative to first frame",
+        "frame_index_origin": 0,
+        "fps": 25.0,
+        "source_frames": 402,
+        "visible_shuttle_frames": 289,
+        "image_size": [
+          1280,
+          720
+        ],
+        "detector": "automatic_raw_TrackNetV3",
+        "shuttle_csv_sha256": "8699e7774398dd0a5aac0361d8670a9ab8d2bf8f365de08963901e1a8508f4f9",
+        "temporal_model_sha256": "6c77beb994cc273145c2cbc872846a7e3fa5b29b6afa8c5c2cc2650181c4fed4",
+        "timing": "visual",
+        "event_count": 16,
+        "events": [
+          {
+            "frame": 0,
+            "time_s": 0.0,
+            "score": 0.49391426977550246,
+            "peak_frame": 0,
+            "peak_time_s": 0.0
+          },
+          {
+            "frame": 28,
+            "time_s": 1.12,
+            "score": 0.7719668804319464,
+            "peak_frame": 28,
+            "peak_time_s": 1.12
+          },
+          {
+            "frame": 43,
+            "time_s": 1.72,
+            "score": 0.6781382108164927,
+            "peak_frame": 44,
+            "peak_time_s": 1.76
+          },
+          {
+            "frame": 56,
+            "time_s": 2.24,
+            "score": 0.7435977540753718,
+            "peak_frame": 56,
+            "peak_time_s": 2.24
+          },
+          {
+            "frame": 74,
+            "time_s": 2.96,
+            "score": 0.752371526496052,
+            "peak_frame": 75,
+            "peak_time_s": 3.0
+          },
+          {
+            "frame": 103,
+            "time_s": 4.12,
+            "score": 0.5910885825465875,
+            "peak_frame": 103,
+            "peak_time_s": 4.12
+          },
+          {
+            "frame": 124,
+            "time_s": 4.96,
+            "score": 0.7179721499330072,
+            "peak_frame": 125,
+            "peak_time_s": 5.0
+          },
+          {
+            "frame": 148,
+            "time_s": 5.92,
+            "score": 0.7591395344881344,
+            "peak_frame": 149,
+            "peak_time_s": 5.96
+          },
+          {
+            "frame": 171,
+            "time_s": 6.84,
+            "score": 0.6944538791559254,
+            "peak_frame": 172,
+            "peak_time_s": 6.88
+          },
+          {
+            "frame": 248,
+            "time_s": 9.92,
+            "score": 0.5381506563201259,
+            "peak_frame": 249,
+            "peak_time_s": 9.96
+          },
+          {
+            "frame": 261,
+            "time_s": 10.44,
+            "score": 0.8388351927273966,
+            "peak_frame": 261,
+            "peak_time_s": 10.44
+          },
+          {
+            "frame": 285,
+            "time_s": 11.4,
+            "score": 0.7730530096621929,
+            "peak_frame": 286,
+            "peak_time_s": 11.44
+          },
+          {
+            "frame": 308,
+            "time_s": 12.32,
+            "score": 0.7478167726882861,
+            "peak_frame": 308,
+            "peak_time_s": 12.32
+          },
+          {
+            "frame": 321,
+            "time_s": 12.84,
+            "score": 0.7475557127402794,
+            "peak_frame": 322,
+            "peak_time_s": 12.88
+          },
+          {
+            "frame": 335,
+            "time_s": 13.4,
+            "score": 0.7551545994187808,
+            "peak_frame": 335,
+            "peak_time_s": 13.4
+          },
+          {
+            "frame": 345,
+            "time_s": 13.8,
+            "score": 0.7058830372323165,
+            "peak_frame": 346,
+            "peak_time_s": 13.84
+          }
+        ],
+        "contact_model_family": "RallyHitNet",
+        "mode": "pose",
+        "player_cues_sha256": "f423ec0138b6c5f8837ad34addef50f5da2f4ab35bf74942cb5ca106d1d4f97d",
+        "heatmap_sha256": "de249d19a11d838236048af26c287ea74da4e602b3cdb80150b851657b82cd5c",
+        "recovered_shuttle_frames": 13,
+        "wrist_pose": {
+          "version": 1,
+          "video_sha256": "01f29220088f5f31ee10aa7bd9fa7097b0c8cb7fcc9c2be2e7f3274f24ba2004",
+          "pose_sha256": "9d89c599319a18fb7d2e28451a883476164543182bafca5f09eb2cf767ed2f3f",
+          "frames": 402,
+          "player_cues_sha256": "f423ec0138b6c5f8837ad34addef50f5da2f4ab35bf74942cb5ca106d1d4f97d",
+          "input_boxes_and_view_sha256": "c4ad20af3f4a9b52386d66fd342cba8db66c4f4ed97df6208dd4be4f0582310f",
+          "joint_order": [
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        "excluded_camera_frames": 45
+      },
+      "native_clock": {
+        "first_time_s": 0.0,
+        "last_time_s": 16.04,
+        "little_endian_float64_seconds_sha256": "fdcbd4cde28bba3c969051caded2c66151316de43c6987e169bbdbb9e8405897"
+      },
+      "scores": {
+        "50ms": {
+          "tp": 15,
+          "fp": 1,
+          "fn": 1,
+          "mae_ms": 15.999999999999883,
+          "bias_ms": 5.3333333333332344,
+          "point_matches": [
+            {
+              "reference_frame": 29,
+              "detected_frame": 28,
+              "error_ms": -39.999999999999815
+            },
+            {
+              "reference_frame": 42,
+              "detected_frame": 43,
+              "error_ms": 40.000000000000036
+            },
+            {
+              "reference_frame": 57,
+              "detected_frame": 56,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 74,
+              "detected_frame": 74,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 103,
+              "detected_frame": 103,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 124,
+              "detected_frame": 124,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 147,
+              "detected_frame": 148,
+              "error_ms": 40.000000000000036
+            },
+            {
+              "reference_frame": 171,
+              "detected_frame": 171,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 248,
+              "detected_frame": 248,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 260,
+              "detected_frame": 261,
+              "error_ms": 39.99999999999915
+            },
+            {
+              "reference_frame": 285,
+              "detected_frame": 285,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 307,
+              "detected_frame": 308,
+              "error_ms": 39.99999999999915
+            },
+            {
+              "reference_frame": 321,
+              "detected_frame": 321,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 335,
+              "detected_frame": 335,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 345,
+              "detected_frame": 345,
+              "error_ms": 0.0
+            }
+          ],
+          "missed_point_frames": [
+            193
+          ],
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "interval_only_missed": 0,
+          "interval_matches": [],
+          "missed_intervals": [],
+          "extra_detected_frames": [
+            0
+          ],
+          "all_confirmed": {
+            "tp": 15,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.9375,
+            "recall": 0.9375,
+            "f1": 0.9375,
+            "exact": false
+          }
+        },
+        "100ms": {
+          "tp": 15,
+          "fp": 1,
+          "fn": 1,
+          "mae_ms": 15.999999999999883,
+          "bias_ms": 5.3333333333332344,
+          "point_matches": [
+            {
+              "reference_frame": 29,
+              "detected_frame": 28,
+              "error_ms": -39.999999999999815
+            },
+            {
+              "reference_frame": 42,
+              "detected_frame": 43,
+              "error_ms": 40.000000000000036
+            },
+            {
+              "reference_frame": 57,
+              "detected_frame": 56,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 74,
+              "detected_frame": 74,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 103,
+              "detected_frame": 103,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 124,
+              "detected_frame": 124,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 147,
+              "detected_frame": 148,
+              "error_ms": 40.000000000000036
+            },
+            {
+              "reference_frame": 171,
+              "detected_frame": 171,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 248,
+              "detected_frame": 248,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 260,
+              "detected_frame": 261,
+              "error_ms": 39.99999999999915
+            },
+            {
+              "reference_frame": 285,
+              "detected_frame": 285,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 307,
+              "detected_frame": 308,
+              "error_ms": 39.99999999999915
+            },
+            {
+              "reference_frame": 321,
+              "detected_frame": 321,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 335,
+              "detected_frame": 335,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 345,
+              "detected_frame": 345,
+              "error_ms": 0.0
+            }
+          ],
+          "missed_point_frames": [
+            193
+          ],
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "interval_only_missed": 0,
+          "interval_matches": [],
+          "missed_intervals": [],
+          "extra_detected_frames": [
+            0
+          ],
+          "all_confirmed": {
+            "tp": 15,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.9375,
+            "recall": 0.9375,
+            "f1": 0.9375,
+            "exact": false
+          }
+        }
+      },
+      "reviewed_windows": {
+        "confirmed_no_contact_windows": [
+          {
+            "reference": {
+              "kind": "between_contacts",
+              "start_frame": 0,
+              "end_frame_exclusive": 24,
+              "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+            },
+            "detected_frames": [
+              0
+            ],
+            "false_positive_frames": {
+              "50ms": [
+                0
+              ],
+              "100ms": [
+                0
+              ]
+            }
+          },
+          {
+            "reference": {
+              "kind": "between_contacts",
+              "start_frame": 80,
+              "end_frame_exclusive": 96,
+              "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+            },
+            "detected_frames": [],
+            "false_positive_frames": {
+              "50ms": [],
+              "100ms": []
+            }
+          },
+          {
+            "reference": {
+              "kind": "between_contacts",
+              "start_frame": 200,
+              "end_frame_exclusive": 238,
+              "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+            },
+            "detected_frames": [],
+            "false_positive_frames": {
+              "50ms": [],
+              "100ms": []
+            }
+          },
+          {
+            "reference": {
+              "kind": "terminal_flight_and_post_rally",
+              "start_frame": 351,
+              "end_frame_exclusive": 402,
+              "evidence": "Final flight, missed reach or net/floor interaction, and post-point movements were reviewed. No additional competitive racket contact occurs."
+            },
+            "detected_frames": [],
+            "false_positive_frames": {
+              "50ms": [],
+              "100ms": []
+            }
+          }
+        ],
+        "uncertain_contacts": [],
+        "uncertain_windows": []
+      }
+    },
+    "professional_match4_2_05_07": {
+      "reference": {
+        "video": "data/raw/tracknetv3/Professional/match4/video/2_05_07.mp4",
+        "video_sha256": "e9e034131d0e33291a064c20c976a60cca0356c865b09b1c7fcbf6d65841ae72",
+        "fps": 25.0,
+        "decoded_clock": "data/work/blind_raw_v2_review/match4_2_05_07/source.json",
+        "reviewed_sheets": [
+          "data/work/blind_raw_v2_review/match4_2_05_07/boundary-ending-00.jpg",
+          "data/work/blind_raw_v2_review/match4_2_05_07/close-contact-00.jpg",
+          "data/work/blind_raw_v2_review/match4_2_05_07/contacts-00.jpg",
+          "data/work/blind_raw_v2_review/match4_2_05_07/contacts-01.jpg",
+          "data/work/blind_raw_v2_review/match4_2_05_07/contacts-02.jpg",
+          "data/work/blind_raw_v2_review/match4_2_05_07/ending-00.jpg",
+          "data/work/blind_raw_v2_review/match4_2_05_07/ending-01.jpg",
+          "data/work/blind_raw_v2_review/match4_2_05_07/last-flight-00.jpg",
+          "data/work/blind_raw_v2_review/match4_2_05_07/live-00.jpg",
+          "data/work/blind_raw_v2_review/match4_2_05_07/live-01.jpg",
+          "data/work/blind_raw_v2_review/match4_2_05_07/live-02.jpg",
+          "data/work/blind_raw_v2_review/match4_2_05_07/live-03.jpg",
+          "data/work/blind_raw_v2_review/match4_2_05_07/live-04.jpg",
+          "data/work/blind_raw_v2_review/match4_2_05_07/live-05.jpg",
+          "data/work/blind_raw_v2_review/match4_2_05_07/overview-00.jpg",
+          "data/work/blind_raw_v2_review/match4_2_05_07/overview-01.jpg",
+          "data/work/blind_raw_v2_review/match4_2_05_07/overview-02.jpg"
+        ],
+        "left_truncated": true,
+        "camera_cuts": [
+          {
+            "range_inclusive": [
+              276,
+              315
+            ],
+            "kind": "near_player_closeup",
+            "evidence": "Director switches to the near player waiting below the high lift at frame 276; full court resumes at frame 316 after the overhead stroke."
+          }
+        ],
+        "contacts": [
+          {
+            "frame": 20,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Far rear-court overhead stroke redirects the descending shuttle up-left; the extended racket and departing shuttle are visible.",
+            "range_inclusive": [
+              20,
+              21
+            ]
+          },
+          {
+            "frame": 51,
+            "side": "near",
+            "confidence": "medium",
+            "evidence": "Near player jumps into a rear-court overhead. Contact is briefly obscured, with a clear forward racket swing followed by the far player receiving the shot.",
+            "range_inclusive": [
+              50,
+              52
+            ]
+          },
+          {
+            "frame": 64,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Far player dives to the right with racket low; the shuttle meets the outstretched racket and then rises in the defensive return.",
+            "range_inclusive": [
+              63,
+              65
+            ]
+          },
+          {
+            "frame": 94,
+            "side": "near",
+            "confidence": "high",
+            "evidence": "Near player reaches in the right forecourt and lifts the low incoming shuttle steeply upward.",
+            "range_inclusive": [
+              93,
+              95
+            ]
+          },
+          {
+            "frame": 126,
+            "side": "far",
+            "confidence": "medium",
+            "evidence": "Far rear-court overhead action meets the descending lift and sends a controlled drop toward the near right.",
+            "range_inclusive": [
+              125,
+              127
+            ]
+          },
+          {
+            "frame": 144,
+            "side": "near",
+            "confidence": "high",
+            "evidence": "Near forehand reach on the right redirects the descending shuttle sharply up-left.",
+            "range_inclusive": [
+              144,
+              145
+            ]
+          },
+          {
+            "frame": 159,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Far player intercepts at shoulder height on the left. The visible shuttle reverses its leftward motion and travels right.",
+            "range_inclusive": [
+              159,
+              160
+            ]
+          },
+          {
+            "frame": 194,
+            "side": "near",
+            "confidence": "medium",
+            "evidence": "Near player lets the shuttle drop to forehand height in the right rear court and sweeps the racket forward; the outgoing shuttle reappears rising by frame 196.",
+            "range_inclusive": [
+              193,
+              195
+            ]
+          },
+          {
+            "frame": 215,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Far player makes a compact forehand block in front of the body. Incoming descent changes to a slow rising short flight.",
+            "range_inclusive": [
+              214,
+              216
+            ]
+          },
+          {
+            "frame": 240,
+            "side": "near",
+            "confidence": "high",
+            "evidence": "Near player lunges in the right forecourt and plays the low incoming shuttle upward.",
+            "range_inclusive": [
+              239,
+              241
+            ]
+          },
+          {
+            "frame": 264,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Far player reaches under the shuttle at the front right and lifts it steeply above the frame.",
+            "range_inclusive": [
+              264,
+              265
+            ]
+          },
+          {
+            "frame": 338,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Far player lunges to the left front and takes the dropping shot with the racket extended; the shuttle rises after contact.",
+            "range_inclusive": [
+              338,
+              339
+            ]
+          },
+          {
+            "frame": 362,
+            "side": "near",
+            "confidence": "medium",
+            "evidence": "Near player reaches very low in the left forecourt. The racket sweeps under the shuttle and the outgoing shot rises rightward toward the net by frame 364.",
+            "range_inclusive": [
+              361,
+              363
+            ]
+          }
+        ],
+        "interval_only_contacts": [
+          {
+            "range_inclusive": [
+              314,
+              316
+            ],
+            "side": "near",
+            "evidence": "Confirmed near-player overhead after the far high lift. A close camera view shows the swing reaching full extension at frame 315, but the shuttle is outside that view. Frame 316 returns to the full court during follow-through and the outgoing shot reaches the far front. Contact existence is clear; a unique source contact frame is not directly observable."
+          }
+        ],
+        "confirmed_no_contact_windows": [
+          {
+            "kind": "between_contacts",
+            "start_frame": 0,
+            "end_frame_exclusive": 16,
+            "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+          },
+          {
+            "kind": "between_contacts",
+            "start_frame": 26,
+            "end_frame_exclusive": 44,
+            "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+          },
+          {
+            "kind": "between_contacts",
+            "start_frame": 102,
+            "end_frame_exclusive": 119,
+            "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+          },
+          {
+            "kind": "between_contacts",
+            "start_frame": 170,
+            "end_frame_exclusive": 185,
+            "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+          },
+          {
+            "kind": "between_contacts",
+            "start_frame": 276,
+            "end_frame_exclusive": 305,
+            "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+          },
+          {
+            "kind": "terminal_flight_and_post_rally",
+            "start_frame": 366,
+            "end_frame_exclusive": 405,
+            "evidence": "Final flight, missed reach or net/floor interaction, and post-point movements were reviewed. No additional competitive racket contact occurs."
+          }
+        ],
+        "non_contact_events": [
+          {
+            "frame": 366,
+            "kind": "net_collision",
+            "evidence": "The last near-player return reaches the net, loses forward/upward motion and falls back into the near court. The far player watches without a racket contact.",
+            "range_inclusive": [
+              365,
+              367
+            ]
+          },
+          {
+            "frame": 379,
+            "kind": "ground_bounce",
+            "evidence": "The shuttle falls into the near forecourt and rebounds slightly while both players have stopped rally movement.",
+            "range_inclusive": [
+              378,
+              380
+            ]
+          }
+        ],
+        "review_status": "complete",
+        "boundary_notes": "Frame 0 begins in an already rising high flight from a preceding near-side stroke outside this clip. The clip contains the terminal net error and subsequent floor bounce.",
+        "id": "professional_match4_2_05_07",
+        "decoded_frames": 405,
+        "evaluation_group": "unseen_clips_from_training_match",
+        "scene_identity": "Professional/match4 is the Fuzhou MOMOTA / CHOU T.C. broadcast. Nine existing raw training clips include this same match. These are unseen clips from a training match, not independent-match validation.",
+        "ball_csv": "data/raw/tracknetv3/Professional/match4/csv/2_05_07_ball.csv",
+        "ball_csv_sha256": "9ef062a168cc48d88c62a328886647e785ad6680f3faa6712f93c967ce9e12e6",
+        "visible_csv_frames": 315,
+        "max_abs_timestamp_error_s": 3.552713678800501e-15,
+        "uncertain_contacts": [],
+        "uncertain_windows": []
+      },
+      "prediction": {
+        "status": "ok",
+        "source": "2_05_07.mp4",
+        "video_sha256": "e9e034131d0e33291a064c20c976a60cca0356c865b09b1c7fcbf6d65841ae72",
+        "time_source": "decoded PTS relative to first frame",
+        "frame_index_origin": 0,
+        "fps": 25.0,
+        "source_frames": 405,
+        "visible_shuttle_frames": 333,
+        "image_size": [
+          1280,
+          720
+        ],
+        "detector": "automatic_raw_TrackNetV3",
+        "shuttle_csv_sha256": "036e5934a7e3ac201feabd989f6e0985b864835f404593d4853f42de24cfbe3c",
+        "temporal_model_sha256": "6c77beb994cc273145c2cbc872846a7e3fa5b29b6afa8c5c2cc2650181c4fed4",
+        "timing": "visual",
+        "event_count": 12,
+        "events": [
+          {
+            "frame": 20,
+            "time_s": 0.8,
+            "score": 0.7725217841240262,
+            "peak_frame": 21,
+            "peak_time_s": 0.84
+          },
+          {
+            "frame": 51,
+            "time_s": 2.04,
+            "score": 0.7628042648029765,
+            "peak_frame": 51,
+            "peak_time_s": 2.04
+          },
+          {
+            "frame": 64,
+            "time_s": 2.56,
+            "score": 0.6516300546250586,
+            "peak_frame": 65,
+            "peak_time_s": 2.6
+          },
+          {
+            "frame": 94,
+            "time_s": 3.7600000000000007,
+            "score": 0.814214543125092,
+            "peak_frame": 95,
+            "peak_time_s": 3.8000000000000003
+          },
+          {
+            "frame": 144,
+            "time_s": 5.76,
+            "score": 0.8433542654793116,
+            "peak_frame": 145,
+            "peak_time_s": 5.8
+          },
+          {
+            "frame": 159,
+            "time_s": 6.36,
+            "score": 0.808587928118948,
+            "peak_frame": 160,
+            "peak_time_s": 6.4
+          },
+          {
+            "frame": 194,
+            "time_s": 7.76,
+            "score": 0.5996663419594465,
+            "peak_frame": 194,
+            "peak_time_s": 7.76
+          },
+          {
+            "frame": 215,
+            "time_s": 8.6,
+            "score": 0.7130016778070251,
+            "peak_frame": 216,
+            "peak_time_s": 8.64
+          },
+          {
+            "frame": 240,
+            "time_s": 9.6,
+            "score": 0.7434605420229817,
+            "peak_frame": 241,
+            "peak_time_s": 9.64
+          },
+          {
+            "frame": 320,
+            "time_s": 12.8,
+            "score": 0.6154852741330249,
+            "peak_frame": 320,
+            "peak_time_s": 12.8
+          },
+          {
+            "frame": 338,
+            "time_s": 13.52,
+            "score": 0.8108460444556392,
+            "peak_frame": 339,
+            "peak_time_s": 13.56
+          },
+          {
+            "frame": 361,
+            "time_s": 14.44,
+            "score": 0.8368764268647997,
+            "peak_frame": 361,
+            "peak_time_s": 14.44
+          }
+        ],
+        "contact_model_family": "RallyHitNet",
+        "mode": "pose",
+        "player_cues_sha256": "7d296cef4e620b41e0f76816e3864ca6974c0117eb2a5ae4d299a66f491d300c",
+        "heatmap_sha256": "4fb8ebe8ab2326741798e46a2e0df93750a3eedd7f275eb53d7e33636ddb003c",
+        "recovered_shuttle_frames": 8,
+        "wrist_pose": {
+          "version": 1,
+          "video_sha256": "e9e034131d0e33291a064c20c976a60cca0356c865b09b1c7fcbf6d65841ae72",
+          "pose_sha256": "9d89c599319a18fb7d2e28451a883476164543182bafca5f09eb2cf767ed2f3f",
+          "frames": 405,
+          "player_cues_sha256": "7d296cef4e620b41e0f76816e3864ca6974c0117eb2a5ae4d299a66f491d300c",
+          "input_boxes_and_view_sha256": "16e87263c0b857023ddbae1d8229835084225c4376819db4efd744f69498b0b6",
+          "joint_order": [
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        "excluded_camera_frames": 40
+      },
+      "native_clock": {
+        "first_time_s": 0.0,
+        "last_time_s": 16.16,
+        "little_endian_float64_seconds_sha256": "27bfc7d1f3b09f59e341c4656884ab12863dec9e9c62616a23331983fe2139c7"
+      },
+      "scores": {
+        "50ms": {
+          "tp": 11,
+          "fp": 1,
+          "fn": 2,
+          "mae_ms": 3.6363636363637206,
+          "bias_ms": -3.6363636363637206,
+          "point_matches": [
+            {
+              "reference_frame": 20,
+              "detected_frame": 20,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 51,
+              "detected_frame": 51,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 64,
+              "detected_frame": 64,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 94,
+              "detected_frame": 94,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 144,
+              "detected_frame": 144,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 159,
+              "detected_frame": 159,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 194,
+              "detected_frame": 194,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 215,
+              "detected_frame": 215,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 240,
+              "detected_frame": 240,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 338,
+              "detected_frame": 338,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 362,
+              "detected_frame": 361,
+              "error_ms": -40.000000000000924
+            }
+          ],
+          "missed_point_frames": [
+            126,
+            264
+          ],
+          "interval_only_found": 0,
+          "interval_only_total": 1,
+          "interval_only_missed": 1,
+          "interval_matches": [],
+          "missed_intervals": [
+            [
+              314,
+              316
+            ]
+          ],
+          "extra_detected_frames": [
+            320
+          ],
+          "all_confirmed": {
+            "tp": 11,
+            "fp": 1,
+            "fn": 3,
+            "precision": 0.9166666666666666,
+            "recall": 0.7857142857142857,
+            "f1": 0.8461538461538461,
+            "exact": false
+          }
+        },
+        "100ms": {
+          "tp": 11,
+          "fp": 1,
+          "fn": 2,
+          "mae_ms": 3.6363636363637206,
+          "bias_ms": -3.6363636363637206,
+          "point_matches": [
+            {
+              "reference_frame": 20,
+              "detected_frame": 20,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 51,
+              "detected_frame": 51,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 64,
+              "detected_frame": 64,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 94,
+              "detected_frame": 94,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 144,
+              "detected_frame": 144,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 159,
+              "detected_frame": 159,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 194,
+              "detected_frame": 194,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 215,
+              "detected_frame": 215,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 240,
+              "detected_frame": 240,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 338,
+              "detected_frame": 338,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 362,
+              "detected_frame": 361,
+              "error_ms": -40.000000000000924
+            }
+          ],
+          "missed_point_frames": [
+            126,
+            264
+          ],
+          "interval_only_found": 0,
+          "interval_only_total": 1,
+          "interval_only_missed": 1,
+          "interval_matches": [],
+          "missed_intervals": [
+            [
+              314,
+              316
+            ]
+          ],
+          "extra_detected_frames": [
+            320
+          ],
+          "all_confirmed": {
+            "tp": 11,
+            "fp": 1,
+            "fn": 3,
+            "precision": 0.9166666666666666,
+            "recall": 0.7857142857142857,
+            "f1": 0.8461538461538461,
+            "exact": false
+          }
+        }
+      },
+      "reviewed_windows": {
+        "confirmed_no_contact_windows": [
+          {
+            "reference": {
+              "kind": "between_contacts",
+              "start_frame": 0,
+              "end_frame_exclusive": 16,
+              "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+            },
+            "detected_frames": [],
+            "false_positive_frames": {
+              "50ms": [],
+              "100ms": []
+            }
+          },
+          {
+            "reference": {
+              "kind": "between_contacts",
+              "start_frame": 26,
+              "end_frame_exclusive": 44,
+              "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+            },
+            "detected_frames": [],
+            "false_positive_frames": {
+              "50ms": [],
+              "100ms": []
+            }
+          },
+          {
+            "reference": {
+              "kind": "between_contacts",
+              "start_frame": 102,
+              "end_frame_exclusive": 119,
+              "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+            },
+            "detected_frames": [],
+            "false_positive_frames": {
+              "50ms": [],
+              "100ms": []
+            }
+          },
+          {
+            "reference": {
+              "kind": "between_contacts",
+              "start_frame": 170,
+              "end_frame_exclusive": 185,
+              "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+            },
+            "detected_frames": [],
+            "false_positive_frames": {
+              "50ms": [],
+              "100ms": []
+            }
+          },
+          {
+            "reference": {
+              "kind": "between_contacts",
+              "start_frame": 276,
+              "end_frame_exclusive": 305,
+              "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+            },
+            "detected_frames": [],
+            "false_positive_frames": {
+              "50ms": [],
+              "100ms": []
+            }
+          },
+          {
+            "reference": {
+              "kind": "terminal_flight_and_post_rally",
+              "start_frame": 366,
+              "end_frame_exclusive": 405,
+              "evidence": "Final flight, missed reach or net/floor interaction, and post-point movements were reviewed. No additional competitive racket contact occurs."
+            },
+            "detected_frames": [],
+            "false_positive_frames": {
+              "50ms": [],
+              "100ms": []
+            }
+          }
+        ],
+        "uncertain_contacts": [],
+        "uncertain_windows": []
+      }
+    },
+    "professional_match4_2_14_17": {
+      "reference": {
+        "video": "data/raw/tracknetv3/Professional/match4/video/2_14_17.mp4",
+        "video_sha256": "806168aa3544395ac337faf86dd07f718795785dd78f1716cd10ef3cc22a2876",
+        "fps": 25.0,
+        "decoded_clock": "data/work/blind_raw_v2_review/match4_2_14_17/source.json",
+        "reviewed_sheets": [
+          "data/work/blind_raw_v2_review/match4_2_14_17/dive-00.jpg",
+          "data/work/blind_raw_v2_review/match4_2_14_17/ending-detail-00.jpg",
+          "data/work/blind_raw_v2_review/match4_2_14_17/landing-00.jpg",
+          "data/work/blind_raw_v2_review/match4_2_14_17/near-block-00.jpg",
+          "data/work/blind_raw_v2_review/match4_2_14_17/net-00.jpg",
+          "data/work/blind_raw_v2_review/match4_2_14_17/net2-00.jpg",
+          "data/work/blind_raw_v2_review/match4_2_14_17/overhead-00.jpg",
+          "data/work/blind_raw_v2_review/match4_2_14_17/overhead2-00.jpg",
+          "data/work/blind_raw_v2_review/match4_2_14_17/overview-00.jpg",
+          "data/work/blind_raw_v2_review/match4_2_14_17/overview-01.jpg",
+          "data/work/blind_raw_v2_review/match4_2_14_17/return-00.jpg",
+          "data/work/blind_raw_v2_review/match4_2_14_17/serve-00.jpg",
+          "data/work/blind_raw_v2_review/match4_2_14_17/serve-detail-00.jpg",
+          "data/work/blind_raw_v2_review/match4_2_14_17/smash-00.jpg"
+        ],
+        "left_truncated": false,
+        "camera_cuts": [],
+        "contacts": [
+          {
+            "frame": 2,
+            "side": "near",
+            "confidence": "medium",
+            "evidence": "Near player completes an underhand service action. Shuttle emerges above the body by frame 5; body occlusion prevents a unique contact frame.",
+            "range_inclusive": [
+              0,
+              4
+            ]
+          },
+          {
+            "frame": 16,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Far player lifts the racket at the incoming shuttle; frame 17 starts sharply upward outgoing flight.",
+            "range_inclusive": [
+              16,
+              17
+            ]
+          },
+          {
+            "frame": 46,
+            "side": "near",
+            "confidence": "medium",
+            "evidence": "Near rear-court overhead swing changes from preparation to extension, with outgoing flight visible by frame 48.",
+            "range_inclusive": [
+              45,
+              47
+            ]
+          },
+          {
+            "frame": 71,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Far rear-court overhead stroke: shuttle is just above the extended racket at frame 71, then descends sharply toward the near side.",
+            "range_inclusive": [
+              71,
+              72
+            ]
+          },
+          {
+            "frame": 83,
+            "side": "near",
+            "confidence": "high",
+            "evidence": "Near player reaches low on the left and returns the smash. Racket meets the shuttle around frames 82-84; subsequent shuttle ascends across the net.",
+            "range_inclusive": [
+              82,
+              84
+            ]
+          },
+          {
+            "frame": 105,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Far forecourt lunge and underhand lift; visible incoming shuttle reverses upward after frame 105.",
+            "range_inclusive": [
+              105,
+              106
+            ]
+          },
+          {
+            "frame": 138,
+            "side": "near",
+            "confidence": "medium",
+            "evidence": "Near player lets the shuttle descend in front and plays a controlled forehand/underhand stroke. Enlarged pixels show racket sweep and subsequent outgoing flight.",
+            "range_inclusive": [
+              137,
+              139
+            ]
+          },
+          {
+            "frame": 154,
+            "side": "far",
+            "confidence": "medium",
+            "evidence": "Far player meets shuttle beside the head in forecourt, then redirects it diagonally down toward the near left.",
+            "range_inclusive": [
+              153,
+              155
+            ]
+          }
+        ],
+        "interval_only_contacts": [],
+        "confirmed_no_contact_windows": [
+          {
+            "kind": "between_contacts",
+            "start_frame": 8,
+            "end_frame_exclusive": 12,
+            "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+          },
+          {
+            "kind": "between_contacts",
+            "start_frame": 21,
+            "end_frame_exclusive": 40,
+            "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+          },
+          {
+            "kind": "between_contacts",
+            "start_frame": 51,
+            "end_frame_exclusive": 65,
+            "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+          },
+          {
+            "kind": "between_contacts",
+            "start_frame": 90,
+            "end_frame_exclusive": 99,
+            "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+          },
+          {
+            "kind": "between_contacts",
+            "start_frame": 110,
+            "end_frame_exclusive": 131,
+            "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+          }
+        ],
+        "non_contact_events": [],
+        "review_status": "reviewed_with_terminal_event_unresolved",
+        "id": "professional_match4_2_14_17",
+        "decoded_frames": 197,
+        "evaluation_group": "unseen_clips_from_training_match",
+        "scene_identity": "Professional/match4 is the Fuzhou MOMOTA / CHOU T.C. broadcast. Nine existing raw training clips include this same match. These are unseen clips from a training match, not independent-match validation.",
+        "ball_csv": "data/raw/tracknetv3/Professional/match4/csv/2_14_17_ball.csv",
+        "ball_csv_sha256": "4dadb91d9ac6da3adc31bdcc5376f570e4a6d4f11eae4364255c028ee80837d2",
+        "visible_csv_frames": 156,
+        "max_abs_timestamp_error_s": 1.7763568394002505e-15,
+        "uncertain_contacts": [
+          {
+            "evidence": "At frame 174 the shuttle is very low and overlaps the reaching racket region, then rises slightly. Source pixels do not reliably distinguish a failed low racket return from a floor bounce. Do not score this region as confirmed no-contact or as an exact hit until an independent reviewer resolves it.",
+            "sheet": "data/work/blind_raw_v2_review/match4_2_14_17/ending-detail-00.jpg",
+            "range_inclusive": [
+              172,
+              176
+            ],
+            "kind": "terminal_contact_or_floor_bounce"
+          }
+        ],
+        "uncertain_windows": []
+      },
+      "prediction": {
+        "status": "ok",
+        "source": "2_14_17.mp4",
+        "video_sha256": "806168aa3544395ac337faf86dd07f718795785dd78f1716cd10ef3cc22a2876",
+        "time_source": "decoded PTS relative to first frame",
+        "frame_index_origin": 0,
+        "fps": 25.0,
+        "source_frames": 197,
+        "visible_shuttle_frames": 155,
+        "image_size": [
+          1280,
+          720
+        ],
+        "detector": "automatic_raw_TrackNetV3",
+        "shuttle_csv_sha256": "a2e23df7b3d90d314778da0c87fc2b767f5f2ff7c29f47d98b705856712c6c16",
+        "temporal_model_sha256": "6c77beb994cc273145c2cbc872846a7e3fa5b29b6afa8c5c2cc2650181c4fed4",
+        "timing": "visual",
+        "event_count": 7,
+        "events": [
+          {
+            "frame": 2,
+            "time_s": 0.08,
+            "score": 0.4888242063204214,
+            "peak_frame": 2,
+            "peak_time_s": 0.08
+          },
+          {
+            "frame": 16,
+            "time_s": 0.64,
+            "score": 0.784513022201039,
+            "peak_frame": 17,
+            "peak_time_s": 0.68
+          },
+          {
+            "frame": 46,
+            "time_s": 1.84,
+            "score": 0.769283038922949,
+            "peak_frame": 46,
+            "peak_time_s": 1.84
+          },
+          {
+            "frame": 71,
+            "time_s": 2.84,
+            "score": 0.8209585621947854,
+            "peak_frame": 72,
+            "peak_time_s": 2.88
+          },
+          {
+            "frame": 84,
+            "time_s": 3.36,
+            "score": 0.796015428077344,
+            "peak_frame": 84,
+            "peak_time_s": 3.36
+          },
+          {
+            "frame": 106,
+            "time_s": 4.24,
+            "score": 0.6790894488360714,
+            "peak_frame": 107,
+            "peak_time_s": 4.28
+          },
+          {
+            "frame": 154,
+            "time_s": 6.16,
+            "score": 0.6791339969427944,
+            "peak_frame": 155,
+            "peak_time_s": 6.2
+          }
+        ],
+        "contact_model_family": "RallyHitNet",
+        "mode": "pose",
+        "player_cues_sha256": "5fcde10929c402adf3c6919458e3b0051b8801f62dc543689e8b18ba354957b3",
+        "heatmap_sha256": "1739fe04ee75c56719ec0083846007d7fa16406954133831e5ec090c61a3d548",
+        "recovered_shuttle_frames": 3,
+        "wrist_pose": {
+          "version": 1,
+          "video_sha256": "806168aa3544395ac337faf86dd07f718795785dd78f1716cd10ef3cc22a2876",
+          "pose_sha256": "9d89c599319a18fb7d2e28451a883476164543182bafca5f09eb2cf767ed2f3f",
+          "frames": 197,
+          "player_cues_sha256": "5fcde10929c402adf3c6919458e3b0051b8801f62dc543689e8b18ba354957b3",
+          "input_boxes_and_view_sha256": "14df3d93bf12ec2b06152f53d2ed2db5aef6383578635a57ae9aca297bf56e51",
+          "joint_order": [
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        "excluded_camera_frames": 0
+      },
+      "native_clock": {
+        "first_time_s": 0.0,
+        "last_time_s": 7.84,
+        "little_endian_float64_seconds_sha256": "9ec90ac6455d6b212b05f87cfa7e115f82121619a1cf600e9d60dce71f16e80c"
+      },
+      "scores": {
+        "50ms": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 1,
+          "mae_ms": 11.428571428571376,
+          "bias_ms": 11.428571428571376,
+          "point_matches": [
+            {
+              "reference_frame": 2,
+              "detected_frame": 2,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 16,
+              "detected_frame": 16,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 46,
+              "detected_frame": 46,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 71,
+              "detected_frame": 71,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 83,
+              "detected_frame": 84,
+              "error_ms": 39.99999999999959
+            },
+            {
+              "reference_frame": 105,
+              "detected_frame": 106,
+              "error_ms": 40.000000000000036
+            },
+            {
+              "reference_frame": 154,
+              "detected_frame": 154,
+              "error_ms": 0.0
+            }
+          ],
+          "missed_point_frames": [
+            138
+          ],
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "interval_only_missed": 0,
+          "interval_matches": [],
+          "missed_intervals": [],
+          "extra_detected_frames": [],
+          "all_confirmed": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.875,
+            "f1": 0.9333333333333333,
+            "exact": false
+          }
+        },
+        "100ms": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 1,
+          "mae_ms": 11.428571428571376,
+          "bias_ms": 11.428571428571376,
+          "point_matches": [
+            {
+              "reference_frame": 2,
+              "detected_frame": 2,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 16,
+              "detected_frame": 16,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 46,
+              "detected_frame": 46,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 71,
+              "detected_frame": 71,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 83,
+              "detected_frame": 84,
+              "error_ms": 39.99999999999959
+            },
+            {
+              "reference_frame": 105,
+              "detected_frame": 106,
+              "error_ms": 40.000000000000036
+            },
+            {
+              "reference_frame": 154,
+              "detected_frame": 154,
+              "error_ms": 0.0
+            }
+          ],
+          "missed_point_frames": [
+            138
+          ],
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "interval_only_missed": 0,
+          "interval_matches": [],
+          "missed_intervals": [],
+          "extra_detected_frames": [],
+          "all_confirmed": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.875,
+            "f1": 0.9333333333333333,
+            "exact": false
+          }
+        }
+      },
+      "reviewed_windows": {
+        "confirmed_no_contact_windows": [
+          {
+            "reference": {
+              "kind": "between_contacts",
+              "start_frame": 8,
+              "end_frame_exclusive": 12,
+              "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+            },
+            "detected_frames": [],
+            "false_positive_frames": {
+              "50ms": [],
+              "100ms": []
+            }
+          },
+          {
+            "reference": {
+              "kind": "between_contacts",
+              "start_frame": 21,
+              "end_frame_exclusive": 40,
+              "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+            },
+            "detected_frames": [],
+            "false_positive_frames": {
+              "50ms": [],
+              "100ms": []
+            }
+          },
+          {
+            "reference": {
+              "kind": "between_contacts",
+              "start_frame": 51,
+              "end_frame_exclusive": 65,
+              "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+            },
+            "detected_frames": [],
+            "false_positive_frames": {
+              "50ms": [],
+              "100ms": []
+            }
+          },
+          {
+            "reference": {
+              "kind": "between_contacts",
+              "start_frame": 90,
+              "end_frame_exclusive": 99,
+              "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+            },
+            "detected_frames": [],
+            "false_positive_frames": {
+              "50ms": [],
+              "100ms": []
+            }
+          },
+          {
+            "reference": {
+              "kind": "between_contacts",
+              "start_frame": 110,
+              "end_frame_exclusive": 131,
+              "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+            },
+            "detected_frames": [],
+            "false_positive_frames": {
+              "50ms": [],
+              "100ms": []
+            }
+          }
+        ],
+        "uncertain_contacts": [
+          {
+            "reference": {
+              "evidence": "At frame 174 the shuttle is very low and overlaps the reaching racket region, then rises slightly. Source pixels do not reliably distinguish a failed low racket return from a floor bounce. Do not score this region as confirmed no-contact or as an exact hit until an independent reviewer resolves it.",
+              "sheet": "data/work/blind_raw_v2_review/match4_2_14_17/ending-detail-00.jpg",
+              "range_inclusive": [
+                172,
+                176
+              ],
+              "kind": "terminal_contact_or_floor_bounce"
+            },
+            "detected_frames": [],
+            "false_positive_frames": {
+              "50ms": [],
+              "100ms": []
+            }
+          }
+        ],
+        "uncertain_windows": []
+      }
+    }
+  },
+  "scoring": "Prioritize one-to-one point contacts. Match remaining peaks to confirmed intervals within the same closed tolerance. All-confirmed counts include missed intervals. MAE and bias use point references only. Uncertain observations are listed and grant no prediction credit.",
+  "summary": {
+    "50ms": {
+      "all_confirmed": {
+        "tp": 56,
+        "fp": 3,
+        "fn": 6,
+        "precision": 0.9491525423728814,
+        "recall": 0.9032258064516129,
+        "f1": 0.9256198347107438,
+        "exact": false
+      },
+      "point_timing": {
+        "tp": 56,
+        "fp": 3,
+        "fn": 5,
+        "f1": 0.9333333333333333,
+        "mae_ms": 11.79107679107679,
+        "interval_only_found": 0,
+        "interval_only_total": 1,
+        "exact_clips": 2
+      },
+      "interval_only": {
+        "found": 0,
+        "missed": 1,
+        "total": 1
+      },
+      "exact_clips": 2,
+      "total_clips": 6
+    },
+    "100ms": {
+      "all_confirmed": {
+        "tp": 56,
+        "fp": 3,
+        "fn": 6,
+        "precision": 0.9491525423728814,
+        "recall": 0.9032258064516129,
+        "f1": 0.9256198347107438,
+        "exact": false
+      },
+      "point_timing": {
+        "tp": 56,
+        "fp": 3,
+        "fn": 5,
+        "f1": 0.9333333333333333,
+        "mae_ms": 11.79107679107679,
+        "interval_only_found": 0,
+        "interval_only_total": 1,
+        "exact_clips": 2
+      },
+      "interval_only": {
+        "found": 0,
+        "missed": 1,
+        "total": 1
+      },
+      "exact_clips": 2,
+      "total_clips": 6
+    }
+  },
+  "summary_by_evaluation_group": {
+    "unseen_clips_match_isolation_unverified": {
+      "50ms": {
+        "all_confirmed": {
+          "tp": 23,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.9583333333333334,
+          "recall": 0.9583333333333334,
+          "f1": 0.9583333333333334,
+          "exact": false
+        },
+        "point_timing": {
+          "tp": 23,
+          "fp": 1,
+          "fn": 1,
+          "f1": 0.9583333333333334,
+          "mae_ms": 13.05653479566528,
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "exact_clips": 2
+        },
+        "interval_only": {
+          "found": 0,
+          "missed": 0,
+          "total": 0
+        },
+        "exact_clips": 2,
+        "total_clips": 3
+      },
+      "100ms": {
+        "all_confirmed": {
+          "tp": 23,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.9583333333333334,
+          "recall": 0.9583333333333334,
+          "f1": 0.9583333333333334,
+          "exact": false
+        },
+        "point_timing": {
+          "tp": 23,
+          "fp": 1,
+          "fn": 1,
+          "f1": 0.9583333333333334,
+          "mae_ms": 13.05653479566528,
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "exact_clips": 2
+        },
+        "interval_only": {
+          "found": 0,
+          "missed": 0,
+          "total": 0
+        },
+        "exact_clips": 2,
+        "total_clips": 3
+      }
+    },
+    "unseen_clips_from_training_match": {
+      "50ms": {
+        "all_confirmed": {
+          "tp": 33,
+          "fp": 2,
+          "fn": 5,
+          "precision": 0.9428571428571428,
+          "recall": 0.868421052631579,
+          "f1": 0.9041095890410958,
+          "exact": false
+        },
+        "point_timing": {
+          "tp": 33,
+          "fp": 2,
+          "fn": 4,
+          "f1": 0.9166666666666666,
+          "mae_ms": 10.909090909090873,
+          "interval_only_found": 0,
+          "interval_only_total": 1,
+          "exact_clips": 0
+        },
+        "interval_only": {
+          "found": 0,
+          "missed": 1,
+          "total": 1
+        },
+        "exact_clips": 0,
+        "total_clips": 3
+      },
+      "100ms": {
+        "all_confirmed": {
+          "tp": 33,
+          "fp": 2,
+          "fn": 5,
+          "precision": 0.9428571428571428,
+          "recall": 0.868421052631579,
+          "f1": 0.9041095890410958,
+          "exact": false
+        },
+        "point_timing": {
+          "tp": 33,
+          "fp": 2,
+          "fn": 4,
+          "f1": 0.9166666666666666,
+          "mae_ms": 10.909090909090873,
+          "interval_only_found": 0,
+          "interval_only_total": 1,
+          "exact_clips": 0
+        },
+        "interval_only": {
+          "found": 0,
+          "missed": 1,
+          "total": 1
+        },
+        "exact_clips": 0,
+        "total_clips": 3
+      }
+    }
+  }
+}

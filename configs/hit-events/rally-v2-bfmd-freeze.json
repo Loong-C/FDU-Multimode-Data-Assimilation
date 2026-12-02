@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "status": "sealed_before_new_model_bfmd_test_predictions",
+  "sealed_at_utc": "2026-12-02T13:11:12.481530+00:00",
+  "inference_git_revision": "73b87fad9bc123484b7a6785d9b7828eba02c4cb",
+  "model": "results/hit_detection/rally_hit_raw.npz",
+  "model_sha256": "6c77beb994cc273145c2cbc872846a7e3fa5b29b6afa8c5c2cc2650181c4fed4",
+  "model_family": "RallyHitNet",
+  "model_selection": "Use the same rally_hit_raw.npz selected and frozen for the six new video clips. It was selected from the existing BFMD train/validation and nine known raw development/training clips before results on those six videos. The six-video results must not select or alter the model, decoder policy, timing convention, or this BFMD test protocol.",
+  "related_prior_freeze": "configs/hit-events/native-v2-freeze.json",
+  "related_prior_freeze_lf_sha256": "72cb6f3d9f2660c751f5c5d2c342c04dde76f02ea49520e1265d72455263bf9d",
+  "decoder_policy_from_archive": {
+    "score_cutoff": 0.45,
+    "separation_s": 0.22,
+    "bounce_weight": 0.6,
+    "live_weight": 0.35,
+    "serve_boost": 0.25,
+    "offset_gain": 0.0,
+    "pre_serve_window_s": 0.5
+  },
+  "mode": "Automatic shuttle-trajectory-only native RallyHitNet; no RGB pose/wrist rescue, audio, manual hit prompt, or visual timing calibration.",
+  "timing": {
+    "detector_argument": "Default timing=bfmd (peak is an alias); visual conversion is not called.",
+    "scored_frame": "The decoded frame after the archive offset_gain adjustment and native-frame snapping, not the unadjusted peak_frame.",
+    "peak_frame": "The score maximum retained in event provenance; it is not substituted for the decoded event frame during scoring.",
+    "convention": "BFMD departure-frame reference convention; no visible-frame -1 visual-contact conversion and no raw-video timing calibration.",
+    "clock": "0-based source decode order at the pinned BFMD rate 30 Hz, with no resampling or packing of observed points."
+  },
+  "manifest": "configs/hit-events/bfmd.json",
+  "manifest_lf_sha256": "e88aedf507ab19328585ce317f7e7093cc1a05974b4130b5eecdf4431fe6ad0c",
+  "split": "test",
+  "test_matches": {
+    "england_shi_lee": {
+      "match_name": "YONEX-All-England-Open-2025-Shi-Yu-Qi-CHN-1-vs.-Lee-Chia-Hao-TPE-F",
+      "split": "test",
+      "files": {
+        "shot_type": {
+          "id": "1dGIBIEgr6Y6TYPndOxDrx0VQ06azgPoS",
+          "sha256": "5fb81ed3e486e514dd59eb2d481af5666c6474c03f9d59d494d88e2b2984cfae"
+        },
+        "shuttle": {
+          "id": "1UaO-2ZIV39pRgq0KXVnLmU0ddBiU3rvF",
+          "sha256": "0cad372bd369873c55ddd3b1ae289b7f0690c8dd58ac5cf2b70864c835577241"
+        }
+      }
+    },
+    "england_shi_li": {
+      "match_name": "YONEX-All-England-Open-2025-Shi-Yu-Qi-CHN-1-vs.-Li-Shi-Feng-CHN-6-SF",
+      "split": "test",
+      "files": {
+        "shot_type": {
+          "id": "1MWQl7ZGmI5sEWLfzNyMYOeuuKoGlvEOE",
+          "sha256": "a46c95378ee15ecf70d9c710d24efcc7caaefe39bb23f31194cc35143bf158d2"
+        },
+        "shuttle": {
+          "id": "1wzl0M8bKdHwbHqLneRZn4VRUOlqyvkv8",
+          "sha256": "283895fbcd30b0888aba7ec0f3c3fc68faf6b5a453c84dbf6c7eeb7c964d42bd"
+        }
+      }
+    }
+  },
+  "manifest_split_counts": {
+    "train": 5,
+    "validation": 2,
+    "test": 2,
+    "legacy": 3
+  },
+  "legacy_matches_deferred": [
+    "kapal",
+    "victor",
+    "yonex"
+  ],
+  "raw_file_access_during_seal": "No real BFMD test/legacy shuttle or shot_type file was opened or hashed here. The test file identities above are copied from the already-pinned split manifest; the loader verifies their bytes at the later authorized execution.",
+  "source_lf_sha256": {
+    "scripts/evaluate_hit_bfmd.py": "f60989a2644ff20743d72f60cb29885d0bdc675062e027c976cf6b820678f4cf",
+    "badminton/hit_rally_model.py": "1588e1151dc230d47c235241cdcbf7fd35e175082c6d62127352a0e1b5f03cf7",
+    "badminton/hit_kinematics.py": "1d6518a17248e7d50c451d44d364eb9a3acb9c44619ffb851d7d58e2d72712f6",
+    "scripts/hit_training_data.py": "0e5a77eb0b993123dd38c05bd2acde44c814b41f66d2dfcd2925f04557c132fd",
+    "badminton/event_scores.py": "e52ba3dfd450d3a297c18f9523b768f795f1ab46655c4ae8079e972d0ae9133e"
+  },
+  "source_hash_convention": "UTF-8 source text read with universal-newline conversion; CRLF and CR become LF before SHA-256. Model hash is over unchanged archive bytes.",
+  "code_sha256": "7d63a91782fd97f444b3ab914b49cf37f7ce05188a5b55ee878627a9f81f6f28",
+  "inference_boundary": {
+    "input": "One dense uninterrupted publisher-source times/xy_px/image_size stream per match, including NaN spans, is passed to detect once. Manual rally windows and hit labels are not detector arguments and never gate, crop, reset, or rescue predictions.",
+    "loader_reference_access": "The current frozen iter_matches loader reads the shot_type labels before yielding its dense track. This seal does not claim that the loading process avoids labels.",
+    "extent": "Dense source frame range [0, max(last_manual_rally_end_exclusive, last_published_track_frame+1)). Manual windows can therefore extend the final all-missing tail; they do not crop interior frames or decide event candidates.",
+    "scoring_boundary": "score_match calls the detector before consulting the yielded rally reference list for scoring. Both inside-window and all-stream predictions are retained in the report."
+  },
+  "data_limitations": {
+    "outside_window_observations": "Prior BFMD release audits found zero visible shuttle observations outside manual rally windows. The first report must retain visible_frames_outside and detections_outside per match to disclose this restriction; this seal does not reopen the two test tracks to recompute it.",
+    "scope": "This is whole-match held-out evaluation of the supplied automatic trajectory. It does not test shuttle extraction from full video pixels and cannot establish rejection of preparation, dead-ball movement, or other unobserved outside-rally actions.",
+    "duration": "BFMD JSON does not establish the entire original video duration; the reported full clock covers the publisher track and manual-reference extent defined above, not a claim of complete source video coverage."
+  },
+  "scoring": {
+    "tolerances_s": [
+      0.05,
+      0.1
+    ],
+    "matching": "Order-preserving one-to-one matching maximizes matched event count inside closed tolerance (numerical slack 1e-12 s), then minimizes total absolute timing error.",
+    "inside_windows": "Match predictions and references separately within each half-open manual rally window. Report TP/FP/FN, precision/recall/F1, absolute timing MAE, first hits found/total, and exact rallies/total at each tolerance.",
+    "global_with_outside": "Supplemental matching of every prediction on the complete source clock against all known hit references, including detections outside annotated windows. Report TP/FP/FN, precision/recall/F1 and MAE for both tolerances.",
+    "outside_counts": "Report counts of visible frames and predictions outside manual rally windows separately; absence of exhaustive outside-window labels prevents interpreting every unmatched outside event as a visually proven false contact.",
+    "global_field_semantics": "For global_with_outside, exact_rallies and rallies count whole source matches, while first_hits fields describe each match first reference. Rally-level exact/serve metrics come only from inside-window overall/per-rally scores."
+  },
+  "prior_exposure": {
+    "historical_model": "ContactTCN previously evaluated this same test split. The split is not a never-before-used benchmark in project history.",
+    "current_round": "The new RallyHitNet/raw-adapted model has not opened the real test data or its predictions in this round before this seal; development used the five train matches and two validation matches.",
+    "legacy": "All three legacy matches remain deferred; this seal does not authorize loading or evaluating them."
+  },
+  "execution": {
+    "state": "Prepared only; do not execute until root commits the seal and explicitly authorizes the run.",
+    "preflight": "Before execution verify this seal is committed, model bytes, manifest LF hash, and every pinned source LF hash. Abort on mismatch; do not silently regenerate the seal after seeing results.",
+    "command": [
+      "python",
+      "-m",
+      "scripts.evaluate_hit_bfmd",
+      "--model",
+      "results/hit_detection/rally_hit_raw.npz",
+      "--expect-sha256",
+      "6c77beb994cc273145c2cbc872846a7e3fa5b29b6afa8c5c2cc2650181c4fed4",
+      "--split",
+      "test",
+      "--device",
+      "cpu",
+      "--threads",
+      "2",
+      "--output",
+      "results/hit_detection/rally-v2-bfmd-test-first.json"
+    ],
+    "device": "cpu",
+    "threads": 2,
+    "runtime": {
+      "python": "3.12.9",
+      "numpy": "2.0.2",
+      "scipy": "1.17.1",
+      "torch": "2.11.0+cu128"
+    },
+    "evaluator_checks": "The evaluator verifies archive SHA-256 before and after inference; the loader verifies each source JSON against the pinned manifest. The caller must additionally perform the source/manifest freeze preflight.",
+    "retention": "Preserve the first frozen report unchanged. Any later debugging or adaptation marks these test matches as exposed development; it does not replace this first report or establish a new independent test."
+  }
+}
