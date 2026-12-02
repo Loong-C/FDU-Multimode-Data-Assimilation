@@ -302,6 +302,8 @@ def main():
                         help="Camera views only: retain full source targets (v1) or encoded-window events (v2)")
     parser.add_argument("--include-exposed-v2", action="store_true",
                         help="Explicitly promote the six opened native-v2 development clips into training")
+    parser.add_argument("--fuzhou-review", action="store_true",
+                        help="Use frozen pixel-reviewed Fuzhou points and exclude interval-only supervision")
     parser.add_argument("--norm-scope", choices=rhm.NORM_VERSIONS,
                         help="Student normalization scope (defaults to the parent model's scope)")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
@@ -316,7 +318,14 @@ def main():
     long_probability = visibility["long_probability_within_delayed_augmentation"] if args.max_serve_delay > .26 else 0.
     print("Training serve visibility", json.dumps(visibility), flush=True)
     raw_records, provenance = load_raw_training()
+    # Keep the original full-clip diagnostic labels, including when training
+    # supervision is replaced by the opt-in, post-hoc pixel review below.
     diagnostic_records = raw_records
+    reviewed_provenance = None
+    if args.fuzhou_review:
+        from scripts.hit_reviewed_training import apply_fuzhou_review
+
+        raw_records, provenance, reviewed_provenance = apply_fuzhou_review(raw_records, provenance)
     promoted_provenance = None
     if args.include_exposed_v2:
         from scripts.hit_exposed_training import load_exposed_raw_training
@@ -375,7 +384,9 @@ def main():
             json.dumps(dict(parent_model_sha256=digest(args.model), parent_norm_scope=teacher["norm_scope"],
                             parent_model_version=teacher["version"], norm_scope=student_scope,
                             model_version=student_meta["version"], training_camera_views=args.camera_views,
-                            training_camera_target_policy=args.camera_target_policy, members=histories), indent=2) + "\n",
+                            training_camera_target_policy=args.camera_target_policy,
+                            training_fuzhou_review=(reviewed_provenance["policy"] if reviewed_provenance else None),
+                            members=histories), indent=2) + "\n",
             encoding="utf-8")
     model = dict(teacher, networks=members, **student_meta)
     scored = training.score_validation_groups(groups, model)
@@ -403,6 +414,7 @@ def main():
                   epochs=args.epochs, learning_rate=args.learning_rate, dataset=counts,
                   raw_training_sources=provenance, raw_timing_conversion=conversions,
                   opened_raw_training_sources=promoted_provenance,
+                  reviewed_raw_training_sources=reviewed_provenance,
                   timing_assumption="Visible departure targets shift one source frame after visual contact; "
                                     "hidden-contact targets stay in their gap. Noninvertible boundary cases are recorded.",
                   raw_auxiliary_targets="Frozen parent model soft serve, bounce and live probabilities",
