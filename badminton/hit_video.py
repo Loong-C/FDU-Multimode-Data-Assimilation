@@ -13,6 +13,7 @@ from scripts.stage7_fetch_tracknet import DEFAULT_DIR, digest
 from .hit_tcn import DEFAULT_MODEL, detect, load_model
 from . import hit_rally_model as rally
 from . import hit_multimodal as multimodal
+from . import hit_wrist
 from .hit_timing import DEFAULT_CALIBRATION, apply
 from .video_rally import read_shuttle
 from .video_shuttle import detect_shuttle
@@ -30,19 +31,22 @@ def predict_video(video, output, *, cache_dir=None, device="auto", model_path=DE
     protected.extend(cache_dir / name for name in (
         "shuttle.json", "shuttle.csv", "shuttle-heatmaps.npz",
         "player_swing_cues.json", "player_swing_cues.npz",
+        "wrist_pose.npz",
     ))
     if output.resolve() in {p.resolve() for p in protected}:
         raise ValueError("Choose an output file distinct from the input and detector metadata")
     if timing not in ("peak", "visual"):
         raise ValueError("Expected timing='peak' or 'visual'")
-    if mode not in ("track", "heatmap", "multimodal"):
-        raise ValueError("Expected mode='track', 'heatmap', or 'multimodal'")
+    if mode not in ("track", "heatmap", "multimodal", "pose"):
+        raise ValueError("Expected mode='track', 'heatmap', 'multimodal', or 'pose'")
+    if mode == "pose" and timing != "visual":
+        raise ValueError("Pose-supported contacts use visual source-frame timing")
 
     model_sha = digest(model_path)
     with np.load(model_path, allow_pickle=False) as archive:
         native_clock = int(archive["version"]) == rally.MODEL_VERSION
     if not native_clock and mode != "track":
-        raise ValueError("Heatmap and multimodal modes require a RallyHitNet v2 model")
+        raise ValueError("Heatmap, multimodal and pose modes require a RallyHitNet v2 model")
     calibration = None
     if timing == "visual" and not native_clock:
         calibration = json.loads(DEFAULT_CALIBRATION.read_text(encoding="utf-8"))
@@ -55,7 +59,7 @@ def predict_video(video, output, *, cache_dir=None, device="auto", model_path=DE
     meta = detect_shuttle(video, cache_dir, device=device, checkpoint_dir=checkpoint_dir)
     cues = None
     provenance = {}
-    if mode == "multimodal":
+    if mode in ("multimodal", "pose"):
         multimodal.extract_player_and_swing_cues(video, cache_dir=cache_dir)
         with FileLock(str(cache_dir / ".swing.lock"), timeout=600):
             cue_meta = json.loads((cache_dir / "player_swing_cues.json").read_text(encoding="utf-8"))
@@ -92,7 +96,7 @@ def predict_video(video, output, *, cache_dir=None, device="auto", model_path=DE
         raise ValueError("Source video changed during inference")
     if native_clock:
         extra = {}
-        if cues is not None:
+        if mode == "multimodal":
             reach, boost = multimodal.reach_and_swing_alignment(times, inference_xy, cues)
             extra = dict(extra_boost=boost, swing_z=cues["swing_z"], reach=reach)
         events = rally.detect(times, inference_xy, size, model=model, timing=timing, **extra)
@@ -100,6 +104,16 @@ def predict_video(video, output, *, cache_dir=None, device="auto", model_path=DE
             events = [event for event in events if cues["main_view"][event["frame"]]
                       and cues["main_view"][event["peak_frame"]]]
             provenance["excluded_camera_frames"] = int((~cues["main_view"].astype(bool)).sum())
+        if mode == "pose":
+            pose = hit_wrist.extract_wrist_pose(
+                video, cues, cache_dir=cache_dir,
+                player_cues_sha256=provenance["player_cues_sha256"],
+                expected_video_sha256=meta["cache_key"]["video_sha256"],
+            )
+            network_scores = rally.score_track(times, inference_xy, size, model)["p_hit"]
+            events = hit_wrist.rescue_events(
+                times, xy, cues["main_view"], pose, events, network_hit_scores=network_scores)
+            provenance["wrist_pose"] = pose["metadata"]
     else:
         events = detect(times, xy, size, model=model)
     if calibration is not None:
@@ -138,8 +152,8 @@ def main():
     parser.add_argument("--device", default="auto")
     parser.add_argument("--checkpoint-dir", type=Path, default=DEFAULT_DIR)
     parser.add_argument("--model", type=Path, default=DEFAULT_MODEL)
-    parser.add_argument("--mode", choices=["track", "heatmap", "multimodal"], default="track",
-                        help="Use shuttle coordinates, heatmap recovery, or heatmaps plus player cues (v2 only)")
+    parser.add_argument("--mode", choices=["track", "heatmap", "multimodal", "pose"], default="track",
+                        help="Use coordinates, heatmaps, player cues, or flight-supported wrist contacts (v2 only)")
     parser.add_argument("--timing", choices=["peak", "visual"], default="visual",
                         help="Use visual contact timing (default) or the original model peaks")
     args = parser.parse_args()

@@ -8,6 +8,17 @@ from badminton.hit_kinematics import clean_shuttle_track, kinematic_features
 
 
 class KinematicClockTest(unittest.TestCase):
+    def test_pre_serve_window_extends_hidden_contact_candidates(self):
+        clock = np.arange(90, dtype=float) / 30
+        xy = np.column_stack((640 + 20 * clock, 250 + 15 * clock))
+        xy[:45] = np.nan
+        _, default_mask, _ = kinematic_features(clock, xy, (1280, 720))
+        _, extended_mask, _ = kinematic_features(clock, xy, (1280, 720), pre_serve_window_s=1.0)
+        self.assertFalse(default_mask[24])
+        self.assertTrue(extended_mask[24])
+        self.assertFalse(extended_mask[12])
+        np.testing.assert_array_equal(default_mask[45:], extended_mask[45:])
+
     def track(self, clock):
         elapsed = clock - clock[0]
         xy = np.column_stack((640. + 140. * np.sin(elapsed * 2.),
@@ -22,10 +33,11 @@ class KinematicClockTest(unittest.TestCase):
 
     def assert_origin_invariance(self, clock):
         xy = self.track(clock)
-        original = kinematic_features(clock, xy, (1280, 720))
-        shifted = kinematic_features(clock + 10000., xy, (1280, 720))
-        for actual, expected in zip(shifted, original):
-            np.testing.assert_array_equal(actual, expected)
+        for window in (.5, 1.):
+            original = kinematic_features(clock, xy, (1280, 720), pre_serve_window_s=window)
+            shifted = kinematic_features(clock + 10000., xy, (1280, 720), pre_serve_window_s=window)
+            for actual, expected in zip(shifted, original):
+                np.testing.assert_array_equal(actual, expected)
         cleaned = clean_shuttle_track(clock, xy, (1280, 720))
         shifted_cleaned = clean_shuttle_track(clock + 10000., xy, (1280, 720))
         for actual, expected in zip(shifted_cleaned, cleaned):

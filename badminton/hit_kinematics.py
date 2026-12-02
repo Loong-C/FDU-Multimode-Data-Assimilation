@@ -182,7 +182,8 @@ def _quadratic_fit(prefix, start, stop):
     return rms, accel_y
 
 
-def _macro_segment_features(t, xy, seen, glitch, allow_pre_serve):
+def _macro_segment_features(t, xy, seen, glitch, allow_pre_serve,
+                            pre_serve_window_s=PRE_SERVE_WINDOW_S):
     """Compute (L, FEATURE_COUNT) continuous features for one rally macro-segment."""
     t = np.round(t - t[0], decimals=9)
     n = len(t)
@@ -384,13 +385,15 @@ def _macro_segment_features(t, xy, seen, glitch, allow_pre_serve):
     if total_vis >= 3:
         eligible[first_v : last_v + 1] = True
         if allow_pre_serve:
-            pre_lo = int(np.searchsorted(t, t[first_v] - PRE_SERVE_WINDOW_S))
+            pre_lo = int(np.searchsorted(t, t[first_v] - pre_serve_window_s))
             eligible[pre_lo:first_v] = True
     return feat, eligible, interp_xy
 
 
-def kinematic_features(times_s, xy_px, image_size):
+def kinematic_features(times_s, xy_px, image_size, *, pre_serve_window_s=PRE_SERVE_WINDOW_S):
     """Compute (features [N, FEATURE_COUNT], candidate_mask [N], clean_xy_px [N, 2])."""
+    if not np.isfinite(pre_serve_window_s) or pre_serve_window_s < 0:
+        raise ValueError("Pre-serve window must be finite and nonnegative")
     source_t = np.asarray(times_s, dtype=float)
     t = source_t
     clean_xy, glitch = clean_shuttle_track(t, xy_px, image_size)
@@ -433,14 +436,14 @@ def kinematic_features(times_s, xy_px, image_size):
         allow_pre = silence >= SERVE_SILENCE_S - 1e-9
         # Preserve inclusion of timestamps exactly on a window boundary after
         # relative-clock quantization, including fractional-rate frame phases.
-        lo = int(np.searchsorted(t, t[g[0]] - (PRE_SERVE_WINDOW_S if allow_pre else 0.0) - 1e-9))
+        lo = int(np.searchsorted(t, t[g[0]] - (pre_serve_window_s if allow_pre else 0.0) - 1e-9))
         if np.isfinite(prev_end_t):
             prev_idx = int(np.searchsorted(t, prev_end_t, side="right"))
             lo = max(lo, prev_idx)
         hi = int(np.searchsorted(t, t[g[-1]] + POST_TAIL_S + 1e-9, side="right"))
         sec = slice(lo, hi)
         f_sec, e_sec, _ = _macro_segment_features(
-            source_t[sec], norm_xy[sec], seen[sec], glitch[sec], allow_pre
+            source_t[sec], norm_xy[sec], seen[sec], glitch[sec], allow_pre, pre_serve_window_s
         )
         features[sec] = f_sec
         eligible[sec] = e_sec

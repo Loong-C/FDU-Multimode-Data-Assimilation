@@ -131,8 +131,10 @@ def probe_origins(model, split):
             refs = np.rint(record["hits_s"] * record["fps"]).astype(int)
             scores[name].append(score_rally(refs, frames, record["fps"], .1))
         model_api.encode_inputs = original_encoder
-        raw, eligible, _ = model_api.kin.kinematic_features(clock, xy, record["image_size"])
-        shifted_raw, shifted_eligible, _ = model_api.kin.kinematic_features(clock + 10000., xy, record["image_size"])
+        feature_args = dict(pre_serve_window_s=float(model.get("pre_serve_window_s", model_api.kin.PRE_SERVE_WINDOW_S)))
+        raw, eligible, _ = model_api.kin.kinematic_features(clock, xy, record["image_size"], **feature_args)
+        shifted_raw, shifted_eligible, _ = model_api.kin.kinematic_features(
+            clock + 10000., xy, record["image_size"], **feature_args)
         finite = np.isfinite(raw) & np.isfinite(shifted_raw)
         delta = np.abs(raw[finite] - shifted_raw[finite])
         records.append(dict(id=record["id"], frames=prediction_frames,

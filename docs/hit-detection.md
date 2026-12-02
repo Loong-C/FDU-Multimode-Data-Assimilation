@@ -14,13 +14,18 @@
 
 已下载开发比赛的自动球员框和部分姿态元数据。审计发现发布文件的可用性紧贴人工回合窗，直接使用可用性会引入边界信息。两场验证比赛的整场视频公开下载遇到登录验证，完整原片姿态验证仍待取得视频。球员框几何侧别实验仅用于开发诊断。[元数据来源、散列与可用性审计](../results/hit_detection/bfmd-visual-source-audit.json)
 
-公开 MP4 入口现可显式选择 v2 权重。`track` 使用自动球心，`heatmap` 加入短缺口热图恢复，`multimodal` 进一步使用球员可及范围、挥拍动作与主机位判断。遮挡期的挥拍校时要求击球侧证据明确，匹配同一名球员的动作峰。
+发球前候选窗已从固定 0.5 s 改为可随权重保存的参数。使用 1.0 s 候选窗重训后，两场验证的 1398 个击球都落入候选范围。完整时间轴 F1 为 93.58%（±100 ms）与 87.45%（±50 ms），回合内首拍为 102/140。候选覆盖不等于实际检出，两个长遮挡发球的首个可见球心已晚于第二拍，需要额外视觉证据恢复触拍时刻。[候选覆盖](../results/hit_detection/pre-serve-candidate-coverage.json) · [宽窗整场验证](../results/hit_detection/wide-full-clock.json)
+
+原片入口增加显式 `pose` 模式。在热图恢复基础上，从每个主机位源帧的自动球员框提取肩、肘、腕，要求遮挡期的动作峰同时得到可见球路外推支持，再补入附近没有已有检出的事件。姿态权重、视频、球员框与主机位标记均核验散列。九段开发原片的 4548 帧中仅补入两拍，分别为第 222、527 帧，与复核参考均差一帧。微调模型结合该固定规则，在修订参考上为 152/0/0（±100 ms），136/16/16（±50 ms）；原始参考的 ±100 ms 仍为 149/3/2。规则选择用过开发错误，逐场留一选择几何阈值的结果是 151/0/1，尚不能视为独立达到 100%。移除球路约束会新增 16 次误报。补拍的 `score` 是几何支持度，输出 `score_kind` 区分它与网络分数。[原 v2 消融](../results/hit_detection/wrist-v2-development.json) · [微调模型消融](../results/hit_detection/wrist-raw-development.json)
+
+公开 MP4 入口现可显式选择 v2 权重。`track` 使用自动球心，`heatmap` 加入短缺口热图恢复，`multimodal` 进一步使用球员可及范围、挥拍动作与主机位判断，`pose` 使用上述腕部与球路补拍。遮挡期的挥拍校时要求击球侧证据明确，匹配同一名球员的动作峰。
 
 ```powershell
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_v2.npz --mode multimodal --output hits-v2.json
+python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_raw.npz --mode pose --output hits-pose.json
 python -m scripts.audit_hit_full_clock --output data/work/hit_v2_audit/full-clock.json
 python -m scripts.train_hit_rally --context-padding --output data/work/hit_v3_context/rally_hit_context.npz --epochs 14
-python -m unittest scripts.validate_hit_detector scripts.validate_hit_rally scripts.validate_hit_kinematics scripts.validate_hit_video
+python -m unittest scripts.validate_hit_detector scripts.validate_hit_rally scripts.validate_hit_kinematics scripts.validate_hit_video scripts.validate_hit_wrist
 ```
 
 在两场留出的全英公开赛男单比赛上，2,087 个有人工时间标记的击球中，检测器在 ±100 ms 内找回 1,850 个，多报 136 个，漏报 237 个。190 个回合中有 57 个做到了每拍都找回且零误报。原片对照显示，发球前的多报明显减少，首拍漏检和逐帧定位仍会影响三维航段的划分。

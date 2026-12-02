@@ -23,6 +23,7 @@ from scripts import train_hit_rally as training
 from scripts.probe_hit_multimodal import ROOT, clips, reference, score, read
 from scripts.stage7_fetch_tracknet import digest
 from scripts.train_hit_detector import SEED, STRESS_SEED, perturb_track
+from scripts.hit_training_data import iter_matches
 
 
 # Development-frame review identified disputed supervision. The published
@@ -115,7 +116,10 @@ def encode_record(record, teacher, *, raw=False):
                           gap_contacts=int((target == frames).sum()),
                           noninvertible_visual_frames=frames[aligned != frames].tolist())
     examples = []
-    for indices, clock, features, _ in rhm.macro_runs(times, record["xy_px"], record["image_size"]):
+    for indices, clock, features, _ in rhm.macro_runs(
+        times, record["xy_px"], record["image_size"],
+        pre_serve_window_s=float(teacher.get("pre_serve_window_s", kin.PRE_SERVE_WINDOW_S))
+    ):
         targets = training.build_sequence_targets(clock, hits, record["bounces_s"])
         valid = np.ones(len(indices), dtype=np.float32)
         if raw:
@@ -128,15 +132,41 @@ def encode_record(record, teacher, *, raw=False):
     return examples, conversion
 
 
-def build_dataset(bfmd, raw, teacher, raw_repeats):
+def training_serve_visibility():
+    delays = []
+    after_second = 0
+    for match in iter_matches("train"):
+        clock = np.arange(len(match["xy_px"]), dtype=float) / match["fps"]
+        _, _, clean = kin.kinematic_features(clock, match["xy_px"], match["image_size"])
+        visible = np.flatnonzero(np.isfinite(clean).all(axis=1))
+        for rally in match["rallies"]:
+            hits = rally["source_hit_frames"]
+            if not len(hits):
+                continue
+            first_visible = int(visible[np.searchsorted(visible, hits[0])])
+            delays.append((first_visible - hits[0]) / match["fps"])
+            after_second += int(len(hits) > 1 and first_visible > hits[1])
+    delays = np.asarray(delays)
+    long_count = int(np.count_nonzero(delays > .30 + 1e-9))
+    return dict(serves=len(delays), over_0_3=long_count,
+                over_0_6=int(np.count_nonzero(delays > .60 + 1e-9)),
+                first_visible_after_second_hit=after_second,
+                quantiles_s={str(q): float(np.quantile(delays, q)) for q in (0., .5, .75, .9, .95, .99, 1.)},
+                long_probability_within_delayed_augmentation=min(1.0, long_count / (len(delays) * .38)))
+
+
+def build_dataset(bfmd, raw, teacher, raw_repeats, *, max_serve_delay_s=.26,
+                  long_serve_delay_probability=0.):
     dataset, conversions = [], []
     stress = np.random.default_rng(SEED)
     raw_rng1 = np.random.default_rng(SEED + 101)
     raw_rng2 = np.random.default_rng(SEED + 202)
     for record in bfmd:
         variants = [record, dict(record, xy_px=perturb_track(record, stress)),
-                    training.augment_raw_domain(record, raw_rng1),
-                    training.augment_raw_domain(record, raw_rng2)]
+                    training.augment_raw_domain(record, raw_rng1, max_serve_delay_s=max_serve_delay_s,
+                                                long_serve_delay_probability=long_serve_delay_probability),
+                    training.augment_raw_domain(record, raw_rng2, max_serve_delay_s=max_serve_delay_s,
+                                                long_serve_delay_probability=long_serve_delay_probability)]
         for variant in variants:
             examples, _ = encode_record(variant, teacher)
             dataset.extend(examples)
@@ -194,21 +224,31 @@ def main():
     parser.add_argument("--epochs", type=int, default=6)
     parser.add_argument("--learning-rate", type=float, default=2e-4)
     parser.add_argument("--raw-repeats", type=int, default=4)
+    parser.add_argument("--max-serve-delay", type=float, default=.26,
+                        help="Training-only long-delay maximum; validation retains the 0.26 s protocol")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--threads", type=int, default=4)
     args = parser.parse_args()
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     torch.set_num_threads(args.threads)
     teacher = rhm.load_model(args.model, device=args.device)
+    visibility = training_serve_visibility()
+    long_probability = visibility["long_probability_within_delayed_augmentation"] if args.max_serve_delay > .26 else 0.
+    print("Training serve visibility", json.dumps(visibility), flush=True)
     raw_records, provenance = load_raw_training()
-    bfmd = [training.pad_missing_context(r) for r in training.iter_rich_rallies("train")]
-    validation = [training.pad_missing_context(r) for r in training.iter_rich_rallies("validation")]
+    pre_serve_window = float(teacher.get("pre_serve_window_s", kin.PRE_SERVE_WINDOW_S))
+    bfmd = [training.pad_missing_context(r, before_s=pre_serve_window + .25)
+            for r in training.iter_rich_rallies("train")]
+    validation = [training.pad_missing_context(r, before_s=pre_serve_window + .25)
+                  for r in training.iter_rich_rallies("validation")]
     stress_rng = np.random.default_rng(STRESS_SEED)
     raw_rng = np.random.default_rng(STRESS_SEED + 77)
     groups = [validation, [dict(r, xy_px=perturb_track(r, stress_rng)) for r in validation],
               [training.augment_raw_domain(r, raw_rng) for r in validation]]
     baseline_raw = raw_metrics(raw_records, teacher)
-    dataset, counts, conversions = build_dataset(bfmd, raw_records, teacher, args.raw_repeats)
+    dataset, counts, conversions = build_dataset(
+        bfmd, raw_records, teacher, args.raw_repeats, max_serve_delay_s=args.max_serve_delay,
+        long_serve_delay_probability=long_probability)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     print("Dataset", json.dumps(counts), flush=True)
     members, histories = [], []
@@ -251,9 +291,15 @@ def main():
     args.output.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(args.output, version=rhm.MODEL_VERSION, feature_count=kin.FEATURE_COUNT,
                         ensemble_size=len(members), center=teacher["center"], scale=teacher["scale"],
+                        pre_serve_window_s=pre_serve_window,
                         **{key: policy[key] for key in ("score_cutoff", "separation_s", "bounce_weight",
                                                        "live_weight", "serve_boost", "offset_gain")}, **parameters)
     report = dict(parent_model_sha256=digest(args.model), model_sha256=digest(args.output),
+                  pre_serve_window_s=pre_serve_window,
+                  training_serve_visibility=visibility,
+                  training_augmentation_max_serve_delay_s=args.max_serve_delay,
+                  training_long_delay_probability=long_probability,
+                  validation_augmentation_max_serve_delay_s=.26,
                   epochs=args.epochs, learning_rate=args.learning_rate, dataset=counts,
                   raw_training_sources=provenance, raw_timing_conversion=conversions,
                   timing_assumption="Visible departure targets shift one source frame after visual contact; "

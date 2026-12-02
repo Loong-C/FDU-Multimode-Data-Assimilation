@@ -111,10 +111,11 @@ def encode_inputs(times_s, raw_features, norm):
     return np.concatenate([vals, obs.astype(np.float32), dt_prev, dt_next], axis=1)
 
 
-def macro_runs(times_s, xy_px, image_size):
+def macro_runs(times_s, xy_px, image_size, *, pre_serve_window_s=kin.PRE_SERVE_WINDOW_S):
     """Yield (indices, times_sub, raw_features_sub, clean_xy_sub) for each active macro-segment."""
     t = np.asarray(times_s, dtype=float)
-    features, eligible, clean_xy = kin.kinematic_features(t, xy_px, image_size)
+    features, eligible, clean_xy = kin.kinematic_features(
+        t, xy_px, image_size, pre_serve_window_s=pre_serve_window_s)
     rows = np.flatnonzero(eligible)
     if not len(rows):
         return
@@ -135,6 +136,7 @@ def load_model(path=DEFAULT_MODEL, device="cpu"):
                 "bounce_weight", "live_weight", "serve_boost", "offset_gain",
             )
         }
+        meta["pre_serve_window_s"] = float(src["pre_serve_window_s"]) if "pre_serve_window_s" in src.files else kin.PRE_SERVE_WINDOW_S
         n_members = int(src["ensemble_size"]) if "ensemble_size" in src.files else 1
         networks = []
         for m in range(n_members):
@@ -163,7 +165,9 @@ def score_track(times_s, xy_px, image_size, model):
     networks = model["networks"]
     device = next(networks[0].parameters()).device
 
-    for run, t_sub, raw_sub, cxy_sub in macro_runs(t, xy_px, image_size):
+    for run, t_sub, raw_sub, cxy_sub in macro_runs(
+        t, xy_px, image_size, pre_serve_window_s=float(model.get("pre_serve_window_s", kin.PRE_SERVE_WINDOW_S))
+    ):
         x = torch.from_numpy(encode_inputs(t_sub, raw_sub, model)).unsqueeze(0).to(device)
         lengths = torch.tensor([len(run)], dtype=torch.long)
         logits_sum = None

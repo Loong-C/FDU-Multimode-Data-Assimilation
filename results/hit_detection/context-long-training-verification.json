@@ -1,0 +1,102 @@
+{
+  "model_sha256": "ba31a39388b322016c93de50bee60adc4f285f52a960679e5e1e40f2508106e5",
+  "model_bytes": 3551300,
+  "all_model_arrays_finite": true,
+  "hashes_match": true,
+  "startup_and_current_source_events_identical": true,
+  "selected_epochs": [
+    {
+      "seed": 7613,
+      "epoch": 12
+    },
+    {
+      "seed": 17613,
+      "epoch": 24
+    }
+  ],
+  "selected_policy": {
+    "score_cutoff": 0.45,
+    "separation_s": 0.22,
+    "bounce_weight": 0.6,
+    "live_weight": 0.22,
+    "serve_boost": 0.25,
+    "offset_gain": 0.7,
+    "objective": 0.8957171712138463,
+    "native_macro_f1_100ms": 0.9269854514334617,
+    "native_macro_f1_50ms": 0.8760258878904579,
+    "stress_macro_f1_100ms": 0.9146565750571373,
+    "raw_aug_macro_f1_100ms": 0.9248249880602267,
+    "raw_aug_macro_f1_50ms": 0.8614693043092108
+  },
+  "outside_predictions_14": 5,
+  "outside_predictions_24": 7,
+  "metrics": {
+    "50ms": {
+      "context_14": {
+        "tp": 1199,
+        "fp": 133,
+        "fn": 199,
+        "abs_error_frames": 401,
+        "precision": 0.9001501501501501,
+        "recall": 0.857653791130186,
+        "f1": 0.8783882783882784,
+        "mae_ms": 11.148179038087296
+      },
+      "context_24": {
+        "tp": 1203,
+        "fp": 139,
+        "fn": 195,
+        "f1": 0.878102189781022
+      },
+      "context_24_rally_scored": {
+        "tp": 1203,
+        "fp": 132,
+        "fn": 195,
+        "exact_rallies": 40,
+        "rallies": 140,
+        "first_hits": 140,
+        "first_hits_found": 71,
+        "abs_error_frames": 398,
+        "precision": 0.9011235955056179,
+        "recall": 0.8605150214592274,
+        "f1": 0.8803512623490669,
+        "mae_ms": 11.027985591576615
+      }
+    },
+    "100ms": {
+      "context_14": {
+        "tp": 1269,
+        "fp": 63,
+        "fn": 129,
+        "abs_error_frames": 559,
+        "precision": 0.9527027027027027,
+        "recall": 0.907725321888412,
+        "f1": 0.9296703296703297,
+        "mae_ms": 14.68347780404518
+      },
+      "context_24": {
+        "tp": 1273,
+        "fp": 69,
+        "fn": 125,
+        "f1": 0.9291970802919708
+      },
+      "context_24_rally_scored": {
+        "tp": 1272,
+        "fp": 63,
+        "fn": 126,
+        "exact_rallies": 65,
+        "rallies": 140,
+        "first_hits": 140,
+        "first_hits_found": 98,
+        "abs_error_frames": 558,
+        "precision": 0.952808988764045,
+        "recall": 0.9098712446351931,
+        "f1": 0.9308452250274424,
+        "mae_ms": 14.622641509433961
+      }
+    }
+  },
+  "training_command_exit_code": 1,
+  "training_log_check": "Log contains completed ensemble saving and final validation metrics. No traceback or error was found. Independent artifact loading, finite-array checks, source equivalence and full-clock inference passed.",
+  "full_clock_exit_code": 0
+}

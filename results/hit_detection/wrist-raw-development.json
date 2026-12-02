@@ -1,0 +1,3237 @@
+{
+  "pose_sha256": "9d89c599319a18fb7d2e28451a883476164543182bafca5f09eb2cf767ed2f3f",
+  "model_sha256": "6c77beb994cc273145c2cbc872846a7e3fa5b29b6afa8c5c2cc2650181c4fed4",
+  "wrist_module_lf_sha256": "b126143f8e648c568ac5992874cc94fe03f2ffdf5105f7f3f7b7ba2a04901363",
+  "probe_lf_sha256": "ebd69206686113382ed44633961934d5e5ee96965d02ab0a36ef6f23338523ea",
+  "step_frames": 1,
+  "policy": "Native pose and decoded timestamps. Only the wrist rescue policy is held out by source match. These development videos have been inspected and used in raw adaptation, so this is not an independent end-to-end benchmark.",
+  "folds": {
+    "monotrack/TrackNetV2/Test/match3": {
+      "chosen_gap_s_impulse_dominance": [
+        0.25,
+        3.0,
+        3.0
+      ],
+      "training_proxy_f1": 0.4,
+      "learned_probability_threshold": 0.25,
+      "chosen_flight_gap_s_impulse_distance": [
+        0.25,
+        3.0,
+        0.75
+      ],
+      "clips": {
+        "bangkok_1_02_00": {
+          "rule_added": [
+            34,
+            56
+          ],
+          "learned_added": [],
+          "flight_added": [],
+          "heldout_flight_added": [],
+          "scores": {
+            "baseline": {
+              "50ms": [
+                21,
+                1,
+                1
+              ],
+              "100ms": [
+                22,
+                0,
+                0
+              ]
+            },
+            "wrist_rules": {
+              "50ms": [
+                21,
+                3,
+                1
+              ],
+              "100ms": [
+                22,
+                2,
+                0
+              ]
+            },
+            "learned": {
+              "50ms": [
+                21,
+                1,
+                1
+              ],
+              "100ms": [
+                22,
+                0,
+                0
+              ]
+            },
+            "flight_supported": {
+              "50ms": [
+                21,
+                1,
+                1
+              ],
+              "100ms": [
+                22,
+                0,
+                0
+              ]
+            },
+            "flight_heldout": {
+              "50ms": [
+                21,
+                1,
+                1
+              ],
+              "100ms": [
+                22,
+                0,
+                0
+              ]
+            },
+            "wrist_pool": {
+              "50ms": [
+                8,
+                48,
+                14
+              ],
+              "100ms": [
+                16,
+                40,
+                6
+              ]
+            },
+            "without_flight_support": {
+              "50ms": [
+                21,
+                4,
+                1
+              ],
+              "100ms": [
+                22,
+                3,
+                0
+              ]
+            },
+            "without_impulse_cutoff": {
+              "50ms": [
+                21,
+                1,
+                1
+              ],
+              "100ms": [
+                22,
+                0,
+                0
+              ]
+            },
+            "with_hard_live_gate": {
+              "50ms": [
+                21,
+                1,
+                1
+              ],
+              "100ms": [
+                22,
+                0,
+                0
+              ]
+            }
+          },
+          "original_scores": {
+            "baseline": {
+              "50ms": [
+                21,
+                1,
+                1
+              ],
+              "100ms": [
+                22,
+                0,
+                0
+              ]
+            },
+            "wrist_rules": {
+              "50ms": [
+                21,
+                3,
+                1
+              ],
+              "100ms": [
+                22,
+                2,
+                0
+              ]
+            },
+            "learned": {
+              "50ms": [
+                21,
+                1,
+                1
+              ],
+              "100ms": [
+                22,
+                0,
+                0
+              ]
+            },
+            "flight_supported": {
+              "50ms": [
+                21,
+                1,
+                1
+              ],
+              "100ms": [
+                22,
+                0,
+                0
+              ]
+            },
+            "flight_heldout": {
+              "50ms": [
+                21,
+                1,
+                1
+              ],
+              "100ms": [
+                22,
+                0,
+                0
+              ]
+            },
+            "wrist_pool": {
+              "50ms": [
+                8,
+                48,
+                14
+              ],
+              "100ms": [
+                16,
+                40,
+                6
+              ]
+            },
+            "without_flight_support": {
+              "50ms": [
+                21,
+                4,
+                1
+              ],
+              "100ms": [
+                22,
+                3,
+                0
+              ]
+            },
+            "without_impulse_cutoff": {
+              "50ms": [
+                21,
+                1,
+                1
+              ],
+              "100ms": [
+                22,
+                0,
+                0
+              ]
+            },
+            "with_hard_live_gate": {
+              "50ms": [
+                21,
+                1,
+                1
+              ],
+              "100ms": [
+                22,
+                0,
+                0
+              ]
+            }
+          },
+          "input": {
+            "version": 1,
+            "video_sha256": "764947ee4424f82ea982fba454a15cca190e96d38fa7b78d9763d34b5775fb3c",
+            "pose_sha256": "9d89c599319a18fb7d2e28451a883476164543182bafca5f09eb2cf767ed2f3f",
+            "frames": 707,
+            "player_cues_sha256": "e73bba8279dd86cf9291ac90f6fa3b0e8bc87706c04819eb34b637dcbb25aef9",
+            "input_boxes_and_view_sha256": "4b17cc03d4ad0e2b9bf95816f0cda3fd62a0ee57739de05c088aa12db634566c",
+            "joint_order": [
+              11,
+              12,
+              13,
+              14,
+              15,
+              16
+            ]
+          },
+          "baseline_frames": [
+            15,
+            79,
+            95,
+            118,
+            153,
+            179,
+            213,
+            237,
+            268,
+            300,
+            337,
+            366,
+            399,
+            426,
+            457,
+            476,
+            501,
+            528,
+            564,
+            582,
+            616,
+            634
+          ],
+          "production_frames": [
+            15,
+            79,
+            95,
+            118,
+            153,
+            179,
+            213,
+            237,
+            268,
+            300,
+            337,
+            366,
+            399,
+            426,
+            457,
+            476,
+            501,
+            528,
+            564,
+            582,
+            616,
+            634
+          ],
+          "pool_count": 56,
+          "wrist_gaps": [
+            {
+              "frame": 22,
+              "impulse": 3.042,
+              "gap": 1.433,
+              "learned": 0.014,
+              "image": [
+                null,
+                null,
+                0.139,
+                1.0
+              ]
+            },
+            {
+              "frame": 34,
+              "impulse": 3.252,
+              "gap": 1.433,
+              "learned": 0.007,
+              "image": [
+                null,
+                null,
+                0.038,
+                0.468
+              ]
+            },
+            {
+              "frame": 39,
+              "impulse": 3.22,
+              "gap": 1.433,
+              "learned": 0.007,
+              "image": [
+                null,
+                null,
+                0.108,
+                1.0
+              ]
+            },
+            {
+              "frame": 56,
+              "impulse": 4.077,
+              "gap": 1.433,
+              "learned": 0.011,
+              "image": [
+                null,
+                3.131,
+                0.046,
+                1.0
+              ]
+            }
+          ]
+        },
+        "bangkok_1_05_02": {
+          "rule_added": [
+            17,
+            32,
+            46
+          ],
+          "learned_added": [],
+          "flight_added": [],
+          "heldout_flight_added": [],
+          "scores": {
+            "baseline": {
+              "50ms": [
+                25,
+                1,
+                1
+              ],
+              "100ms": [
+                26,
+                0,
+                0
+              ]
+            },
+            "wrist_rules": {
+              "50ms": [
+                25,
+                4,
+                1
+              ],
+              "100ms": [
+                26,
+                3,
+                0
+              ]
+            },
+            "learned": {
+              "50ms": [
+                25,
+                1,
+                1
+              ],
+              "100ms": [
+                26,
+                0,
+                0
+              ]
+            },
+            "flight_supported": {
+              "50ms": [
+                25,
+                1,
+                1
+              ],
+              "100ms": [
+                26,
+                0,
+                0
+              ]
+            },
+            "flight_heldout": {
+              "50ms": [
+                25,
+                1,
+                1
+              ],
+              "100ms": [
+                26,
+                0,
+                0
+              ]
+            },
+            "wrist_pool": {
+              "50ms": [
+                10,
+                63,
+                16
+              ],
+              "100ms": [
+                17,
+                56,
+                9
+              ]
+            },
+            "without_flight_support": {
+              "50ms": [
+                25,
+                4,
+                1
+              ],
+              "100ms": [
+                26,
+                3,
+                0
+              ]
+            },
+            "without_impulse_cutoff": {
+              "50ms": [
+                25,
+                1,
+                1
+              ],
+              "100ms": [
+                26,
+                0,
+                0
+              ]
+            },
+            "with_hard_live_gate": {
+              "50ms": [
+                25,
+                1,
+                1
+              ],
+              "100ms": [
+                26,
+                0,
+                0
+              ]
+            }
+          },
+          "original_scores": {
+            "baseline": {
+              "50ms": [
+                25,
+                1,
+                1
+              ],
+              "100ms": [
+                26,
+                0,
+                0
+              ]
+            },
+            "wrist_rules": {
+              "50ms": [
+                25,
+                4,
+                1
+              ],
+              "100ms": [
+                26,
+                3,
+                0
+              ]
+            },
+            "learned": {
+              "50ms": [
+                25,
+                1,
+                1
+              ],
+              "100ms": [
+                26,
+                0,
+                0
+              ]
+            },
+            "flight_supported": {
+              "50ms": [
+                25,
+                1,
+                1
+              ],
+              "100ms": [
+                26,
+                0,
+                0
+              ]
+            },
+            "flight_heldout": {
+              "50ms": [
+                25,
+                1,
+                1
+              ],
+              "100ms": [
+                26,
+                0,
+                0
+              ]
+            },
+            "wrist_pool": {
+              "50ms": [
+                10,
+                63,
+                16
+              ],
+              "100ms": [
+                17,
+                56,
+                9
+              ]
+            },
+            "without_flight_support": {
+              "50ms": [
+                25,
+                4,
+                1
+              ],
+              "100ms": [
+                26,
+                3,
+                0
+              ]
+            },
+            "without_impulse_cutoff": {
+              "50ms": [
+                25,
+                1,
+                1
+              ],
+              "100ms": [
+                26,
+                0,
+                0
+              ]
+            },
+            "with_hard_live_gate": {
+              "50ms": [
+                25,
+                1,
+                1
+              ],
+              "100ms": [
+                26,
+                0,
+                0
+              ]
+            }
+          },
+          "input": {
+            "version": 1,
+            "video_sha256": "b7bdf045d61c147fa430cf6f5694515dd31f549a3eb4590b30b517cb5618d4e1",
+            "pose_sha256": "9d89c599319a18fb7d2e28451a883476164543182bafca5f09eb2cf767ed2f3f",
+            "frames": 779,
+            "player_cues_sha256": "985ac6298dc1f347039b4248efcbf5c670e7e9bc82c6d086bd24a2d67996f74f",
+            "input_boxes_and_view_sha256": "a0f7dae5bce40cfc4e3634ea4470956d7401e31e7662dbaac247772300c37928",
+            "joint_order": [
+              11,
+              12,
+              13,
+              14,
+              15,
+              16
+            ]
+          },
+          "baseline_frames": [
+            0,
+            66,
+            80,
+            101,
+            130,
+            161,
+            174,
+            200,
+            221,
+            245,
+            284,
+            312,
+            347,
+            373,
+            403,
+            443,
+            468,
+            498,
+            537,
+            551,
+            573,
+            592,
+            618,
+            654,
+            684,
+            702
+          ],
+          "production_frames": [
+            0,
+            66,
+            80,
+            101,
+            130,
+            161,
+            174,
+            200,
+            221,
+            245,
+            284,
+            312,
+            347,
+            373,
+            403,
+            443,
+            468,
+            498,
+            537,
+            551,
+            573,
+            592,
+            618,
+            654,
+            684,
+            702
+          ],
+          "pool_count": 73,
+          "wrist_gaps": [
+            {
+              "frame": 11,
+              "impulse": 2.218,
+              "gap": 1.467,
+              "learned": 0.008,
+              "image": [
+                null,
+                null,
+                0.03,
+                0.395
+              ]
+            },
+            {
+              "frame": 17,
+              "impulse": 3.146,
+              "gap": 1.467,
+              "learned": 0.006,
+              "image": [
+                null,
+                null,
+                0.037,
+                0.66
+              ]
+            },
+            {
+              "frame": 32,
+              "impulse": 4.287,
+              "gap": 1.467,
+              "learned": 0.011,
+              "image": [
+                null,
+                null,
+                0.076,
+                0.962
+              ]
+            },
+            {
+              "frame": 46,
+              "impulse": 5.688,
+              "gap": 1.467,
+              "learned": 0.002,
+              "image": [
+                null,
+                2.457,
+                0.211,
+                1.0
+              ]
+            },
+            {
+              "frame": 739,
+              "impulse": 2.527,
+              "gap": 0.833,
+              "learned": 0.017,
+              "image": [
+                1.373,
+                null,
+                0.105,
+                1.0
+              ]
+            },
+            {
+              "frame": 749,
+              "impulse": 1.974,
+              "gap": 0.833,
+              "learned": 0.005,
+              "image": [
+                null,
+                null,
+                0.076,
+                1.0
+              ]
+            },
+            {
+              "frame": 758,
+              "impulse": 1.657,
+              "gap": 0.833,
+              "learned": 0.006,
+              "image": [
+                null,
+                null,
+                0.108,
+                0.258
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "tracknetv3/Professional/match1": {
+      "chosen_gap_s_impulse_dominance": [
+        0.25,
+        3.0,
+        3.0
+      ],
+      "training_proxy_f1": 0.4444444444444444,
+      "learned_probability_threshold": 0.4,
+      "chosen_flight_gap_s_impulse_distance": [
+        0.25,
+        3.0,
+        0.75
+      ],
+      "clips": {
+        "match1_1_01_00": {
+          "rule_added": [
+            64,
+            108,
+            114,
+            125,
+            322,
+            336,
+            349,
+            370
+          ],
+          "learned_added": [],
+          "flight_added": [],
+          "heldout_flight_added": [],
+          "scores": {
+            "baseline": {
+              "50ms": [
+                10,
+                0,
+                0
+              ],
+              "100ms": [
+                10,
+                0,
+                0
+              ]
+            },
+            "wrist_rules": {
+              "50ms": [
+                10,
+                8,
+                0
+              ],
+              "100ms": [
+                10,
+                8,
+                0
+              ]
+            },
+            "learned": {
+              "50ms": [
+                10,
+                0,
+                0
+              ],
+              "100ms": [
+                10,
+                0,
+                0
+              ]
+            },
+            "flight_supported": {
+              "50ms": [
+                10,
+                0,
+                0
+              ],
+              "100ms": [
+                10,
+                0,
+                0
+              ]
+            },
+            "flight_heldout": {
+              "50ms": [
+                10,
+                0,
+                0
+              ],
+              "100ms": [
+                10,
+                0,
+                0
+              ]
+            },
+            "wrist_pool": {
+              "50ms": [
+                4,
+                50,
+                6
+              ],
+              "100ms": [
+                6,
+                48,
+                4
+              ]
+            },
+            "without_flight_support": {
+              "50ms": [
+                10,
+                8,
+                0
+              ],
+              "100ms": [
+                10,
+                8,
+                0
+              ]
+            },
+            "without_impulse_cutoff": {
+              "50ms": [
+                10,
+                0,
+                0
+              ],
+              "100ms": [
+                10,
+                0,
+                0
+              ]
+            },
+            "with_hard_live_gate": {
+              "50ms": [
+                10,
+                0,
+                0
+              ],
+              "100ms": [
+                10,
+                0,
+                0
+              ]
+            }
+          },
+          "original_scores": {
+            "baseline": {
+              "50ms": [
+                9,
+                1,
+                0
+              ],
+              "100ms": [
+                9,
+                1,
+                0
+              ]
+            },
+            "wrist_rules": {
+              "50ms": [
+                9,
+                9,
+                0
+              ],
+              "100ms": [
+                9,
+                9,
+                0
+              ]
+            },
+            "learned": {
+              "50ms": [
+                9,
+                1,
+                0
+              ],
+              "100ms": [
+                9,
+                1,
+                0
+              ]
+            },
+            "flight_supported": {
+              "50ms": [
+                9,
+                1,
+                0
+              ],
+              "100ms": [
+                9,
+                1,
+                0
+              ]
+            },
+            "flight_heldout": {
+              "50ms": [
+                9,
+                1,
+                0
+              ],
+              "100ms": [
+                9,
+                1,
+                0
+              ]
+            },
+            "wrist_pool": {
+              "50ms": [
+                4,
+                50,
+                5
+              ],
+              "100ms": [
+                6,
+                48,
+                3
+              ]
+            },
+            "without_flight_support": {
+              "50ms": [
+                9,
+                9,
+                0
+              ],
+              "100ms": [
+                9,
+                9,
+                0
+              ]
+            },
+            "without_impulse_cutoff": {
+              "50ms": [
+                9,
+                1,
+                0
+              ],
+              "100ms": [
+                9,
+                1,
+                0
+              ]
+            },
+            "with_hard_live_gate": {
+              "50ms": [
+                9,
+                1,
+                0
+              ],
+              "100ms": [
+                9,
+                1,
+                0
+              ]
+            }
+          },
+          "input": {
+            "version": 1,
+            "video_sha256": "81d967be45e1d8471bffe4e1cb2eec435f785fdc88756ae9c7b75e964d51a1a4",
+            "pose_sha256": "9d89c599319a18fb7d2e28451a883476164543182bafca5f09eb2cf767ed2f3f",
+            "frames": 651,
+            "player_cues_sha256": "60eaee9d654a0493d3aafb2652be036e607c4b03cbd22fecefd68598a5a9cb69",
+            "input_boxes_and_view_sha256": "a83490b66f2ba65ded88db40b55f05c3349f458105a895a0b1177b86d3b35beb",
+            "joint_order": [
+              11,
+              12,
+              13,
+              14,
+              15,
+              16
+            ]
+          },
+          "baseline_frames": [
+            329,
+            384,
+            404,
+            435,
+            464,
+            491,
+            514,
+            540,
+            568,
+            590
+          ],
+          "production_frames": [
+            329,
+            384,
+            404,
+            435,
+            464,
+            491,
+            514,
+            540,
+            568,
+            590
+          ],
+          "pool_count": 54,
+          "wrist_gaps": [
+            {
+              "frame": 13,
+              "impulse": 2.56,
+              "gap": 0.267,
+              "learned": 0.243,
+              "image": [
+                null,
+                null,
+                0.4,
+                1.0
+              ]
+            },
+            {
+              "frame": 34,
+              "impulse": 2.142,
+              "gap": 5.138,
+              "learned": 0.017,
+              "image": [
+                null,
+                null,
+                0.482,
+                1.0
+              ]
+            },
+            {
+              "frame": 41,
+              "impulse": 1.929,
+              "gap": 5.138,
+              "learned": 0.003,
+              "image": [
+                null,
+                null,
+                0.031,
+                0.544
+              ]
+            },
+            {
+              "frame": 49,
+              "impulse": 1.895,
+              "gap": 5.138,
+              "learned": 0.003,
+              "image": [
+                null,
+                null,
+                0.05,
+                0.919
+              ]
+            },
+            {
+              "frame": 57,
+              "impulse": 2.823,
+              "gap": 5.138,
+              "learned": 0.004,
+              "image": [
+                null,
+                null,
+                0.043,
+                1.0
+              ]
+            },
+            {
+              "frame": 64,
+              "impulse": 3.871,
+              "gap": 5.138,
+              "learned": 0.004,
+              "image": [
+                null,
+                null,
+                0.062,
+                1.0
+              ]
+            },
+            {
+              "frame": 76,
+              "impulse": 2.633,
+              "gap": 5.138,
+              "learned": 0.003,
+              "image": [
+                null,
+                null,
+                0.038,
+                0.539
+              ]
+            },
+            {
+              "frame": 82,
+              "impulse": 1.875,
+              "gap": 5.138,
+              "learned": 0.003,
+              "image": [
+                null,
+                null,
+                0.04,
+                0.764
+              ]
+            },
+            {
+              "frame": 91,
+              "impulse": 2.423,
+              "gap": 5.138,
+              "learned": 0.004,
+              "image": [
+                null,
+                null,
+                0.031,
+                0.227
+              ]
+            },
+            {
+              "frame": 103,
+              "impulse": 2.365,
+              "gap": 5.138,
+              "learned": 0.005,
+              "image": [
+                null,
+                null,
+                0.033,
+                0.442
+              ]
+            },
+            {
+              "frame": 108,
+              "impulse": 3.806,
+              "gap": 5.138,
+              "learned": 0.004,
+              "image": [
+                null,
+                null,
+                0.077,
+                0.519
+              ]
+            },
+            {
+              "frame": 114,
+              "impulse": 5.163,
+              "gap": 5.138,
+              "learned": 0.005,
+              "image": [
+                null,
+                null,
+                0.046,
+                0.671
+              ]
+            },
+            {
+              "frame": 119,
+              "impulse": 3.027,
+              "gap": 5.138,
+              "learned": 0.005,
+              "image": [
+                null,
+                null,
+                0.064,
+                0.488
+              ]
+            },
+            {
+              "frame": 125,
+              "impulse": 3.349,
+              "gap": 5.138,
+              "learned": 0.005,
+              "image": [
+                null,
+                null,
+                0.035,
+                0.368
+              ]
+            },
+            {
+              "frame": 158,
+              "impulse": 2.267,
+              "gap": 5.138,
+              "learned": 0.004,
+              "image": [
+                null,
+                null,
+                0.043,
+                0.342
+              ]
+            },
+            {
+              "frame": 221,
+              "impulse": 1.229,
+              "gap": 3.604,
+              "learned": 0.014,
+              "image": [
+                null,
+                null,
+                0.322,
+                1.0
+              ]
+            },
+            {
+              "frame": 263,
+              "impulse": 1.267,
+              "gap": 3.604,
+              "learned": 0.003,
+              "image": [
+                null,
+                null,
+                0.061,
+                0.54
+              ]
+            },
+            {
+              "frame": 276,
+              "impulse": 2.103,
+              "gap": 3.604,
+              "learned": 0.003,
+              "image": [
+                null,
+                null,
+                0.045,
+                1.0
+              ]
+            },
+            {
+              "frame": 308,
+              "impulse": 1.745,
+              "gap": 3.604,
+              "learned": 0.003,
+              "image": [
+                null,
+                null,
+                0.035,
+                0.337
+              ]
+            },
+            {
+              "frame": 322,
+              "impulse": 6.268,
+              "gap": 3.604,
+              "learned": 0.003,
+              "image": [
+                null,
+                3.739,
+                0.187,
+                1.0
+              ]
+            },
+            {
+              "frame": 336,
+              "impulse": 7.808,
+              "gap": 1.235,
+              "learned": 0.387,
+              "image": [
+                null,
+                null,
+                0.085,
+                0.211
+              ]
+            },
+            {
+              "frame": 349,
+              "impulse": 8.168,
+              "gap": 1.235,
+              "learned": 0.007,
+              "image": [
+                null,
+                null,
+                0.187,
+                1.0
+              ]
+            },
+            {
+              "frame": 358,
+              "impulse": 2.877,
+              "gap": 1.235,
+              "learned": 0.004,
+              "image": [
+                null,
+                null,
+                0.031,
+                0.513
+              ]
+            },
+            {
+              "frame": 370,
+              "impulse": 4.686,
+              "gap": 1.235,
+              "learned": 0.006,
+              "image": [
+                null,
+                2.32,
+                0.092,
+                0.705
+              ]
+            }
+          ]
+        },
+        "match1_1_02_00": {
+          "rule_added": [],
+          "learned_added": [],
+          "flight_added": [],
+          "heldout_flight_added": [],
+          "scores": {
+            "baseline": {
+              "50ms": [
+                18,
+                0,
+                0
+              ],
+              "100ms": [
+                18,
+                0,
+                0
+              ]
+            },
+            "wrist_rules": {
+              "50ms": [
+                18,
+                0,
+                0
+              ],
+              "100ms": [
+                18,
+                0,
+                0
+              ]
+            },
+            "learned": {
+              "50ms": [
+                18,
+                0,
+                0
+              ],
+              "100ms": [
+                18,
+                0,
+                0
+              ]
+            },
+            "flight_supported": {
+              "50ms": [
+                18,
+                0,
+                0
+              ],
+              "100ms": [
+                18,
+                0,
+                0
+              ]
+            },
+            "flight_heldout": {
+              "50ms": [
+                18,
+                0,
+                0
+              ],
+              "100ms": [
+                18,
+                0,
+                0
+              ]
+            },
+            "wrist_pool": {
+              "50ms": [
+                11,
+                39,
+                7
+              ],
+              "100ms": [
+                13,
+                37,
+                5
+              ]
+            },
+            "without_flight_support": {
+              "50ms": [
+                18,
+                0,
+                0
+              ],
+              "100ms": [
+                18,
+                0,
+                0
+              ]
+            },
+            "without_impulse_cutoff": {
+              "50ms": [
+                18,
+                0,
+                0
+              ],
+              "100ms": [
+                18,
+                0,
+                0
+              ]
+            },
+            "with_hard_live_gate": {
+              "50ms": [
+                18,
+                0,
+                0
+              ],
+              "100ms": [
+                18,
+                0,
+                0
+              ]
+            }
+          },
+          "original_scores": {
+            "baseline": {
+              "50ms": [
+                18,
+                0,
+                0
+              ],
+              "100ms": [
+                18,
+                0,
+                0
+              ]
+            },
+            "wrist_rules": {
+              "50ms": [
+                18,
+                0,
+                0
+              ],
+              "100ms": [
+                18,
+                0,
+                0
+              ]
+            },
+            "learned": {
+              "50ms": [
+                18,
+                0,
+                0
+              ],
+              "100ms": [
+                18,
+                0,
+                0
+              ]
+            },
+            "flight_supported": {
+              "50ms": [
+                18,
+                0,
+                0
+              ],
+              "100ms": [
+                18,
+                0,
+                0
+              ]
+            },
+            "flight_heldout": {
+              "50ms": [
+                18,
+                0,
+                0
+              ],
+              "100ms": [
+                18,
+                0,
+                0
+              ]
+            },
+            "wrist_pool": {
+              "50ms": [
+                11,
+                39,
+                7
+              ],
+              "100ms": [
+                13,
+                37,
+                5
+              ]
+            },
+            "without_flight_support": {
+              "50ms": [
+                18,
+                0,
+                0
+              ],
+              "100ms": [
+                18,
+                0,
+                0
+              ]
+            },
+            "without_impulse_cutoff": {
+              "50ms": [
+                18,
+                0,
+                0
+              ],
+              "100ms": [
+                18,
+                0,
+                0
+              ]
+            },
+            "with_hard_live_gate": {
+              "50ms": [
+                18,
+                0,
+                0
+              ],
+              "100ms": [
+                18,
+                0,
+                0
+              ]
+            }
+          },
+          "input": {
+            "version": 1,
+            "video_sha256": "0a9b0c01c0b6b37db28d11eed3099b8f29c1a291f464f3dda0665be85a857da2",
+            "pose_sha256": "9d89c599319a18fb7d2e28451a883476164543182bafca5f09eb2cf767ed2f3f",
+            "frames": 500,
+            "player_cues_sha256": "900e5fc9120f9a964ab408ae79ff63f872964c13c5b3098df2074d6feb4f53f6",
+            "input_boxes_and_view_sha256": "bfa2a10b8829cc071939828d65df4eed4c10da069c5f3938736a7fac7b20e398",
+            "joint_order": [
+              11,
+              12,
+              13,
+              14,
+              15,
+              16
+            ]
+          },
+          "baseline_frames": [
+            13,
+            29,
+            51,
+            76,
+            104,
+            117,
+            142,
+            170,
+            200,
+            221,
+            246,
+            285,
+            310,
+            343,
+            368,
+            395,
+            430,
+            456
+          ],
+          "production_frames": [
+            13,
+            29,
+            51,
+            76,
+            104,
+            117,
+            142,
+            170,
+            200,
+            221,
+            246,
+            285,
+            310,
+            343,
+            368,
+            395,
+            430,
+            456
+          ],
+          "pool_count": 50,
+          "wrist_gaps": []
+        }
+      }
+    },
+    "tracknetv3/Professional/match4": {
+      "chosen_gap_s_impulse_dominance": [
+        0.5,
+        6.0,
+        3.0
+      ],
+      "training_proxy_f1": 0.0,
+      "learned_probability_threshold": 0.85,
+      "chosen_flight_gap_s_impulse_distance": [
+        0.5,
+        4.0,
+        0.75
+      ],
+      "clips": {
+        "1_03_02": {
+          "rule_added": [],
+          "learned_added": [],
+          "flight_added": [],
+          "heldout_flight_added": [],
+          "scores": {
+            "baseline": {
+              "50ms": [
+                12,
+                4,
+                4
+              ],
+              "100ms": [
+                16,
+                0,
+                0
+              ]
+            },
+            "wrist_rules": {
+              "50ms": [
+                12,
+                4,
+                4
+              ],
+              "100ms": [
+                16,
+                0,
+                0
+              ]
+            },
+            "learned": {
+              "50ms": [
+                12,
+                4,
+                4
+              ],
+              "100ms": [
+                16,
+                0,
+                0
+              ]
+            },
+            "flight_supported": {
+              "50ms": [
+                12,
+                4,
+                4
+              ],
+              "100ms": [
+                16,
+                0,
+                0
+              ]
+            },
+            "flight_heldout": {
+              "50ms": [
+                12,
+                4,
+                4
+              ],
+              "100ms": [
+                16,
+                0,
+                0
+              ]
+            },
+            "wrist_pool": {
+              "50ms": [
+                5,
+                31,
+                11
+              ],
+              "100ms": [
+                8,
+                28,
+                8
+              ]
+            },
+            "without_flight_support": {
+              "50ms": [
+                12,
+                4,
+                4
+              ],
+              "100ms": [
+                16,
+                0,
+                0
+              ]
+            },
+            "without_impulse_cutoff": {
+              "50ms": [
+                12,
+                4,
+                4
+              ],
+              "100ms": [
+                16,
+                0,
+                0
+              ]
+            },
+            "with_hard_live_gate": {
+              "50ms": [
+                12,
+                4,
+                4
+              ],
+              "100ms": [
+                16,
+                0,
+                0
+              ]
+            }
+          },
+          "original_scores": {
+            "baseline": {
+              "50ms": [
+                12,
+                4,
+                4
+              ],
+              "100ms": [
+                16,
+                0,
+                0
+              ]
+            },
+            "wrist_rules": {
+              "50ms": [
+                12,
+                4,
+                4
+              ],
+              "100ms": [
+                16,
+                0,
+                0
+              ]
+            },
+            "learned": {
+              "50ms": [
+                12,
+                4,
+                4
+              ],
+              "100ms": [
+                16,
+                0,
+                0
+              ]
+            },
+            "flight_supported": {
+              "50ms": [
+                12,
+                4,
+                4
+              ],
+              "100ms": [
+                16,
+                0,
+                0
+              ]
+            },
+            "flight_heldout": {
+              "50ms": [
+                12,
+                4,
+                4
+              ],
+              "100ms": [
+                16,
+                0,
+                0
+              ]
+            },
+            "wrist_pool": {
+              "50ms": [
+                5,
+                31,
+                11
+              ],
+              "100ms": [
+                8,
+                28,
+                8
+              ]
+            },
+            "without_flight_support": {
+              "50ms": [
+                12,
+                4,
+                4
+              ],
+              "100ms": [
+                16,
+                0,
+                0
+              ]
+            },
+            "without_impulse_cutoff": {
+              "50ms": [
+                12,
+                4,
+                4
+              ],
+              "100ms": [
+                16,
+                0,
+                0
+              ]
+            },
+            "with_hard_live_gate": {
+              "50ms": [
+                12,
+                4,
+                4
+              ],
+              "100ms": [
+                16,
+                0,
+                0
+              ]
+            }
+          },
+          "input": {
+            "version": 1,
+            "video_sha256": "a1a98a4a7a0a07f1b63ed3bbbdb4a7e812743ce3852415af0a261d2ae253e304",
+            "pose_sha256": "9d89c599319a18fb7d2e28451a883476164543182bafca5f09eb2cf767ed2f3f",
+            "frames": 358,
+            "player_cues_sha256": "1acf07648b3e9383e9669d4b59ed9a4128fc3c23f64fdfd101d3e5d4b9a2b62e",
+            "input_boxes_and_view_sha256": "e4f688bf22fa7aed0b0b0d330b3ab8e733f89371e5113a0fe22ff46d42c2fc0f",
+            "joint_order": [
+              11,
+              12,
+              13,
+              14,
+              15,
+              16
+            ]
+          },
+          "baseline_frames": [
+            4,
+            21,
+            43,
+            55,
+            78,
+            90,
+            121,
+            146,
+            158,
+            181,
+            211,
+            246,
+            265,
+            284,
+            300,
+            321
+          ],
+          "production_frames": [
+            4,
+            21,
+            43,
+            55,
+            78,
+            90,
+            121,
+            146,
+            158,
+            181,
+            211,
+            246,
+            265,
+            284,
+            300,
+            321
+          ],
+          "pool_count": 36,
+          "wrist_gaps": [
+            {
+              "frame": 43,
+              "impulse": 3.366,
+              "gap": 0.36,
+              "learned": 0.824,
+              "image": [
+                0.677,
+                null,
+                0.035,
+                0.544
+              ]
+            },
+            {
+              "frame": 120,
+              "impulse": 3.978,
+              "gap": 0.32,
+              "learned": 0.981,
+              "image": [
+                0.446,
+                0.7,
+                0.042,
+                0.542
+              ]
+            },
+            {
+              "frame": 209,
+              "impulse": 5.074,
+              "gap": 0.32,
+              "learned": 0.646,
+              "image": [
+                0.862,
+                0.63,
+                0.048,
+                0.716
+              ]
+            }
+          ]
+        },
+        "2_02_05": {
+          "rule_added": [],
+          "learned_added": [],
+          "flight_added": [],
+          "heldout_flight_added": [],
+          "scores": {
+            "baseline": {
+              "50ms": [
+                13,
+                5,
+                5
+              ],
+              "100ms": [
+                18,
+                0,
+                0
+              ]
+            },
+            "wrist_rules": {
+              "50ms": [
+                13,
+                5,
+                5
+              ],
+              "100ms": [
+                18,
+                0,
+                0
+              ]
+            },
+            "learned": {
+              "50ms": [
+                13,
+                5,
+                5
+              ],
+              "100ms": [
+                18,
+                0,
+                0
+              ]
+            },
+            "flight_supported": {
+              "50ms": [
+                13,
+                5,
+                5
+              ],
+              "100ms": [
+                18,
+                0,
+                0
+              ]
+            },
+            "flight_heldout": {
+              "50ms": [
+                13,
+                5,
+                5
+              ],
+              "100ms": [
+                18,
+                0,
+                0
+              ]
+            },
+            "wrist_pool": {
+              "50ms": [
+                5,
+                43,
+                13
+              ],
+              "100ms": [
+                9,
+                39,
+                9
+              ]
+            },
+            "without_flight_support": {
+              "50ms": [
+                13,
+                7,
+                5
+              ],
+              "100ms": [
+                18,
+                2,
+                0
+              ]
+            },
+            "without_impulse_cutoff": {
+              "50ms": [
+                13,
+                5,
+                5
+              ],
+              "100ms": [
+                18,
+                0,
+                0
+              ]
+            },
+            "with_hard_live_gate": {
+              "50ms": [
+                13,
+                5,
+                5
+              ],
+              "100ms": [
+                18,
+                0,
+                0
+              ]
+            }
+          },
+          "original_scores": {
+            "baseline": {
+              "50ms": [
+                13,
+                5,
+                5
+              ],
+              "100ms": [
+                18,
+                0,
+                0
+              ]
+            },
+            "wrist_rules": {
+              "50ms": [
+                13,
+                5,
+                5
+              ],
+              "100ms": [
+                18,
+                0,
+                0
+              ]
+            },
+            "learned": {
+              "50ms": [
+                13,
+                5,
+                5
+              ],
+              "100ms": [
+                18,
+                0,
+                0
+              ]
+            },
+            "flight_supported": {
+              "50ms": [
+                13,
+                5,
+                5
+              ],
+              "100ms": [
+                18,
+                0,
+                0
+              ]
+            },
+            "flight_heldout": {
+              "50ms": [
+                13,
+                5,
+                5
+              ],
+              "100ms": [
+                18,
+                0,
+                0
+              ]
+            },
+            "wrist_pool": {
+              "50ms": [
+                5,
+                43,
+                13
+              ],
+              "100ms": [
+                9,
+                39,
+                9
+              ]
+            },
+            "without_flight_support": {
+              "50ms": [
+                13,
+                7,
+                5
+              ],
+              "100ms": [
+                18,
+                2,
+                0
+              ]
+            },
+            "without_impulse_cutoff": {
+              "50ms": [
+                13,
+                5,
+                5
+              ],
+              "100ms": [
+                18,
+                0,
+                0
+              ]
+            },
+            "with_hard_live_gate": {
+              "50ms": [
+                13,
+                5,
+                5
+              ],
+              "100ms": [
+                18,
+                0,
+                0
+              ]
+            }
+          },
+          "input": {
+            "version": 1,
+            "video_sha256": "608aa78c323fac1441af223d381334e7778915e276c0da4644bcaa95aa3a6995",
+            "pose_sha256": "9d89c599319a18fb7d2e28451a883476164543182bafca5f09eb2cf767ed2f3f",
+            "frames": 476,
+            "player_cues_sha256": "393ae6076594328923a5f98a3529ce5f15868bc89a70aa4f15ea54c343e0caa2",
+            "input_boxes_and_view_sha256": "f21b027e2920dcedcab6642da88b9d664e2528b098bb1c7e284992df59be8b16",
+            "joint_order": [
+              11,
+              12,
+              13,
+              14,
+              15,
+              16
+            ]
+          },
+          "baseline_frames": [
+            21,
+            39,
+            58,
+            80,
+            120,
+            133,
+            147,
+            168,
+            190,
+            211,
+            237,
+            283,
+            296,
+            320,
+            343,
+            368,
+            392,
+            430
+          ],
+          "production_frames": [
+            21,
+            39,
+            58,
+            80,
+            120,
+            133,
+            147,
+            168,
+            190,
+            211,
+            237,
+            283,
+            296,
+            320,
+            343,
+            368,
+            392,
+            430
+          ],
+          "pool_count": 48,
+          "wrist_gaps": [
+            {
+              "frame": 98,
+              "impulse": 2.347,
+              "gap": 0.76,
+              "learned": 0.001,
+              "image": [
+                3.84,
+                null,
+                0.032,
+                0.73
+              ]
+            },
+            {
+              "frame": 251,
+              "impulse": 3.838,
+              "gap": 1.0,
+              "learned": 0.003,
+              "image": [
+                4.283,
+                null,
+                0.045,
+                1.0
+              ]
+            },
+            {
+              "frame": 264,
+              "impulse": 2.446,
+              "gap": 1.0,
+              "learned": 0.001,
+              "image": [
+                null,
+                3.148,
+                0.024,
+                0.8
+              ]
+            },
+            {
+              "frame": 404,
+              "impulse": 7.867,
+              "gap": 0.6,
+              "learned": 0.003,
+              "image": [
+                2.398,
+                null,
+                0.039,
+                0.202
+              ]
+            },
+            {
+              "frame": 409,
+              "impulse": 2.022,
+              "gap": 0.6,
+              "learned": 0.001,
+              "image": [
+                2.586,
+                2.538,
+                0.026,
+                0.862
+              ]
+            },
+            {
+              "frame": 432,
+              "impulse": 2.764,
+              "gap": 0.6,
+              "learned": 0.845,
+              "image": [
+                1.325,
+                null,
+                0.032,
+                0.587
+              ]
+            }
+          ]
+        },
+        "3_18_17": {
+          "rule_added": [],
+          "learned_added": [
+            527
+          ],
+          "flight_added": [
+            527
+          ],
+          "heldout_flight_added": [
+            527
+          ],
+          "scores": {
+            "baseline": {
+              "50ms": [
+                19,
+                4,
+                5
+              ],
+              "100ms": [
+                23,
+                0,
+                1
+              ]
+            },
+            "wrist_rules": {
+              "50ms": [
+                19,
+                4,
+                5
+              ],
+              "100ms": [
+                23,
+                0,
+                1
+              ]
+            },
+            "learned": {
+              "50ms": [
+                20,
+                4,
+                4
+              ],
+              "100ms": [
+                24,
+                0,
+                0
+              ]
+            },
+            "flight_supported": {
+              "50ms": [
+                20,
+                4,
+                4
+              ],
+              "100ms": [
+                24,
+                0,
+                0
+              ]
+            },
+            "flight_heldout": {
+              "50ms": [
+                20,
+                4,
+                4
+              ],
+              "100ms": [
+                24,
+                0,
+                0
+              ]
+            },
+            "wrist_pool": {
+              "50ms": [
+                6,
+                49,
+                18
+              ],
+              "100ms": [
+                8,
+                47,
+                16
+              ]
+            },
+            "without_flight_support": {
+              "50ms": [
+                20,
+                4,
+                4
+              ],
+              "100ms": [
+                24,
+                0,
+                0
+              ]
+            },
+            "without_impulse_cutoff": {
+              "50ms": [
+                20,
+                4,
+                4
+              ],
+              "100ms": [
+                24,
+                0,
+                0
+              ]
+            },
+            "with_hard_live_gate": {
+              "50ms": [
+                19,
+                4,
+                5
+              ],
+              "100ms": [
+                23,
+                0,
+                1
+              ]
+            }
+          },
+          "original_scores": {
+            "baseline": {
+              "50ms": [
+                17,
+                6,
+                7
+              ],
+              "100ms": [
+                21,
+                2,
+                3
+              ]
+            },
+            "wrist_rules": {
+              "50ms": [
+                17,
+                6,
+                7
+              ],
+              "100ms": [
+                21,
+                2,
+                3
+              ]
+            },
+            "learned": {
+              "50ms": [
+                18,
+                6,
+                6
+              ],
+              "100ms": [
+                22,
+                2,
+                2
+              ]
+            },
+            "flight_supported": {
+              "50ms": [
+                18,
+                6,
+                6
+              ],
+              "100ms": [
+                22,
+                2,
+                2
+              ]
+            },
+            "flight_heldout": {
+              "50ms": [
+                18,
+                6,
+                6
+              ],
+              "100ms": [
+                22,
+                2,
+                2
+              ]
+            },
+            "wrist_pool": {
+              "50ms": [
+                5,
+                50,
+                19
+              ],
+              "100ms": [
+                8,
+                47,
+                16
+              ]
+            },
+            "without_flight_support": {
+              "50ms": [
+                18,
+                6,
+                6
+              ],
+              "100ms": [
+                22,
+                2,
+                2
+              ]
+            },
+            "without_impulse_cutoff": {
+              "50ms": [
+                18,
+                6,
+                6
+              ],
+              "100ms": [
+                22,
+                2,
+                2
+              ]
+            },
+            "with_hard_live_gate": {
+              "50ms": [
+                17,
+                6,
+                7
+              ],
+              "100ms": [
+                21,
+                2,
+                3
+              ]
+            }
+          },
+          "input": {
+            "version": 1,
+            "video_sha256": "828b5b89224a242c36b4c6c5d7618a29384e8c7d59769f35e9569df34ada42db",
+            "pose_sha256": "9d89c599319a18fb7d2e28451a883476164543182bafca5f09eb2cf767ed2f3f",
+            "frames": 556,
+            "player_cues_sha256": "cd4f5bdb776ff0858dd8dec4db38bcb2494546a66891ae54fe5aa84da5727a99",
+            "input_boxes_and_view_sha256": "bb4c6040071474dd5836b8344ea36e7b84f2ad55ed7a8b6818c3e1225ec6ca0a",
+            "joint_order": [
+              11,
+              12,
+              13,
+              14,
+              15,
+              16
+            ]
+          },
+          "baseline_frames": [
+            20,
+            46,
+            62,
+            79,
+            99,
+            111,
+            132,
+            153,
+            186,
+            199,
+            220,
+            244,
+            267,
+            303,
+            326,
+            351,
+            386,
+            414,
+            427,
+            453,
+            488,
+            509,
+            518
+          ],
+          "production_frames": [
+            20,
+            46,
+            62,
+            79,
+            99,
+            111,
+            132,
+            153,
+            186,
+            199,
+            220,
+            244,
+            267,
+            303,
+            326,
+            351,
+            386,
+            414,
+            427,
+            453,
+            488,
+            509,
+            518,
+            527
+          ],
+          "pool_count": 55,
+          "wrist_gaps": [
+            {
+              "frame": 189,
+              "impulse": 4.748,
+              "gap": 0.48,
+              "learned": 0.639,
+              "image": [
+                null,
+                1.502,
+                0.017,
+                0.058
+              ]
+            },
+            {
+              "frame": 286,
+              "impulse": 2.604,
+              "gap": 0.48,
+              "learned": 0.001,
+              "image": [
+                3.103,
+                2.925,
+                0.078,
+                1.0
+              ]
+            },
+            {
+              "frame": 388,
+              "impulse": 3.977,
+              "gap": 0.56,
+              "learned": 0.471,
+              "image": [
+                null,
+                2.193,
+                0.035,
+                0.308
+              ]
+            },
+            {
+              "frame": 519,
+              "impulse": 4.142,
+              "gap": 0.52,
+              "learned": 0.83,
+              "image": [
+                1.939,
+                null,
+                0.094,
+                0.463
+              ]
+            },
+            {
+              "frame": 527,
+              "impulse": 4.339,
+              "gap": 0.52,
+              "learned": 0.909,
+              "image": [
+                null,
+                0.226,
+                0.12,
+                1.0
+              ]
+            }
+          ]
+        },
+        "fuzhou_3_02_00": {
+          "rule_added": [],
+          "learned_added": [
+            222
+          ],
+          "flight_added": [
+            222
+          ],
+          "heldout_flight_added": [],
+          "scores": {
+            "baseline": {
+              "50ms": [
+                12,
+                0,
+                1
+              ],
+              "100ms": [
+                12,
+                0,
+                1
+              ]
+            },
+            "wrist_rules": {
+              "50ms": [
+                12,
+                0,
+                1
+              ],
+              "100ms": [
+                12,
+                0,
+                1
+              ]
+            },
+            "learned": {
+              "50ms": [
+                13,
+                0,
+                0
+              ],
+              "100ms": [
+                13,
+                0,
+                0
+              ]
+            },
+            "flight_supported": {
+              "50ms": [
+                13,
+                0,
+                0
+              ],
+              "100ms": [
+                13,
+                0,
+                0
+              ]
+            },
+            "flight_heldout": {
+              "50ms": [
+                12,
+                0,
+                1
+              ],
+              "100ms": [
+                12,
+                0,
+                1
+              ]
+            },
+            "wrist_pool": {
+              "50ms": [
+                3,
+                22,
+                10
+              ],
+              "100ms": [
+                10,
+                15,
+                3
+              ]
+            },
+            "without_flight_support": {
+              "50ms": [
+                13,
+                0,
+                0
+              ],
+              "100ms": [
+                13,
+                0,
+                0
+              ]
+            },
+            "without_impulse_cutoff": {
+              "50ms": [
+                13,
+                0,
+                0
+              ],
+              "100ms": [
+                13,
+                0,
+                0
+              ]
+            },
+            "with_hard_live_gate": {
+              "50ms": [
+                13,
+                0,
+                0
+              ],
+              "100ms": [
+                13,
+                0,
+                0
+              ]
+            }
+          },
+          "original_scores": {
+            "baseline": {
+              "50ms": [
+                12,
+                0,
+                1
+              ],
+              "100ms": [
+                12,
+                0,
+                1
+              ]
+            },
+            "wrist_rules": {
+              "50ms": [
+                12,
+                0,
+                1
+              ],
+              "100ms": [
+                12,
+                0,
+                1
+              ]
+            },
+            "learned": {
+              "50ms": [
+                13,
+                0,
+                0
+              ],
+              "100ms": [
+                13,
+                0,
+                0
+              ]
+            },
+            "flight_supported": {
+              "50ms": [
+                13,
+                0,
+                0
+              ],
+              "100ms": [
+                13,
+                0,
+                0
+              ]
+            },
+            "flight_heldout": {
+              "50ms": [
+                12,
+                0,
+                1
+              ],
+              "100ms": [
+                12,
+                0,
+                1
+              ]
+            },
+            "wrist_pool": {
+              "50ms": [
+                3,
+                22,
+                10
+              ],
+              "100ms": [
+                10,
+                15,
+                3
+              ]
+            },
+            "without_flight_support": {
+              "50ms": [
+                13,
+                0,
+                0
+              ],
+              "100ms": [
+                13,
+                0,
+                0
+              ]
+            },
+            "without_impulse_cutoff": {
+              "50ms": [
+                13,
+                0,
+                0
+              ],
+              "100ms": [
+                13,
+                0,
+                0
+              ]
+            },
+            "with_hard_live_gate": {
+              "50ms": [
+                13,
+                0,
+                0
+              ],
+              "100ms": [
+                13,
+                0,
+                0
+              ]
+            }
+          },
+          "input": {
+            "version": 1,
+            "video_sha256": "439a0af8cb29ea50e249cdc9935850f1e25010f2893d6725055baaabd16cf658",
+            "pose_sha256": "9d89c599319a18fb7d2e28451a883476164543182bafca5f09eb2cf767ed2f3f",
+            "frames": 354,
+            "player_cues_sha256": "1557c3599a61d355f4082fd6bbaae262527f866913b457eda80e2e8278811725",
+            "input_boxes_and_view_sha256": "d9714e801c11151c3c2ceae7895ab1b261cb576945a1d4bd3dacec8b04b9cbbc",
+            "joint_order": [
+              11,
+              12,
+              13,
+              14,
+              15,
+              16
+            ]
+          },
+          "baseline_frames": [
+            11,
+            39,
+            56,
+            75,
+            96,
+            119,
+            154,
+            170,
+            191,
+            244,
+            274,
+            301
+          ],
+          "production_frames": [
+            11,
+            39,
+            56,
+            75,
+            96,
+            119,
+            154,
+            170,
+            191,
+            222,
+            244,
+            274,
+            301
+          ],
+          "pool_count": 25,
+          "wrist_gaps": [
+            {
+              "frame": 33,
+              "impulse": 2.87,
+              "gap": 0.48,
+              "learned": 0.033,
+              "image": [
+                1.088,
+                null,
+                0.022,
+                0.115
+              ]
+            },
+            {
+              "frame": 222,
+              "impulse": 3.785,
+              "gap": 0.88,
+              "learned": 0.854,
+              "image": [
+                0.474,
+                null,
+                0.018,
+                0.1
+              ]
+            }
+          ]
+        },
+        "fuzhou_3_07_05": {
+          "rule_added": [],
+          "learned_added": [],
+          "flight_added": [],
+          "heldout_flight_added": [],
+          "scores": {
+            "baseline": {
+              "50ms": [
+                4,
+                1,
+                1
+              ],
+              "100ms": [
+                5,
+                0,
+                0
+              ]
+            },
+            "wrist_rules": {
+              "50ms": [
+                4,
+                1,
+                1
+              ],
+              "100ms": [
+                5,
+                0,
+                0
+              ]
+            },
+            "learned": {
+              "50ms": [
+                4,
+                1,
+                1
+              ],
+              "100ms": [
+                5,
+                0,
+                0
+              ]
+            },
+            "flight_supported": {
+              "50ms": [
+                4,
+                1,
+                1
+              ],
+              "100ms": [
+                5,
+                0,
+                0
+              ]
+            },
+            "flight_heldout": {
+              "50ms": [
+                4,
+                1,
+                1
+              ],
+              "100ms": [
+                5,
+                0,
+                0
+              ]
+            },
+            "wrist_pool": {
+              "50ms": [
+                1,
+                13,
+                4
+              ],
+              "100ms": [
+                2,
+                12,
+                3
+              ]
+            },
+            "without_flight_support": {
+              "50ms": [
+                4,
+                1,
+                1
+              ],
+              "100ms": [
+                5,
+                0,
+                0
+              ]
+            },
+            "without_impulse_cutoff": {
+              "50ms": [
+                4,
+                1,
+                1
+              ],
+              "100ms": [
+                5,
+                0,
+                0
+              ]
+            },
+            "with_hard_live_gate": {
+              "50ms": [
+                4,
+                1,
+                1
+              ],
+              "100ms": [
+                5,
+                0,
+                0
+              ]
+            }
+          },
+          "original_scores": {
+            "baseline": {
+              "50ms": [
+                4,
+                1,
+                1
+              ],
+              "100ms": [
+                5,
+                0,
+                0
+              ]
+            },
+            "wrist_rules": {
+              "50ms": [
+                4,
+                1,
+                1
+              ],
+              "100ms": [
+                5,
+                0,
+                0
+              ]
+            },
+            "learned": {
+              "50ms": [
+                4,
+                1,
+                1
+              ],
+              "100ms": [
+                5,
+                0,
+                0
+              ]
+            },
+            "flight_supported": {
+              "50ms": [
+                4,
+                1,
+                1
+              ],
+              "100ms": [
+                5,
+                0,
+                0
+              ]
+            },
+            "flight_heldout": {
+              "50ms": [
+                4,
+                1,
+                1
+              ],
+              "100ms": [
+                5,
+                0,
+                0
+              ]
+            },
+            "wrist_pool": {
+              "50ms": [
+                1,
+                13,
+                4
+              ],
+              "100ms": [
+                2,
+                12,
+                3
+              ]
+            },
+            "without_flight_support": {
+              "50ms": [
+                4,
+                1,
+                1
+              ],
+              "100ms": [
+                5,
+                0,
+                0
+              ]
+            },
+            "without_impulse_cutoff": {
+              "50ms": [
+                4,
+                1,
+                1
+              ],
+              "100ms": [
+                5,
+                0,
+                0
+              ]
+            },
+            "with_hard_live_gate": {
+              "50ms": [
+                4,
+                1,
+                1
+              ],
+              "100ms": [
+                5,
+                0,
+                0
+              ]
+            }
+          },
+          "input": {
+            "version": 1,
+            "video_sha256": "949ff5be9c3605e0cd6b5b455acd68935d0b50f9d734a0b5daa0ec80051d461b",
+            "pose_sha256": "9d89c599319a18fb7d2e28451a883476164543182bafca5f09eb2cf767ed2f3f",
+            "frames": 167,
+            "player_cues_sha256": "0d6161b24e53e32ee47f445828131758d1e287edfa5b7a6a95791351e20ceb00",
+            "input_boxes_and_view_sha256": "a2767ef6b73d9a54b33b4a9422349226ac2ff14e2170ba41378ff499d91f8d51",
+            "joint_order": [
+              11,
+              12,
+              13,
+              14,
+              15,
+              16
+            ]
+          },
+          "baseline_frames": [
+            19,
+            50,
+            66,
+            90,
+            116
+          ],
+          "production_frames": [
+            19,
+            50,
+            66,
+            90,
+            116
+          ],
+          "pool_count": 14,
+          "wrist_gaps": []
+        }
+      }
+    }
+  }
+}

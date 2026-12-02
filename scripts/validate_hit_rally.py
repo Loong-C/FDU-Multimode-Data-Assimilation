@@ -1,15 +1,67 @@
 """Regression tests for native-clock contact inference and variable-length training."""
 
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 import numpy as np
 import torch
 
 from badminton.hit_rally_model import RallyHitNet, _masked_group_norm, align_visual_contacts
-from scripts.train_hit_rally import pad_missing_context
+from badminton import hit_rally_model as rally_module
+from scripts.train_hit_rally import augment_raw_domain, pad_missing_context
+from scripts.train_hit_raw_adaptation import encode_record
 
 
 class RallyHitTest(unittest.TestCase):
+    def test_long_serve_augmentation_preserves_other_random_draws(self):
+        clock = np.arange(100) / 30.
+        record = dict(id="synthetic", match="train", image_size=(1280, 720), times_s=clock,
+                      xy_px=np.column_stack((300. + 100. * clock, 400. - 50. * clock)),
+                      hits_s=np.array([.6, 1.6, 2.6]), bounces_s=np.array([3.]))
+        changed = 0
+        for seed in range(40):
+            base_rng = np.random.default_rng(seed)
+            long_rng = np.random.default_rng(seed)
+            baseline = augment_raw_domain(record, base_rng)
+            extended = augment_raw_domain(record, long_rng, max_serve_delay_s=1.,
+                                          long_serve_delay_probability=.5)
+            self.assertEqual(base_rng.bit_generator.state, long_rng.bit_generator.state)
+            np.testing.assert_array_equal(baseline["times_s"], extended["times_s"])
+            np.testing.assert_array_equal(baseline["hits_s"], extended["hits_s"])
+            later = baseline["times_s"] > baseline["hits_s"][0] + 1.
+            np.testing.assert_array_equal(baseline["xy_px"][later], extended["xy_px"][later])
+            changed += not np.array_equal(baseline["xy_px"], extended["xy_px"], equal_nan=True)
+        self.assertGreater(changed, 0)
+
+    def test_saved_pre_serve_window_reaches_scoring(self):
+        legacy = rally_module.load_model()
+        self.assertEqual(legacy["pre_serve_window_s"], .5)
+        with np.load(rally_module.DEFAULT_MODEL, allow_pickle=False) as source:
+            payload = {key: source[key] for key in source.files}
+        payload["pre_serve_window_s"] = 1.
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "wide.npz"
+            np.savez_compressed(path, **payload)
+            restored = rally_module.load_model(path)
+        self.assertEqual(restored["pre_serve_window_s"], 1.)
+        with patch.object(rally_module, "macro_runs", return_value=iter(())) as macro:
+            rally_module.score_track(np.arange(3) / 30., np.ones((3, 2)), (1280, 720), restored)
+        self.assertEqual(macro.call_args.kwargs["pre_serve_window_s"], 1.)
+
+    def test_raw_adaptation_inherits_extended_candidates(self):
+        clock = np.arange(60) / 30.
+        xy = np.column_stack((np.linspace(400., 600., 60), np.linspace(400., 200., 60)))
+        xy[:30] = np.nan
+        record = dict(times_s=clock, xy_px=xy, image_size=(1280, 720),
+                      hits_s=np.array([.3]), bounces_s=np.array([]))
+        norm = dict(center=np.zeros(104), scale=np.ones(104), pre_serve_window_s=.5)
+        short, _ = encode_record(record, norm)
+        norm["pre_serve_window_s"] = 1.
+        wide, _ = encode_record(record, norm)
+        self.assertEqual(len(wide[0][0]) - len(short[0][0]), 15)
+
     def test_batch_padding_does_not_change_valid_predictions(self):
         torch.manual_seed(23)
         torch.set_num_threads(2)

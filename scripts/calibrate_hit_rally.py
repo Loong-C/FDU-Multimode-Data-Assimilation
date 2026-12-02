@@ -57,7 +57,8 @@ def main():
     model = rhm.load_model(args.model, device="cuda" if torch.cuda.is_available() else "cpu")
     records = list(iter_rich_rallies("validation"))
     if args.context_padding:
-        records = [pad_missing_context(record) for record in records]
+        before_s = float(model.get("pre_serve_window_s", 0.5)) + 0.25
+        records = [pad_missing_context(record, before_s=before_s) for record in records]
     stress_rng = np.random.default_rng(STRESS_SEED)
     raw_rng = np.random.default_rng(STRESS_SEED + 77)
     groups = [records, [dict(r, xy_px=perturb_track(r, stress_rng)) for r in records],

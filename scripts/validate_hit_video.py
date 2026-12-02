@@ -76,6 +76,26 @@ class HitVideoTests(unittest.TestCase):
         self.assertNotIn("timing_offset_s", report)
         self.assertEqual(json.loads(self.output.read_text())["events"], self.events)
 
+    def test_pose_mode_supplies_original_unfilled_track_and_model_scores(self):
+        self.make_cues()
+        self.xy[1] = np.nan
+        pose = {"metadata": {"pose_sha256": "fixture"}}
+        extract = self.start_patch("hit_wrist.extract_wrist_pose", return_value=pose)
+        scores = np.array([.0, .1, .9, .1, .0])
+        self.start_patch("rally.score_track", return_value={"p_hit": scores})
+        rescue = self.start_patch("hit_wrist.rescue_events", return_value=self.events)
+        report = self.predict(mode="pose")
+        self.assertTrue(np.isnan(rescue.call_args.args[1][1]).all())
+        self.assertIs(rescue.call_args.kwargs["network_hit_scores"], scores)
+        self.assertEqual(extract.call_args.kwargs["expected_video_sha256"], digest(self.video))
+        self.assertNotIn("extra_boost", self.rally_detect.call_args.kwargs)
+        self.assertEqual(report["wrist_pose"], pose["metadata"])
+
+    def test_pose_mode_rejects_mixed_peak_clock_before_tracking(self):
+        with self.assertRaisesRegex(ValueError, "visual source-frame"):
+            self.predict(mode="pose", timing="peak")
+        self.shuttle.assert_not_called()
+
     def test_legacy_peak_dispatch(self):
         np.savez(self.model, version=1)
         report = self.predict(timing="peak")

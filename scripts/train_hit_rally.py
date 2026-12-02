@@ -92,10 +92,15 @@ def iter_rich_rallies(split, raw_root=RAW):
             )
 
 
-def augment_raw_domain(record, rng, *, allow_25fps=True):
+def augment_raw_domain(record, rng, *, allow_25fps=True,
+                       max_serve_delay_s=0.26, long_serve_delay_probability=0.0):
     """Simulate raw-MP4 TrackNetV3 artifacts: ceiling clipping, smash/occlusion gaps,
     delayed serve visibility, held-in-hand stationary serve prefix, and 25 fps clocks.
     """
+    if not 0.0 <= long_serve_delay_probability <= 1.0:
+        raise ValueError("Long serve delay probability must lie in [0, 1]")
+    if long_serve_delay_probability > 0 and (not np.isfinite(max_serve_delay_s) or max_serve_delay_s <= .30):
+        raise ValueError("Long serve delays require a finite maximum above 0.30 seconds")
     t = np.asarray(record["times_s"], dtype=float).copy()
     xy = np.asarray(record["xy_px"], dtype=float).copy()
     w, h = record["image_size"]
@@ -133,6 +138,14 @@ def augment_raw_domain(record, rng, *, allow_25fps=True):
         if r_choice < 0.38:
             # Delayed serve visibility (shuttle hidden in hand until 2..8 frames after impact)
             delay = rng.uniform(0.05, 0.26)
+            if long_serve_delay_probability > 0:
+                # Reuse this draw so every later augmentation receives the same
+                # RNG state as the short-delay protocol.
+                quantile = (delay - .05) / .21
+                if quantile <= long_serve_delay_probability:
+                    delay = .30 + (max_serve_delay_s - .30) * quantile / long_serve_delay_probability
+                else:
+                    delay = .05 + .21 * (quantile - long_serve_delay_probability) / (1.0 - long_serve_delay_probability)
             xy[t < hits_s[0] + delay] = np.nan
         elif r_choice < 0.65:
             # Visible stationary held shuttle for 0.4..1.2s right before serve launch (like Fuzhou 2_02_05!)
@@ -198,7 +211,7 @@ def build_sequence_targets(t_sub, hits_s, bounces_s):
     return np.column_stack((y_hit, y_serve, y_bounce, y_live, y_off, w_off)).astype(np.float32)
 
 
-def build_training_dataset(records):
+def build_training_dataset(records, pre_serve_window_s=kin.PRE_SERVE_WINDOW_S):
     rng_stress = np.random.default_rng(SEED)
     rng_raw1 = np.random.default_rng(SEED + 101)
     rng_raw2 = np.random.default_rng(SEED + 202)
@@ -212,13 +225,16 @@ def build_training_dataset(records):
             augment_raw_domain(rec, rng_raw2, allow_25fps=True),
         ]
         for v in variants:
-            for _, t_sub, f_sub, _ in rhm.macro_runs(v["times_s"], v["xy_px"], v["image_size"]):
+            for _, t_sub, f_sub, _ in rhm.macro_runs(
+                v["times_s"], v["xy_px"], v["image_size"], pre_serve_window_s=pre_serve_window_s
+            ):
                 targets = build_sequence_targets(t_sub, v["hits_s"], v["bounces_s"])
                 raw_runs.append((t_sub, f_sub, targets))
 
     sample_pool = np.concatenate([f for _, f, _ in raw_runs[::2]], axis=0)
     low, center, high = np.nanpercentile(sample_pool, (10, 50, 90), axis=0).astype(np.float32)
     norm = dict(center=center, scale=np.maximum(high - low, 0.015).astype(np.float32))
+    norm["pre_serve_window_s"] = pre_serve_window_s
 
     encoded = [
         (torch.from_numpy(rhm.encode_inputs(t_sub, f_sub, norm)), torch.from_numpy(targets))
@@ -492,6 +508,7 @@ def main():
     parser.add_argument("--context-padding", action="store_true",
                         help="Include missing pre/post context for deployment-like macro-segments")
     parser.add_argument("--threads", type=int, default=4)
+    parser.add_argument("--pre-serve-window", type=float, default=kin.PRE_SERVE_WINDOW_S)
     args = parser.parse_args()
 
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
@@ -502,12 +519,13 @@ def main():
     train_records = list(iter_rich_rallies("train"))
     dev_records = list(iter_rich_rallies("validation"))
     if args.context_padding:
-        train_records = [pad_missing_context(r) for r in train_records]
-        dev_records = [pad_missing_context(r) for r in dev_records]
+        before_s = args.pre_serve_window + 0.25
+        train_records = [pad_missing_context(r, before_s=before_s) for r in train_records]
+        dev_records = [pad_missing_context(r, before_s=before_s) for r in dev_records]
     print(f"Loaded {len(train_records)} train rallies, {len(dev_records)} validation rallies in {time.perf_counter()-t0:.2f}s", flush=True)
 
     t1 = time.perf_counter()
-    dataset, norm = build_training_dataset(train_records)
+    dataset, norm = build_training_dataset(train_records, pre_serve_window_s=args.pre_serve_window)
     print(f"Built {len(dataset)} multi-domain sequence runs (F={kin.FEATURE_COUNT}) in {time.perf_counter()-t1:.2f}s", flush=True)
 
     stress_rng = np.random.default_rng(STRESS_SEED)
@@ -545,6 +563,7 @@ def main():
         ensemble_size=len(members),
         center=norm["center"],
         scale=norm["scale"],
+        pre_serve_window_s=norm["pre_serve_window_s"],
         score_cutoff=ens_policy["score_cutoff"],
         separation_s=ens_policy["separation_s"],
         bounce_weight=ens_policy["bounce_weight"],
@@ -557,6 +576,7 @@ def main():
     model_sha = hashlib.sha256(args.output.read_bytes()).hexdigest()
     review = dict(
         context_padding=args.context_padding,
+        pre_serve_window_s=args.pre_serve_window,
         padding_aware_normalization=True,
         ensemble_seeds=list(ENSEMBLE_SEEDS),
         stress_seed=STRESS_SEED,
