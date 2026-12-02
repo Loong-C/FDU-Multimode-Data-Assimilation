@@ -302,12 +302,16 @@ def main():
                         help="Camera views only: retain full source targets (v1) or encoded-window events (v2)")
     parser.add_argument("--include-exposed-v2", action="store_true",
                         help="Explicitly promote the six opened native-v2 development clips into training")
+    parser.add_argument("--norm-scope", choices=rhm.NORM_VERSIONS,
+                        help="Student normalization scope (defaults to the parent model's scope)")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--threads", type=int, default=4)
     args = parser.parse_args()
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     torch.set_num_threads(args.threads)
     teacher = rhm.load_model(args.model, device=args.device)
+    student_scope = args.norm_scope or teacher["norm_scope"]
+    student_meta = dict(norm_scope=student_scope, version=rhm.NORM_VERSIONS[student_scope])
     visibility = training_serve_visibility()
     long_probability = visibility["long_probability_within_delayed_augmentation"] if args.max_serve_delay > .26 else 0.
     print("Training serve visibility", json.dumps(visibility), flush=True)
@@ -343,11 +347,12 @@ def main():
         seed = SEED + index * 10000
         torch.manual_seed(seed)
         net = copy.deepcopy(source)
+        net.set_norm_scope(student_scope)
         rng = np.random.default_rng(seed)
         optimizer = torch.optim.AdamW(net.parameters(), lr=args.learning_rate, weight_decay=.015)
         scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
             optimizer, T_max=args.epochs, eta_min=args.learning_rate * .1)
-        wrapped = dict(teacher, networks=[net])
+        wrapped = dict(teacher, networks=[net], **student_meta)
         baseline = training.evaluate_policy_grid(training.score_validation_groups(groups, wrapped))
         history = {"0": baseline}
         best = (baseline["objective"], 0, copy.deepcopy(net.state_dict()))
@@ -367,22 +372,20 @@ def main():
         members.append(net)
         histories.append(dict(seed=seed, selected_epoch=best[1], checkpoints=history))
         args.output.with_suffix(".training.json").write_text(
-            json.dumps(dict(parent_model_sha256=digest(args.model), training_camera_views=args.camera_views,
+            json.dumps(dict(parent_model_sha256=digest(args.model), parent_norm_scope=teacher["norm_scope"],
+                            parent_model_version=teacher["version"], norm_scope=student_scope,
+                            model_version=student_meta["version"], training_camera_views=args.camera_views,
                             training_camera_target_policy=args.camera_target_policy, members=histories), indent=2) + "\n",
             encoding="utf-8")
-    model = dict(teacher, networks=members)
+    model = dict(teacher, networks=members, **student_meta)
     scored = training.score_validation_groups(groups, model)
     policy = training.evaluate_policy_grid(scored)
     model.update(policy)
-    parameters = {f"m{i}_param_{key}": value.detach().cpu().numpy()
-                  for i, net in enumerate(members) for key, value in net.state_dict().items()}
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(args.output, version=rhm.MODEL_VERSION, feature_count=kin.FEATURE_COUNT,
-                        ensemble_size=len(members), center=teacher["center"], scale=teacher["scale"],
-                        pre_serve_window_s=pre_serve_window,
-                        **{key: policy[key] for key in ("score_cutoff", "separation_s", "bounce_weight",
-                                                       "live_weight", "serve_boost", "offset_gain")}, **parameters)
+    rhm.save_model(args.output, members, model, policy)
     report = dict(parent_model_sha256=digest(args.model), model_sha256=digest(args.output),
+                  parent_norm_scope=teacher["norm_scope"], parent_model_version=teacher["version"],
+                  norm_scope=student_scope, model_version=student_meta["version"],
                   pre_serve_window_s=pre_serve_window,
                   training_serve_visibility=visibility,
                   training_augmentation_max_serve_delay_s=args.max_serve_delay,

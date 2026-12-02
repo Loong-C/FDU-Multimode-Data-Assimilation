@@ -1,0 +1,38 @@
+{
+  "start_revision": "d2efdfae9044cf6b7c31fb7b263848dfea1715b4",
+  "parent_model_sha256": "6c77beb994cc273145c2cbc872846a7e3fa5b29b6afa8c5c2cc2650181c4fed4",
+  "comparison_control_model_sha256": "5c85407398218d1fac1653c54f880e223536548f284a5a41e1571e9821f6c3eb",
+  "code": {
+    "source_lf_sha256": {
+      "badminton/event_scores.py": "e52ba3dfd450d3a297c18f9523b768f795f1ab46655c4ae8079e972d0ae9133e",
+      "badminton/hit_detector.py": "9d03e8685f68268969111f981252d9bd2263564cc8624e30ebd8b4863c238be2",
+      "badminton/hit_flight.py": "9c3322d77cd5dd910462d5a58e1daee5e73047e0c89371417d277f78a1a710b6",
+      "badminton/hit_kinematics.py": "1d6518a17248e7d50c451d44d364eb9a3acb9c44619ffb851d7d58e2d72712f6",
+      "badminton/hit_multimodal.py": "650c9e851980006c7b6efa455a8109050c81264f8b622c968cca0ded4e33e197",
+      "badminton/hit_rally_model.py": "1588e1151dc230d47c235241cdcbf7fd35e175082c6d62127352a0e1b5f03cf7",
+      "badminton/hit_tcn.py": "34d75cdd555d9ed8d474c9947ec1ce2598b990f3d595587a5d8d732460d5ff24",
+      "badminton/hit_timing.py": "b38660044659e3c391b43639a383c4af4d4328c98aabb161b4ed324094382b46",
+      "badminton/hit_video.py": "45bf3b3e97a3e6c94cd66c6b34808fc0d12a879df9835a14aa14d732da138fef",
+      "badminton/hit_wrist.py": "2d3a008c0f369685cdbe4cba32a1ba50b29cbd257a3d5eb83605e72d48bff848",
+      "badminton/reconstruct.py": "aa8024c0fcac7875e7899cd57afd7e34a97ad5b0c9a3037de02748ce6e1baca4",
+      "badminton/video_players.py": "91eaf29c05655d28c69c95860770b53ee280736b4203663a7a89f89043f71b64",
+      "badminton/video_rally.py": "8f11096758ae290c46fb47c44cdf76b0022f7aeb53cd8c5e470e241e4d5bac88",
+      "badminton/video_shuttle.py": "4a5c82b8f1dcc16eccc6f4794b5279e3d79a986f5311754277ef294849543c97",
+      "results/hit_detection/raw-timing-calibration.json": "b649a58476643d6daa5146230fc3e990230c76f40833b5e9837c0421c781eeeb",
+      "scripts/evaluate_hit_native.py": "ccfbbd5eccf66ffb72dff5c3d811fc21cf6fdfbcacccc999efb42bcc12257300",
+      "scripts/evaluate_hit_timing.py": "12576526edbe3c8aa2eaa446ddcd006fc330491dd7fcdef07ef54934f63633d4",
+      "scripts/stage7_fetch_tracknet.py": "c883c3f3162556fa18833f8a09638c55c8d350b600682f9b95486294eca80437",
+      "scripts/stage75_real.py": "4177526471e33a7234edca72550957416d9a4c11077e909b1857c39784f29d5d"
+    },
+    "code_sha256": "45bba127d9b157302780572da284d67471cc646d91b23708d77115ec32646dda"
+  },
+  "training_source_lf_sha256": {
+    "scripts/train_hit_raw_adaptation.py": "63b5f4d8f458dbc322596ad37111f840b49b23b09d68b4ee7a1baa2e225609e6",
+    "scripts/train_hit_rally.py": "a76d44c0edb5bb379d166585141d0efcf0141d6107b8c6f5e23955cac969f2a8",
+    "scripts/train_hit_detector.py": "cbff66395452f4d5f4e116748a26702abc6605ac0a708e775ff302cd2ed74826",
+    "scripts/hit_training_data.py": "0e5a77eb0b993123dd38c05bd2acde44c814b41f66d2dfcd2925f04557c132fd",
+    "scripts/hit_exposed_training.py": "6167a18e9b99962ee51881e8ab471220478a812f005a5d762f95cda2447b3c02"
+  },
+  "command": "python -X faulthandler -m scripts.train_hit_raw_adaptation --model results/hit_detection/rally_hit_raw.npz --output data/work/hit_promoted_v2_adaptation/rally_hit_promoted.npz --epochs 6 --learning-rate 0.0001 --camera-views 1 --camera-target-policy visible-events-v2 --include-exposed-v2 --threads 2",
+  "comparison": "Same raw parent 6c77, seeds, epochs, learning rate and camera v2 targets as the archived visible-events-v2 control. Only addition is 16 records from 8 camera segments of six explicitly promoted, already-opened development videos. Sparse reviewed point/negative supervision; uncertainty masked. Original BFMD validation selects checkpoints. V3 and BFMD test/legacy remain excluded."
+}

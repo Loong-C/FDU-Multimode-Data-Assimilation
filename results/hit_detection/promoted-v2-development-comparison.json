@@ -1,0 +1,410 @@
+{
+  "scope": "All 15 evaluated clips are now training examples, including the six first evaluated under native-v2. First results remain unchanged; no independent accuracy claim.",
+  "control_model_sha256": "5c85407398218d1fac1653c54f880e223536548f284a5a41e1571e9821f6c3eb",
+  "candidate_model_sha256": "ace5bb0b1832271e3ab4f3726fa1a03cd07d894cd3876fcc58245bc4a438b80e",
+  "control_summaries": {
+    "nine_training": {
+      "50ms": {
+        "all_confirmed": {
+          "tp": 137,
+          "fp": 15,
+          "fn": 15,
+          "precision": 0.9013157894736842,
+          "recall": 0.9013157894736842,
+          "f1": 0.9013157894736842,
+          "exact": false
+        },
+        "point_timing": {
+          "tp": 137,
+          "fp": 15,
+          "fn": 15,
+          "f1": 0.9013157894736842,
+          "mae_ms": 16.10851727640051,
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "exact_clips": 3
+        },
+        "interval_only": {
+          "found": 0,
+          "missed": 0,
+          "total": 0
+        },
+        "exact_clips": 3,
+        "total_clips": 9
+      },
+      "100ms": {
+        "all_confirmed": {
+          "tp": 152,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "exact": true
+        },
+        "point_timing": {
+          "tp": 152,
+          "fp": 0,
+          "fn": 0,
+          "f1": 1.0,
+          "mae_ms": 22.238159211843445,
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "exact_clips": 9
+        },
+        "interval_only": {
+          "found": 0,
+          "missed": 0,
+          "total": 0
+        },
+        "exact_clips": 9,
+        "total_clips": 9
+      }
+    },
+    "six_exposed_development": {
+      "50ms": {
+        "all_confirmed": {
+          "tp": 58,
+          "fp": 2,
+          "fn": 4,
+          "precision": 0.9666666666666667,
+          "recall": 0.9354838709677419,
+          "f1": 0.9508196721311475,
+          "exact": false
+        },
+        "point_timing": {
+          "tp": 58,
+          "fp": 2,
+          "fn": 3,
+          "f1": 0.9586776859504132,
+          "mae_ms": 11.959775867821854,
+          "interval_only_found": 0,
+          "interval_only_total": 1,
+          "exact_clips": 3
+        },
+        "interval_only": {
+          "found": 0,
+          "missed": 1,
+          "total": 1
+        },
+        "exact_clips": 3,
+        "total_clips": 6
+      },
+      "100ms": {
+        "all_confirmed": {
+          "tp": 58,
+          "fp": 2,
+          "fn": 4,
+          "precision": 0.9666666666666667,
+          "recall": 0.9354838709677419,
+          "f1": 0.9508196721311475,
+          "exact": false
+        },
+        "point_timing": {
+          "tp": 58,
+          "fp": 2,
+          "fn": 3,
+          "f1": 0.9586776859504132,
+          "mae_ms": 11.959775867821854,
+          "interval_only_found": 0,
+          "interval_only_total": 1,
+          "exact_clips": 3
+        },
+        "interval_only": {
+          "found": 0,
+          "missed": 1,
+          "total": 1
+        },
+        "exact_clips": 3,
+        "total_clips": 6
+      }
+    },
+    "nine_training_original": {
+      "50ms": {
+        "all_confirmed": {
+          "tp": 134,
+          "fp": 18,
+          "fn": 17,
+          "precision": 0.881578947368421,
+          "recall": 0.8874172185430463,
+          "f1": 0.8844884488448845,
+          "exact": false
+        },
+        "point_timing": {
+          "tp": 134,
+          "fp": 18,
+          "fn": 17,
+          "f1": 0.8844884488448845,
+          "mae_ms": 16.170648260200526,
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "exact_clips": 2
+        },
+        "interval_only": {
+          "found": 0,
+          "missed": 0,
+          "total": 0
+        },
+        "exact_clips": 2,
+        "total_clips": 9
+      },
+      "100ms": {
+        "all_confirmed": {
+          "tp": 149,
+          "fp": 3,
+          "fn": 2,
+          "precision": 0.9802631578947368,
+          "recall": 0.9867549668874173,
+          "f1": 0.9834983498349835,
+          "exact": false
+        },
+        "point_timing": {
+          "tp": 149,
+          "fp": 3,
+          "fn": 2,
+          "f1": 0.9834983498349835,
+          "mae_ms": 22.417451008055064,
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "exact_clips": 7
+        },
+        "interval_only": {
+          "found": 0,
+          "missed": 0,
+          "total": 0
+        },
+        "exact_clips": 7,
+        "total_clips": 9
+      }
+    }
+  },
+  "candidate_summaries": {
+    "nine_training": {
+      "50ms": {
+        "all_confirmed": {
+          "tp": 138,
+          "fp": 14,
+          "fn": 14,
+          "precision": 0.9078947368421053,
+          "recall": 0.9078947368421053,
+          "f1": 0.9078947368421053,
+          "exact": false
+        },
+        "point_timing": {
+          "tp": 138,
+          "fp": 14,
+          "fn": 14,
+          "f1": 0.9078947368421053,
+          "mae_ms": 16.474880677779247,
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "exact_clips": 3
+        },
+        "interval_only": {
+          "found": 0,
+          "missed": 0,
+          "total": 0
+        },
+        "exact_clips": 3,
+        "total_clips": 9
+      },
+      "100ms": {
+        "all_confirmed": {
+          "tp": 151,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.993421052631579,
+          "recall": 0.993421052631579,
+          "f1": 0.993421052631579,
+          "exact": false
+        },
+        "point_timing": {
+          "tp": 151,
+          "fp": 1,
+          "fn": 1,
+          "f1": 0.993421052631579,
+          "mae_ms": 21.76733024415146,
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "exact_clips": 8
+        },
+        "interval_only": {
+          "found": 0,
+          "missed": 0,
+          "total": 0
+        },
+        "exact_clips": 8,
+        "total_clips": 9
+      }
+    },
+    "six_promoted_training": {
+      "50ms": {
+        "all_confirmed": {
+          "tp": 59,
+          "fp": 2,
+          "fn": 3,
+          "precision": 0.9672131147540983,
+          "recall": 0.9516129032258065,
+          "f1": 0.959349593495935,
+          "exact": false
+        },
+        "point_timing": {
+          "tp": 59,
+          "fp": 2,
+          "fn": 2,
+          "f1": 0.9672131147540983,
+          "mae_ms": 12.43503390396048,
+          "interval_only_found": 0,
+          "interval_only_total": 1,
+          "exact_clips": 4
+        },
+        "interval_only": {
+          "found": 0,
+          "missed": 1,
+          "total": 1
+        },
+        "exact_clips": 4,
+        "total_clips": 6
+      },
+      "100ms": {
+        "all_confirmed": {
+          "tp": 59,
+          "fp": 2,
+          "fn": 3,
+          "precision": 0.9672131147540983,
+          "recall": 0.9516129032258065,
+          "f1": 0.959349593495935,
+          "exact": false
+        },
+        "point_timing": {
+          "tp": 59,
+          "fp": 2,
+          "fn": 2,
+          "f1": 0.9672131147540983,
+          "mae_ms": 12.43503390396048,
+          "interval_only_found": 0,
+          "interval_only_total": 1,
+          "exact_clips": 4
+        },
+        "interval_only": {
+          "found": 0,
+          "missed": 1,
+          "total": 1
+        },
+        "exact_clips": 4,
+        "total_clips": 6
+      }
+    },
+    "nine_training_original": {
+      "50ms": {
+        "all_confirmed": {
+          "tp": 135,
+          "fp": 17,
+          "fn": 16,
+          "precision": 0.8881578947368421,
+          "recall": 0.8940397350993378,
+          "f1": 0.8910891089108911,
+          "exact": false
+        },
+        "point_timing": {
+          "tp": 135,
+          "fp": 17,
+          "fn": 16,
+          "f1": 0.8910891089108911,
+          "mae_ms": 16.544692840989164,
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "exact_clips": 2
+        },
+        "interval_only": {
+          "found": 0,
+          "missed": 0,
+          "total": 0
+        },
+        "exact_clips": 2,
+        "total_clips": 9
+      },
+      "100ms": {
+        "all_confirmed": {
+          "tp": 148,
+          "fp": 4,
+          "fn": 3,
+          "precision": 0.9736842105263158,
+          "recall": 0.9801324503311258,
+          "f1": 0.976897689768977,
+          "exact": false
+        },
+        "point_timing": {
+          "tp": 148,
+          "fp": 4,
+          "fn": 3,
+          "f1": 0.976897689768977,
+          "mae_ms": 21.938289640992373,
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "exact_clips": 6
+        },
+        "interval_only": {
+          "found": 0,
+          "missed": 0,
+          "total": 0
+        },
+        "exact_clips": 6,
+        "total_clips": 9
+      }
+    }
+  },
+  "source_frame_changes": {
+    "1_03_02": {
+      "removed": [
+        43,
+        77
+      ],
+      "added": [
+        45,
+        79
+      ]
+    },
+    "3_18_17": {
+      "removed": [
+        20
+      ],
+      "added": [
+        19
+      ]
+    },
+    "bangkok_1_02_00": {
+      "removed": [
+        475
+      ],
+      "added": [
+        476
+      ]
+    },
+    "bangkok_1_05_02": {
+      "removed": [
+        79
+      ],
+      "added": [
+        80
+      ]
+    },
+    "professional_match4_2_05_07": {
+      "removed": [
+        264
+      ],
+      "added": [
+        126
+      ]
+    },
+    "professional_match4_2_14_17": {
+      "removed": [],
+      "added": [
+        137
+      ]
+    }
+  },
+  "training_exit_code": 1,
+  "faulthandler_enabled": true,
+  "observed_traceback": false
+}

@@ -71,8 +71,18 @@ class HitVideoTests(unittest.TestCase):
         self.start_patch("multimodal.reach_and_swing_alignment",
                          return_value=(np.ones((5, 2)), np.zeros(5)))
 
+    def test_version_three_visual_dispatch_preserves_scope_and_clock(self):
+        np.savez(self.model, version=3, norm_scope="frame")
+        self.make_cues()
+        report = self.predict(mode="heatmap")
+        self.legacy_load.assert_not_called()
+        self.rally_load.assert_called_once()
+        self.assertEqual((report["temporal_model_version"], report["norm_scope"]), (3, "frame"))
+        self.assertEqual(report["events"], self.events)
+
     def test_native_visual_dispatch_preserves_decoded_timestamps(self):
         report = self.predict()
+        self.assertEqual((report["temporal_model_version"], report["norm_scope"]), (2, "temporal"))
         self.legacy_load.assert_not_called()
         self.legacy_detect.assert_not_called()
         self.assertEqual(report["contact_model_family"], "RallyHitNet")

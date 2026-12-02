@@ -44,6 +44,12 @@
 
 训练入口现提供可选 `--include-exposed-v2`，明确把首轮已经打开的六片提升为训练资料，原始参考与首次成绩保留。加载器核验冻结清单、原片及原缓存散列，在八个主机位时段内保留原时钟，覆盖全部 61 个确认点；只给确认点附近和明确无触拍窗口监督，不确定事件、区间接触及未审区域屏蔽。1166 个原帧有监督，已确认无触拍的 f0 可作负例，未单独确认的 f320 不被强制当负例。分段记录不使用旧版按局部帧号除帧率的评分函数，训练后仍需对完整原片单独评测。[可选加载器](../scripts/hit_exposed_training.py)
 
+对应六轮配对训练与 camera-visible 对照使用相同原始父模型、种子、学习率和裁剪策略，只增加上述资料。`rally_hit_promoted.npz` 在新增六片上两档均为 59/2/3：补回 126 和 137，却失去原先已命中的 264。旧九片 ±100 ms 为 151/1/1，1_03_02 的参考 76 被定位到 79，超过容差；±50 ms 为 138/14/14。全部 15 片现在均为训练数据，此结果仅说明训练行为，未达到零错，也没有替换默认模型。[训练片完整比较](../results/hit_detection/promoted-v2-development-comparison.json)
+
+对上下文漂移的分解确认了另一个机制：相同局部输入只增减远处帧，时间维 GroupNorm 就会改变窗口中心的卷积表示。102 个固定窗口中，单独改变归一化统计引起的中心击球 logit 绝对变化均值为 0.217；五场训练比赛的另 15 个回合复现了这一点。逐帧按通道归一化可消除卷积中心的这部分变化，双向循环层仍受上下文影响。旧权重直接换归一化不构成准确率对照，下一步需独立版本与配对训练。[机制实测及兼容设计](../results/hit_detection/norm-scope-development.md)
+
+可选逐帧归一化现使用独立模型版本 3，必须带 `norm_scope=frame`；历史版本 2 保持 `temporal`，不兼容的版本/标记组合会被拒绝。训练新增 `--norm-scope frame`，微调时只改变学生，提供辅助软目标的父模型不变。71 项回归通过；三个历史权重在 18360 帧上的所有头输出及 596 个事件与改动前逐值相同。公开视频与 BFMD 入口均识别新版本，输出记录版本与 scope，旧权重仍可按原方式使用。[兼容性实测](../results/hit_detection/norm-scope-v2-compatibility.json)
+
 ```powershell
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_v2.npz --mode multimodal --output hits-v2.json
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_raw.npz --mode pose --output hits-pose.json

@@ -39,7 +39,7 @@ def summarize(rows, fps):
 
 def load_detector(path, device="cpu"):
     with np.load(path, allow_pickle=False) as archive:
-        native = int(archive["version"]) == hit_rally_model.MODEL_VERSION
+        native = int(archive["version"]) in hit_rally_model.SUPPORTED_MODEL_VERSIONS
     if native:
         return hit_rally_model.load_model(path, device=device), hit_rally_model.detect, "RallyHitNet"
     return load_model(path), detect, "ContactTCN"
@@ -112,6 +112,8 @@ def main():
                   global_with_outside={k: summarize([m["global_with_outside"][k] for m in matches], fps)
                                        for k in ("50ms", "100ms")},
                   matches=matches)
+    if family == "RallyHitNet":
+        report.update(temporal_model_version=model["version"], norm_scope=model["norm_scope"])
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print(json.dumps(report["overall"], indent=2))

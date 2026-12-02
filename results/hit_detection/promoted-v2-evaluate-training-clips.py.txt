@@ -1,0 +1,46 @@
+from pathlib import Path
+import sys, json, hashlib
+ROOT=Path(__file__).resolve().parents[3]
+sys.path.insert(0,str(ROOT))
+import numpy as np
+import torch
+from badminton.hit_video import predict_video
+from badminton.video_rally import read_shuttle
+from scripts import evaluate_hit_native as scoring
+from scripts.stage7_fetch_tracknet import digest
+WORK=Path(__file__).resolve().parent
+model_path=WORK/"rally_hit_promoted.npz"
+casefile=ROOT/"data/work/hit_camera_adaptation/evaluate_15/cases.json"
+factorial=json.loads((ROOT/"results/hit_detection/camera-stationary-development-factorial.json").read_bytes())
+if digest(casefile)!=factorial["selection_sha256"]:
+    raise ValueError("Changed development sources")
+cases=json.loads(casefile.read_bytes())
+model_sha=digest(model_path)
+code=scoring.code_provenance()
+torch.set_num_threads(2)
+report=dict(scope="All 15 clips are training sources in this candidate. Full-video evaluation includes unsupervised intervals and all negative predictions. The prior six-clip first-run results remain immutable; no held-out claims.",model_sha256=model_sha,code=code,case_selection_sha256=digest(casefile),script_lf_sha256=hashlib.sha256(Path(__file__).read_bytes().replace(b"\r\n",b"\n")).hexdigest(),clips={})
+collected={key:[] for key in ("nine_training","six_promoted_training","nine_training_original")}
+for case in cases["rows"]:
+    tag,ref=case["tag"],case["ref"]
+    case=dict(case,cohort="six_promoted_training" if case["cohort"]=="six_exposed_development" else case["cohort"])
+    cache=ROOT/case["cache"]
+    pred=predict_video(ROOT/ref["video"], WORK/"predictions"/(tag+".json"),cache_dir=cache,model_path=model_path,checkpoint_dir=Path(cases["checkpoint_dir"]),device="cpu",mode="pose",timing="visual")
+    times=read_shuttle(cache/"shuttle.csv")[0]
+    if pred["video_sha256"]!=ref["video_sha256"] or pred["temporal_model_sha256"]!=model_sha:
+        raise ValueError("Changed prediction source")
+    if any(times[e["frame"]]!=e["time_s"] or times[e["peak_frame"]]!=e["peak_time_s"] for e in pred["events"]):
+        raise ValueError("Not on original clock")
+    scored=scoring.score_clip(ref,pred,times)
+    collected[case["cohort"]].append(scored)
+    row=dict(cohort=case["cohort"],frames=[e["frame"] for e in pred["events"]],reference=ref,scores=scored["scores"],stationary_flight_filter=pred["stationary_flight_filter"])
+    if "original" in case:
+        original=scoring.score_clip(case["original"],pred,times)
+        row["original_scores"]=original["scores"]
+        collected["nine_training_original"].append(original)
+    report["clips"][tag]=row
+    print(tag,{k:v["all_confirmed"] for k,v in scored["scores"].items()},flush=True)
+report["summaries"]={k:scoring.aggregate(v) for k,v in collected.items()}
+if scoring.code_provenance()!=code or digest(model_path)!=model_sha:
+    raise ValueError("Code or weights changed")
+(WORK/"development.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n",encoding="utf-8")
+print(json.dumps({g:{t:v["all_confirmed"] for t,v in s.items()} for g,s in report["summaries"].items()}),flush=True)

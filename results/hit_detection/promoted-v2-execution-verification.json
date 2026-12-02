@@ -1,0 +1,315 @@
+{
+  "started_at_utc": "2026-12-02T14:29:10.567534+00:00",
+  "training_process_exit_code": 1,
+  "training_stdout_finished_with_saved_and_selected_policy": true,
+  "python_traceback_observed": false,
+  "training_exit_evidence": "Root observed completed exec session 58899, including -X faulthandler without a traceback; termination cause remains unexplained.",
+  "note": "Training process exit is not reported as successful. The archive and reported outputs are independently validated below; this does not diagnose the process exit 1.",
+  "model_sha256": "ace5bb0b1832271e3ab4f3726fa1a03cd07d894cd3876fcc58245bc4a438b80e",
+  "before": {
+    "data\\work\\hit_promoted_v2_adaptation\\rally_hit_promoted.npz": "ace5bb0b1832271e3ab4f3726fa1a03cd07d894cd3876fcc58245bc4a438b80e",
+    "data\\work\\hit_promoted_v2_adaptation\\rally_hit_promoted.training.json": "9e9a715f433c5dbed38509c3b43013be3a9e411fa481361efaa9b2f277c594c6",
+    "data\\work\\hit_promoted_v2_adaptation\\rally_hit_promoted.validation.json": "c1eef21abedc932ae69107c5a721de7011c208b1824bf5ad5e34c90407cf85c5",
+    "data\\work\\hit_promoted_v2_adaptation\\invocation.json": "ee098bb66f41c474f1edb1df99d75c540414a3ab95c94e470a8f5222e7e72686"
+  },
+  "source_lf_sha256": {
+    "scripts/train_hit_raw_adaptation.py": "63b5f4d8f458dbc322596ad37111f840b49b23b09d68b4ee7a1baa2e225609e6",
+    "scripts/train_hit_rally.py": "a76d44c0edb5bb379d166585141d0efcf0141d6107b8c6f5e23955cac969f2a8",
+    "scripts/train_hit_detector.py": "cbff66395452f4d5f4e116748a26702abc6605ac0a708e775ff302cd2ed74826",
+    "scripts/hit_training_data.py": "0e5a77eb0b993123dd38c05bd2acde44c814b41f66d2dfcd2925f04557c132fd",
+    "scripts/hit_exposed_training.py": "6167a18e9b99962ee51881e8ab471220478a812f005a5d762f95cda2447b3c02",
+    "badminton/event_scores.py": "e52ba3dfd450d3a297c18f9523b768f795f1ab46655c4ae8079e972d0ae9133e",
+    "badminton/hit_detector.py": "9d03e8685f68268969111f981252d9bd2263564cc8624e30ebd8b4863c238be2",
+    "badminton/hit_flight.py": "9c3322d77cd5dd910462d5a58e1daee5e73047e0c89371417d277f78a1a710b6",
+    "badminton/hit_kinematics.py": "1d6518a17248e7d50c451d44d364eb9a3acb9c44619ffb851d7d58e2d72712f6",
+    "badminton/hit_multimodal.py": "650c9e851980006c7b6efa455a8109050c81264f8b622c968cca0ded4e33e197",
+    "badminton/hit_rally_model.py": "1588e1151dc230d47c235241cdcbf7fd35e175082c6d62127352a0e1b5f03cf7",
+    "badminton/hit_tcn.py": "34d75cdd555d9ed8d474c9947ec1ce2598b990f3d595587a5d8d732460d5ff24",
+    "badminton/hit_timing.py": "b38660044659e3c391b43639a383c4af4d4328c98aabb161b4ed324094382b46",
+    "badminton/hit_video.py": "45bf3b3e97a3e6c94cd66c6b34808fc0d12a879df9835a14aa14d732da138fef",
+    "badminton/hit_wrist.py": "2d3a008c0f369685cdbe4cba32a1ba50b29cbd257a3d5eb83605e72d48bff848",
+    "badminton/reconstruct.py": "aa8024c0fcac7875e7899cd57afd7e34a97ad5b0c9a3037de02748ce6e1baca4",
+    "badminton/video_players.py": "91eaf29c05655d28c69c95860770b53ee280736b4203663a7a89f89043f71b64",
+    "badminton/video_rally.py": "8f11096758ae290c46fb47c44cdf76b0022f7aeb53cd8c5e470e241e4d5bac88",
+    "badminton/video_shuttle.py": "4a5c82b8f1dcc16eccc6f4794b5279e3d79a986f5311754277ef294849543c97",
+    "results/hit_detection/raw-timing-calibration.json": "b649a58476643d6daa5146230fc3e990230c76f40833b5e9837c0421c781eeeb",
+    "scripts/evaluate_hit_native.py": "ccfbbd5eccf66ffb72dff5c3d811fc21cf6fdfbcacccc999efb42bcc12257300",
+    "scripts/evaluate_hit_timing.py": "12576526edbe3c8aa2eaa446ddcd006fc330491dd7fcdef07ef54934f63633d4",
+    "scripts/stage7_fetch_tracknet.py": "c883c3f3162556fa18833f8a09638c55c8d350b600682f9b95486294eca80437",
+    "scripts/stage75_real.py": "4177526471e33a7234edca72550957416d9a4c11077e909b1857c39784f29d5d",
+    "scripts/audit_hit_full_clock.py": "cc4245d3ab60014972a66b2158c1ccdc5fba50bdccdad68598654762b7d026c2",
+    "scripts/evaluate_hit_bfmd.py": "f60989a2644ff20743d72f60cb29885d0bdc675062e027c976cf6b820678f4cf",
+    "configs/hit-events/bfmd.json": "e88aedf507ab19328585ce317f7e7093cc1a05974b4130b5eecdf4431fe6ad0c"
+  },
+  "zip_crc_check": "passed",
+  "zip_entries": 108,
+  "all_numeric_arrays_finite": true,
+  "normalization_scale_positive": true,
+  "strict_model_load": "passed",
+  "members": [
+    {
+      "member": 0,
+      "parameter_arrays": 48,
+      "parameter_values": 476453,
+      "finite": true,
+      "weights_sha256": "0653797473f0c6306779bdd255717d2fdd12d42101272c46ed658b29f3c3f270",
+      "identical_to_parent": false,
+      "selected_epoch": 2
+    },
+    {
+      "member": 1,
+      "parameter_arrays": 48,
+      "parameter_values": 476453,
+      "finite": true,
+      "weights_sha256": "290bc3f6dbdcbd24920ecb40a3c41996f0b782b69c9a6010431687949ac4df05",
+      "identical_to_parent": true,
+      "selected_epoch": 0
+    }
+  ],
+  "reports_agree_on_model_parent_policy_and_members": true,
+  "paired_control": {
+    "model_sha256": "5c85407398218d1fac1653c54f880e223536548f284a5a41e1571e9821f6c3eb",
+    "full_clock_sha256": "050bd6eb25a4e0346b6455e03b9f33ec5ebfca643b00815d11031939f8ee7e99",
+    "validation_report_sha256": "7b7d0374ed5c2b923ccd57183361ee8c8c28bc6d16019f262bf1915757ebc8bb"
+  },
+  "paired_training_settings_verified": true,
+  "training_dataset": {
+    "bfmd_sequences": 3653,
+    "camera_cut_sequences": 1802,
+    "raw_sequences": 76,
+    "raw_repeats": 4
+  },
+  "promoted_sources": {
+    "clips": 6,
+    "continuous_camera_runs": 8,
+    "track_and_enhanced_records": 16,
+    "encoded_sequences_added_including_perturbations": 32
+  },
+  "raw_evaluation_scope": "All 15 raw videos are now training development data. The former six opened clips are no longer an independent test. Sparse uncertain regions retain loss masks.",
+  "source_clock_evaluation_scope": "Continuous published BFMD trajectory is inferred before manual-window scoring. The loader also reads labels for later scoring and the separate cropped diagnostic; labels are not detection inputs. Published trajectories contain no visible ball observations outside manual windows, so this is trajectory-level whole-match validation, not whole-video pixel dead-ball validation.",
+  "synthetic_forward": {
+    "frames": 240,
+    "eligible_frames": 225,
+    "all_head_outputs_finite": true,
+    "decoded_events": 12,
+    "accuracy_estimate": false
+  },
+  "validation_split": "validation",
+  "legacy_or_bfmd_test_or_v3_opened": false,
+  "independent_full_clock_command": [
+    "D:\\Users\\hp\\anaconda3\\python.exe",
+    "-m",
+    "scripts.audit_hit_full_clock",
+    "--model",
+    "data\\work\\hit_promoted_v2_adaptation\\rally_hit_promoted.npz",
+    "--split",
+    "validation",
+    "--device",
+    "cpu",
+    "--threads",
+    "2",
+    "--output",
+    "data\\work\\hit_promoted_v2_adaptation\\full-clock.json"
+  ],
+  "independent_full_clock_validation_exit_code": 0,
+  "after": {
+    "data\\work\\hit_promoted_v2_adaptation\\rally_hit_promoted.npz": "ace5bb0b1832271e3ab4f3726fa1a03cd07d894cd3876fcc58245bc4a438b80e",
+    "data\\work\\hit_promoted_v2_adaptation\\rally_hit_promoted.training.json": "9e9a715f433c5dbed38509c3b43013be3a9e411fa481361efaa9b2f277c594c6",
+    "data\\work\\hit_promoted_v2_adaptation\\rally_hit_promoted.validation.json": "c1eef21abedc932ae69107c5a721de7011c208b1824bf5ad5e34c90407cf85c5",
+    "data\\work\\hit_promoted_v2_adaptation\\invocation.json": "ee098bb66f41c474f1edb1df99d75c540414a3ab95c94e470a8f5222e7e72686"
+  },
+  "artifact_and_source_hashes_unchanged": true,
+  "real_validation_inference_verified": true,
+  "full_clock_sha256": "7a780df575e8a8f5c348447cb2de7553e43d4689f4d7991e31f4dbf58f7b22a5",
+  "validation_summary": {
+    "50ms": {
+      "tp": 1201,
+      "fp": 130,
+      "fn": 197,
+      "exact_rallies": 42,
+      "rallies": 140,
+      "first_hits": 140,
+      "first_hits_found": 75,
+      "abs_error_frames": 396,
+      "precision": 0.9023290758827949,
+      "recall": 0.8590844062947067,
+      "f1": 0.8801758886038842,
+      "mae_ms": 10.990840965861782
+    },
+    "100ms": {
+      "tp": 1272,
+      "fp": 59,
+      "fn": 126,
+      "exact_rallies": 63,
+      "rallies": 140,
+      "first_hits": 140,
+      "first_hits_found": 99,
+      "abs_error_frames": 554,
+      "precision": 0.9556724267468069,
+      "recall": 0.9098712446351931,
+      "f1": 0.9322096005862953,
+      "mae_ms": 14.517819706498951
+    }
+  },
+  "finished_at_utc": "2026-12-02T14:29:31.374889+00:00",
+  "elapsed_seconds": 20.79700000002049,
+  "independent_verification_status": "passed_with_training_exit_1_unexplained",
+  "full_clock_comparison_to_visible_events_control": {
+    "current": {
+      "within_rallies": {
+        "50ms": {
+          "tp": 1201,
+          "fp": 130,
+          "fn": 197,
+          "exact_rallies": 42,
+          "rallies": 140,
+          "first_hits": 140,
+          "first_hits_found": 75,
+          "abs_error_frames": 396,
+          "precision": 0.9023290758827949,
+          "recall": 0.8590844062947067,
+          "f1": 0.8801758886038842,
+          "mae_ms": 10.990840965861782
+        },
+        "100ms": {
+          "tp": 1272,
+          "fp": 59,
+          "fn": 126,
+          "exact_rallies": 63,
+          "rallies": 140,
+          "first_hits": 140,
+          "first_hits_found": 99,
+          "abs_error_frames": 554,
+          "precision": 0.9556724267468069,
+          "recall": 0.9098712446351931,
+          "f1": 0.9322096005862953,
+          "mae_ms": 14.517819706498951
+        }
+      },
+      "global_with_outside": {
+        "50ms": {
+          "tp": 1201,
+          "fp": 136,
+          "fn": 197,
+          "precision": 0.8982797307404637,
+          "recall": 0.8590844062947067,
+          "f1": 0.8782449725776965
+        },
+        "100ms": {
+          "tp": 1273,
+          "fp": 64,
+          "fn": 125,
+          "precision": 0.9521316379955124,
+          "recall": 0.9105865522174535,
+          "f1": 0.9308957952468008
+        }
+      },
+      "outside_predictions": 6,
+      "visible_outside": 0
+    },
+    "control": {
+      "within_rallies": {
+        "50ms": {
+          "tp": 1202,
+          "fp": 126,
+          "fn": 196,
+          "exact_rallies": 44,
+          "rallies": 140,
+          "first_hits": 140,
+          "first_hits_found": 74,
+          "abs_error_frames": 396,
+          "precision": 0.9051204819277109,
+          "recall": 0.8597997138769671,
+          "f1": 0.8818782098312545,
+          "mae_ms": 10.98169717138103
+        },
+        "100ms": {
+          "tp": 1272,
+          "fp": 56,
+          "fn": 126,
+          "exact_rallies": 65,
+          "rallies": 140,
+          "first_hits": 140,
+          "first_hits_found": 100,
+          "abs_error_frames": 551,
+          "precision": 0.9578313253012049,
+          "recall": 0.9098712446351931,
+          "f1": 0.9332355099046221,
+          "mae_ms": 14.439203354297694
+        }
+      },
+      "global_with_outside": {
+        "50ms": {
+          "tp": 1202,
+          "fp": 133,
+          "fn": 196,
+          "precision": 0.900374531835206,
+          "recall": 0.8597997138769671,
+          "f1": 0.8796194657885108
+        },
+        "100ms": {
+          "tp": 1273,
+          "fp": 62,
+          "fn": 125,
+          "precision": 0.9535580524344569,
+          "recall": 0.9105865522174535,
+          "f1": 0.9315770215879985
+        }
+      },
+      "outside_predictions": 7,
+      "visible_outside": 0
+    },
+    "delta_current_minus_control": {
+      "within_rallies": {
+        "50ms": {
+          "tp": -1,
+          "fp": 4,
+          "fn": 1,
+          "exact_rallies": -2,
+          "rallies": 0,
+          "first_hits": 0,
+          "first_hits_found": 1,
+          "abs_error_frames": 0,
+          "precision": -0.0027914060449160116,
+          "recall": -0.0007153075822603494,
+          "f1": -0.0017023212273703514,
+          "mae_ms": 0.00914379448075131
+        },
+        "100ms": {
+          "tp": 0,
+          "fp": 3,
+          "fn": 0,
+          "exact_rallies": -2,
+          "rallies": 0,
+          "first_hits": 0,
+          "first_hits_found": -1,
+          "abs_error_frames": 3,
+          "precision": -0.002158898554397992,
+          "recall": 0.0,
+          "f1": -0.0010259093183268009,
+          "mae_ms": 0.07861635220125684
+        }
+      },
+      "global_with_outside": {
+        "50ms": {
+          "tp": -1,
+          "fp": 3,
+          "fn": 1,
+          "precision": -0.002094801094742249,
+          "recall": -0.0007153075822603494,
+          "f1": -0.001374493210814287
+        },
+        "100ms": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 0,
+          "precision": -0.0014264144389445343,
+          "recall": 0.0,
+          "f1": -0.000681226341197716
+        }
+      },
+      "outside_predictions": -1
+    }
+  },
+  "control_hashes_unchanged": true
+}

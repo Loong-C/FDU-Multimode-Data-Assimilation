@@ -459,10 +459,10 @@ def detailed_dev_metrics(scored_group, policy):
     )
 
 
-def train_single_member(member_seed, dataset, norm, dev_groups, epochs, device):
+def train_single_member(member_seed, dataset, norm, dev_groups, epochs, device, *, norm_scope="temporal"):
     torch.manual_seed(member_seed)
     np.random.seed(member_seed)
-    net = rhm.RallyHitNet().to(device)
+    net = rhm.RallyHitNet(norm_scope=norm_scope).to(device)
     optimizer = torch.optim.AdamW(net.parameters(), lr=1.3e-3, weight_decay=1.5e-2)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs, eta_min=1.2e-4)
     rng = np.random.default_rng(member_seed)
@@ -509,6 +509,8 @@ def main():
                         help="Include missing pre/post context for deployment-like macro-segments")
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--pre-serve-window", type=float, default=kin.PRE_SERVE_WINDOW_S)
+    parser.add_argument("--norm-scope", choices=rhm.NORM_VERSIONS, default="temporal",
+                        help="Normalize each channel group across time or separately at each source frame")
     args = parser.parse_args()
 
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
@@ -539,7 +541,8 @@ def main():
     members = []
     member_meta = []
     for m_seed in ENSEMBLE_SEEDS:
-        net, best_ep, hist = train_single_member(m_seed, dataset, norm, dev_groups, args.epochs, device)
+        net, best_ep, hist = train_single_member(m_seed, dataset, norm, dev_groups, args.epochs, device,
+                                                norm_scope=args.norm_scope)
         members.append(net)
         member_meta.append(dict(seed=m_seed, selected_epoch=best_ep, checkpoints=hist))
 
@@ -550,34 +553,16 @@ def main():
     print("\n=== 2-SEED ENSEMBLE VALIDATION POLICY ===", flush=True)
     print(json.dumps(ens_policy, indent=2), flush=True)
 
-    param_arrays = {}
-    for m_idx, net in enumerate(members):
-        for k, v in net.state_dict().items():
-            param_arrays[f"m{m_idx}_param_{k}"] = v.detach().cpu().numpy()
-
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(
-        args.output,
-        version=rhm.MODEL_VERSION,
-        feature_count=kin.FEATURE_COUNT,
-        ensemble_size=len(members),
-        center=norm["center"],
-        scale=norm["scale"],
-        pre_serve_window_s=norm["pre_serve_window_s"],
-        score_cutoff=ens_policy["score_cutoff"],
-        separation_s=ens_policy["separation_s"],
-        bounce_weight=ens_policy["bounce_weight"],
-        live_weight=ens_policy["live_weight"],
-        serve_boost=ens_policy["serve_boost"],
-        offset_gain=ens_policy["offset_gain"],
-        **param_arrays,
-    )
+    rhm.save_model(args.output, members, norm, ens_policy)
 
     model_sha = hashlib.sha256(args.output.read_bytes()).hexdigest()
     review = dict(
         context_padding=args.context_padding,
         pre_serve_window_s=args.pre_serve_window,
         padding_aware_normalization=True,
+        norm_scope=args.norm_scope,
+        model_version=rhm.NORM_VERSIONS[args.norm_scope],
         ensemble_seeds=list(ENSEMBLE_SEEDS),
         stress_seed=STRESS_SEED,
         device=str(device),

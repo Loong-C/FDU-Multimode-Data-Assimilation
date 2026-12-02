@@ -19,6 +19,9 @@ from . import hit_kinematics as kin
 
 
 MODEL_VERSION = 2
+FRAME_NORM_MODEL_VERSION = 3
+NORM_VERSIONS = {"temporal": MODEL_VERSION, "frame": FRAME_NORM_MODEL_VERSION}
+SUPPORTED_MODEL_VERSIONS = tuple(NORM_VERSIONS.values())
 CHANNELS = 96
 GRU_HIDDEN = 96
 DEFAULT_MODEL = Path(__file__).resolve().parents[1] / "results/hit_detection/rally_hit_v2.npz"
@@ -38,6 +41,20 @@ def _masked_group_norm(x, mask, norm):
     return normalized * norm.weight[None, :, None] + norm.bias[None, :, None]
 
 
+def _group_norm(x, mask, norm, scope):
+    if scope == "temporal":
+        return _masked_group_norm(x, mask, norm)
+    if scope != "frame":
+        raise ValueError(f"Unknown RallyHitNet normalization scope: {scope!r}")
+    # Group only the channels of one source frame. Callers zero padded
+    # activations before subsequent convolutions or the packed GRU.
+    batch, channels, frames = x.shape
+    grouped = x.reshape(batch, norm.num_groups, channels // norm.num_groups, frames)
+    variance, mean = torch.var_mean(grouped, dim=2, unbiased=False, keepdim=True)
+    normalized = ((grouped - mean) * torch.rsqrt(variance + norm.eps)).reshape_as(x)
+    return normalized * norm.weight[None, :, None] + norm.bias[None, :, None]
+
+
 class _DilatedResBlock(nn.Module):
     def __init__(self, channels, dilation, dropout=0.18):
         super().__init__()
@@ -46,17 +63,19 @@ class _DilatedResBlock(nn.Module):
         self.norm = nn.GroupNorm(8, channels)
         self.drop = nn.Dropout(dropout)
 
-    def forward(self, x, mask):
+    def forward(self, x, mask, norm_scope="temporal"):
         h = F.silu(self.conv1(x * mask))
         h = self.drop(self.conv2(h))
-        return _masked_group_norm(x + h, mask, self.norm) * mask
+        return _group_norm(x + h, mask, self.norm, norm_scope) * mask
 
 
 class RallyHitNet(nn.Module):
     """Multi-scale dilated Conv1d + 2-layer BiGRU predicting 5 per-frame heads."""
 
-    def __init__(self, in_dim=2 * kin.FEATURE_COUNT + 2, channels=CHANNELS, hidden=GRU_HIDDEN, dropout=0.20):
+    def __init__(self, in_dim=2 * kin.FEATURE_COUNT + 2, channels=CHANNELS, hidden=GRU_HIDDEN,
+                 dropout=0.20, *, norm_scope="temporal"):
         super().__init__()
+        self.set_norm_scope(norm_scope)
         self.stem = nn.Sequential(
             nn.Conv1d(in_dim, channels, 1),
             nn.GroupNorm(8, channels),
@@ -81,15 +100,20 @@ class RallyHitNet(nn.Module):
             nn.Linear(channels, 5),
         )
 
+    def set_norm_scope(self, scope):
+        if scope not in NORM_VERSIONS:
+            raise ValueError(f"Unknown RallyHitNet normalization scope: {scope!r}")
+        self.norm_scope = scope
+
     def forward(self, x, lengths):
         """x: (B, L, C_in), lengths: (B,) -> out: (B, L, 5)."""
         _, seq_len, _ = x.shape
         dev_lengths = lengths.to(x.device)
         mask = (torch.arange(seq_len, device=x.device)[None, :] < dev_lengths[:, None]).float()
         c = self.stem[0](x.transpose(1, 2))
-        c = self.stem[2](_masked_group_norm(c, mask[:, None, :], self.stem[1])) * mask[:, None, :]
+        c = self.stem[2](_group_norm(c, mask[:, None, :], self.stem[1], self.norm_scope)) * mask[:, None, :]
         for blk in self.blocks:
-            c = blk(c, mask[:, None, :])
+            c = blk(c, mask[:, None, :], self.norm_scope)
         packed = nn.utils.rnn.pack_padded_sequence(
             c.transpose(1, 2), lengths.cpu(), batch_first=True, enforce_sorted=False
         )
@@ -125,10 +149,43 @@ def macro_runs(times_s, xy_px, image_size, *, pre_serve_window_s=kin.PRE_SERVE_W
             yield run, t[run], features[run], clean_xy[run]
 
 
+def archive_norm_scope(archive):
+    version = np.asarray(archive["version"])
+    if version.shape != () or not np.issubdtype(version.dtype, np.integer):
+        raise ValueError("Expected a scalar integer RallyHitNet archive version")
+    version = int(version)
+    if version not in SUPPORTED_MODEL_VERSIONS:
+        raise ValueError(f"Incompatible RallyHitNet archive version {version}")
+    if "norm_scope" not in archive:
+        if version == MODEL_VERSION:
+            return "temporal"
+        raise ValueError("Frame-normalized RallyHitNet archive requires norm_scope='frame'")
+    marker = np.asarray(archive["norm_scope"])
+    if marker.shape != () or marker.dtype.kind != "U" or NORM_VERSIONS.get(marker.item()) != version:
+        raise ValueError(f"Incompatible RallyHitNet norm_scope for archive version {version}")
+    return marker.item()
+
+
+def save_model(path, members, norm, policy):
+    """Export exactly the normalization semantics of the trained ensemble members."""
+    if not members or len({net.norm_scope for net in members}) != 1:
+        raise ValueError("Expected an ensemble with one shared normalization scope")
+    scope = members[0].norm_scope
+    marker = {"norm_scope": scope} if scope == "frame" else {}
+    parameters = {f"m{i}_param_{key}": value.detach().cpu().numpy()
+                  for i, net in enumerate(members) for key, value in net.state_dict().items()}
+    np.savez_compressed(path, version=NORM_VERSIONS[scope], **marker, feature_count=kin.FEATURE_COUNT,
+                        ensemble_size=len(members), center=norm["center"], scale=norm["scale"],
+                        pre_serve_window_s=norm["pre_serve_window_s"],
+                        **{k: policy[k] for k in ("score_cutoff", "separation_s", "bounce_weight",
+                                                  "live_weight", "serve_boost", "offset_gain")}, **parameters)
+
+
 def load_model(path=DEFAULT_MODEL, device="cpu"):
     with np.load(path, allow_pickle=False) as src:
-        if int(src["version"]) != MODEL_VERSION or int(src["feature_count"]) != kin.FEATURE_COUNT:
-            raise ValueError("Incompatible RallyHitNet version or feature count")
+        scope = archive_norm_scope(src)
+        if int(src["feature_count"]) != kin.FEATURE_COUNT:
+            raise ValueError("Incompatible RallyHitNet feature count")
         meta = {
             k: src[k]
             for k in (
@@ -140,12 +197,12 @@ def load_model(path=DEFAULT_MODEL, device="cpu"):
         n_members = int(src["ensemble_size"]) if "ensemble_size" in src.files else 1
         networks = []
         for m in range(n_members):
-            net = RallyHitNet()
+            net = RallyHitNet(norm_scope=scope)
             prefix = f"m{m}_param_" if "ensemble_size" in src.files else "param_"
             state = {k: torch.from_numpy(src[prefix + k]) for k in net.state_dict()}
             net.load_state_dict(state, strict=True)
             networks.append(net.to(device).eval())
-    meta["networks"] = networks
+    meta.update(networks=networks, norm_scope=scope, version=NORM_VERSIONS[scope])
     return meta
 
 

@@ -74,9 +74,11 @@ def predict_video(video, output, *, cache_dir=None, device="auto", model_path=DE
 
     model_sha = digest(model_path)
     with np.load(model_path, allow_pickle=False) as archive:
-        native_clock = int(archive["version"]) == rally.MODEL_VERSION
+        model_version = int(archive["version"])
+        native_clock = model_version in rally.SUPPORTED_MODEL_VERSIONS
+        norm_scope = rally.archive_norm_scope(archive) if native_clock else None
     if not native_clock and mode != "track":
-        raise ValueError("Heatmap, multimodal and pose modes require a RallyHitNet v2 model")
+        raise ValueError("Heatmap, multimodal and pose modes require a RallyHitNet native-clock model")
     calibration = None
     if timing == "visual" and not native_clock:
         calibration = json.loads(DEFAULT_CALIBRATION.read_text(encoding="utf-8"))
@@ -152,10 +154,13 @@ def predict_video(video, output, *, cache_dir=None, device="auto", model_path=DE
         time_source=meta["time_source"], frame_index_origin=0, fps=meta["fps"],
         source_frames=len(times), visible_shuttle_frames=seen, image_size=[meta["width"], meta["height"]],
         detector=meta["source"], shuttle_csv_sha256=meta["output_sha256"]["shuttle.csv"],
-        temporal_model_sha256=model_sha, timing=timing, event_count=len(events), events=events,
+        temporal_model_sha256=model_sha, temporal_model_version=model_version, timing=timing,
+        event_count=len(events), events=events,
         contact_model_family="RallyHitNet" if native_clock else "ContactTCN", mode=mode,
         **provenance,
     )
+    if native_clock:
+        report["norm_scope"] = norm_scope
     if calibration is not None:
         report["timing_offset_s"] = calibration["offset_s"]
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -175,7 +180,7 @@ def main():
     parser.add_argument("--checkpoint-dir", type=Path, default=DEFAULT_DIR)
     parser.add_argument("--model", type=Path, default=DEFAULT_MODEL)
     parser.add_argument("--mode", choices=["track", "heatmap", "multimodal", "pose"], default="track",
-                        help="Use coordinates, heatmaps, player cues, or flight-supported wrist contacts (v2 only)")
+                        help="Use coordinates, heatmaps, player cues, or flight-supported wrist contacts")
     parser.add_argument("--timing", choices=["peak", "visual"], default="visual",
                         help="Use visual contact timing (default) or the original model peaks")
     args = parser.parse_args()
