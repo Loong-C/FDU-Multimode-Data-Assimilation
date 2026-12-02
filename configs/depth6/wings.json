@@ -1,0 +1,13 @@
+{
+  "development_seeds": [87001,87002,87007,87012,87018,87023],
+  "scenarios": ["manual_clean","combined"],
+  "wing_scales": [1.0,1.5,2.0],
+  "views": ["fuzhou","stage4_oblique"],
+  "methods": ["baseline","feet_posture_white","feet_white"],
+  "camera": "Primary: frozen Fuzhou camera. Separately, the fixed Stage 4 virtual oblique camera is a wider-field positive control. Each camera retains its native focal length, orientation and image bounds across all durations; shared lateral reach, jumps and foot detector noise are reprojected in each camera.",
+  "acquisition_hz": 25,
+  "frame_holdout_stride": 5,
+  "timing": "Round only the first wing's requested increase to an integer 0.20-second block. This preserves every middle native evaluation phase, observed pixel realization, holdout and contiguous occlusion. The third wing is multiplied exactly.",
+  "sensor": "First and third wings reuse all existing per-stroke native frame noise at overlapping indices; newly sampled indices use seeded independent innovations. Image exit and re-entry are evaluated at each resulting actual native center. No RGB stabilization, zooming, imputation, or discarding difficult rallies.",
+  "probes": "Baseline and selected archived 3 px directions from 87001/87012/87018 manual clean. Piecewise phase interpolation between original training points, each vector clipped to the unit disk; same shape transferred to both scenarios. Not an adversarial supremum for the stretched case."
+}

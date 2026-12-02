@@ -1,0 +1,30 @@
+{
+  "purpose": "Oracle sensor-value screening on two archived pairs per input budget; no event detection, refitting or hyperparameter selection",
+  "speed_of_sound_m_per_s": 343.0,
+  "arrival_independent_gaussian_sigma_ms": [2, 5, 10, 35],
+  "budgets_px": [1, 2, 3],
+  "input_pairs": {
+    "manual_clock": "results/depth5/hard-passage/strict-pair-certificate.json",
+    "exact_clock_grid": "results/depth5/hard-passage/strict-pair-certificate-exact-grid.json"
+  },
+  "hypothetical_microphones_m": {
+    "beside_positive_net_post": [0, 3.65, 1],
+    "opposite_touchline": [0, -4, 1],
+    "behind_negative_baseline": [-8, 0, 1],
+    "behind_positive_baseline": [8, 0, 1],
+    "negative_half_sideline": [-4, 4, 1],
+    "positive_half_sideline": [4, 4, 1]
+  },
+  "camera_location_control": "Add calibrated optical center as an illustrative hypothesis only; no source microphone position was measured there.",
+  "unknown_mic_boxes_m": {
+    "negative_end": [[-35, -15, 0.25], [-7.25, 15, 12]],
+    "positive_end": [[7.25, -15, 0.25], [35, 15, 12]],
+    "negative_side": [[-20, -15, 0.25], [20, -3.55, 12]],
+    "positive_side": [[-20, 3.55, 0.25], [20, 15, 12]],
+    "overhead": [[-20, -12, 6.5], [20, 12, 14]]
+  },
+  "unknown_search": "Use five representative starts, one per geometry box, for common microphone; for independently profiled alternative worlds fit every ordered box pair from the box centers. These finite searches give attainable examples, not certified lower bounds.",
+  "common_unknown_offset": true,
+  "physical_assumptions": "All three hit identities are supplied. One fixed omnidirectional microphone observes the first direct racket-shuttle sound, using the same clock and a constant sound speed. Real broadcast mixing and reverberation may violate these assumptions.",
+  "data_provenance": "Development-only constructed 87001 pairs and hypothetical arrival noise; never a microphone measurement or a probability of failure in a broadcast."
+}

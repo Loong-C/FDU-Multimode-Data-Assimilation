@@ -1,0 +1,5281 @@
+{
+  "assumptions": "All three hit identities are supplied. One fixed omnidirectional microphone observes the first direct racket-shuttle sound, using the same clock and a constant sound speed. Real broadcast mixing and reverberation may violate these assumptions.",
+  "digests_lf_sha256": {
+    "configs/depth6/audio.json": "ace850d55c7141e91a655912f656fd6c61021f338329cd27369b932631cc123f",
+    "results/stage3/camera.json": "b9051047062e08fad1f22a2cb83508995b8acb6a57203ea2f784b3afc1f0c447",
+    "results/depth5/hard-passage/strict-pair-certificate.json": "b79bf91c3c2db5adbe748c3d5c37a71ed0247c2de97a65b5589159539bd141fe",
+    "results/depth5/hard-passage/strict-pair-certificate-exact-grid.json": "279ce162c5cf3d968c8412d7d1ad716a471ff40fed27e243d07b27494d707768"
+  },
+  "sets": {
+    "manual_clock": {
+      "1": {
+        "path_separation_rms_m": 1.3630101954281495,
+        "candidate_names": [
+          "baseline/-1/1",
+          "baseline/-1/3"
+        ],
+        "positions_m": [
+          [
+            [
+              -4.734381669028609,
+              -0.4655458644365225,
+              2.2225538700701857
+            ],
+            [
+              3.9478436726872923,
+              0.8027423146046556,
+              2.7001634807893202
+            ],
+            [
+              -3.0073358673430235,
+              -0.11614179202049393,
+              1.5247695499089622
+            ]
+          ],
+          [
+            [
+              -5.279003658004346,
+              -0.44244776820945153,
+              2.4119588332240434
+            ],
+            [
+              2.8897484426953732,
+              0.7872065603052363,
+              2.9209248281383733
+            ],
+            [
+              -3.64722414514727,
+              -0.08776650391180388,
+              1.7582816599597415
+            ]
+          ]
+        ],
+        "emission_times_ms": [
+          [
+            0.0,
+            1173.8737014429641,
+            1529.8787444019847
+          ],
+          [
+            0.0,
+            1167.8881485775776,
+            1521.1443744101707
+          ]
+        ],
+        "clock_only_signal_l2_ms": 6.315907373523325,
+        "mic_independent_bounds": [
+          {
+            "events": [
+              1,
+              2
+            ],
+            "emission_lags_ms": [
+              1173.8737014429641,
+              1167.8881485775776
+            ],
+            "max_absolute_propagation_lags_ms": [
+              25.61912651903196,
+              24.129588742458466
+            ],
+            "possible_lag_outer_intervals_excluding_noise_ms": [
+              [
+                1148.2545749239323,
+                1199.492827961996
+              ],
+              [
+                1143.758559835119,
+                1192.017737320036
+              ]
+            ],
+            "guaranteed_arrival_lag_gap_ms": 0.0,
+            "guaranteed_centered_vector_l2_ms": 0.0,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.0,
+            "worst_binary_error_upper_using_lag_only": null
+          },
+          {
+            "events": [
+              1,
+              3
+            ],
+            "emission_lags_ms": [
+              1529.8787444019847,
+              1521.1443744101707
+            ],
+            "max_absolute_propagation_lags_ms": [
+              5.5252800719558515,
+              5.228175944018099
+            ],
+            "possible_lag_outer_intervals_excluding_noise_ms": [
+              [
+                1524.3534643300288,
+                1535.4040244739406
+              ],
+              [
+                1515.9161984661525,
+                1526.372550354189
+              ]
+            ],
+            "guaranteed_arrival_lag_gap_ms": 0.0,
+            "guaranteed_centered_vector_l2_ms": 0.0,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.0,
+            "worst_binary_error_upper_using_lag_only": null
+          },
+          {
+            "events": [
+              2,
+              3
+            ],
+            "emission_lags_ms": [
+              356.00504295902056,
+              353.25622583259315
+            ],
+            "max_absolute_propagation_lags_ms": [
+              20.738767675487132,
+              19.524676558219625
+            ],
+            "possible_lag_outer_intervals_excluding_noise_ms": [
+              [
+                335.26627528353345,
+                376.74381063450767
+              ],
+              [
+                333.7315492743735,
+                372.7809023908128
+              ]
+            ],
+            "guaranteed_arrival_lag_gap_ms": 0.0,
+            "guaranteed_centered_vector_l2_ms": 0.0,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.0,
+            "worst_binary_error_upper_using_lag_only": null
+          }
+        ],
+        "known_mic": {
+          "beside_positive_net_post": {
+            "microphone_m": [
+              0.0,
+              3.65,
+              1.0
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                18.633073772819785,
+                1188.9053659401243,
+                1544.0129069362652
+              ],
+              [
+                19.904154591085984,
+                1181.0032059726507,
+                1536.5296020305645
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              -5.975875503235538,
+              3.1973652825042693,
+              2.7785102207312677
+            ],
+            "centered_signal_l2_ms": 7.324913093453213,
+            "centered_signal_rms_ms": 4.229040546295827,
+            "lag_range_ms": 9.173240785739807,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 2.293310196434952,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": true
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              -4.906640952400191,
+              1.0789119129863893,
+              3.827729039413801
+            ],
+            "propagation_only_centered_ms": [
+              -1.069234550835347,
+              2.11845336951788,
+              -1.049218818682533
+            ],
+            "propagation_only_l2_ms": 2.5946035020787463,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 3.6624565467266064,
+                "equal_prior_binary_error": 0.033533239165641764
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 1.4649826186906425,
+                "equal_prior_binary_error": 0.23193437261869065
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 0.7324913093453213,
+                "equal_prior_binary_error": 0.3570908888574009
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.20928323124152037,
+                "equal_prior_binary_error": 0.45833009573452
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  3.4951235114853123,
+                  0.35754345531369847,
+                  1.3359380905348369e-16
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  3.3297797805192015,
+                  0.27593938374231886,
+                  6.815383558711865e-17
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "opposite_touchline": {
+            "microphone_m": [
+              0,
+              -4,
+              1
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                17.58995656628144,
+                1192.664769202414,
+                1544.281137751559
+              ],
+              [
+                19.010375104580344,
+                1185.1258290755718,
+                1536.8939698942734
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              -5.922315020241882,
+              3.037043644899157,
+              2.8852713753427253
+            ],
+            "centered_signal_l2_ms": 7.254118844448102,
+            "centered_signal_rms_ms": 4.188167467575649,
+            "lag_range_ms": 8.959358665141039,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 2.2398396662852598,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": true
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              -4.906640952400191,
+              1.0789119129863893,
+              3.827729039413801
+            ],
+            "propagation_only_centered_ms": [
+              -1.0156740678416911,
+              1.9581317319127676,
+              -0.9424576640710756
+            ],
+            "propagation_only_l2_ms": 2.3987705476297836,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 3.627059422224051,
+                "equal_prior_binary_error": 0.03487508019238871
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 1.4508237688896204,
+                "equal_prior_binary_error": 0.23409969216829224
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 0.7254118844448102,
+                "equal_prior_binary_error": 0.3584122801688904
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.2072605384128029,
+                "equal_prior_binary_error": 0.45873138281515846
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  3.1520644231199224,
+                  0.45496521316740407,
+                  2.8687324660684367e-16
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  2.996345921409389,
+                  0.3770637226734514,
+                  2.3963660708565397e-16
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "behind_negative_baseline": {
+            "microphone_m": [
+              -8,
+              0,
+              1
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                10.256273853201654,
+                1209.135717828739,
+                1544.5187165415443
+              ],
+              [
+                9.030001658256904,
+                1200.208436910303,
+                1534.028347023983
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              -5.6550353487026,
+              2.045973374788704,
+              3.6090619739138985
+            ],
+            "centered_signal_l2_ms": 7.013612491218167,
+            "centered_signal_rms_ms": 4.049311059796531,
+            "lag_range_ms": 9.264097322616498,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 2.3160243306541246,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": true
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              -4.906640952400191,
+              1.0789119129863893,
+              3.827729039413801
+            ],
+            "propagation_only_centered_ms": [
+              -0.7483943963024089,
+              0.9670614618023148,
+              -0.21866706549990234
+            ],
+            "propagation_only_l2_ms": 1.2422227372151966,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 3.5068062456090834,
+                "equal_prior_binary_error": 0.03976641768268041
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 1.4027224982436333,
+                "equal_prior_binary_error": 0.24153879940956147
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 0.7013612491218166,
+                "equal_prior_binary_error": 0.3629139814655777
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.20038892832051905,
+                "equal_prior_binary_error": 0.4600949704302087
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.6671716753043636,
+                  0.1951912404566977,
+                  2.3606816239259352e-16
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.828509759364005,
+                  0.16526119818210097,
+                  2.2702718418235073e-16
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "behind_positive_baseline": {
+            "microphone_m": [
+              8,
+              0,
+              1
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                37.32186650977284,
+                1186.897296885459,
+                1562.0083358009383
+              ],
+              [
+                38.95389881831858,
+                1183.9692688891225,
+                1555.1741459245616
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              -4.342094163268195,
+              0.2179661416139118,
+              4.124128021654284
+            ],
+            "centered_signal_l2_ms": 5.992472186049082,
+            "centered_signal_rms_ms": 3.4597554297267825,
+            "lag_range_ms": 8.46622218492248,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 2.11655554623062,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": true
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              -4.906640952400191,
+              1.0789119129863893,
+              3.827729039413801
+            ],
+            "propagation_only_centered_ms": [
+              0.5645467891319962,
+              -0.8609457713724775,
+              0.29639898224048356
+            ],
+            "propagation_only_l2_ms": 1.0713510419263108,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 2.996236093024541,
+                "equal_prior_binary_error": 0.06705129157862348
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 1.1984944372098165,
+                "equal_prior_binary_error": 0.27450401966584603
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 0.5992472186049083,
+                "equal_prior_binary_error": 0.3822321367385386
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.17121349102997377,
+                "equal_prior_binary_error": 0.46588951800136463
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.9074893928787974,
+                  0.09864236033037378,
+                  2.519839114694394e-16
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.7560745473666481,
+                  0.0889289666623731,
+                  4.608029477496415e-16
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "negative_half_sideline": {
+            "microphone_m": [
+              -4,
+              4,
+              1
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                13.666926477120533,
+                1199.3370038692065,
+                1542.3176450176195
+              ],
+              [
+                14.092469460461112,
+                1190.7480853908728,
+                1533.308929962474
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              -6.149573166720123,
+              2.864888294954109,
+              3.2846848717660135
+            ],
+            "centered_signal_l2_ms": 7.537505541106935,
+            "centered_signal_rms_ms": 4.351780853176384,
+            "lag_range_ms": 9.434258038486137,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 2.358564509621534,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": true
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              -4.906640952400191,
+              1.0789119129863893,
+              3.827729039413801
+            ],
+            "propagation_only_centered_ms": [
+              -1.2429322143199322,
+              1.7859763819677195,
+              -0.5430441676477873
+            ],
+            "propagation_only_l2_ms": 2.242652245524712,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 3.7687527705534674,
+                "equal_prior_binary_error": 0.02975704087856878
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 1.507501108221387,
+                "equal_prior_binary_error": 0.2254995097954947
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 0.7537505541106935,
+                "equal_prior_binary_error": 0.3531331475446298
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.21535730117448385,
+                "equal_prior_binary_error": 0.4571253026966675
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  2.5961204221396605,
+                  0.5332838519328726,
+                  1.3679679722537662e-16
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  2.701997710051922,
+                  0.5027407954177056,
+                  4.860943177422985e-17
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "positive_half_sideline": {
+            "microphone_m": [
+              4,
+              4,
+              1
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                28.821002108562013,
+                1184.4321999053325,
+                1553.6214733549496
+              ],
+              [
+                30.274252213619885,
+                1179.2713558316773,
+                1546.521346477168
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              -5.055823720517507,
+              1.558270458195564,
+              3.4975532623219423
+            ],
+            "centered_signal_l2_ms": 6.342116297941198,
+            "centered_signal_rms_ms": 3.6616225518482635,
+            "lag_range_ms": 8.553376982839449,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 2.1383442457098623,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": true
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              -4.906640952400191,
+              1.0789119129863893,
+              3.827729039413801
+            ],
+            "propagation_only_centered_ms": [
+              -0.14918276811731612,
+              0.47935854520917465,
+              -0.3301757770918585
+            ],
+            "propagation_only_l2_ms": 0.6008794862086856,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 3.171058148970599,
+                "equal_prior_binary_error": 0.05642308822307725
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 1.2684232595882396,
+                "equal_prior_binary_error": 0.26297135940019395
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 0.6342116297941198,
+                "equal_prior_binary_error": 0.3755816563835711
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.18120332279831994,
+                "equal_prior_binary_error": 0.46390455587917717
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  2.4277122921780108,
+                  0.16706684941550287,
+                  9.414005767383798e-17
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  1.9144764066351123,
+                  0.1352361231611755,
+                  3.8468980427481593e-16
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "optical_center_control": {
+            "microphone_m": [
+              -33.120293576020515,
+              0.058775782569621335,
+              10.241194637872562
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                86.00995729311985,
+                1284.1790614565239,
+                1621.2769702202256
+              ],
+              [
+                84.33095581785156,
+                1275.0420159508117,
+                1610.56100878383
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              -5.498334663857094,
+              1.9597093665868073,
+              3.5386252972702863
+            ],
+            "centered_signal_l2_ms": 6.825980799250887,
+            "centered_signal_rms_ms": 3.940981851930717,
+            "lag_range_ms": 9.03695996112738,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 2.259239990281845,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": true
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              -4.906640952400191,
+              1.0789119129863893,
+              3.827729039413801
+            ],
+            "propagation_only_centered_ms": [
+              -0.5916937114569025,
+              0.880797453600418,
+              -0.28910374214351453
+            ],
+            "propagation_only_l2_ms": 1.099766600769458,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 3.4129903996254436,
+                "equal_prior_binary_error": 0.04395795964042331
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 1.3651961598501774,
+                "equal_prior_binary_error": 0.2474304238548543
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 0.6825980799250887,
+                "equal_prior_binary_error": 0.3664392352843978
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.19502802283573964,
+                "equal_prior_binary_error": 0.46115910387827647
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.19969697245301674,
+                  0.028277559770428104,
+                  2.1481039047816573e-16
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.19662064270758575,
+                  0.028708128705393354,
+                  7.543439178413535e-16
+                ],
+                "rank": 2
+              }
+            ]
+          }
+        },
+        "unknown_mic_search": {
+          "shared_physical_location": {
+            "boxes": [
+              "positive_end"
+            ],
+            "mic_A_m": [
+              11.262371910735995,
+              0.5272290558376519,
+              0.25000000000000006
+            ],
+            "mic_B_m": [
+              11.262371910735995,
+              0.5272290558376519,
+              0.25000000000000006
+            ],
+            "centered_difference_ms": [
+              -4.316678374122807,
+              0.17761882739908907,
+              4.139059546723717
+            ],
+            "centered_signal_l2_ms": 5.983065649379998,
+            "usable_numerical_witness": true,
+            "optimizer_success": true
+          },
+          "independently_profiled_locations": {
+            "boxes": [
+              "positive_side",
+              "overhead"
+            ],
+            "mic_A_m": [
+              -2.3189692246645217,
+              3.5500000000000003,
+              0.25000000000000006
+            ],
+            "mic_B_m": [
+              -8.449844514022127,
+              -4.029141809835496,
+              13.999999999140691
+            ],
+            "centered_difference_ms": [
+              -0.844907511668378,
+              -0.2448266460188897,
+              1.0897341576872641
+            ],
+            "centered_signal_l2_ms": 1.400474678209099,
+            "usable_numerical_witness": true,
+            "optimizer_success": true
+          }
+        }
+      },
+      "2": {
+        "path_separation_rms_m": 3.2314650604640676,
+        "candidate_names": [
+          "baseline/-1/3",
+          "feet_posture_white/-1/1"
+        ],
+        "positions_m": [
+          [
+            [
+              -5.279003658004346,
+              -0.44244776820945153,
+              2.4119588332240434
+            ],
+            [
+              2.8897484426953732,
+              0.7872065603052363,
+              2.9209248281383733
+            ],
+            [
+              -3.64722414514727,
+              -0.08776650391180388,
+              1.7582816599597415
+            ]
+          ],
+          [
+            [
+              -4.0571757509614965,
+              -0.4990697864582604,
+              1.9803180776407765
+            ],
+            [
+              5.242009713136169,
+              0.8218384857837222,
+              2.4522243619640998
+            ],
+            [
+              -1.8016143559334807,
+              -0.15102177884404247,
+              1.1139755674495004
+            ]
+          ]
+        ],
+        "emission_times_ms": [
+          [
+            0.0,
+            1167.8881485775776,
+            1521.1443744101707
+          ],
+          [
+            0.0,
+            1176.2877906400813,
+            1539.908897422354
+          ]
+        ],
+        "clock_only_signal_l2_ms": 13.292755768387062,
+        "mic_independent_bounds": [
+          {
+            "events": [
+              1,
+              2
+            ],
+            "emission_lags_ms": [
+              1167.8881485775776,
+              1176.2877906400813
+            ],
+            "max_absolute_propagation_lags_ms": [
+              24.129588742458466,
+              27.418014596620445
+            ],
+            "possible_lag_outer_intervals_excluding_noise_ms": [
+              [
+                1143.758559835119,
+                1192.017737320036
+              ],
+              [
+                1148.869776043461,
+                1203.7058052367017
+              ]
+            ],
+            "guaranteed_arrival_lag_gap_ms": 0.0,
+            "guaranteed_centered_vector_l2_ms": 0.0,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.0,
+            "worst_binary_error_upper_using_lag_only": null
+          },
+          {
+            "events": [
+              1,
+              3
+            ],
+            "emission_lags_ms": [
+              1521.1443744101707,
+              1539.908897422354
+            ],
+            "max_absolute_propagation_lags_ms": [
+              5.228175944018099,
+              7.11707369302541
+            ],
+            "possible_lag_outer_intervals_excluding_noise_ms": [
+              [
+                1515.9161984661525,
+                1526.372550354189
+              ],
+              [
+                1532.7918237293286,
+                1547.0259711153792
+              ]
+            ],
+            "guaranteed_arrival_lag_gap_ms": 6.4192733751396815,
+            "guaranteed_centered_vector_l2_ms": 4.5391117338515246,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 1.6048183437849204,
+            "worst_binary_error_upper_using_lag_only": [
+              {
+                "sigma_ms": 2,
+                "upper": 0.12823418708427892
+              },
+              {
+                "sigma_ms": 5,
+                "upper": 0.3249463805835532
+              },
+              {
+                "sigma_ms": 10,
+                "upper": 0.4102291388437265
+              },
+              {
+                "sigma_ms": 35,
+                "upper": 0.4741489236288685
+              }
+            ]
+          },
+          {
+            "events": [
+              2,
+              3
+            ],
+            "emission_lags_ms": [
+              353.25622583259315,
+              363.6211067822726
+            ],
+            "max_absolute_propagation_lags_ms": [
+              19.524676558219625,
+              21.094257919306393
+            ],
+            "possible_lag_outer_intervals_excluding_noise_ms": [
+              [
+                333.7315492743735,
+                372.7809023908128
+              ],
+              [
+                342.5268488629662,
+                384.715364701579
+              ]
+            ],
+            "guaranteed_arrival_lag_gap_ms": 0.0,
+            "guaranteed_centered_vector_l2_ms": 0.0,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.0,
+            "worst_binary_error_upper_using_lag_only": null
+          }
+        ],
+        "known_mic": {
+          "beside_positive_net_post": {
+            "microphone_m": [
+              0.0,
+              3.65,
+              1.0
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                19.904154591085984,
+                1181.0032059726507,
+                1536.5296020305645
+              ],
+              [
+                17.15824033133219,
+                1194.161702913806,
+                1552.17687902409
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              11.43253415139617,
+              -4.471877049512985,
+              -6.9606571018831875
+            ],
+            "centered_signal_l2_ms": 14.11209654016006,
+            "centered_signal_rms_ms": 8.147622736291398,
+            "lag_range_ms": 18.393191253279358,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 4.5982978133198396,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": true
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              9.054721691562312,
+              0.6550796290585676,
+              -9.709801320620878
+            ],
+            "propagation_only_centered_ms": [
+              2.3778124598338586,
+              -5.126956678571553,
+              2.7491442187376904
+            ],
+            "propagation_only_l2_ms": 6.284701330493714,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 7.05604827008003,
+                "equal_prior_binary_error": 0.00020933699056908663
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 2.822419308032012,
+                "equal_prior_binary_error": 0.07909140220490662
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 1.411209654016006,
+                "equal_prior_binary_error": 0.24021696080475902
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.40320275829028746,
+                "equal_prior_binary_error": 0.42011418348235885
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  3.3297797805192015,
+                  0.27593938374231886,
+                  6.815383558711865e-17
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  3.5023928176399606,
+                  0.6138081368290991,
+                  2.7184689754670134e-16
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "opposite_touchline": {
+            "microphone_m": [
+              0,
+              -4,
+              1
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                19.010375104580344,
+                1185.1258290755718,
+                1536.8939698942734
+              ],
+              [
+                15.882714847419306,
+                1197.4800874962348,
+                1552.3033191026766
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              11.339642714462759,
+              -4.142275963361252,
+              -7.197366751101507
+            ],
+            "centered_signal_l2_ms": 14.05517823430817,
+            "centered_signal_rms_ms": 8.114760937085991,
+            "lag_range_ms": 18.537009465564267,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 4.634252366391067,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": true
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              9.054721691562312,
+              0.6550796290585676,
+              -9.709801320620878
+            ],
+            "propagation_only_centered_ms": [
+              2.2849210229004466,
+              -4.7973555924198195,
+              2.512434569519371
+            ],
+            "propagation_only_l2_ms": 5.877738700140567,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 7.027589117154085,
+                "equal_prior_binary_error": 0.00022087716328985814
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 2.811035646861634,
+                "equal_prior_binary_error": 0.07993367654368072
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 1.405517823430817,
+                "equal_prior_binary_error": 0.24110300360670822
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.40157652098023344,
+                "equal_prior_binary_error": 0.4204320713835458
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  2.996345921409389,
+                  0.3770637226734514,
+                  2.3963660708565397e-16
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  3.184717818004936,
+                  0.6832674048812415,
+                  5.328744059558454e-17
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "behind_negative_baseline": {
+            "microphone_m": [
+              -8,
+              0,
+              1
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                9.030001658256904,
+                1200.208436910303,
+                1534.028347023983
+              ],
+              [
+                11.934122782551444,
+                1215.1995392170277,
+                1557.9884095498269
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              11.047640861326494,
+              -1.0393403211037349,
+              -10.008300540222761
+            ],
+            "centered_signal_l2_ms": 14.943114688957788,
+            "centered_signal_rms_ms": 8.62741128820123,
+            "lag_range_ms": 21.055941401549255,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 5.263985350387314,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": true
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": true
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              9.054721691562312,
+              0.6550796290585676,
+              -9.709801320620878
+            ],
+            "propagation_only_centered_ms": [
+              1.992919169764182,
+              -1.6944199501623025,
+              -0.29849921960188297
+            ],
+            "propagation_only_l2_ms": 2.632847805860511,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 7.471557344478894,
+                "equal_prior_binary_error": 9.356760531829071e-05
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 2.9886229377915576,
+                "equal_prior_binary_error": 0.06754711443330012
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 1.4943114688957788,
+                "equal_prior_binary_error": 0.22748478025320507
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.4269461339702225,
+                "equal_prior_binary_error": 0.4154789971926506
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.828509759364005,
+                  0.16526119818210097,
+                  2.2702718418235073e-16
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.5431436413186183,
+                  0.2542039904176327,
+                  7.228752594396709e-19
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "behind_positive_baseline": {
+            "microphone_m": [
+              8,
+              0,
+              1
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                38.95389881831858,
+                1183.9692688891225,
+                1555.1741459245616
+              ],
+              [
+                35.29811443329809,
+                1185.6857191934312,
+                1568.4903560637447
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              7.448076404510909,
+              2.075841715181783,
+              -9.523918119692693
+            ],
+            "centered_signal_l2_ms": 12.26735412811303,
+            "centered_signal_rms_ms": 7.082560208110524,
+            "lag_range_ms": 16.971994524203602,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 4.2429986310509005,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": true
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              9.054721691562312,
+              0.6550796290585676,
+              -9.709801320620878
+            ],
+            "propagation_only_centered_ms": [
+              -1.6066452870514034,
+              1.4207620861232155,
+              0.18588320092818478
+            ],
+            "propagation_only_l2_ms": 2.1527718290977766,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 6.133677064056515,
+                "equal_prior_binary_error": 0.0010816784177597016
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 2.453470825622606,
+                "equal_prior_binary_error": 0.10996102654057188
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 1.226735412811303,
+                "equal_prior_binary_error": 0.26981661702225607
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.35049583223180086,
+                "equal_prior_binary_error": 0.43044241762022933
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.7560745473666481,
+                  0.0889289666623731,
+                  4.608029477496415e-16
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  1.2257959429164227,
+                  0.1263446525490817,
+                  5.191414158473941e-16
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "negative_half_sideline": {
+            "microphone_m": [
+              -4,
+              4,
+              1
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                14.092469460461112,
+                1190.7480853908728,
+                1533.308929962474
+              ],
+              [
+                13.425623227111712,
+                1205.093932194276,
+                1553.6074489164596
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              11.992686074695888,
+              -3.0200069620567316,
+              -8.972679112639161
+            ],
+            "centered_signal_l2_ms": 15.279199317878764,
+            "centered_signal_rms_ms": 8.82144983917925,
+            "lag_range_ms": 20.96536518733505,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 5.241341296833762,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": true
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": true
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              9.054721691562312,
+              0.6550796290585676,
+              -9.709801320620878
+            ],
+            "propagation_only_centered_ms": [
+              2.9379643831335756,
+              -3.6750865911152992,
+              0.7371222079817166
+            ],
+            "propagation_only_l2_ms": 4.762483104248955,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 7.639599658939382,
+                "equal_prior_binary_error": 6.678000927747738e-05
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 3.055839863575753,
+                "equal_prior_binary_error": 0.06326620940120906
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 1.5279199317878764,
+                "equal_prior_binary_error": 0.22244555015739964
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.43654855193939324,
+                "equal_prior_binary_error": 0.4136077080245647
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  2.701997710051922,
+                  0.5027407954177056,
+                  4.860943177422985e-17
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  2.3972662680309282,
+                  0.6022765093959058,
+                  1.1877078915445846e-16
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "positive_half_sideline": {
+            "microphone_m": [
+              4,
+              4,
+              1
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                30.274252213619885,
+                1179.2713558316773,
+                1546.521346477168
+              ],
+              [
+                27.055760144837148,
+                1187.099461793492,
+                1560.709518150777
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              9.48442059099645,
+              -1.5621774396010863,
+              -7.922243151395364
+            ],
+            "centered_signal_l2_ms": 12.456185967203075,
+            "centered_signal_rms_ms": 7.191582321240735,
+            "lag_range_ms": 17.406663742391814,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 4.3516659355979534,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": true
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              9.054721691562312,
+              0.6550796290585676,
+              -9.709801320620878
+            ],
+            "propagation_only_centered_ms": [
+              0.42969889943413797,
+              -2.217257068659654,
+              1.7875581692255142
+            ],
+            "propagation_only_l2_ms": 2.8803184304970486,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 6.228092983601537,
+                "equal_prior_binary_error": 0.0009227020441928076
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 2.491237193440615,
+                "equal_prior_binary_error": 0.10645222581548713
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 1.2456185967203075,
+                "equal_prior_binary_error": 0.26670492362643206
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.3558910276343736,
+                "equal_prior_binary_error": 0.42938288317411755
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  1.9144764066351123,
+                  0.1352361231611755,
+                  3.8468980427481593e-16
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  3.009524321485773,
+                  0.2741919249255796,
+                  9.977833296144061e-17
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "optical_center_control": {
+            "microphone_m": [
+              -33.120293576020515,
+              0.058775782569621335,
+              10.241194637872562
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                84.33095581785156,
+                1275.0420159508117,
+                1610.56100878383
+              ],
+              [
+                88.10349423392951,
+                1290.434960646682,
+                1635.0174361615545
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              10.768098413812984,
+              -0.8523078659793217,
+              -9.91579054783366
+            ],
+            "centered_signal_l2_ms": 14.662921753064063,
+            "centered_signal_rms_ms": 8.465641821237956,
+            "lag_range_ms": 20.683888961646645,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 5.170972240411661,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": true
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": true
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              9.054721691562312,
+              0.6550796290585676,
+              -9.709801320620878
+            ],
+            "propagation_only_centered_ms": [
+              1.713376722250672,
+              -1.5073874950378894,
+              -0.20598922721278257
+            ],
+            "propagation_only_l2_ms": 2.291355148001893,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 7.331460876532032,
+                "equal_prior_binary_error": 0.0001233168055829375
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 2.932584350612813,
+                "equal_prior_binary_error": 0.07128435312476582
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 1.4662921753064064,
+                "equal_prior_binary_error": 0.23173466656514008
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.4189406215161161,
+                "equal_prior_binary_error": 0.41704055492911685
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.19662064270758575,
+                  0.028708128705393354,
+                  7.543439178413535e-16
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.20487882460572565,
+                  0.02810437854701914,
+                  2.7521109049553963e-16
+                ],
+                "rank": 2
+              }
+            ]
+          }
+        },
+        "unknown_mic_search": {
+          "shared_physical_location": {
+            "boxes": [
+              "positive_end"
+            ],
+            "mic_A_m": [
+              7.2500000022309905,
+              -2.0708276624932993,
+              0.2500000000000181
+            ],
+            "mic_B_m": [
+              7.2500000022309905,
+              -2.0708276624932993,
+              0.2500000000000181
+            ],
+            "centered_difference_ms": [
+              8.037899965936646,
+              0.9002005502036781,
+              -8.938100516140324
+            ],
+            "centered_signal_l2_ms": 12.054370067723127,
+            "usable_numerical_witness": true,
+            "optimizer_success": true
+          },
+          "independently_profiled_locations": {
+            "boxes": [
+              "overhead",
+              "positive_side"
+            ],
+            "mic_A_m": [
+              -6.464419753379068,
+              -4.191067224665422,
+              13.999999986244989
+            ],
+            "mic_B_m": [
+              -0.7339464365090319,
+              3.5500000000000003,
+              0.25000000000000006
+            ],
+            "centered_difference_ms": [
+              4.945004288991015,
+              1.448844234725442,
+              -6.393848523716457
+            ],
+            "centered_signal_l2_ms": 8.211791277112917,
+            "usable_numerical_witness": true,
+            "optimizer_success": true
+          }
+        }
+      },
+      "3": {
+        "path_separation_rms_m": 3.86148871963689,
+        "candidate_names": [
+          "baseline/-1/3",
+          "baseline/+1/3"
+        ],
+        "positions_m": [
+          [
+            [
+              -5.279003658004346,
+              -0.44244776820945153,
+              2.4119588332240434
+            ],
+            [
+              2.8897484426953732,
+              0.7872065603052363,
+              2.9209248281383733
+            ],
+            [
+              -3.64722414514727,
+              -0.08776650391180388,
+              1.7582816599597415
+            ]
+          ],
+          [
+            [
+              -3.695284420676091,
+              -0.5167687216191927,
+              1.8438289791479248
+            ],
+            [
+              6.010329196509769,
+              0.8333835921593095,
+              2.275303486244953
+            ],
+            [
+              -1.8379139888820313,
+              -0.17272521264888283,
+              1.0929321621164334
+            ]
+          ]
+        ],
+        "emission_times_ms": [
+          [
+            0.0,
+            1167.8881485775776,
+            1521.1443744101707
+          ],
+          [
+            0.0,
+            1184.1098310290024,
+            1547.6987323988085
+          ]
+        ],
+        "clock_only_signal_l2_ms": 18.93005629064455,
+        "mic_independent_bounds": [
+          {
+            "events": [
+              1,
+              2
+            ],
+            "emission_lags_ms": [
+              1167.8881485775776,
+              1184.1098310290024
+            ],
+            "max_absolute_propagation_lags_ms": [
+              24.129588742458466,
+              28.59640979748765
+            ],
+            "possible_lag_outer_intervals_excluding_noise_ms": [
+              [
+                1143.758559835119,
+                1192.017737320036
+              ],
+              [
+                1155.5134212315147,
+                1212.70624082649
+              ]
+            ],
+            "guaranteed_arrival_lag_gap_ms": 0.0,
+            "guaranteed_centered_vector_l2_ms": 0.0,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.0,
+            "worst_binary_error_upper_using_lag_only": null
+          },
+          {
+            "events": [
+              1,
+              3
+            ],
+            "emission_lags_ms": [
+              1521.1443744101707,
+              1547.6987323988085
+            ],
+            "max_absolute_propagation_lags_ms": [
+              5.228175944018099,
+              5.926359255829003
+            ],
+            "possible_lag_outer_intervals_excluding_noise_ms": [
+              [
+                1515.9161984661525,
+                1526.372550354189
+              ],
+              [
+                1541.7723731429794,
+                1553.6250916546376
+              ]
+            ],
+            "guaranteed_arrival_lag_gap_ms": 15.399822788790674,
+            "guaranteed_centered_vector_l2_ms": 10.889319123025015,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 3.8499556971976685,
+            "worst_binary_error_upper_using_lag_only": [
+              {
+                "sigma_ms": 2,
+                "upper": 0.003241170926780449
+              },
+              {
+                "sigma_ms": 5,
+                "upper": 0.13809195611387476
+              },
+              {
+                "sigma_ms": 10,
+                "upper": 0.2930604346337371
+              },
+              {
+                "sigma_ms": 35,
+                "upper": 0.4381892574592279
+              }
+            ]
+          },
+          {
+            "events": [
+              2,
+              3
+            ],
+            "emission_lags_ms": [
+              353.25622583259315,
+              363.5889013698061
+            ],
+            "max_absolute_propagation_lags_ms": [
+              19.524676558219625,
+              23.324558649335827
+            ],
+            "possible_lag_outer_intervals_excluding_noise_ms": [
+              [
+                333.7315492743735,
+                372.7809023908128
+              ],
+              [
+                340.26434272047027,
+                386.9134600191419
+              ]
+            ],
+            "guaranteed_arrival_lag_gap_ms": 0.0,
+            "guaranteed_centered_vector_l2_ms": 0.0,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.0,
+            "worst_binary_error_upper_using_lag_only": null
+          }
+        ],
+        "known_mic": {
+          "beside_positive_net_post": {
+            "microphone_m": [
+              0.0,
+              3.65,
+              1.0
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                19.904154591085984,
+                1181.0032059726507,
+                1536.5296020305645
+              ],
+              [
+                16.42233859720845,
+                1203.8153063375707,
+                1560.067875855604
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              17.7713353925715,
+              -8.522580966226101,
+              -9.2487544263454
+            ],
+            "centered_signal_l2_ms": 21.771408002239713,
+            "centered_signal_rms_ms": 12.569728270730272,
+            "lag_range_ms": 27.0200898189169,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 6.755022454729225,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": true
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": true
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              14.258680146687539,
+              -1.9630023047373015,
+              -12.295677841950237
+            ],
+            "propagation_only_centered_ms": [
+              3.5126552458839626,
+              -6.5595786614888,
+              3.0469234156048373
+            ],
+            "propagation_only_l2_ms": 8.040557281262062,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 10.885704001119857,
+                "equal_prior_binary_error": 2.621710492446347e-08
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 4.354281600447942,
+                "equal_prior_binary_error": 0.014735031842123913
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 2.177140800223971,
+                "equal_prior_binary_error": 0.13817168784916012
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.6220402286354204,
+                "equal_prior_binary_error": 0.3778926652201276
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  3.3297797805192015,
+                  0.27593938374231886,
+                  6.815383558711865e-17
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  3.5702484735929754,
+                  0.5269592406602683,
+                  3.379826866557801e-16
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "opposite_touchline": {
+            "microphone_m": [
+              0,
+              -4,
+              1
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                19.010375104580344,
+                1185.1258290755718,
+                1536.8939698942734
+              ],
+              [
+                15.00822828046512,
+                1206.9011425208384,
+                1560.07982851622
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              17.655155238481242,
+              -8.122305030900627,
+              -9.532850207580616
+            ],
+            "centered_signal_l2_ms": 21.646052263404407,
+            "centered_signal_rms_ms": 12.497354101169243,
+            "lag_range_ms": 27.188005446061858,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 6.7970013615154645,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": true
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": true
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              14.258680146687539,
+              -1.9630023047373015,
+              -12.295677841950237
+            ],
+            "propagation_only_centered_ms": [
+              3.396475091793704,
+              -6.159302726163325,
+              2.7628276343696214
+            ],
+            "propagation_only_l2_ms": 7.556869038096033,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 10.823026131702203,
+                "equal_prior_binary_error": 3.1247216794334684e-08
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 4.329210452680881,
+                "equal_prior_binary_error": 0.015208965214651895
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 2.1646052263404405,
+                "equal_prior_binary_error": 0.13955904261231988
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.6184586360972688,
+                "equal_prior_binary_error": 0.37857354674532906
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  2.996345921409389,
+                  0.3770637226734514,
+                  2.3963660708565397e-16
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  3.2710129440838838,
+                  0.6138928229317488,
+                  1.7669450766111525e-16
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "behind_negative_baseline": {
+            "microphone_m": [
+              -8,
+              0,
+              1
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                9.030001658256904,
+                1200.208436910303,
+                1534.028347023983
+              ],
+              [
+                12.877479891821528,
+                1225.1970465853315,
+                1565.673096130754
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              16.312800771556724,
+              -4.82833066990721,
+              -11.484470101649514
+            ],
+            "centered_signal_l2_ms": 20.525917752591475,
+            "centered_signal_rms_ms": 11.850644139822805,
+            "lag_range_ms": 27.797270873206237,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 6.949317718301559,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": true
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": true
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              14.258680146687539,
+              -1.9630023047373015,
+              -12.295677841950237
+            ],
+            "propagation_only_centered_ms": [
+              2.054120624869185,
+              -2.8653283651699084,
+              0.8112077403007234
+            ],
+            "propagation_only_l2_ms": 3.617675521613849,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 10.262958876295738,
+                "equal_prior_binary_error": 1.4373681656265252e-07
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 4.105183550518295,
+                "equal_prior_binary_error": 0.020056092950278038
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 2.0525917752591476,
+                "equal_prior_binary_error": 0.15237606755682037
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.586454792931185,
+                "equal_prior_binary_error": 0.3846741723134629
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.828509759364005,
+                  0.16526119818210097,
+                  2.2702718418235073e-16
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.4591795511340845,
+                  0.23752263507967547,
+                  2.579705087083083e-16
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "behind_positive_baseline": {
+            "microphone_m": [
+              8,
+              0,
+              1
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                38.95389881831858,
+                1183.9692688891225,
+                1555.1741459245616
+              ],
+              [
+                34.218858347778394,
+                1191.4157679732934,
+                1576.3863971368505
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              12.70961041251341,
+              0.528070857802315,
+              -13.237681270315722
+            ],
+            "centered_signal_l2_ms": 18.35890141275335,
+            "centered_signal_rms_ms": 10.599516672678948,
+            "lag_range_ms": 25.947291682829132,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 6.486822920707283,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": true
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": true
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              14.258680146687539,
+              -1.9630023047373015,
+              -12.295677841950237
+            ],
+            "propagation_only_centered_ms": [
+              -1.5490697341741289,
+              2.4910731625396165,
+              -0.942003428365485
+            ],
+            "propagation_only_l2_ms": 3.080979227698843,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 9.179450706376675,
+                "equal_prior_binary_error": 2.219148003223696e-06
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 3.67178028255067,
+                "equal_prior_binary_error": 0.0331869530322055
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 1.835890141275335,
+                "equal_prior_binary_error": 0.1793238119860116
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.5245400403643815,
+                "equal_prior_binary_error": 0.396556636832011
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.7560745473666481,
+                  0.0889289666623731,
+                  4.608029477496415e-16
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  1.4937123918079478,
+                  0.12292553038889116,
+                  6.791703335730126e-16
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "negative_half_sideline": {
+            "microphone_m": [
+              -4,
+              4,
+              1
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                14.092469460461112,
+                1190.7480853908728,
+                1533.308929962474
+              ],
+              [
+                13.42567927967323,
+                1214.9448594704966,
+                1561.4028722586597
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              17.874765579128436,
+              -6.98879868128321,
+              -10.885966897845233
+            ],
+            "centered_signal_l2_ms": 22.064787033127757,
+            "centered_signal_rms_ms": 12.739110733188074,
+            "lag_range_ms": 28.760732476973672,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 7.190183119243418,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": true
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": true
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              14.258680146687539,
+              -1.9630023047373015,
+              -12.295677841950237
+            ],
+            "propagation_only_centered_ms": [
+              3.6160854324408973,
+              -5.025796376545909,
+              1.4097109441050044
+            ],
+            "propagation_only_l2_ms": 6.349959686418701,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 11.032393516563879,
+                "equal_prior_binary_error": 1.7320720530317545e-08
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 4.4129574066255515,
+                "equal_prior_binary_error": 0.013675249883802173
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 2.2064787033127757,
+                "equal_prior_binary_error": 0.1349616181801343
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.630422486660793,
+                "equal_prior_binary_error": 0.37630063472219705
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  2.701997710051922,
+                  0.5027407954177056,
+                  4.860943177422985e-17
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  2.340493301841723,
+                  0.5139877962728774,
+                  2.4014606574525084e-16
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "positive_half_sideline": {
+            "microphone_m": [
+              4,
+              4,
+              1
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                30.274252213619885,
+                1179.2713558316773,
+                1546.521346477168
+              ],
+              [
+                26.130427728056326,
+                1195.6600559280512,
+                1568.6213428376466
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              15.592115142659873,
+              -4.940409439277582,
+              -10.651705703382286
+            ],
+            "centered_signal_l2_ms": 19.518722664178952,
+            "centered_signal_rms_ms": 11.269139784401366,
+            "lag_range_ms": 26.24382084604216,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 6.56095521151054,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": true
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": true
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              14.258680146687539,
+              -1.9630023047373015,
+              -12.295677841950237
+            ],
+            "propagation_only_centered_ms": [
+              1.3334349959723344,
+              -2.9774071345402806,
+              1.6439721385679515
+            ],
+            "propagation_only_l2_ms": 3.6531693809188193,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 9.759361332089476,
+                "equal_prior_binary_error": 5.312887355471992e-07
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 3.9037445328357903,
+                "equal_prior_binary_error": 0.02547668585177151
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 1.9518722664178951,
+                "equal_prior_binary_error": 0.16454805737557648
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.5576777904051129,
+                "equal_prior_binary_error": 0.39018423186109985
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  1.9144764066351123,
+                  0.1352361231611755,
+                  3.8468980427481593e-16
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  3.3191053468167473,
+                  0.233704779754179,
+                  2.2116354208759425e-16
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "optical_center_control": {
+            "microphone_m": [
+              -33.120293576020515,
+              0.058775782569621335,
+              10.241194637872562
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                84.33095581785156,
+                1275.0420159508117,
+                1610.56100878383
+              ],
+              [
+                89.2279834911117,
+                1300.5550775119402,
+                1642.7233048506214
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              15.960434093799904,
+              -4.655599794068507,
+              -11.304834299731397
+            ],
+            "centered_signal_l2_ms": 20.104958205612977,
+            "centered_signal_rms_ms": 11.607603032056826,
+            "lag_range_ms": 27.2652683935313,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 6.816317098382825,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": true
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": true
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              14.258680146687539,
+              -1.9630023047373015,
+              -12.295677841950237
+            ],
+            "propagation_only_centered_ms": [
+              1.7017539471123655,
+              -2.692597489331206,
+              0.9908435422188404
+            ],
+            "propagation_only_l2_ms": 3.335838524452586,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 10.052479102806489,
+                "equal_prior_binary_error": 2.5009550676311104e-07
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 4.020991641122595,
+                "equal_prior_binary_error": 0.022189369059578662
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 2.0104958205612977,
+                "equal_prior_binary_error": 0.15738874526826724
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.5744273773032279,
+                "equal_prior_binary_error": 0.38697435282762105
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.19662064270758575,
+                  0.028708128705393354,
+                  7.543439178413535e-16
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.20630444049598765,
+                  0.027393037471401843,
+                  3.0243577393767367e-16
+                ],
+                "rank": 2
+              }
+            ]
+          }
+        },
+        "unknown_mic_search": {
+          "shared_physical_location": {
+            "boxes": [
+              "positive_end"
+            ],
+            "mic_A_m": [
+              34.99921362959028,
+              -3.4681118006837184,
+              0.25000000000000006
+            ],
+            "mic_B_m": [
+              34.99921362959028,
+              -3.4681118006837184,
+              0.25000000000000006
+            ],
+            "centered_difference_ms": [
+              12.5739396584958,
+              0.7663889945418232,
+              -13.34032865303762
+            ],
+            "centered_signal_l2_ms": 18.348179179349238,
+            "usable_numerical_witness": true,
+            "optimizer_success": true
+          },
+          "independently_profiled_locations": {
+            "boxes": [
+              "overhead",
+              "positive_side"
+            ],
+            "mic_A_m": [
+              -13.451193670765381,
+              -4.065709686677997,
+              13.999999978835026
+            ],
+            "mic_B_m": [
+              -0.7215752711126203,
+              3.5500000000000003,
+              0.25000000000000006
+            ],
+            "centered_difference_ms": [
+              8.141520474928413,
+              1.9561100012956913,
+              -10.097630476224104
+            ],
+            "centered_signal_l2_ms": 13.11765463850979,
+            "usable_numerical_witness": true,
+            "optimizer_success": true
+          }
+        }
+      }
+    },
+    "exact_clock_grid": {
+      "1": {
+        "path_separation_rms_m": 0.3104298383855401,
+        "candidate_names": [
+          "baseline/-1/3@0.975",
+          "feet_posture_white/+1/3@0.825"
+        ],
+        "positions_m": [
+          [
+            [
+              -5.275007543751491,
+              -0.44091704485619115,
+              2.411408381249449
+            ],
+            [
+              2.901857629142768,
+              0.789414938997521,
+              2.891373650685434
+            ],
+            [
+              -3.6116557863100196,
+              -0.09161123664264847,
+              1.827039253578076
+            ]
+          ],
+          [
+            [
+              -5.110924282955046,
+              -0.44390069694232415,
+              2.3588290315843956
+            ],
+            [
+              3.177178054323009,
+              0.7916103940726564,
+              2.8425419569039825
+            ],
+            [
+              -3.4160152678106614,
+              -0.10283915498971656,
+              1.7550376026176484
+            ]
+          ]
+        ],
+        "emission_times_ms": [
+          [
+            0.0,
+            1175.2382962070396,
+            1535.4034350256682
+          ],
+          [
+            0.0,
+            1175.2382962070396,
+            1535.4034350256682
+          ]
+        ],
+        "clock_only_signal_l2_ms": 0.0,
+        "mic_independent_bounds": [
+          {
+            "events": [
+              1,
+              2
+            ],
+            "emission_lags_ms": [
+              1175.2382962070396,
+              1175.2382962070396
+            ],
+            "max_absolute_propagation_lags_ms": [
+              24.14818092693162,
+              24.47123866589608
+            ],
+            "possible_lag_outer_intervals_excluding_noise_ms": [
+              [
+                1151.090115280108,
+                1199.3864771339713
+              ],
+              [
+                1150.7670575411435,
+                1199.7095348729358
+              ]
+            ],
+            "guaranteed_arrival_lag_gap_ms": 0.0,
+            "guaranteed_centered_vector_l2_ms": 0.0,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.0,
+            "worst_binary_error_upper_using_lag_only": null
+          },
+          {
+            "events": [
+              1,
+              3
+            ],
+            "emission_lags_ms": [
+              1535.4034350256682,
+              1535.4034350256682
+            ],
+            "max_absolute_propagation_lags_ms": [
+              5.239904060694342,
+              5.339022434855471
+            ],
+            "possible_lag_outer_intervals_excluding_noise_ms": [
+              [
+                1530.163530964974,
+                1540.6433390863624
+              ],
+              [
+                1530.0644125908127,
+                1540.7424574605236
+              ]
+            ],
+            "guaranteed_arrival_lag_gap_ms": 0.0,
+            "guaranteed_centered_vector_l2_ms": 0.0,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.0,
+            "worst_binary_error_upper_using_lag_only": null
+          },
+          {
+            "events": [
+              2,
+              3
+            ],
+            "emission_lags_ms": [
+              360.1651388186285,
+              360.1651388186285
+            ],
+            "max_absolute_propagation_lags_ms": [
+              19.412372158329195,
+              19.655617733376634
+            ],
+            "possible_lag_outer_intervals_excluding_noise_ms": [
+              [
+                340.7527666602993,
+                379.57751097695774
+              ],
+              [
+                340.5095210852519,
+                379.82075655200515
+              ]
+            ],
+            "guaranteed_arrival_lag_gap_ms": 0.0,
+            "guaranteed_centered_vector_l2_ms": 0.0,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.0,
+            "worst_binary_error_upper_using_lag_only": null
+          }
+        ],
+        "known_mic": {
+          "beside_positive_net_post": {
+            "microphone_m": [
+              0.0,
+              3.65,
+              1.0
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                19.892139277067276,
+                1188.3354649895664,
+                1550.7553604109307
+              ],
+              [
+                19.498246341146604,
+                1188.8068395181604,
+                1550.3614489539048
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              0.288416314469778,
+              -0.5768511500448632,
+              0.2884348355750852
+            ],
+            "centered_signal_l2_ms": 0.706495487695171,
+            "centered_signal_rms_ms": 0.40789536000206295,
+            "lag_range_ms": 0.8652859856199484,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.2163214964049871,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "propagation_only_centered_ms": [
+              0.288416314469778,
+              -0.5768511500448632,
+              0.2884348355750852
+            ],
+            "propagation_only_l2_ms": 0.706495487695171,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 0.3532477438475855,
+                "equal_prior_binary_error": 0.429901920898087
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 0.1412990975390342,
+                "equal_prior_binary_error": 0.4718383373444373
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 0.0706495487695171,
+                "equal_prior_binary_error": 0.48591038427680844
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.020185585362719173,
+                "equal_prior_binary_error": 0.4959736266295898
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  3.3273051204946174,
+                  0.26561698797329947,
+                  3.0111130186680664e-17
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  3.3755805634753298,
+                  0.29175598962831395,
+                  5.680019683397358e-17
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "opposite_touchline": {
+            "microphone_m": [
+              0,
+              -4,
+              1
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                19.00303301940832,
+                1192.4707053103275,
+                1551.1045860272525
+              ],
+              [
+                18.57987222095473,
+                1192.8397443063404,
+                1550.6719170631504
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              0.26089720960602136,
+              -0.5313025848605015,
+              0.27040537525448016
+            ],
+            "centered_signal_l2_ms": 0.650744848328571,
+            "centered_signal_rms_ms": 0.3757077133562627,
+            "lag_range_ms": 0.8017079601149817,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.20042699002874542,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "propagation_only_centered_ms": [
+              0.26089720960602136,
+              -0.5313025848605015,
+              0.27040537525448016
+            ],
+            "propagation_only_l2_ms": 0.650744848328571,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 0.3253724241642855,
+                "equal_prior_binary_error": 0.435382751760347
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 0.1301489696657142,
+                "equal_prior_binary_error": 0.4740573477578544
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 0.0650744848328571,
+                "equal_prior_binary_error": 0.48702180829448266
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.018592709952244886,
+                "equal_prior_binary_error": 0.4962913443648544
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  2.9940803234143285,
+                  0.3639513344808305,
+                  3.2494679764493206e-16
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  3.0366732897241224,
+                  0.3863972096251216,
+                  4.9009901615274424e-17
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "behind_negative_baseline": {
+            "microphone_m": [
+              -8,
+              0,
+              1
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                9.03887201860246,
+                1207.5789206192803,
+                1548.4254083659464
+              ],
+              [
+                9.397629245972945,
+                1208.3451642346367,
+                1548.9512152122963
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              0.19151200232179855,
+              -0.21597438566413152,
+              0.024462383342333083
+            ],
+            "centered_signal_l2_ms": 0.28968981772767033,
+            "centered_signal_rms_ms": 0.16725249424656408,
+            "lag_range_ms": 0.40748638798593007,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.10187159699648252,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "propagation_only_centered_ms": [
+              0.19151200232179855,
+              -0.21597438566413152,
+              0.024462383342333083
+            ],
+            "propagation_only_l2_ms": 0.28968981772767033,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 0.14484490886383516,
+                "equal_prior_binary_error": 0.47113285783030323
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 0.057937963545534064,
+                "equal_prior_binary_error": 0.4884446645831809
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 0.028968981772767032,
+                "equal_prior_binary_error": 0.49422172622347055
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.008276851935076296,
+                "equal_prior_binary_error": 0.49834901161986705
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.81882065014439,
+                  0.14915952349592235,
+                  9.563978703050634e-17
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.7635050089624648,
+                  0.16235712336646166,
+                  1.0144989875818086e-15
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "behind_positive_baseline": {
+            "microphone_m": [
+              8,
+              0,
+              1
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                38.94200284302082,
+                1191.257776085267,
+                1569.3434697149185
+              ],
+              [
+                38.45079846971744,
+                1190.4661174156272,
+                1568.7603409074513
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              -0.13079291016675165,
+              0.16966138616976656,
+              -0.03886847600301502
+            ],
+            "centered_signal_l2_ms": 0.2177212202191867,
+            "centered_signal_rms_ms": 0.12570140510184122,
+            "lag_range_ms": 0.3004542963365182,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.07511357408412955,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "propagation_only_centered_ms": [
+              -0.13079291016675165,
+              0.16966138616976656,
+              -0.03886847600301502
+            ],
+            "propagation_only_l2_ms": 0.2177212202191867,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 0.10886061010959334,
+                "equal_prior_binary_error": 0.4782961673465542
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 0.04354424404383734,
+                "equal_prior_binary_error": 0.4913148661590097
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 0.02177212202191867,
+                "equal_prior_binary_error": 0.49565717577122426
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.006220606291976762,
+                "equal_prior_binary_error": 0.49875917057082764
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.742118011859011,
+                  0.08208073076932526,
+                  7.253758185931047e-16
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.7800014978293104,
+                  0.08401762844640127,
+                  7.757903817358598e-16
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "negative_half_sideline": {
+            "microphone_m": [
+              -4,
+              4,
+              1
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                14.084819990272326,
+                1198.1056983814342,
+                1547.6261303161762
+              ],
+              [
+                13.929888355365373,
+                1198.7796648363046,
+                1547.6845175745339
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              0.3474056610140094,
+              -0.48149242876336784,
+              0.13408676774935854
+            ],
+            "centered_signal_l2_ms": 0.6086911479120573,
+            "centered_signal_rms_ms": 0.35142799810036857,
+            "lag_range_ms": 0.8288980897773772,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.2072245224443443,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "propagation_only_centered_ms": [
+              0.3474056610140094,
+              -0.48149242876336784,
+              0.13408676774935854
+            ],
+            "propagation_only_l2_ms": 0.6086911479120573,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 0.3043455739560286,
+                "equal_prior_binary_error": 0.4395253284109027
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 0.12173822958241146,
+                "equal_prior_binary_error": 0.47573172332325775
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 0.06086911479120573,
+                "equal_prior_binary_error": 0.4878602423984483
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.017391175654630206,
+                "equal_prior_binary_error": 0.4965310060797778
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  2.6982144527017646,
+                  0.48682868662728296,
+                  0.0
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  2.6638060541409874,
+                  0.5005647643305489,
+                  2.2083109703352227e-16
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "positive_half_sideline": {
+            "microphone_m": [
+              4,
+              4,
+              1
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                30.26171414819324,
+                1186.5640172129256,
+                1560.712946334283
+              ],
+              [
+                29.81804861740575,
+                1186.2884976088665,
+                1560.2105993050154
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              0.036488142749403096,
+              -0.1316577839789576,
+              0.09516964122955446
+            ],
+            "centered_signal_l2_ms": 0.16650050226744903,
+            "centered_signal_rms_ms": 0.09612910980431959,
+            "lag_range_ms": 0.22682742520851207,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.05670685630212802,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "propagation_only_centered_ms": [
+              0.036488142749403096,
+              -0.1316577839789576,
+              0.09516964122955446
+            ],
+            "propagation_only_l2_ms": 0.16650050226744903,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 0.08325025113372451,
+                "equal_prior_binary_error": 0.4833987716454387
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 0.03330010045348981,
+                "equal_prior_binary_error": 0.4933578978870389
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 0.016650050226744904,
+                "equal_prior_binary_error": 0.4966788338597303
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.004757157207641401,
+                "equal_prior_binary_error": 0.4990510853224468
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  1.9088649827690847,
+                  0.12414549158152288,
+                  1.0540383245213378e-16
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  2.037742102034556,
+                  0.13508439111719278,
+                  5.2696425441729863e-17
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "optical_center_control": {
+            "microphone_m": [
+              -33.120293576020515,
+              0.058775782569621335,
+              10.241194637872562
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                84.3425267838409,
+                1282.4440681624278,
+                1624.864604040556
+              ],
+              [
+                84.84461625680412,
+                1283.2589779593216,
+                1625.4708528765225
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              0.13899322897790967,
+              -0.17382709495261395,
+              0.03483386597470428
+            ],
+            "centered_signal_l2_ms": 0.22527399952083763,
+            "centered_signal_rms_ms": 0.13006200426477924,
+            "lag_range_ms": 0.3128203239305236,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.0782050809826309,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "propagation_only_centered_ms": [
+              0.13899322897790967,
+              -0.17382709495261395,
+              0.03483386597470428
+            ],
+            "propagation_only_l2_ms": 0.22527399952083763,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 0.11263699976041881,
+                "equal_prior_binary_error": 0.4775440407251662
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 0.045054799904167525,
+                "equal_prior_binary_error": 0.491013627771006
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 0.022527399952083763,
+                "equal_prior_binary_error": 0.49550652886115026
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.006436399986309647,
+                "equal_prior_binary_error": 0.4987161261720831
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.19237273603199592,
+                  0.02644839297945357,
+                  1.868265706523084e-17
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.19364572927288062,
+                  0.02605483617235756,
+                  1.24420140111697e-17
+                ],
+                "rank": 2
+              }
+            ]
+          }
+        },
+        "unknown_mic_search": {
+          "shared_physical_location": {
+            "boxes": [
+              "positive_side"
+            ],
+            "mic_A_m": [
+              8.6221106134095,
+              11.379576200851012,
+              7.507790698782
+            ],
+            "mic_B_m": [
+              8.6221106134095,
+              11.379576200851012,
+              7.507790698782
+            ],
+            "centered_difference_ms": [
+              4.7351012000262926e-14,
+              -2.3703261575747092e-14,
+              -2.3703261575747092e-14
+            ],
+            "centered_signal_l2_ms": 5.801558028758845e-14,
+            "usable_numerical_witness": true,
+            "optimizer_success": true
+          },
+          "independently_profiled_locations": {
+            "boxes": [
+              "overhead",
+              "negative_end"
+            ],
+            "mic_A_m": [
+              -12.255595717362674,
+              -5.306598527695867,
+              8.672781550949363
+            ],
+            "mic_B_m": [
+              -16.63958239163899,
+              2.57968761119993,
+              11.083655318518268
+            ],
+            "centered_difference_ms": [
+              -1.014299755297543e-12,
+              -1.758593271006248e-13,
+              1.1883827255587676e-12
+            ],
+            "centered_signal_l2_ms": 1.5722544319961147e-12,
+            "usable_numerical_witness": true,
+            "optimizer_success": true
+          }
+        }
+      },
+      "2": {
+        "path_separation_rms_m": 0.5906295655288466,
+        "candidate_names": [
+          "baseline/-1/3@0.975",
+          "feet_posture_white/+1/3@0.700"
+        ],
+        "positions_m": [
+          [
+            [
+              -5.275007543751491,
+              -0.44091704485619115,
+              2.411408381249449
+            ],
+            [
+              2.901857629142768,
+              0.789414938997521,
+              2.891373650685434
+            ],
+            [
+              -3.6116557863100196,
+              -0.09161123664264847,
+              1.827039253578076
+            ]
+          ],
+          [
+            [
+              -5.001070899407257,
+              -0.4496192457385406,
+              2.3195919036567583
+            ],
+            [
+              3.4007290784699467,
+              0.7952069571590571,
+              2.801337141100656
+            ],
+            [
+              -3.256361258891507,
+              -0.10758028389693597,
+              1.6866075841073132
+            ]
+          ]
+        ],
+        "emission_times_ms": [
+          [
+            0.0,
+            1175.2382962070396,
+            1535.4034350256682
+          ],
+          [
+            0.0,
+            1175.2382962070396,
+            1535.4034350256682
+          ]
+        ],
+        "clock_only_signal_l2_ms": 0.0,
+        "mic_independent_bounds": [
+          {
+            "events": [
+              1,
+              2
+            ],
+            "emission_lags_ms": [
+              1175.2382962070396,
+              1175.2382962070396
+            ],
+            "max_absolute_propagation_lags_ms": [
+              24.14818092693162,
+              24.802240135825443
+            ],
+            "possible_lag_outer_intervals_excluding_noise_ms": [
+              [
+                1151.090115280108,
+                1199.3864771339713
+              ],
+              [
+                1150.4360560712141,
+                1200.0405363428652
+              ]
+            ],
+            "guaranteed_arrival_lag_gap_ms": 0.0,
+            "guaranteed_centered_vector_l2_ms": 0.0,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.0,
+            "worst_binary_error_upper_using_lag_only": null
+          },
+          {
+            "events": [
+              1,
+              3
+            ],
+            "emission_lags_ms": [
+              1535.4034350256682,
+              1535.4034350256682
+            ],
+            "max_absolute_propagation_lags_ms": [
+              5.239904060694342,
+              5.502154894961141
+            ],
+            "possible_lag_outer_intervals_excluding_noise_ms": [
+              [
+                1530.163530964974,
+                1540.6433390863624
+              ],
+              [
+                1529.901280130707,
+                1540.9055899206294
+              ]
+            ],
+            "guaranteed_arrival_lag_gap_ms": 0.0,
+            "guaranteed_centered_vector_l2_ms": 0.0,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.0,
+            "worst_binary_error_upper_using_lag_only": null
+          },
+          {
+            "events": [
+              2,
+              3
+            ],
+            "emission_lags_ms": [
+              360.1651388186285,
+              360.1651388186285
+            ],
+            "max_absolute_propagation_lags_ms": [
+              19.412372158329195,
+              19.853884600723035
+            ],
+            "possible_lag_outer_intervals_excluding_noise_ms": [
+              [
+                340.7527666602993,
+                379.57751097695774
+              ],
+              [
+                340.31125421790546,
+                380.0190234193516
+              ]
+            ],
+            "guaranteed_arrival_lag_gap_ms": 0.0,
+            "guaranteed_centered_vector_l2_ms": 0.0,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.0,
+            "worst_binary_error_upper_using_lag_only": null
+          }
+        ],
+        "known_mic": {
+          "beside_positive_net_post": {
+            "microphone_m": [
+              0.0,
+              3.65,
+              1.0
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                19.892139277067276,
+                1188.3354649895664,
+                1550.7553604109307
+              ],
+              [
+                19.241741957398343,
+                1189.2080322508664,
+                1550.0373564518366
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              0.48511931384789386,
+              -1.0378452671210308,
+              0.5527259532731369
+            ],
+            "centered_signal_l2_ms": 1.271994310748076,
+            "centered_signal_rms_ms": 0.7343862577180742,
+            "lag_range_ms": 1.5905712203941675,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.3976428050985419,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "propagation_only_centered_ms": [
+              0.48511931384789386,
+              -1.0378452671210308,
+              0.5527259532731369
+            ],
+            "propagation_only_l2_ms": 1.271994310748076,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 0.635997155374038,
+                "equal_prior_binary_error": 0.37524300789887943
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 0.2543988621496152,
+                "equal_prior_binary_error": 0.4493912778304415
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 0.1271994310748076,
+                "equal_prior_binary_error": 0.4746444791268148
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.03634269459280217,
+                "equal_prior_binary_error": 0.4927510802034397
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  3.3273051204946174,
+                  0.26561698797329947,
+                  3.0111130186680664e-17
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  3.4113847558000177,
+                  0.3183165293094294,
+                  2.1879022617159604e-17
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "opposite_touchline": {
+            "microphone_m": [
+              0,
+              -4,
+              1
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                19.00303301940832,
+                1192.4707053103275,
+                1551.1045860272525
+              ],
+              [
+                18.29018835118782,
+                1193.1638884720874,
+                1550.3339221482622
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              0.4494028730702008,
+              -0.9566249569101626,
+              0.5072220838399619
+            ],
+            "centered_signal_l2_ms": 1.1723346334737685,
+            "centered_signal_rms_ms": 0.6768477162164015,
+            "lag_range_ms": 1.4638470407501245,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.3659617601875311,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "propagation_only_centered_ms": [
+              0.4494028730702008,
+              -0.9566249569101626,
+              0.5072220838399619
+            ],
+            "propagation_only_l2_ms": 1.1723346334737685,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 0.5861673167368843,
+                "equal_prior_binary_error": 0.3847291036653532
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 0.23446692669475372,
+                "equal_prior_binary_error": 0.4533375249140601
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 0.11723346334737686,
+                "equal_prior_binary_error": 0.47662869182448075
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.03349527524210767,
+                "equal_prior_binary_error": 0.49331897157713644
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  2.9940803234143285,
+                  0.3639513344808305,
+                  3.2494679764493206e-16
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  3.0691946688389926,
+                  0.41197547771794746,
+                  3.0079112191918084e-16
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "behind_negative_baseline": {
+            "microphone_m": [
+              -8,
+              0,
+              1
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                9.03887201860246,
+                1207.5789206192803,
+                1548.4254083659464
+              ],
+              [
+                9.641755139874599,
+                1208.9686752272382,
+                1549.3809250856102
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              0.37983502835915084,
+              -0.4070364583266214,
+              0.02720142996747066
+            ],
+            "centered_signal_l2_ms": 0.5573986409814358,
+            "centered_signal_rms_ms": 0.3218142554165635,
+            "lag_range_ms": 0.7868714866857722,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.19671787167144306,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "propagation_only_centered_ms": [
+              0.37983502835915084,
+              -0.4070364583266214,
+              0.02720142996747066
+            ],
+            "propagation_only_l2_ms": 0.5573986409814358,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 0.2786993204907179,
+                "equal_prior_binary_error": 0.44458692472441447
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 0.11147972819628715,
+                "equal_prior_binary_error": 0.4777745209465692
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 0.05573986409814358,
+                "equal_prior_binary_error": 0.4888829449364674
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.01592567545661245,
+                "equal_prior_binary_error": 0.49682332092873943
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.81882065014439,
+                  0.14915952349592235,
+                  9.563978703050634e-17
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.7341955467657992,
+                  0.1737677006229829,
+                  4.5079497117179304e-18
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "behind_positive_baseline": {
+            "microphone_m": [
+              8,
+              0,
+              1
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                38.94200284302082,
+                1191.257776085267,
+                1569.3434697149185
+              ],
+              [
+                38.121283850104106,
+                1189.824434205931,
+                1568.2833054099333
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              -0.2840227328292475,
+              0.3286001535900478,
+              -0.04457742076080007
+            ],
+            "centered_signal_l2_ms": 0.436616674148941,
+            "centered_signal_rms_ms": 0.2520807543525702,
+            "lag_range_ms": 0.6126228864192953,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.15315572160482382,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "propagation_only_centered_ms": [
+              -0.2840227328292475,
+              0.3286001535900478,
+              -0.04457742076080007
+            ],
+            "propagation_only_l2_ms": 0.436616674148941,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 0.2183083370744705,
+                "equal_prior_binary_error": 0.4565401056175445
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 0.0873233348297882,
+                "equal_prior_binary_error": 0.4825870475158594
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 0.0436616674148941,
+                "equal_prior_binary_error": 0.49129144915106737
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.012474762118541172,
+                "equal_prior_binary_error": 0.49751166111126427
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.742118011859011,
+                  0.08208073076932526,
+                  7.253758185931047e-16
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.8138298146727454,
+                  0.0877728281915765,
+                  2.5611589433267437e-16
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "negative_half_sideline": {
+            "microphone_m": [
+              -4,
+              4,
+              1
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                14.084819990272326,
+                1198.1056983814342,
+                1547.6261303161762
+              ],
+              [
+                13.8422810403389,
+                1199.3302868701621,
+                1547.737086834083
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              0.6068743021671754,
+              -0.8602531364941821,
+              0.25337883432700653
+            ],
+            "centered_signal_l2_ms": 1.0828354958920985,
+            "centered_signal_rms_ms": 0.6251753650413849,
+            "lag_range_ms": 1.4671274386613575,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.3667818596653394,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "propagation_only_centered_ms": [
+              0.6068743021671754,
+              -0.8602531364941821,
+              0.25337883432700653
+            ],
+            "propagation_only_l2_ms": 1.0828354958920985,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 0.5414177479460492,
+                "equal_prior_binary_error": 0.39330747556881346
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 0.2165670991784197,
+                "equal_prior_binary_error": 0.4568853857044064
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 0.10828354958920985,
+                "equal_prior_binary_error": 0.4784111047824614
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.03093815702548853,
+                "equal_prior_binary_error": 0.4938289766565526
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  2.6982144527017646,
+                  0.48682868662728296,
+                  0.0
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  2.6401248296932227,
+                  0.5179855523941199,
+                  2.649764414018114e-16
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "positive_half_sideline": {
+            "microphone_m": [
+              4,
+              4,
+              1
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                30.26171414819324,
+                1186.5640172129256,
+                1560.712946334283
+              ],
+              [
+                29.525297026468355,
+                1186.0979688793725,
+                1559.7955811179322
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              0.029806897848610903,
+              -0.2405618903231831,
+              0.21075499247457208
+            ],
+            "centered_signal_l2_ms": 0.3212104311634005,
+            "centered_signal_rms_ms": 0.18545092889870501,
+            "lag_range_ms": 0.45131688279775517,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.11282922069943879,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "propagation_only_centered_ms": [
+              0.029806897848610903,
+              -0.2405618903231831,
+              0.21075499247457208
+            ],
+            "propagation_only_l2_ms": 0.3212104311634005,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 0.16060521558170024,
+                "equal_prior_binary_error": 0.46799829209858085
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 0.0642420862326801,
+                "equal_prior_binary_error": 0.4871877610437942
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 0.03212104311634005,
+                "equal_prior_binary_error": 0.4935930543413018
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.00917744089038287,
+                "equal_prior_binary_error": 0.4981693718258658
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  1.9088649827690847,
+                  0.12414549158152288,
+                  1.0540383245213378e-16
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  2.1467162507852784,
+                  0.1467412169110543,
+                  2.2665936985398775e-16
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "optical_center_control": {
+            "microphone_m": [
+              -33.120293576020515,
+              0.058775782569621335,
+              10.241194637872562
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                84.3425267838409,
+                1282.4440681624278,
+                1624.864604040556
+              ],
+              [
+                85.18414321129896,
+                1283.9216702955064,
+                1625.973302505994
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              0.30102258120014835,
+              -0.33496312442035037,
+              0.03394054322020179
+            ],
+            "centered_signal_l2_ms": 0.4516268920114539,
+            "centered_signal_rms_ms": 0.26074690767608694,
+            "lag_range_ms": 0.6359857056204987,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.15899642640512468,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "propagation_only_centered_ms": [
+              0.30102258120014835,
+              -0.33496312442035037,
+              0.03394054322020179
+            ],
+            "propagation_only_l2_ms": 0.4516268920114539,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 0.22581344600572695,
+                "equal_prior_binary_error": 0.4550522531158982
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 0.09032537840229078,
+                "equal_prior_binary_error": 0.48198881679622335
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 0.04516268920114539,
+                "equal_prior_binary_error": 0.49099211244304153
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.01290362548604154,
+                "equal_prior_binary_error": 0.497426116968283
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.19237273603199592,
+                  0.02644839297945357,
+                  1.868265706523084e-17
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.19506088288681497,
+                  0.02640344474224517,
+                  2.375239316239156e-16
+                ],
+                "rank": 2
+              }
+            ]
+          }
+        },
+        "unknown_mic_search": {
+          "shared_physical_location": {
+            "boxes": [
+              "overhead"
+            ],
+            "mic_A_m": [
+              8.926786249210226,
+              3.3227035016758193,
+              13.995872598238682
+            ],
+            "mic_B_m": [
+              8.926786249210226,
+              3.3227035016758193,
+              13.995872598238682
+            ],
+            "centered_difference_ms": [
+              -7.577272143066693e-14,
+              -3.03146396873899e-13,
+              3.789746294557972e-13
+            ],
+            "centered_signal_l2_ms": 4.911832784427781e-13,
+            "usable_numerical_witness": true,
+            "optimizer_success": true
+          },
+          "independently_profiled_locations": {
+            "boxes": [
+              "negative_end",
+              "positive_side"
+            ],
+            "mic_A_m": [
+              -16.60029426784981,
+              2.7754734137204227,
+              6.402477450046523
+            ],
+            "mic_B_m": [
+              -14.909730664789732,
+              3.749910498658797,
+              5.757890261877475
+            ],
+            "centered_difference_ms": [
+              -2.842170943040401e-14,
+              1.4210854715202004e-14,
+              1.4210854715202004e-14
+            ],
+            "centered_signal_l2_ms": 3.4809342861069267e-14,
+            "usable_numerical_witness": true,
+            "optimizer_success": true
+          }
+        }
+      },
+      "3": {
+        "path_separation_rms_m": 0.8646410709106466,
+        "candidate_names": [
+          "baseline/-1/3@0.975",
+          "feet_posture_white/+1/3@0.575"
+        ],
+        "positions_m": [
+          [
+            [
+              -5.275007543751491,
+              -0.44091704485619115,
+              2.411408381249449
+            ],
+            [
+              2.901857629142768,
+              0.789414938997521,
+              2.891373650685434
+            ],
+            [
+              -3.6116557863100196,
+              -0.09161123664264847,
+              1.827039253578076
+            ]
+          ],
+          [
+            [
+              -4.8912175158594655,
+              -0.4553377945347571,
+              2.2803547757291214
+            ],
+            [
+              3.6215315450676,
+              0.7986148377537832,
+              2.760316870898164
+            ],
+            [
+              -3.0985183438000616,
+              -0.11238880427468045,
+              1.6188181565785336
+            ]
+          ]
+        ],
+        "emission_times_ms": [
+          [
+            0.0,
+            1175.2382962070396,
+            1535.4034350256682
+          ],
+          [
+            0.0,
+            1175.2382962070396,
+            1535.4034350256682
+          ]
+        ],
+        "clock_only_signal_l2_ms": 0.0,
+        "mic_independent_bounds": [
+          {
+            "events": [
+              1,
+              2
+            ],
+            "emission_lags_ms": [
+              1175.2382962070396,
+              1175.2382962070396
+            ],
+            "max_absolute_propagation_lags_ms": [
+              24.14818092693162,
+              25.125319334828006
+            ],
+            "possible_lag_outer_intervals_excluding_noise_ms": [
+              [
+                1151.090115280108,
+                1199.3864771339713
+              ],
+              [
+                1150.1129768722117,
+                1200.3636155418676
+              ]
+            ],
+            "guaranteed_arrival_lag_gap_ms": 0.0,
+            "guaranteed_centered_vector_l2_ms": 0.0,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.0,
+            "worst_binary_error_upper_using_lag_only": null
+          },
+          {
+            "events": [
+              1,
+              3
+            ],
+            "emission_lags_ms": [
+              1535.4034350256682,
+              1535.4034350256682
+            ],
+            "max_absolute_propagation_lags_ms": [
+              5.239904060694342,
+              5.6600440951033635
+            ],
+            "possible_lag_outer_intervals_excluding_noise_ms": [
+              [
+                1530.163530964974,
+                1540.6433390863624
+              ],
+              [
+                1529.7433909305648,
+                1541.0634791207715
+              ]
+            ],
+            "guaranteed_arrival_lag_gap_ms": 0.0,
+            "guaranteed_centered_vector_l2_ms": 0.0,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.0,
+            "worst_binary_error_upper_using_lag_only": null
+          },
+          {
+            "events": [
+              2,
+              3
+            ],
+            "emission_lags_ms": [
+              360.1651388186285,
+              360.1651388186285
+            ],
+            "max_absolute_propagation_lags_ms": [
+              19.412372158329195,
+              20.04932706624683
+            ],
+            "possible_lag_outer_intervals_excluding_noise_ms": [
+              [
+                340.7527666602993,
+                379.57751097695774
+              ],
+              [
+                340.1158117523817,
+                380.2144658848753
+              ]
+            ],
+            "guaranteed_arrival_lag_gap_ms": 0.0,
+            "guaranteed_centered_vector_l2_ms": 0.0,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.0,
+            "worst_binary_error_upper_using_lag_only": null
+          }
+        ],
+        "known_mic": {
+          "beside_positive_net_post": {
+            "microphone_m": [
+              0.0,
+              3.65,
+              1.0
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                19.892139277067276,
+                1188.3354649895664,
+                1550.7553604109307
+              ],
+              [
+                18.987878587200232,
+                1189.6232089977832,
+                1549.7275701133676
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              0.6894916967959261,
+              -1.502513001287923,
+              0.8130213044919969
+            ],
+            "centered_signal_l2_ms": 1.8422670166258843,
+            "centered_signal_rms_ms": 1.063633357968123,
+            "lag_range_ms": 2.31553430577992,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.57888357644498,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "propagation_only_centered_ms": [
+              0.6894916967959261,
+              -1.502513001287923,
+              0.8130213044919969
+            ],
+            "propagation_only_l2_ms": 1.8422670166258843,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 0.9211335083129422,
+                "equal_prior_binary_error": 0.32255473420899755
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 0.36845340332517684,
+                "equal_prior_binary_error": 0.4269178065359215
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 0.18422670166258842,
+                "equal_prior_binary_error": 0.463303990560738
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.05263620047502526,
+                "equal_prior_binary_error": 0.48950180900476903
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  3.3273051204946174,
+                  0.26561698797329947,
+                  3.0111130186680664e-17
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  3.4414323610279713,
+                  0.3456893434744291,
+                  1.6978141747662128e-16
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "opposite_touchline": {
+            "microphone_m": [
+              0,
+              -4,
+              1
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                19.00303301940832,
+                1192.4707053103275,
+                1551.1045860272525
+              ],
+              [
+                18.00228331653889,
+                1193.5014349426074,
+                1550.0090263407874
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              0.6455564505178799,
+              -1.385922884631423,
+              0.7403664341135432
+            ],
+            "centered_signal_l2_ms": 1.698725354409103,
+            "centered_signal_rms_ms": 0.9807595406473381,
+            "lag_range_ms": 2.1262893187449663,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.5315723296862416,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "propagation_only_centered_ms": [
+              0.6455564505178799,
+              -1.385922884631423,
+              0.7403664341135432
+            ],
+            "propagation_only_l2_ms": 1.698725354409103,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 0.8493626772045515,
+                "equal_prior_binary_error": 0.3355344947223341
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 0.3397450708818206,
+                "equal_prior_binary_error": 0.432555190356196
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 0.1698725354409103,
+                "equal_prior_binary_error": 0.466156029240992
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.04853501012597437,
+                "equal_prior_binary_error": 0.4903196163485397
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  2.9940803234143285,
+                  0.3639513344808305,
+                  3.2494679764493206e-16
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  3.0977487500354957,
+                  0.4381638720792359,
+                  1.9237177227407616e-16
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "behind_negative_baseline": {
+            "microphone_m": [
+              -8,
+              0,
+              1
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                9.03887201860246,
+                1207.5789206192803,
+                1548.4254083659464
+              ],
+              [
+                9.891578510122498,
+                1209.585796191696,
+                1549.8106324134849
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              0.5622288789713916,
+              -0.5919402019243354,
+              0.029711322952943986
+            ],
+            "centered_signal_l2_ms": 0.8169316236474536,
+            "centered_signal_rms_ms": 0.47165569282237546,
+            "lag_range_ms": 1.154169080895727,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.28854227022393175,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "propagation_only_centered_ms": [
+              0.5622288789713916,
+              -0.5919402019243354,
+              0.029711322952943986
+            ],
+            "propagation_only_l2_ms": 0.8169316236474536,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 0.4084658118237268,
+                "equal_prior_binary_error": 0.4190857490223804
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 0.16338632472949072,
+                "equal_prior_binary_error": 0.4674453579143162
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 0.08169316236474536,
+                "equal_prior_binary_error": 0.48370910195541167
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.02334090353278439,
+                "equal_prior_binary_error": 0.49534426904390205
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.81882065014439,
+                  0.14915952349592235,
+                  9.563978703050634e-17
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.7065034878494729,
+                  0.18470776643249184,
+                  7.751950052232487e-16
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "behind_positive_baseline": {
+            "microphone_m": [
+              8,
+              0,
+              1
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                38.94200284302082,
+                1191.257776085267,
+                1569.3434697149185
+              ],
+              [
+                37.79196393829883,
+                1189.192164061616,
+                1567.812545167174
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              -0.43215292065050903,
+              0.48342019827855154,
+              -0.05126727762804251
+            ],
+            "centered_signal_l2_ms": 0.6504456692805557,
+            "centered_signal_rms_ms": 0.3755349822523551,
+            "lag_range_ms": 0.9155731189290606,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.22889327973226514,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "propagation_only_centered_ms": [
+              -0.43215292065050903,
+              0.48342019827855154,
+              -0.05126727762804251
+            ],
+            "propagation_only_l2_ms": 0.6504456692805557,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 0.32522283464027785,
+                "equal_prior_binary_error": 0.4354121984648953
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 0.13008913385611115,
+                "equal_prior_binary_error": 0.4740692580417493
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 0.06504456692805557,
+                "equal_prior_binary_error": 0.48702777289640325
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.018584161979444448,
+                "equal_prior_binary_error": 0.49629304936509266
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.742118011859011,
+                  0.08208073076932526,
+                  7.253758185931047e-16
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.8496236870570972,
+                  0.09163773459899686,
+                  2.668610291352108e-16
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "negative_half_sideline": {
+            "microphone_m": [
+              -4,
+              4,
+              1
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                14.084819990272326,
+                1198.1056983814342,
+                1547.6261303161762
+              ],
+              [
+                13.762542487440117,
+                1199.8795268664949,
+                1547.809478230017
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              0.8672438015219855,
+              -1.2288621863709,
+              0.3616183848489142
+            ],
+            "centered_signal_l2_ms": 1.5469266112622508,
+            "centered_signal_rms_ms": 0.893118495428856,
+            "lag_range_ms": 2.0961059878928854,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.5240264969732213,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "propagation_only_centered_ms": [
+              0.8672438015219855,
+              -1.2288621863709,
+              0.3616183848489142
+            ],
+            "propagation_only_l2_ms": 1.5469266112622508,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 0.7734633056311254,
+                "equal_prior_binary_error": 0.3494774402190911
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 0.3093853222524502,
+                "equal_prior_binary_error": 0.4385318079603635
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 0.1546926611262251,
+                "equal_prior_binary_error": 0.46917401740578507
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.04419790317892145,
+                "equal_prior_binary_error": 0.4911845113916414
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  2.6982144527017646,
+                  0.48682868662728296,
+                  0.0
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  2.615359284448388,
+                  0.5334101609431987,
+                  0.0
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "positive_half_sideline": {
+            "microphone_m": [
+              4,
+              4,
+              1
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                30.26171414819324,
+                1186.5640172129256,
+                1560.712946334283
+              ],
+              [
+                29.23357970150894,
+                1185.9467080811685,
+                1559.3888774811355
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              0.03829696948798278,
+              -0.37252834543920466,
+              0.33423137595122177
+            ],
+            "centered_signal_l2_ms": 0.5019508329486881,
+            "centered_signal_rms_ms": 0.289801448522882,
+            "lag_range_ms": 0.7067597213904264,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.1766899303476066,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "propagation_only_centered_ms": [
+              0.03829696948798278,
+              -0.37252834543920466,
+              0.33423137595122177
+            ],
+            "propagation_only_l2_ms": 0.5019508329486881,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 0.25097541647434407,
+                "equal_prior_binary_error": 0.4500687277615197
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 0.10039016658973762,
+                "equal_prior_binary_error": 0.4799834647896317
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 0.05019508329486881,
+                "equal_prior_binary_error": 0.48998858052355815
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.014341452369962518,
+                "equal_prior_binary_error": 0.49713931865936234
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  1.9088649827690847,
+                  0.12414549158152288,
+                  1.0540383245213378e-16
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  2.2561384203153865,
+                  0.1586703984668398,
+                  6.593997603763423e-17
+                ],
+                "rank": 2
+              }
+            ]
+          },
+          "optical_center_control": {
+            "microphone_m": [
+              -33.120293576020515,
+              0.058775782569621335,
+              10.241194637872562
+            ],
+            "predicted_arrivals_excluding_offset_ms": [
+              [
+                84.3425267838409,
+                1282.4440681624278,
+                1624.864604040556
+              ],
+              [
+                85.52367787948505,
+                1284.576395270663,
+                1626.470208804372
+              ]
+            ],
+            "offset_aligned_difference_ms": [
+              0.4585432269209473,
+              -0.4926327856700301,
+              0.03408955874908304
+            ],
+            "centered_signal_l2_ms": 0.6738776227830958,
+            "centered_signal_rms_ms": 0.38906342691468543,
+            "lag_range_ms": 0.9511760125909774,
+            "per_onset_bounded_error_for_disjoint_hypotheses_strictly_below_ms": 0.23779400314774435,
+            "bounded_noise_tests": [
+              {
+                "radius_ms": 2,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 5,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 10,
+                "disjoint": false
+              },
+              {
+                "radius_ms": 35,
+                "disjoint": false
+              }
+            ],
+            "clock_only_centered_ms": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "propagation_only_centered_ms": [
+              0.4585432269209473,
+              -0.4926327856700301,
+              0.03408955874908304
+            ],
+            "propagation_only_l2_ms": 0.6738776227830958,
+            "gaussian_discrimination": [
+              {
+                "sigma_ms": 2,
+                "whitened_separation": 0.3369388113915479,
+                "equal_prior_binary_error": 0.4331070051829551
+              },
+              {
+                "sigma_ms": 5,
+                "whitened_separation": 0.13477552455661918,
+                "equal_prior_binary_error": 0.47313650566523874
+              },
+              {
+                "sigma_ms": 10,
+                "whitened_separation": 0.06738776227830959,
+                "equal_prior_binary_error": 0.4865606291737064
+              },
+              {
+                "sigma_ms": 35,
+                "whitened_separation": 0.01925364636523131,
+                "equal_prior_binary_error": 0.4961595125265908
+              }
+            ],
+            "single_trajectory_mic_jacobian": [
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.19237273603199592,
+                  0.02644839297945357,
+                  1.868265706523084e-17
+                ],
+                "rank": 2
+              },
+              {
+                "centered_mic_singular_values_ms_per_m": [
+                  0.1964379370987275,
+                  0.026737375282783065,
+                  2.3500099691812135e-16
+                ],
+                "rank": 2
+              }
+            ]
+          }
+        },
+        "unknown_mic_search": {
+          "shared_physical_location": {
+            "boxes": [
+              "overhead"
+            ],
+            "mic_A_m": [
+              9.104615628754887,
+              11.999999999999998,
+              13.999999999999998
+            ],
+            "mic_B_m": [
+              9.104615628754887,
+              11.999999999999998,
+              13.999999999999998
+            ],
+            "centered_difference_ms": [
+              -6.0094054475712255e-05,
+              -2.1456983333223434e-05,
+              8.155103780893569e-05
+            ],
+            "centered_signal_l2_ms": 0.00010354839102954019,
+            "usable_numerical_witness": true,
+            "optimizer_success": true
+          },
+          "independently_profiled_locations": {
+            "boxes": [
+              "negative_end",
+              "overhead"
+            ],
+            "mic_A_m": [
+              -19.213003088169952,
+              -1.330838380706967,
+              11.962812408346727
+            ],
+            "mic_B_m": [
+              -11.713066640113281,
+              -6.450623150219918,
+              7.757618874583276
+            ],
+            "centered_difference_ms": [
+              5.3290705182007514e-14,
+              8.881784197001252e-14,
+              -1.3855583347321954e-13
+            ],
+            "centered_signal_l2_ms": 1.7299198623191858e-13,
+            "usable_numerical_witness": true,
+            "optimizer_success": true
+          }
+        }
+      }
+    }
+  }
+}

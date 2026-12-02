@@ -1,0 +1,11 @@
+{
+  "scope": "Same six development seeds, two fixed cameras, three wing durations and two pressure conditions as depth6/wings.json",
+  "fixed_prior_probability": 0.5,
+  "historical_prior_probability": 0.5,
+  "within_noise_hypothesis_prior_probability": 0.5,
+  "slab": "The frozen hierarchical_dates covariance from configs/depth4/rally-drag.json, with no new hyperparameters",
+  "physical_coordinates": "Integrate position in metres, velocity in metres/second, time offsets in seconds, and optional dimensionless log(k). Retain scaled-Jacobian Gaussian volume, state scale determinant and normalized slab prior.",
+  "decision": "Average compatible launch coordinates, time offsets and log(k), then integrate one continuous physical rally. Report the slab deviance of the returned state only for API compatibility.",
+  "failure": "If a branch fails its numerical convergence checks, report the incident and use the original fixed model as the fall-back. Never use truth error to select a model.",
+  "pixel_challenge": "87001 in both views, at 1x and 2x duration, normal and combined pressure, using fixed reference shapes for cold refits at both signs of 3 px. Enforce raw image bounds and the per-center pixel disk."
+}

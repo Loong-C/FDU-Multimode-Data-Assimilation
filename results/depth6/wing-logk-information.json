@@ -1,0 +1,812 @@
+{
+  "scale_m_m_per_s_logk": [
+    1.0,
+    1.0,
+    1.0,
+    10.0,
+    10.0,
+    10.0,
+    0.1
+  ],
+  "rank_relative_threshold": 1e-08,
+  "target": "LOS of wing 1 endpoint / wing 3 launch, true camera and event times, truth-local independent pixel errors",
+  "rows": [
+    {
+      "view": "fuzhou",
+      "scale": 1.0,
+      "seed": 87001,
+      "scenario": "manual_clean",
+      "wing": 1,
+      "training_centers": 23,
+      "fixed": {
+        "rank": 6,
+        "dimension": 6,
+        "singular_values": [
+          1308.2187325855375,
+          1176.8176011309001,
+          190.7570843139222,
+          188.3534415382428,
+          16.269652490584456,
+          6.557224392721128
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 0.21641532053690143
+      },
+      "free": {
+        "rank": 7,
+        "dimension": 7,
+        "singular_values": [
+          1308.219003381248,
+          1181.014411543327,
+          191.05702776797784,
+          188.94711816786403,
+          16.674289760837194,
+          7.169911699699072,
+          0.5416165039193243
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 0.5505257004564905,
+        "logk_unbounded": false,
+        "logk_sd": 0.16339926390213314,
+        "los_logk_correlation": -0.9194928777154756
+      },
+      "calibrated_prior": {
+        "rank": 7,
+        "dimension": 7,
+        "singular_values": [
+          1308.2190033821335,
+          1181.0144278365722,
+          191.0570843647711,
+          188.94719484294416,
+          16.68240248427226,
+          7.232281641247336,
+          2.111534283253451
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 0.25177216290194027,
+        "logk_unbounded": false,
+        "logk_sd": 0.041530844632854474,
+        "los_logk_correlation": -0.5110212086965966
+      },
+      "profiled_pixel_information_per_logk_squared": 37.454138189044826,
+      "profiled_likelihood_logk_sd": 0.16339926390213322,
+      "endpoint_logk_derivative_m": -4.910861358979317,
+      "halfstep_relative_los_sd_difference": 1.5616106185945e-09,
+      "alternate_units_relative_los_sd_difference": 1.9404575724024653e-09,
+      "external_logk_prior_sd": 0.042941022878993915
+    },
+    {
+      "view": "fuzhou",
+      "scale": 1.0,
+      "seed": 87001,
+      "scenario": "manual_clean",
+      "wing": 3,
+      "training_centers": 20,
+      "fixed": {
+        "rank": 6,
+        "dimension": 6,
+        "singular_values": [
+          1406.0673230673635,
+          1232.918887377636,
+          156.47891296809883,
+          154.58269199134634,
+          9.117276600924383,
+          4.308836672646562
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 0.22597825503260413
+      },
+      "free": {
+        "rank": 7,
+        "dimension": 7,
+        "singular_values": [
+          1406.067385886939,
+          1234.9965486577612,
+          156.89482157949962,
+          154.65803557802786,
+          9.224308588643575,
+          4.587139300530901,
+          0.1826785464204776
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 2.030111552904625,
+        "logk_unbounded": false,
+        "logk_sd": 0.5057852887648887,
+        "los_logk_correlation": 0.9937853726687945
+      },
+      "calibrated_prior": {
+        "rank": 7,
+        "dimension": 7,
+        "singular_values": [
+          1406.067385887112,
+          1234.9965560398643,
+          156.89491586229235,
+          154.65804942011124,
+          9.2317612926026,
+          4.671074050802528,
+          2.1189224440775374
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 0.283186651805081,
+        "logk_unbounded": false,
+        "logk_sd": 0.042787095912163786,
+        "los_logk_correlation": 0.6026793918982125
+      },
+      "profiled_pixel_information_per_logk_squared": 3.909017487709714,
+      "profiled_likelihood_logk_sd": 0.5057852887648905,
+      "endpoint_logk_derivative_m": 0.0,
+      "halfstep_relative_los_sd_difference": 6.117881090617061e-09,
+      "alternate_units_relative_los_sd_difference": 3.4347418242930416e-09,
+      "external_logk_prior_sd": 0.042941022878993915
+    },
+    {
+      "view": "fuzhou",
+      "scale": 1.5,
+      "seed": 87001,
+      "scenario": "manual_clean",
+      "wing": 1,
+      "training_centers": 12,
+      "fixed": {
+        "rank": 6,
+        "dimension": 6,
+        "singular_values": [
+          1080.6975654341613,
+          800.0287715363448,
+          198.88788963844596,
+          187.86391144036025,
+          18.361781631986698,
+          5.816208205540802
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 0.24977161610111454
+      },
+      "free": {
+        "rank": 7,
+        "dimension": 7,
+        "singular_values": [
+          1080.7091210952608,
+          811.1231954907819,
+          198.9781391092493,
+          190.50217407485968,
+          18.939733202909178,
+          6.365697612363379,
+          0.5883333691087878
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 1.1106073652622963,
+        "logk_unbounded": false,
+        "logk_sd": 0.14637670262399918,
+        "los_logk_correlation": -0.9743826774126448
+      },
+      "calibrated_prior": {
+        "rank": 7,
+        "dimension": 7,
+        "singular_values": [
+          1080.7091211508512,
+          811.1232864672714,
+          198.97815475406648,
+          190.5025505446774,
+          18.948156071329162,
+          6.434561877549359,
+          2.0667261346413968
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 0.39393075241778164,
+        "logk_unbounded": false,
+        "logk_sd": 0.041204580350613515,
+        "los_logk_correlation": -0.7732924212678917
+      },
+      "profiled_pixel_information_per_logk_squared": 46.671964402116956,
+      "profiled_likelihood_logk_sd": 0.1463767026239988,
+      "endpoint_logk_derivative_m": -5.278951683862717,
+      "halfstep_relative_los_sd_difference": 4.236630601894831e-09,
+      "alternate_units_relative_los_sd_difference": 2.7872835151043773e-09,
+      "external_logk_prior_sd": 0.042941022878993915
+    },
+    {
+      "view": "fuzhou",
+      "scale": 1.5,
+      "seed": 87001,
+      "scenario": "manual_clean",
+      "wing": 3,
+      "training_centers": 20,
+      "fixed": {
+        "rank": 6,
+        "dimension": 6,
+        "singular_values": [
+          1665.2849229268859,
+          1218.0094073942375,
+          191.80373508277808,
+          185.39579681357708,
+          17.98745441614491,
+          9.549568656036273
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 0.10423524520566349
+      },
+      "free": {
+        "rank": 7,
+        "dimension": 7,
+        "singular_values": [
+          1665.2855737902303,
+          1225.252976235064,
+          191.9995507394022,
+          187.03883670015864,
+          17.987684089882766,
+          10.478487193257724,
+          0.5490921072314692
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 0.7593930211219205,
+        "logk_unbounded": false,
+        "logk_sd": 0.16337442331890376,
+        "los_logk_correlation": 0.9905348785756689
+      },
+      "calibrated_prior": {
+        "rank": 7,
+        "dimension": 7,
+        "singular_values": [
+          1665.2855737915218,
+          1225.2530023374622,
+          191.99958846757784,
+          187.0390773779039,
+          17.987688220557207,
+          10.52274398714067,
+          2.1509563667115343
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 0.21777885924729226,
+        "logk_unbounded": false,
+        "logk_sd": 0.04153043667393165,
+        "los_logk_correlation": 0.8780173249142526
+      },
+      "profiled_pixel_information_per_logk_squared": 37.46552863008128,
+      "profiled_likelihood_logk_sd": 0.16337442331890523,
+      "endpoint_logk_derivative_m": 0.0,
+      "halfstep_relative_los_sd_difference": 7.080386277280581e-10,
+      "alternate_units_relative_los_sd_difference": 1.3799323905772098e-09,
+      "external_logk_prior_sd": 0.042941022878993915
+    },
+    {
+      "view": "fuzhou",
+      "scale": 2.0,
+      "seed": 87001,
+      "scenario": "manual_clean",
+      "wing": 1,
+      "training_centers": 9,
+      "fixed": {
+        "rank": 6,
+        "dimension": 6,
+        "singular_values": [
+          824.0623698082403,
+          500.3225109514534,
+          165.5819385160475,
+          132.07371671947115,
+          10.766100140676537,
+          5.311223885503795
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 0.2773040408286099
+      },
+      "free": {
+        "rank": 7,
+        "dimension": 7,
+        "singular_values": [
+          824.1017043515316,
+          531.6167930135019,
+          165.61160195621824,
+          144.25076862375164,
+          11.582583313652469,
+          5.965882817798208,
+          0.41729061269822887
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 2.244103154301247,
+        "logk_unbounded": false,
+        "logk_sd": 0.17083834220768992,
+        "los_logk_correlation": -0.9923358461361668
+      },
+      "calibrated_prior": {
+        "rank": 7,
+        "dimension": 7,
+        "singular_values": [
+          824.1017046929612,
+          531.6173833328137,
+          165.61160969159008,
+          144.25343297294262,
+          11.608669110860696,
+          6.0271612252915165,
+          1.690562371956723
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 0.6095826919027513,
+        "logk_unbounded": false,
+        "logk_sd": 0.041645602645078265,
+        "los_logk_correlation": -0.8905384411059628
+      },
+      "profiled_pixel_information_per_logk_squared": 34.263309016589886,
+      "profiled_likelihood_logk_sd": 0.17083834220768251,
+      "endpoint_logk_derivative_m": -5.672663564756018,
+      "halfstep_relative_los_sd_difference": 4.3812294903133875e-09,
+      "alternate_units_relative_los_sd_difference": 1.2636656165909699e-09,
+      "external_logk_prior_sd": 0.042941022878993915
+    },
+    {
+      "view": "fuzhou",
+      "scale": 2.0,
+      "seed": 87001,
+      "scenario": "manual_clean",
+      "wing": 3,
+      "training_centers": 12,
+      "fixed": {
+        "rank": 6,
+        "dimension": 6,
+        "singular_values": [
+          1240.0349434080188,
+          701.4565403735344,
+          163.20404851197523,
+          134.91991370153764,
+          13.217565897208297,
+          5.871801245070873
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 0.16331776087412758
+      },
+      "free": {
+        "rank": 7,
+        "dimension": 7,
+        "singular_values": [
+          1240.039244298832,
+          723.0716682111645,
+          163.2191268838458,
+          142.22991696162654,
+          13.312403799736128,
+          6.942248242978168,
+          0.292307682595493
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 1.8762898064060962,
+        "logk_unbounded": false,
+        "logk_sd": 0.2643558179130975,
+        "los_logk_correlation": 0.9962045615571814
+      },
+      "calibrated_prior": {
+        "rank": 7,
+        "dimension": 7,
+        "singular_values": [
+          1240.039244314481,
+          723.0718899667908,
+          163.2191306757368,
+          142.23170978916295,
+          13.315189383352262,
+          7.0403872819227,
+          1.7972938970141321
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 0.3413042916513186,
+        "logk_unbounded": false,
+        "logk_sd": 0.04238548036980309,
+        "los_logk_correlation": 0.8780817131380474
+      },
+      "profiled_pixel_information_per_logk_squared": 14.309427364948071,
+      "profiled_likelihood_logk_sd": 0.2643558179131048,
+      "endpoint_logk_derivative_m": 0.0,
+      "halfstep_relative_los_sd_difference": 1.5884745740990525e-09,
+      "alternate_units_relative_los_sd_difference": 4.563334599083646e-09,
+      "external_logk_prior_sd": 0.042941022878993915
+    },
+    {
+      "view": "stage4_oblique",
+      "scale": 1.0,
+      "seed": 87001,
+      "scenario": "manual_clean",
+      "wing": 1,
+      "training_centers": 23,
+      "fixed": {
+        "rank": 6,
+        "dimension": 6,
+        "singular_values": [
+          828.879664509563,
+          700.854335907266,
+          135.10540274617432,
+          124.48335430305347,
+          21.46732172246975,
+          7.8408281189516185
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 0.14809606989199112
+      },
+      "free": {
+        "rank": 7,
+        "dimension": 7,
+        "singular_values": [
+          828.8809170318285,
+          705.3856880824778,
+          135.76302015739338,
+          124.74554776445574,
+          21.483076947278416,
+          8.787084391453742,
+          1.0118573378971247
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 0.27007042848014184,
+        "logk_unbounded": false,
+        "logk_sd": 0.08694751011304964,
+        "los_logk_correlation": -0.8362417690335697
+      },
+      "calibrated_prior": {
+        "rank": 7,
+        "dimension": 7,
+        "singular_values": [
+          828.8809170420518,
+          705.3857373394819,
+          135.763215192803,
+          124.7456323686197,
+          21.483267101699195,
+          8.85231124037511,
+          2.2682031219812178
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 0.17870032829785534,
+        "logk_unbounded": false,
+        "logk_sd": 0.03850151517848466,
+        "los_logk_correlation": -0.5596341528997326
+      },
+      "profiled_pixel_information_per_logk_squared": 132.2774153752912,
+      "profiled_likelihood_logk_sd": 0.08694751011305016,
+      "endpoint_logk_derivative_m": -4.2711099521304225,
+      "halfstep_relative_los_sd_difference": 7.83644260593519e-10,
+      "alternate_units_relative_los_sd_difference": 1.191538867573172e-09,
+      "external_logk_prior_sd": 0.042941022878993915
+    },
+    {
+      "view": "stage4_oblique",
+      "scale": 1.0,
+      "seed": 87001,
+      "scenario": "manual_clean",
+      "wing": 3,
+      "training_centers": 20,
+      "fixed": {
+        "rank": 6,
+        "dimension": 6,
+        "singular_values": [
+          885.1415824529927,
+          722.0813439158366,
+          110.83731841071514,
+          98.05734475285715,
+          14.55121827157036,
+          4.963411012709664
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 0.20012618025327597
+      },
+      "free": {
+        "rank": 7,
+        "dimension": 7,
+        "singular_values": [
+          885.1416919046263,
+          724.2763058243827,
+          111.23534797190305,
+          98.18372145038668,
+          14.551266053026609,
+          5.346328616169445,
+          0.33873288237096427
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 1.0975342195550715,
+        "logk_unbounded": false,
+        "logk_sd": 0.27191391435728635,
+        "los_logk_correlation": 0.983235236050413
+      },
+      "calibrated_prior": {
+        "rank": 7,
+        "dimension": 7,
+        "singular_values": [
+          885.1416919053926,
+          724.276328487436,
+          111.23552273989527,
+          98.1837898445047,
+          14.551267316584578,
+          5.427795609416255,
+          2.1389300227384966
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 0.26150763934286353,
+        "logk_unbounded": false,
+        "logk_sd": 0.0424153779306833,
+        "los_logk_correlation": 0.6436992936855226
+      },
+      "profiled_pixel_information_per_logk_squared": 13.524995719266466,
+      "profiled_likelihood_logk_sd": 0.27191391435727985,
+      "endpoint_logk_derivative_m": 0.0,
+      "halfstep_relative_los_sd_difference": 1.7855672496125408e-10,
+      "alternate_units_relative_los_sd_difference": 1.0036238506927475e-10,
+      "external_logk_prior_sd": 0.042941022878993915
+    },
+    {
+      "view": "stage4_oblique",
+      "scale": 1.5,
+      "seed": 87001,
+      "scenario": "manual_clean",
+      "wing": 1,
+      "training_centers": 35,
+      "fixed": {
+        "rank": 6,
+        "dimension": 6,
+        "singular_values": [
+          1196.050421169705,
+          900.8631563648985,
+          168.4201949279965,
+          143.32585729100884,
+          33.20228547626336,
+          21.894419322788956
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 0.053254926296026836
+      },
+      "free": {
+        "rank": 7,
+        "dimension": 7,
+        "singular_values": [
+          1196.0534389173251,
+          915.5856297755147,
+          169.26451744775383,
+          145.03137317567067,
+          34.767892624761856,
+          24.696665415997252,
+          2.3398265594590484
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 0.1417981356240054,
+        "logk_unbounded": false,
+        "logk_sd": 0.035006657700860755,
+        "los_logk_correlation": -0.9267946007075346
+      },
+      "calibrated_prior": {
+        "rank": 7,
+        "dimension": 7,
+        "singular_values": [
+          1196.053438929291,
+          915.5857243708183,
+          169.26468302401176,
+          145.03178519039852,
+          34.775775360051966,
+          24.714988643245185,
+          3.0158906849418976
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 0.11494069463521638,
+        "logk_unbounded": false,
+        "logk_sd": 0.02713291559118357,
+        "los_logk_correlation": -0.8861883044516726
+      },
+      "profiled_pixel_information_per_logk_squared": 816.0160558973439,
+      "profiled_likelihood_logk_sd": 0.03500665770086104,
+      "endpoint_logk_derivative_m": -4.49287388587339,
+      "halfstep_relative_los_sd_difference": 1.2291994089252967e-09,
+      "alternate_units_relative_los_sd_difference": 5.452163165386992e-10,
+      "external_logk_prior_sd": 0.042941022878993915
+    },
+    {
+      "view": "stage4_oblique",
+      "scale": 1.5,
+      "seed": 87001,
+      "scenario": "manual_clean",
+      "wing": 3,
+      "training_centers": 30,
+      "fixed": {
+        "rank": 6,
+        "dimension": 6,
+        "singular_values": [
+          1289.708440223398,
+          912.2466076444631,
+          145.09803496350145,
+          117.9303871699583,
+          28.69597899758841,
+          12.485220228901504
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 0.0772691315567866
+      },
+      "free": {
+        "rank": 7,
+        "dimension": 7,
+        "singular_values": [
+          1289.712606230619,
+          919.3154570187808,
+          145.69260419968506,
+          118.88685129955869,
+          29.402509855534426,
+          13.493411256258685,
+          0.9122067598043619
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 0.46119806055330115,
+        "logk_unbounded": false,
+        "logk_sd": 0.09704653229284509,
+        "los_logk_correlation": 0.9858652759025589
+      },
+      "calibrated_prior": {
+        "rank": 7,
+        "dimension": 7,
+        "singular_values": [
+          1289.7126062444206,
+          919.3155022297099,
+          145.6927587290449,
+          118.88720424203485,
+          29.406903285384118,
+          13.520222691336755,
+          2.249568177709058
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 0.19954730988601269,
+        "logk_unbounded": false,
+        "logk_sd": 0.0392685983461771,
+        "los_logk_correlation": 0.9219864602887116
+      },
+      "profiled_pixel_information_per_logk_squared": 106.17932418087334,
+      "profiled_likelihood_logk_sd": 0.09704653229284473,
+      "endpoint_logk_derivative_m": 0.0,
+      "halfstep_relative_los_sd_difference": 4.2549503920241705e-09,
+      "alternate_units_relative_los_sd_difference": 6.519707218544113e-09,
+      "external_logk_prior_sd": 0.042941022878993915
+    },
+    {
+      "view": "stage4_oblique",
+      "scale": 2.0,
+      "seed": 87001,
+      "scenario": "manual_clean",
+      "wing": 1,
+      "training_centers": 22,
+      "fixed": {
+        "rank": 6,
+        "dimension": 6,
+        "singular_values": [
+          841.7062394445851,
+          535.6936983418652,
+          146.8377224980642,
+          117.38822893390338,
+          23.75767069990469,
+          18.086848692199343
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 0.05681048413898013
+      },
+      "free": {
+        "rank": 7,
+        "dimension": 7,
+        "singular_values": [
+          842.013833694909,
+          575.638727842121,
+          147.79399128537824,
+          127.00835111288902,
+          31.195857490661517,
+          18.757123140638534,
+          1.836552178418794
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 0.2441072495870719,
+        "logk_unbounded": false,
+        "logk_sd": 0.03415712603412291,
+        "los_logk_correlation": -0.972541970121229
+      },
+      "calibrated_prior": {
+        "rank": 7,
+        "dimension": 7,
+        "singular_values": [
+          842.0138363355269,
+          575.6393641802995,
+          147.79428328866138,
+          127.0109645714899,
+          31.22337140670196,
+          18.75967875798339,
+          2.344272213426749
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 0.19428557279899064,
+        "logk_unbounded": false,
+        "logk_sd": 0.026731556242203133,
+        "los_logk_correlation": -0.9562939287489657
+      },
+      "profiled_pixel_information_per_logk_squared": 857.1115660241013,
+      "profiled_likelihood_logk_sd": 0.034157126034123096,
+      "endpoint_logk_derivative_m": -4.723638305777175,
+      "halfstep_relative_los_sd_difference": 5.915078427065623e-10,
+      "alternate_units_relative_los_sd_difference": 7.045481975609391e-10,
+      "external_logk_prior_sd": 0.042941022878993915
+    },
+    {
+      "view": "stage4_oblique",
+      "scale": 2.0,
+      "seed": 87001,
+      "scenario": "manual_clean",
+      "wing": 3,
+      "training_centers": 41,
+      "fixed": {
+        "rank": 6,
+        "dimension": 6,
+        "singular_values": [
+          1425.221732840286,
+          885.990221141176,
+          160.22587532578882,
+          115.80219520045543,
+          48.477993189750784,
+          16.84862159951011
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 0.050144375433675344
+      },
+      "free": {
+        "rank": 7,
+        "dimension": 7,
+        "singular_values": [
+          1425.2598326176005,
+          914.2010869697928,
+          160.74106105086832,
+          120.15407873145085,
+          57.53793375939432,
+          17.464000363917293,
+          2.236635700062241
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 0.22165177973455683,
+        "logk_unbounded": false,
+        "logk_sd": 0.033835721809057584,
+        "los_logk_correlation": 0.9740738147783079
+      },
+      "calibrated_prior": {
+        "rank": 7,
+        "dimension": 7,
+        "singular_values": [
+          1425.2598327237506,
+          914.2012676638805,
+          160.74117619700993,
+          120.15569434456475,
+          57.54961052507802,
+          17.470497679552174,
+          2.845866208919663
+        ],
+        "los_unbounded": false,
+        "los_sd_m": 0.17684343242731032,
+        "logk_unbounded": false,
+        "logk_sd": 0.02657665450832535,
+        "los_logk_correlation": 0.9589567509018845
+      },
+      "profiled_pixel_information_per_logk_squared": 873.4722432865026,
+      "profiled_likelihood_logk_sd": 0.0338357218090577,
+      "endpoint_logk_derivative_m": 0.0,
+      "halfstep_relative_los_sd_difference": 7.987956962551834e-10,
+      "alternate_units_relative_los_sd_difference": 6.200960633861996e-09,
+      "external_logk_prior_sd": 0.042941022878993915
+    }
+  ],
+  "nullspace_audit": {
+    "identified_functional": {
+      "rank": 1,
+      "dimension": 2,
+      "singular_values": [
+        1.0,
+        0.0
+      ],
+      "los_unbounded": false,
+      "los_sd_m": 1.0,
+      "logk_unbounded": true,
+      "logk_sd": null,
+      "los_logk_correlation": null
+    },
+    "unbounded_functional": {
+      "rank": 1,
+      "dimension": 2,
+      "singular_values": [
+        1.0,
+        0.0
+      ],
+      "los_unbounded": true,
+      "los_sd_m": null,
+      "logk_unbounded": true,
+      "logk_sd": null,
+      "los_logk_correlation": null
+    }
+  },
+  "source_sha256": "feabfdda26cf3465d9a46cd50582b0e668b307803efb76e2bfdc6e4210897d16"
+}
