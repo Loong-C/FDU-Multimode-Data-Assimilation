@@ -1,0 +1,16 @@
+{
+  "command": [
+    "D:\\Users\\hp\\anaconda3\\python.exe",
+    "-m",
+    "unittest",
+    "scripts.validate_hit_trajectory_package",
+    "scripts.validate_hit_video"
+  ],
+  "native_returncode": 1,
+  "tests": 24,
+  "failures": 1,
+  "test_report_seconds": 0.736,
+  "evidence": "Observed direct exec_command output. Full byte streams were not captured separately.",
+  "failure": "test_trajectory_package_dispatch_and_provenance expected device cpu but auto selected cuda on this host.",
+  "correction": "The test now explicitly requests device cpu. Production device selection was unchanged."
+}

@@ -15,20 +15,26 @@ from . import hit_rally_model as rally
 from . import hit_multimodal as multimodal
 from . import hit_wrist
 from . import hit_arm_motion
+from . import hit_trajectory_package
 from .hit_timing import DEFAULT_CALIBRATION, apply
 from .video_rally import read_shuttle
 from .video_shuttle import detect_shuttle
 
 
-def _main_view_contacts(times, raw_xy, inference_xy, size, cues, model, timing, pose, arm_model=None):
+def _main_view_contacts(times, raw_xy, inference_xy, size, cues, model, timing, pose, arm_model=None,
+                        fusion_model=None):
     """Decode and suppress peaks within each camera shot, preserving native source times."""
     view = np.asarray(cues["main_view"], dtype=bool)
+    if fusion_model is not None and (arm_model is not None or pose is None or timing != "visual"):
+        raise ValueError("Trajectory fusion requires visual pose inputs and cannot be combined with an arm residual")
     if arm_model is not None and (pose is None or timing != "visual"):
         raise ValueError("Learned arm fusion requires pose data and visual source-frame timing")
     if pose is not None:
         pose_clock = np.asarray(pose["times"])
         if pose_clock.shape != times.shape or not np.allclose(times, pose_clock, atol=.001, rtol=0):
             raise ValueError("Pose frames and shuttle detections are on different source clocks")
+    if fusion_model is not None:
+        return hit_trajectory_package.video_contacts(times, raw_xy, inference_xy, size, view, pose, model, fusion_model)
     extra = {}
     if pose is None:
         reach, boost = multimodal.reach_and_swing_alignment(times, inference_xy, cues)
@@ -67,7 +73,8 @@ def _main_view_contacts(times, raw_xy, inference_xy, size, cues, model, timing, 
 
 
 def predict_video(video, output, *, cache_dir=None, device="auto", model_path=DEFAULT_MODEL,
-                  checkpoint_dir=DEFAULT_DIR, timing="visual", mode="track", arm_model_path=None):
+                  checkpoint_dir=DEFAULT_DIR, timing="visual", mode="track", arm_model_path=None,
+                  fusion_model_path=None):
     video, output, model_path = Path(video), Path(output), Path(model_path)
     if output.suffix.lower() != ".json":
         raise ValueError("Choose a .json file for the hit predictions")
@@ -78,6 +85,9 @@ def predict_video(video, output, *, cache_dir=None, device="auto", model_path=DE
     if arm_model_path is not None:
         arm_model_path = Path(arm_model_path)
         protected.append(arm_model_path)
+    if fusion_model_path is not None:
+        fusion_model_path = Path(fusion_model_path)
+        protected.append(fusion_model_path)
     protected.extend(cache_dir / name for name in (
         "shuttle.json", "shuttle.csv", "shuttle-heatmaps.npz",
         "player_swing_cues.json", "player_swing_cues.npz",
@@ -93,6 +103,11 @@ def predict_video(video, output, *, cache_dir=None, device="auto", model_path=DE
         raise ValueError("Pose-supported contacts use visual source-frame timing")
     if arm_model_path is not None and mode != "pose":
         raise ValueError("Learned arm fusion requires mode='pose'")
+    if fusion_model_path is not None:
+        if mode != "pose":
+            raise ValueError("Trajectory fusion requires mode='pose'")
+        if arm_model_path is not None:
+            raise ValueError("Choose either a trajectory fusion model or an arm residual")
 
     model_sha = digest(model_path)
     with np.load(model_path, allow_pickle=False) as archive:
@@ -117,9 +132,23 @@ def predict_video(video, output, *, cache_dir=None, device="auto", model_path=DE
         arm_model = hit_arm_motion.load_model(arm_model_path, expected_base_sha256=model_sha, device=model_device)
         if digest(arm_model_path) != arm_sha:
             raise ValueError("Arm model changed during loading")
+    fusion_model = None
+    fusion_sha = None
+    if fusion_model_path is not None:
+        fusion_sha = digest(fusion_model_path)
+        fusion_model = hit_trajectory_package.load_model(
+            fusion_model_path, expected_base_sha256=model_sha, device=model_device)
+        if digest(fusion_model_path) != fusion_sha:
+            raise ValueError("Trajectory fusion model changed during loading")
     meta = detect_shuttle(video, cache_dir, device=device, checkpoint_dir=checkpoint_dir)
     cues = None
     provenance = {}
+    if fusion_model is not None:
+        provenance["trajectory_fusion"] = dict(
+            model_sha256=fusion_sha, base_model_sha256=model_sha,
+            **{key: fusion_model[key] for key in ("mode", "strength", "score_cutoff", "training_plan_sha256",
+                                                 "training_epoch", "fusion_version", "context_version", "motion_version")},
+            ensemble_size=len(fusion_model["networks"]))
     if arm_model is not None:
         provenance["arm_fusion"] = dict(model_sha256=arm_sha, base_model_sha256=model_sha,
                                        mode=arm_model["mode"], strength=arm_model["strength"],
@@ -173,7 +202,7 @@ def predict_video(video, output, *, cache_dir=None, device="auto", model_path=DE
             events = rally.detect(times, inference_xy, size, model=model, timing=timing)
         else:
             events = _main_view_contacts(times, raw_for_inference, inference_xy, size, cues, model, timing, pose,
-                                         arm_model=arm_model)
+                                         arm_model=arm_model, fusion_model=fusion_model)
             provenance["excluded_camera_frames"] = int((~cues["main_view"].astype(bool)).sum())
     else:
         events = detect(times, xy, size, model=model)
@@ -216,8 +245,11 @@ def main():
     parser.add_argument("--device", default="auto")
     parser.add_argument("--checkpoint-dir", type=Path, default=DEFAULT_DIR)
     parser.add_argument("--model", type=Path, default=DEFAULT_MODEL)
-    parser.add_argument("--arm-model", type=Path,
+    fusion_group = parser.add_mutually_exclusive_group()
+    fusion_group.add_argument("--arm-model", type=Path,
                         help="Optional learned arm residual archive bound to --model; requires --mode pose")
+    fusion_group.add_argument("--fusion-model", type=Path,
+                        help="Optional trajectory/arm archive with a calibrated cutoff; requires --mode pose")
     parser.add_argument("--mode", choices=["track", "heatmap", "multimodal", "pose"], default="track",
                         help="Use coordinates, heatmaps, player cues, or flight-supported wrist contacts")
     parser.add_argument("--timing", choices=["peak", "visual"], default="visual",
@@ -225,7 +257,7 @@ def main():
     args = parser.parse_args()
     report = predict_video(args.video, args.output, cache_dir=args.cache_dir, device=args.device,
                            model_path=args.model, checkpoint_dir=args.checkpoint_dir, timing=args.timing,
-                           mode=args.mode, arm_model_path=args.arm_model)
+                           mode=args.mode, arm_model_path=args.arm_model, fusion_model_path=args.fusion_model)
     print(f"{report['status']} | {report['event_count']} hits | "
           f"{report['visible_shuttle_frames']}/{report['source_frames']} frames with shuttle | {args.output}")
 

@@ -88,6 +88,12 @@
 python -m badminton.hit_video "比赛片段.mp4" --device cpu --model results/hit_detection/native-backend-boundary-development/boundary/rally_hit_native_boundary.npz --mode pose --arm-model results/hit_detection/arm-motion-video-v1/static_geometry.npz --output hits-arm.json
 ```
 
+新的轨迹与手臂联合校准可通过 `--fusion-model` 使用。两个便携包固定各自选定的阈值，检查基座与特征版本，并在输出 JSON 中记录来源。219 项回归、45 组真实视频 API 事件列表和两组实际 CLI 完整报告通过核对；复用已验证的自动像素观测缓存。两个模型在 15 段训练视频上均为 ±100 ms 的 214/0/0，±50 ms 仍为 200/14/14；BFMD 开发比赛仍有误漏报，新独立测试尚未打开。不能将训练片成绩视为总体 100%。[便携包、完整结果与使用限制](../results/hit_detection/trajectory-fusion-video-v1/README.md)
+
+```powershell
+python -m badminton.hit_video "比赛片段.mp4" --device cpu --model results/hit_detection/native-backend-boundary-development/boundary/rally_hit_native_boundary.npz --mode pose --fusion-model results/hit_detection/trajectory-fusion-video-v1/background.npz --output hits-fusion.json
+```
+
 ```powershell
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_v2.npz --mode multimodal --output hits-v2.json
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_raw.npz --mode pose --output hits-pose.json

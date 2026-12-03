@@ -1,0 +1,104 @@
+"""Export calibrated packages and compare real public API/CLI outputs to frozen development evidence."""
+from pathlib import Path
+from hashlib import sha256
+import datetime, json, os, platform, subprocess, sys, time
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(Path(__file__).parent))
+import numpy as np
+import torch
+from badminton import hit_trajectory_package as package, hit_rally_model as rally
+from badminton.hit_video import predict_video
+from scripts import evaluate_hit_native as scoring
+from prepare_arm_fusion_v1 import raw_case
+from evaluate_guarded_events import load_networks, cached
+
+WORK = ROOT / 'data/work/hit_trajectory_video_v1'
+SOURCE = ROOT / 'results/hit_detection/guarded-event-development-v1'
+BASE = ROOT / 'results/hit_detection/native-backend-boundary-development/boundary/rally_hit_native_boundary.npz'
+CASEFILE = ROOT / 'data/work/hit_camera_adaptation/evaluate_15/cases.json'
+read = lambda p: json.loads(Path(p).read_bytes())
+digest = lambda p: sha256(Path(p).read_bytes()).hexdigest()
+def write(p, value): Path(p).write_text(json.dumps(value, indent=2, allow_nan=False) + '\n', encoding='utf-8')
+
+WORK.mkdir(exist_ok=True); assert not (WORK / 'verification.json').exists()
+torch.set_num_threads(2)
+selection = read(SOURCE / 'selection.json')['selected']; expected = read(SOURCE / 'evaluation.json')['models']
+cases = read(CASEFILE); data = read(SOURCE / 'data.json'); base_sha = digest(BASE)
+assert base_sha == read(SOURCE / 'plan.json')['base_sha256']
+source_code = {rel: digest(ROOT / rel) for rel in (
+    'badminton/hit_video.py', 'badminton/hit_trajectory_package.py', 'badminton/hit_trajectory_fusion.py',
+    'badminton/hit_temporal_calibration.py', 'badminton/hit_arm_motion.py', 'badminton/hit_rally_model.py',
+    'scripts/validate_hit_trajectory_package.py', 'scripts/validate_hit_video.py',
+    'data/work/verify_trajectory_video_v1.py')}
+report = dict(scope='Development only: all 15 clips are training sources. Public API reads verified automatic pixel caches; no fresh tracker extraction and no independent test.',
+    base_sha256=base_sha, training_plan_sha256=digest(SOURCE / 'plan.json'), selection_sha256=digest(SOURCE / 'selection.json'),
+    casefile_sha256=digest(CASEFILE), source_sha256=source_code, models={}, feature_checks=[], api=[], cli=[],
+    runtime=dict(python=sys.version, torch=torch.__version__, platform=platform.platform(), threads=2))
+for mode in ('guarded', 'background'):
+    chosen = selection[mode]; source = SOURCE / chosen['path']; assert digest(source) == chosen['sha256']
+    nets = load_networks(source); out = WORK / (mode + '.npz'); assert not out.exists()
+    package.save_model(out, nets, strength=chosen['strength'], score_cutoff=chosen['score_cutoff'],
+                       base_sha256=base_sha, training_plan_sha256=digest(SOURCE / 'plan.json'), training_epoch=chosen['epoch'])
+    loaded = package.load_model(out, expected_base_sha256=base_sha)
+    for a, b in zip(nets, loaded['networks']):
+        for key, value in a.state_dict().items(): assert torch.equal(value, b.state_dict()[key])
+    report['models'][mode] = dict(exported_sha256=digest(out), source_checkpoint_sha256=digest(source),
+                                 epoch=chosen['epoch'], score_cutoff=chosen['score_cutoff'], strength=chosen['strength'],
+                                 all_weight_arrays_exact=True, bfmd_development=expected[mode]['bfmd_global'])
+write(WORK / 'exports.json', report['models'])
+(WORK / 'predictions').mkdir(exist_ok=True)
+base = rally.load_model(BASE, device='cpu'); api = {}
+for case in cases['rows']:
+    tag = case['tag']; row = next(r for r in data['raw_evaluation'] if r['id'] == tag)
+    original = cached(row)
+    times, raw, enhanced, filtered, cues, pose, sources = raw_case(case)
+    preds, x, p, gate, candidates = package.video_features(times, enhanced, cues['image_size'], cues['main_view'], pose, base)
+    for key, value in preds.items(): np.testing.assert_array_equal(value, original[key], err_msg=tag + '/' + key)
+    for key, value in [('fusion_x', x), ('pose_features', p), ('gate', gate), ('candidates', candidates)]:
+        np.testing.assert_array_equal(value, original[key], err_msg=tag + '/' + key)
+    report['feature_checks'].append(dict(id=tag, source_frames=len(times), all_heads_features_gates_candidates_exact=True))
+    for mode in ('base', 'guarded', 'background'):
+        out = WORK / 'predictions' / (tag + '--' + mode + '.json'); assert not out.exists()
+        model_path = None if mode == 'base' else WORK / (mode + '.npz')
+        result = predict_video(ROOT / case['ref']['video'], out, cache_dir=ROOT / case['cache'], device='cpu',
+                               model_path=BASE, checkpoint_dir=Path(cases['checkpoint_dir']), mode='pose', fusion_model_path=model_path)
+        if mode == 'base':
+            assert result['events'] == read(BASE.parent / 'predictions' / (tag + '.json'))['events'], tag
+            assert 'trajectory_fusion' not in result and 'arm_fusion' not in result
+        else:
+            assert result['events'] == expected[mode]['raw_clips'][tag]['events'], (tag, mode)
+            assert result['trajectory_fusion']['model_sha256'] == report['models'][mode]['exported_sha256']
+            assert result['trajectory_fusion']['base_model_sha256'] == base_sha
+            assert result['trajectory_fusion']['score_cutoff'] == selection[mode]['score_cutoff']
+            rescored = scoring.score_clip(row['reference'], result, times)
+            assert rescored['scores'] == expected[mode]['raw_clips'][tag]['scores'], (tag, mode, 'scores')
+        assert result['video_sha256'] == row['reference']['video_sha256']
+        assert all(e['time_s'] == times[e['frame']] and e['peak_time_s'] == times[e['peak_frame']] for e in result['events'])
+        api[tag, mode] = result
+        report['api'].append(dict(id=tag, mode=mode, events=len(result['events']), all_event_objects_exact=True, prediction_sha256=digest(out)))
+    write(WORK / 'progress.json', dict(verified_clips=len(report['feature_checks']), completed_api_calls=len(report['api'])))
+    print('Verified all features and three public API reports:', tag, flush=True)
+for tag, mode in [('professional_match4_1_15_10', 'guarded'), ('professional_match4_2_05_07', 'background')]:
+    case = next(c for c in cases['rows'] if c['tag'] == tag); output = WORK / (tag + '--cli.json')
+    command = [sys.executable, '-m', 'badminton.hit_video', str(ROOT / case['ref']['video']),
+               '--output', str(output), '--cache-dir', str(ROOT / case['cache']), '--device', 'cpu',
+               '--checkpoint-dir', cases['checkpoint_dir'], '--model', str(BASE),
+               '--fusion-model', str(WORK / (mode + '.npz')), '--mode', 'pose', '--timing', 'visual']
+    environment = dict(os.environ, OMP_NUM_THREADS='2', MKL_NUM_THREADS='2')
+    start = time.perf_counter(); started = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    with (WORK / (tag + '--cli.stdout.bin')).open('wb') as out, (WORK / (tag + '--cli.stderr.bin')).open('wb') as err:
+        process = subprocess.run(command, cwd=ROOT, env=environment, stdout=out, stderr=err)
+    status = dict(command=command, native_returncode=process.returncode, elapsed_seconds=time.perf_counter()-start,
+                  started_utc=started, completed_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                  environment_overrides=dict(OMP_NUM_THREADS='2', MKL_NUM_THREADS='2'))
+    write(WORK / (tag + '--cli-process.json'), status); assert process.returncode == 0
+    assert read(output) == api[tag, mode], (tag, mode)
+    report['cli'].append(dict(id=tag, mode=mode, entire_report_equals_api=True, **status))
+    print('Verified actual CLI report:', tag, mode, flush=True)
+assert all(digest(ROOT / rel) == h for rel, h in source_code.items())
+assert digest(BASE) == base_sha
+report['completed_api_calls'] = len(report['api'])
+report['all_15_default_event_lists_unchanged'] = True
+report['all_30_fusion_event_lists_equal_frozen_evaluation'] = True
+write(WORK / 'verification.json', report)
+print('All feature arrays, 45 API event lists, 30 scores and two CLI reports verified exactly', flush=True)

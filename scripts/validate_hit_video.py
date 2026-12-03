@@ -116,6 +116,34 @@ class HitVideoTests(unittest.TestCase):
             self.predict(mode="pose", timing="peak")
         self.shuttle.assert_not_called()
 
+    def test_trajectory_package_dispatch_and_provenance(self):
+        self.make_cues()
+        pose = dict(metadata={'pose_sha256': 'fixture'}, times=self.times)
+        self.start_patch('hit_wrist.extract_wrist_pose', return_value=pose)
+        selected = dict(networks=[None, None], mode='trajectory_arm', strength=1., score_cutoff=.65,
+                        training_epoch=33, training_plan_sha256='b' * 64,
+                        **hit_video.hit_trajectory_package.FEATURE_VERSIONS)
+        path = self.root / 'fusion.npz'; path.write_bytes(b'package fixture')
+        loader = self.start_patch('hit_trajectory_package.load_model', return_value=selected)
+        contacts = self.start_patch('hit_trajectory_package.video_contacts', return_value=self.events)
+        report = self.predict(mode='pose', fusion_model_path=path, device='cpu')
+        loader.assert_called_once_with(path, expected_base_sha256=digest(self.model), device='cpu')
+        self.assertIs(contacts.call_args.args[-1], selected)
+        self.assertIs(contacts.call_args.args[-3], pose)
+        self.assertEqual(report['events'], self.events)
+        self.assertEqual(report['trajectory_fusion']['score_cutoff'], .65)
+        self.assertEqual(report['trajectory_fusion']['model_sha256'], digest(path))
+        self.assertEqual(report['trajectory_fusion']['base_model_sha256'], digest(self.model))
+        self.assertEqual(report['trajectory_fusion']['ensemble_size'], 2)
+        self.assertNotIn('arm_fusion', report)
+
+    def test_trajectory_package_loading_failure_precedes_tracking(self):
+        path = self.root / 'fusion.npz'; path.write_bytes(b'package fixture')
+        self.start_patch('hit_trajectory_package.load_model', side_effect=ValueError('different base'))
+        with self.assertRaisesRegex(ValueError, 'different base'):
+            self.predict(mode='pose', fusion_model_path=path)
+        self.shuttle.assert_not_called()
+
     def test_legacy_peak_dispatch(self):
         np.savez(self.model, version=1)
         report = self.predict(timing="peak")

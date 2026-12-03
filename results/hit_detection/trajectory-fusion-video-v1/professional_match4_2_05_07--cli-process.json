@@ -1,0 +1,32 @@
+{
+  "command": [
+    "D:\\Users\\hp\\anaconda3\\python.exe",
+    "-m",
+    "badminton.hit_video",
+    "F:\\Personal\\Code\\badminton\\data\\raw\\tracknetv3\\Professional\\match4\\video\\2_05_07.mp4",
+    "--output",
+    "F:\\Personal\\Code\\badminton\\data\\work\\hit_trajectory_video_v1\\professional_match4_2_05_07--cli.json",
+    "--cache-dir",
+    "F:\\Personal\\Code\\badminton\\data\\work\\hit_native_v2_frozen\\e9e034131d0e33291a064c20c976a60cca0356c865b09b1c7fcbf6d65841ae72",
+    "--device",
+    "cpu",
+    "--checkpoint-dir",
+    "F:\\Personal\\Code\\badminton\\data\\work\\stage7\\official_tracknet",
+    "--model",
+    "F:\\Personal\\Code\\badminton\\results\\hit_detection\\native-backend-boundary-development\\boundary\\rally_hit_native_boundary.npz",
+    "--fusion-model",
+    "F:\\Personal\\Code\\badminton\\data\\work\\hit_trajectory_video_v1\\background.npz",
+    "--mode",
+    "pose",
+    "--timing",
+    "visual"
+  ],
+  "native_returncode": 0,
+  "elapsed_seconds": 4.2823254999239,
+  "started_utc": "2026-12-03T15:15:39.677827+00:00",
+  "completed_utc": "2026-12-03T15:15:43.960317+00:00",
+  "environment_overrides": {
+    "OMP_NUM_THREADS": "2",
+    "MKL_NUM_THREADS": "2"
+  }
+}

@@ -1,0 +1,547 @@
+{
+  "scope": "Development only: all 15 clips are training sources. Public API reads verified automatic pixel caches; no fresh tracker extraction and no independent test.",
+  "base_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+  "training_plan_sha256": "f01495c18fc06a1ebc26a45e3f3ecd139bc03985b3eacb0cc8e66741fb5884aa",
+  "selection_sha256": "a88254cde73c54840d5a60be35caa70a2452c76181a8345da0d3b46c2aaa5ca3",
+  "casefile_sha256": "f23ad903e49ab8819c9434ac61c6039ed87191aca85b99053223960b53de0b13",
+  "source_sha256": {
+    "badminton/hit_video.py": "f3e3e05b88945b1d9f7d413895ddd436b0eece7e53838ffb64d6f1aafc19b5a5",
+    "badminton/hit_trajectory_package.py": "597696888aebb0d759092e83c726eeaba62dcd268a2a112d7fe53e324d4cbbb6",
+    "badminton/hit_trajectory_fusion.py": "b2b182bc717abfeb9c731f864c746dd5c48096c86baaef9d59e57120bc1fcab2",
+    "badminton/hit_temporal_calibration.py": "1b97edf3b9f52bfcd149a685ecbabc42dd99512c3d6c6242312f4ff6497e9c02",
+    "badminton/hit_arm_motion.py": "09a3f7f4e5114af5887186f8911f35581278f181f9a6224022fe47156b48d028",
+    "badminton/hit_rally_model.py": "fa8013d859adf9278a80cde2de65c0cf039415438deefea71cbcdfc2e20ea954",
+    "scripts/validate_hit_trajectory_package.py": "98307a0871fa8073669e7a11588a0b96da708a576d15d763db413f7e290614e0",
+    "scripts/validate_hit_video.py": "7c145b520cf91bf7615381d41c3d5345f2e5e11204d3e58457da628f5de24dff",
+    "data/work/verify_trajectory_video_v1.py": "4dd7169761bb5dcbd84237d6931024e382fa7bcd8a913a7958575fa0fc92b4ec"
+  },
+  "models": {
+    "guarded": {
+      "exported_sha256": "2bf56fe0979956450afb4bba6e41a0827e7a866217317acc5591bd4622bd5abe",
+      "source_checkpoint_sha256": "32a06ab2f3d8a959e0c2b81a6ad0b7ada8c0e705e5627c74137a59af3bea3ecd",
+      "epoch": 50,
+      "score_cutoff": 0.8,
+      "strength": 1.0,
+      "all_weight_arrays_exact": true,
+      "bfmd_development": {
+        "50ms": {
+          "tp": 1205,
+          "fp": 155,
+          "fn": 193,
+          "precision": 0.8860294117647058,
+          "recall": 0.8619456366237482,
+          "f1": 0.873821609862219
+        },
+        "100ms": {
+          "tp": 1296,
+          "fp": 64,
+          "fn": 102,
+          "precision": 0.9529411764705882,
+          "recall": 0.927038626609442,
+          "f1": 0.939811457577955
+        }
+      }
+    },
+    "background": {
+      "exported_sha256": "db043b6c0d9de6c0bbc551e9002e9089e083c7a8c9927decd8039f6cbc5f4c36",
+      "source_checkpoint_sha256": "977fbde75059a1259478793761daa9ed912d0d4929074fb8dd51239afd35e368",
+      "epoch": 33,
+      "score_cutoff": 0.65,
+      "strength": 1.0,
+      "all_weight_arrays_exact": true,
+      "bfmd_development": {
+        "50ms": {
+          "tp": 1210,
+          "fp": 161,
+          "fn": 188,
+          "precision": 0.8825674690007294,
+          "recall": 0.8655221745350501,
+          "f1": 0.8739617190321416
+        },
+        "100ms": {
+          "tp": 1302,
+          "fp": 69,
+          "fn": 96,
+          "precision": 0.949671772428884,
+          "recall": 0.9313304721030042,
+          "f1": 0.9404117009750813
+        }
+      }
+    }
+  },
+  "feature_checks": [
+    {
+      "id": "1_03_02",
+      "source_frames": 358,
+      "all_heads_features_gates_candidates_exact": true
+    },
+    {
+      "id": "2_02_05",
+      "source_frames": 476,
+      "all_heads_features_gates_candidates_exact": true
+    },
+    {
+      "id": "3_18_17",
+      "source_frames": 556,
+      "all_heads_features_gates_candidates_exact": true
+    },
+    {
+      "id": "match1_1_01_00",
+      "source_frames": 651,
+      "all_heads_features_gates_candidates_exact": true
+    },
+    {
+      "id": "match1_1_02_00",
+      "source_frames": 500,
+      "all_heads_features_gates_candidates_exact": true
+    },
+    {
+      "id": "fuzhou_3_02_00",
+      "source_frames": 354,
+      "all_heads_features_gates_candidates_exact": true
+    },
+    {
+      "id": "fuzhou_3_07_05",
+      "source_frames": 167,
+      "all_heads_features_gates_candidates_exact": true
+    },
+    {
+      "id": "bangkok_1_02_00",
+      "source_frames": 707,
+      "all_heads_features_gates_candidates_exact": true
+    },
+    {
+      "id": "bangkok_1_05_02",
+      "source_frames": 779,
+      "all_heads_features_gates_candidates_exact": true
+    },
+    {
+      "id": "professional_match3_1_01_00",
+      "source_frames": 453,
+      "all_heads_features_gates_candidates_exact": true
+    },
+    {
+      "id": "professional_match3_1_08_10",
+      "source_frames": 140,
+      "all_heads_features_gates_candidates_exact": true
+    },
+    {
+      "id": "professional_match3_1_12_17",
+      "source_frames": 348,
+      "all_heads_features_gates_candidates_exact": true
+    },
+    {
+      "id": "professional_match4_1_15_10",
+      "source_frames": 402,
+      "all_heads_features_gates_candidates_exact": true
+    },
+    {
+      "id": "professional_match4_2_05_07",
+      "source_frames": 405,
+      "all_heads_features_gates_candidates_exact": true
+    },
+    {
+      "id": "professional_match4_2_14_17",
+      "source_frames": 197,
+      "all_heads_features_gates_candidates_exact": true
+    }
+  ],
+  "api": [
+    {
+      "id": "1_03_02",
+      "mode": "base",
+      "events": 16,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "4df53d1f6021ef52479c146aee2ffed10ebaefda4446b25bd670d217426a9819"
+    },
+    {
+      "id": "1_03_02",
+      "mode": "guarded",
+      "events": 16,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "199948cc3d648cf370d91cf34f94f34f1a2327742373ef475e5be506c63aa0a1"
+    },
+    {
+      "id": "1_03_02",
+      "mode": "background",
+      "events": 16,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "601641433a35f13d63eb79df3804f8ce5f3a099fe1f5ff693ecfe1d65ad5b0b6"
+    },
+    {
+      "id": "2_02_05",
+      "mode": "base",
+      "events": 18,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "390ba908a2c7e5dcec6ca0441092c4edef76b8ac33633bde96924b0243e9123b"
+    },
+    {
+      "id": "2_02_05",
+      "mode": "guarded",
+      "events": 18,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "4f53d68f1bf870587044093f0353d157294cde7eae3ae44282af3fce520b6714"
+    },
+    {
+      "id": "2_02_05",
+      "mode": "background",
+      "events": 18,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "a285563b508a65cb70f61f7f83f0225c13a6bba0d10b38c711a0701e78ac905c"
+    },
+    {
+      "id": "3_18_17",
+      "mode": "base",
+      "events": 24,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "3934368b8718a6ad9d7f789bd91cdc1e65da11fc48877a8c85323ffd00f53c40"
+    },
+    {
+      "id": "3_18_17",
+      "mode": "guarded",
+      "events": 24,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "9c7ebe23d3fd692f409a12543d84cc134d5ce8bf94f37b32a859b2f00c0758be"
+    },
+    {
+      "id": "3_18_17",
+      "mode": "background",
+      "events": 24,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "d8a8a7b374d261dfbfb3d6ba805be57f8aa0998a165ce4d9e42a98319f2a7bc0"
+    },
+    {
+      "id": "match1_1_01_00",
+      "mode": "base",
+      "events": 10,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "fdb368d2dc6730f083f97eada578e32e6eb5701b15545a552997c9b73c76112e"
+    },
+    {
+      "id": "match1_1_01_00",
+      "mode": "guarded",
+      "events": 10,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "eb1b0e0762e1b15952a1f345715fb640fdcc3658c2070c15986076f8d141d662"
+    },
+    {
+      "id": "match1_1_01_00",
+      "mode": "background",
+      "events": 10,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "510eaea1d1323d1fb706cd9de4c279b53970984c72e92e326f1eb083ec8ae1cc"
+    },
+    {
+      "id": "match1_1_02_00",
+      "mode": "base",
+      "events": 18,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "21aaedc5fb5ea243485dcbda89075f37047558065de61e1538e54c51cb265d16"
+    },
+    {
+      "id": "match1_1_02_00",
+      "mode": "guarded",
+      "events": 18,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "58d3de941359abf66aca6a197227bdcaa36aa1a4ba574a15cc5022c29ac98ace"
+    },
+    {
+      "id": "match1_1_02_00",
+      "mode": "background",
+      "events": 18,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "df8c4f9df3aff75890ffaec66f33c657f29714613db73b4adb86b1b91237222f"
+    },
+    {
+      "id": "fuzhou_3_02_00",
+      "mode": "base",
+      "events": 13,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "c595841cb8ba151fe044f90c74f513b7fe5c8ba6830932b3237384357229b7f7"
+    },
+    {
+      "id": "fuzhou_3_02_00",
+      "mode": "guarded",
+      "events": 13,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "ba14ebde86d738318d4da9d99d83c3428ad83acd6c65d2cec4c9fe3e16dec09b"
+    },
+    {
+      "id": "fuzhou_3_02_00",
+      "mode": "background",
+      "events": 13,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "07ea9c085e272e1959d407b8b12e7f2f133dadd61d17cbbcff4907aba61f032d"
+    },
+    {
+      "id": "fuzhou_3_07_05",
+      "mode": "base",
+      "events": 5,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "b436ea9bef1e4f6809128f8ffc9a7e34d50c549853b658f97b918dad1f53d88d"
+    },
+    {
+      "id": "fuzhou_3_07_05",
+      "mode": "guarded",
+      "events": 5,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "04f5bf8d34e877f142559170afb3564edbd462f3b7b26a2440b8010d33718122"
+    },
+    {
+      "id": "fuzhou_3_07_05",
+      "mode": "background",
+      "events": 5,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "1087f9432948968ac1b7e860cde3b1be6cdec9b5d6820433056962bc96592042"
+    },
+    {
+      "id": "bangkok_1_02_00",
+      "mode": "base",
+      "events": 22,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "68a3a85cbb5087870d8f9b6878221a93f1c867477c6f8382e06ca2dee6353ef3"
+    },
+    {
+      "id": "bangkok_1_02_00",
+      "mode": "guarded",
+      "events": 22,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "9fb769f829e937741b957745e53268378f8a7f4e1c65d7ec0011d0609e97210d"
+    },
+    {
+      "id": "bangkok_1_02_00",
+      "mode": "background",
+      "events": 22,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "d5b63cc91e3c60529fa265ab90985df7b946b3b722a326b299afcb17fc95a90f"
+    },
+    {
+      "id": "bangkok_1_05_02",
+      "mode": "base",
+      "events": 27,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "74e0c01f0c1ddf3b32e9c2ed401645314b48d07ae36ea2b82c54065b829f4b95"
+    },
+    {
+      "id": "bangkok_1_05_02",
+      "mode": "guarded",
+      "events": 26,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "18555b0c1a58a676f8c5bbfffbae96784fd7d1ce411d41626eefb6c294a5f264"
+    },
+    {
+      "id": "bangkok_1_05_02",
+      "mode": "background",
+      "events": 26,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "eb9673f17502a1874452eda84e181de765a54a677870f4093c3f769484a59b01"
+    },
+    {
+      "id": "professional_match3_1_01_00",
+      "mode": "base",
+      "events": 13,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "82d55eafdb8aaae8b9500ead938ad5614fb01574ef15de1598b3177ae4a4d3af"
+    },
+    {
+      "id": "professional_match3_1_01_00",
+      "mode": "guarded",
+      "events": 13,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "b46e6eae24ed4de66e16dfd6c6ee9ed6d350a8bd4fef66f96993bfdee9d00c39"
+    },
+    {
+      "id": "professional_match3_1_01_00",
+      "mode": "background",
+      "events": 13,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "8de4c53bbec590020ff584984a62c2c97c7c399ee401eaee5b9989c0b7962370"
+    },
+    {
+      "id": "professional_match3_1_08_10",
+      "mode": "base",
+      "events": 3,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "a292cfee0f181bd59589aab9bbe93a574b0260bf4618661565b2e0930ef375fe"
+    },
+    {
+      "id": "professional_match3_1_08_10",
+      "mode": "guarded",
+      "events": 3,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "399b18ac67d0581ebd6e557fc24318a7c921729296a82726690887bbb2fec6d1"
+    },
+    {
+      "id": "professional_match3_1_08_10",
+      "mode": "background",
+      "events": 3,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "a8612736382e4e8d033703c3061bb7e0c0c19d2c13e61bb72a6e8de1f6b99b95"
+    },
+    {
+      "id": "professional_match3_1_12_17",
+      "mode": "base",
+      "events": 8,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "1f39f4a525e7129dfd1e1ab3a5d238e1e4e9bf802a57cbc3470835f1342f1962"
+    },
+    {
+      "id": "professional_match3_1_12_17",
+      "mode": "guarded",
+      "events": 8,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "28e73000fb64629458ab8b7c8ab1d21967c42d3f425366a36dc5ec8a47210279"
+    },
+    {
+      "id": "professional_match3_1_12_17",
+      "mode": "background",
+      "events": 8,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "07d275e665d1db1f0aed600eaa429a905930ef439ce8315432e1e4e9792774d9"
+    },
+    {
+      "id": "professional_match4_1_15_10",
+      "mode": "base",
+      "events": 17,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "244b06b17b8fcc66ed222adba4f943b29bbacb9aa8e7dd852125a2ed1c2be8b2"
+    },
+    {
+      "id": "professional_match4_1_15_10",
+      "mode": "guarded",
+      "events": 16,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "a6661d94873087263adaae19291882ef184cd677b645dbe5d7d9a9c49c9c016a"
+    },
+    {
+      "id": "professional_match4_1_15_10",
+      "mode": "background",
+      "events": 16,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "2a50b6d97ca585ec6107bffdf012b1f7a00bc055f0925b4a3d0fdaa0f63ff8ab"
+    },
+    {
+      "id": "professional_match4_2_05_07",
+      "mode": "base",
+      "events": 14,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "5dd5c53522057f430a4c21e0f444b56fcf2dbf07f54714a12b1ee8ec023c866d"
+    },
+    {
+      "id": "professional_match4_2_05_07",
+      "mode": "guarded",
+      "events": 14,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "2e054d7212c062e5bec06d19d5815737d44ec1918934363901145ba7b586cc61"
+    },
+    {
+      "id": "professional_match4_2_05_07",
+      "mode": "background",
+      "events": 14,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "098ef9996a874c06f6020dac009b40b6efd4b7b49cfa29a135ae3e84defebd58"
+    },
+    {
+      "id": "professional_match4_2_14_17",
+      "mode": "base",
+      "events": 8,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "2c9d4dae3009985f27d626ac156f8f1f4391ade17d4bd6c5bd3644364223fb8f"
+    },
+    {
+      "id": "professional_match4_2_14_17",
+      "mode": "guarded",
+      "events": 8,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "66fc95a456c4087fd0891089f64c2c89ddd7d27c838a4318865141d72b56e633"
+    },
+    {
+      "id": "professional_match4_2_14_17",
+      "mode": "background",
+      "events": 8,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "578be00604feb7b7a836a13e49f2a42e817aa6fd18111fcfd0c67af08f81a6f7"
+    }
+  ],
+  "cli": [
+    {
+      "id": "professional_match4_1_15_10",
+      "mode": "guarded",
+      "entire_report_equals_api": true,
+      "command": [
+        "D:\\Users\\hp\\anaconda3\\python.exe",
+        "-m",
+        "badminton.hit_video",
+        "F:\\Personal\\Code\\badminton\\data\\raw\\tracknetv3\\Professional\\match4\\video\\1_15_10.mp4",
+        "--output",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_trajectory_video_v1\\professional_match4_1_15_10--cli.json",
+        "--cache-dir",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_native_v2_frozen\\01f29220088f5f31ee10aa7bd9fa7097b0c8cb7fcc9c2be2e7f3274f24ba2004",
+        "--device",
+        "cpu",
+        "--checkpoint-dir",
+        "F:\\Personal\\Code\\badminton\\data\\work\\stage7\\official_tracknet",
+        "--model",
+        "F:\\Personal\\Code\\badminton\\results\\hit_detection\\native-backend-boundary-development\\boundary\\rally_hit_native_boundary.npz",
+        "--fusion-model",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_trajectory_video_v1\\guarded.npz",
+        "--mode",
+        "pose",
+        "--timing",
+        "visual"
+      ],
+      "native_returncode": 0,
+      "elapsed_seconds": 4.411761999945156,
+      "started_utc": "2026-12-03T15:15:35.263871+00:00",
+      "completed_utc": "2026-12-03T15:15:39.675824+00:00",
+      "environment_overrides": {
+        "OMP_NUM_THREADS": "2",
+        "MKL_NUM_THREADS": "2"
+      }
+    },
+    {
+      "id": "professional_match4_2_05_07",
+      "mode": "background",
+      "entire_report_equals_api": true,
+      "command": [
+        "D:\\Users\\hp\\anaconda3\\python.exe",
+        "-m",
+        "badminton.hit_video",
+        "F:\\Personal\\Code\\badminton\\data\\raw\\tracknetv3\\Professional\\match4\\video\\2_05_07.mp4",
+        "--output",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_trajectory_video_v1\\professional_match4_2_05_07--cli.json",
+        "--cache-dir",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_native_v2_frozen\\e9e034131d0e33291a064c20c976a60cca0356c865b09b1c7fcbf6d65841ae72",
+        "--device",
+        "cpu",
+        "--checkpoint-dir",
+        "F:\\Personal\\Code\\badminton\\data\\work\\stage7\\official_tracknet",
+        "--model",
+        "F:\\Personal\\Code\\badminton\\results\\hit_detection\\native-backend-boundary-development\\boundary\\rally_hit_native_boundary.npz",
+        "--fusion-model",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_trajectory_video_v1\\background.npz",
+        "--mode",
+        "pose",
+        "--timing",
+        "visual"
+      ],
+      "native_returncode": 0,
+      "elapsed_seconds": 4.2823254999239,
+      "started_utc": "2026-12-03T15:15:39.677827+00:00",
+      "completed_utc": "2026-12-03T15:15:43.960317+00:00",
+      "environment_overrides": {
+        "OMP_NUM_THREADS": "2",
+        "MKL_NUM_THREADS": "2"
+      }
+    }
+  ],
+  "runtime": {
+    "python": "3.12.9 | packaged by Anaconda, Inc. | (main, Feb  6 2025, 18:49:16) [MSC v.1929 64 bit (AMD64)]",
+    "torch": "2.11.0+cu128",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "threads": 2
+  },
+  "completed_api_calls": 45,
+  "all_15_default_event_lists_unchanged": true,
+  "all_30_fusion_event_lists_equal_frozen_evaluation": true
+}
