@@ -1,0 +1,24 @@
+"""Adapt fixed raw-window and pixel-interval protocols to numeric tree corrections."""
+from pathlib import Path
+folder=Path(__file__).resolve().parent
+specs={
+ 'check_tree_event_windows.py':('check_hard_event_windows.py',[
+    ('from evaluate_guarded_events import load_networks','from tree_event_common import load_forest,load_networks,START,frozen_blob,scores_from_cache\nfrom badminton.hit_tree_residual import empty_forest'),
+    ('from prepare_hard_event_training import BASE,BASE_SHA,WORK as CALIBRATION','from tree_event_common import BASE,BASE_SHA,WORK as CALIBRATION'),
+    ('hit_hard_event_windows','hit_tree_event_windows'),("('hard_event',CALIBRATION)","('tree_event',CALIBRATION)"),
+    ("write(WORK/'plan.json',dict(protocol=", "models['frozen_background']=dict(path=str(START),sha256=digest(START),strength=1.,mode='background',score_cutoff=.65)\nwrite(WORK/'plan.json',dict(protocol="),
+    ("ROOT/'badminton/hit_arm_motion.py']", "ROOT/'badminton/hit_arm_motion.py',ROOT/'badminton/hit_tree_residual.py',ROOT/'data/work/tree_event_common.py']"),
+    ("base=rally.load_model(BASE,device='cpu')", "base=rally.load_model(BASE,device='cpu');baseline_networks=load_networks(START)"),
+    ("networks=None if name=='base' else load_networks(models[name]['path'])", "forest=None if name=='base' else empty_forest() if name=='frozen_background' else load_forest(models[name]['path'])"),
+    ('if networks is None:', 'if forest is None:'),
+    ("scores,preds=arm.calibrated_scores(preds,window['fusion_x'],window['pose_features'],window['arm_gate'],window['candidates'],networks,base,strength=models[name]['strength'])",
+     "blob=frozen_blob(dict(preds,fusion_x=window['fusion_x'],pose_features=window['pose_features'],gate=window['arm_gate'],candidates=window['candidates']),baseline_networks)\n            scores=scores_from_cache(blob,len(clock),forest)\n            preds=dict(preds,eligible=window['candidates'])"),
+    ("report['base_exactly_reproduces_original_windows']=True", "report['base_exactly_reproduces_original_windows']=True\nold_background=read(ROOT/'results/hit_detection/guarded-event-development-v1/camera-windows/results.json')['models']['guarded_events/background']\nfor variant in ('raw','enhanced'):\n    assert report['models']['frozen_background'][variant]==old_background[variant]\nreport['background_exactly_reproduces_original_windows']=True")]),
+ 'check_tree_event_intervals.py':('check_hard_event_intervals.py',[
+    ('hit_hard_event_intervals','hit_tree_event_intervals'),
+    ("('hard_event',ROOT/'data/work/hit_hard_event_training_v1/evaluation.json',('mean_control','mean_double','tail_mix'))", "('tree_event',ROOT/'data/work/hit_tree_event_v1/evaluation.json',('constant','stump','depth4'))")])}
+for target,(source,changes) in specs.items():
+    path=folder/target;assert not path.exists();text=(folder/source).read_text(encoding='utf-8')
+    for old,new in changes:assert old in text,(source,old);text=text.replace(old,new)
+    path.write_text(text,encoding='utf-8',newline='\n')
+print('Prepared tree window and interval protocols')

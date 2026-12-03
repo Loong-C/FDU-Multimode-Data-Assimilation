@@ -1,0 +1,66 @@
+{
+  "scope": "Post-hoc training fit only. No checkpoint/threshold changes or independent inference.",
+  "models": {
+    "frozen_background": {
+      "path": null,
+      "score_cutoff": 0.65
+    },
+    "selected/constant": {
+      "path": "models/constant-iteration-000.npz",
+      "sha256": "2111b0ee9500f03f0f1a6b6fe462010040ef41ba0f18c162250857405c985f74",
+      "iteration": 0,
+      "score_cutoff": 0.65
+    },
+    "last_fixed/constant": {
+      "path": "models/constant-iteration-080.npz",
+      "sha256": "5d3bc094c9d834cc3da0d0860e5928d9bdf0fdee0308a87ebb4481698b64e039",
+      "iteration": 80,
+      "score_cutoff": 0.65
+    },
+    "last_selected_cutoff/constant": {
+      "path": "models/constant-iteration-080.npz",
+      "sha256": "5d3bc094c9d834cc3da0d0860e5928d9bdf0fdee0308a87ebb4481698b64e039",
+      "iteration": 80,
+      "score_cutoff": 0.65
+    },
+    "selected/stump": {
+      "path": "models/stump-iteration-003.npz",
+      "sha256": "14c63018128f7ce0e0164da0c4193932769d3ec9976097e00ba44924cea1fb4a",
+      "iteration": 3,
+      "score_cutoff": 0.7
+    },
+    "last_fixed/stump": {
+      "path": "models/stump-iteration-080.npz",
+      "sha256": "1e407860204c7bab8eadb4ac1866e608230c6dd22acefa13b6e56dd898839cfa",
+      "iteration": 80,
+      "score_cutoff": 0.65
+    },
+    "last_selected_cutoff/stump": {
+      "path": "models/stump-iteration-080.npz",
+      "sha256": "1e407860204c7bab8eadb4ac1866e608230c6dd22acefa13b6e56dd898839cfa",
+      "iteration": 80,
+      "score_cutoff": 0.7
+    },
+    "selected/depth4": {
+      "path": "models/depth4-iteration-080.npz",
+      "sha256": "2a9c63e0a9f5e982cdc36677b7a73a83b76558d5ff405fc475470491ab762440",
+      "iteration": 80,
+      "score_cutoff": 0.7
+    },
+    "last_fixed/depth4": {
+      "path": "models/depth4-iteration-080.npz",
+      "sha256": "2a9c63e0a9f5e982cdc36677b7a73a83b76558d5ff405fc475470491ab762440",
+      "iteration": 80,
+      "score_cutoff": 0.65
+    },
+    "last_selected_cutoff/depth4": {
+      "path": "models/depth4-iteration-080.npz",
+      "sha256": "2a9c63e0a9f5e982cdc36677b7a73a83b76558d5ff405fc475470491ab762440",
+      "iteration": 80,
+      "score_cutoff": 0.7
+    }
+  },
+  "script_sha256": "d71d1c70af479898f0c15b77381d1d1632feea53077163a627c1213f6e7f2762",
+  "selection_sha256": "b21a8af4ebc579064bd39f071f688e2bddc175912f32f3b9f7ce4f65bbf38b24",
+  "data_sha256": "e78898066447c0aa6e402a62a3d05efc533089aa59c2b6889e8f8b7df4808075"
+}

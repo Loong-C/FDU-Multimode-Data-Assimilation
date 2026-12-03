@@ -1,0 +1,129 @@
+"""Audit the complete tree experiment and independently match selected outputs."""
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from scipy.optimize import linear_sum_assignment
+from tree_event_common import WORK,DATA,read,write,digest,load_forest,read_cache,fast_counts
+
+plan=read(WORK/'plan.json');selection=read(WORK/'selection.json');evaluation=read(WORK/'evaluation.json')
+data=read(WORK/'data.json');dataset=read(WORK/'dataset.json')
+assert not (WORK/'verification.json').exists()
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+assert (WORK/'data.json').read_bytes()==DATA.read_bytes()
+assert digest(DATA)==dataset['data_sha256'] and digest(WORK/'training.npz')==dataset['training_sha256']
+assert digest(WORK/'groups.json')==dataset['groups_sha256']
+assert read(WORK/'data-verification.json')['all_checks_passed']
+assert len(read(WORK/'baseline-verification.json')['checks'])==22
+preflight=read(WORK/'preflight-verification.json');assert preflight['all_checks_passed']
+assert preflight['all_exported_training_predictions_exact'] and preflight['repeated_full_fit_tree_exact']
+assert 'Ran 277 tests' in (WORK/'regression.stderr.bin').read_text()
+assert dataset['rows']==189013 and dataset['features']==269
+assert (dataset['original_rows'],dataset['extra_positive_rows'],dataset['background_rows'])==(165901,23,23089)
+
+# Independently check that the archived row map partitions all training rows
+# exactly once, with no gap or overlap between old, new-positive and unknown rows.
+coverage=np.zeros(dataset['rows'],np.int64)
+assert len(dataset['records'])==len(data['training'])
+for row,record in zip(data['training'],dataset['records']):
+    assert row['id']==record['id']
+    for start,n,lo,hi in ((record['original_start'],record['original_count'],0,165901),
+                         (record['extra_start'],len(record['extra_source_frames']),165901,165924),
+                         (record['background_start'],record['background_count'],165924,189013)):
+        assert lo<=start<=start+n<=hi
+        coverage[start:start+n]+=1
+assert (coverage==1).all()
+groups=read(WORK/'groups.json');assert len(groups['positive'])==5721 and len(groups['negative'])==21486
+assert all(0<=i<165924 for bags in groups.values() for bag in bags for i in bag['rows'])
+assert data['revision_totals']==dict(positive_groups=5721,negative_groups=21486,ranking_pairs=5692,added_supervised_candidate_frames=23,touched_records=6)
+
+hashes={};best_nonzero={};entries=0;trace_summaries={}
+rank=lambda v:(v['scores']['100ms']['f1'],v['scores']['50ms']['f1'],-abs(v['score_cutoff']-.65),-v['iteration'],-v['score_cutoff'])
+for mode in plan['modes']:
+    history=selection['histories'][mode];assert history==read(WORK/(mode+'-selection.json'))
+    trace=read(WORK/(mode+'-trace-verification.json'))
+    assert trace['all_checks_passed'] and trace['script_sha256']==digest(ROOT/'data/work/verify_tree_event_trace.py')
+    assert history['plan_sha256']==digest(WORK/'plan.json') and history['complete_last_checkpoint_exact']
+    assert history['training_rows']==189013 and history['feature_count']==269 and history['sklearn_version']==plan['sklearn_version']
+    assert len(history['epochs'])==81 and trace['proposals_replayed']==80 and trace['checkpoints']==81
+    candidates=[];previous=float('inf')
+    for iteration,epoch in enumerate(history['epochs']):
+        assert epoch['iteration']==iteration and epoch['objective']<=previous+1e-12
+        previous=epoch['objective'];candidates.extend(epoch['validation'])
+        if iteration:assert epoch['backend_export_exact_all_train_and_dev']
+        else:
+            forest=load_forest(WORK/'models'/f'{mode}-iteration-000.npz')
+            assert forest['depth']==0 and not len(forest['roots']) and not len(forest['value'])
+    best=max(candidates,key=rank);chosen=selection['selected'][mode]
+    assert all(chosen[k]==best[k] for k in best) and digest(WORK/chosen['path'])==chosen['sha256']
+    best_nonzero[mode]=max((v for v in candidates if v['iteration']>0),key=rank)
+    assert best_nonzero[mode]==trace['best_nonzero']
+    for p,h in trace['all_checkpoint_hashes'].items():
+        assert digest(WORK/p)==h and p not in hashes
+        hashes[p]=h
+    entries+=len(candidates)
+    trace_summaries[mode]={k:trace[k] for k in ('accepted_trees','backtracking_trials_replayed','maximum_leaf_mean_error','validation_grids_recomputed')}
+assert len(hashes)==243 and entries==3159
+
+def match(cost,tol):
+    if not cost.shape[0] or not cost.shape[1]:return []
+    dummy=1+(cost.shape[0]+1)*tol
+    ri,di=linear_sum_assignment(np.column_stack((np.where(cost<=tol+1e-12,cost,2*dummy),np.full((cost.shape[0],cost.shape[0]),dummy))))
+    return [(int(i),int(j)) for i,j in zip(ri,di) if j<cost.shape[1]]
+
+clocks={};checks=[]
+for group in ('training','validation','raw_evaluation'):
+    for row in data[group]:
+        assert digest(ROOT/row['path'])==row['sha256']
+        if group=='training':assert digest(ROOT/row['projection']['path'])==row['projection']['sha256']
+        else:
+            with np.load(ROOT/row['path'],allow_pickle=False) as src:clocks[row['id']]=src['times']
+            cache=read_cache(dataset['evaluation'][row['id']]);assert len(cache['features'])==len(cache['candidate_frames'])
+assert set(evaluation['models'])==set(plan['modes'])
+for mode,model in evaluation['models'].items():
+    assert model['selected']==selection['selected'][mode] and model['bfmd_global']==model['selected']['scores']
+    for row in data['validation']:
+        t=clocks[row['id']];refs=t[row['references']];events=model['bfmd_events'][row['id']]
+        assert all(t[e['frame']]==e['time_s'] and t[e['peak_frame']]==e['peak_time_s'] for e in events)
+        det=np.array([e['time_s'] for e in events])
+        for ms in (100,50):
+            cost=abs(refs[:,None]-det[None,:]);pairs=match(cost,ms/1000)
+            official=next(v for v in model['independent_matcher_checks'] if v['id']==row['id'] and v['tolerance_ms']==ms)
+            assert len(pairs)==official['tp']==fast_counts(refs,det,ms/1000)['tp']
+            assert np.isclose(sum(cost[i,j] for i,j in pairs),sum(abs(v) for v in official['signed_error_s']),rtol=0,atol=1e-9)
+            checks.append(dict(mode=mode,id=row['id'],tolerance_ms=ms,kind='bfmd'))
+    for tag,clip in model['raw_clips'].items():
+        t=clocks[tag];reference=clip['reference'];refs=t[[c['frame'] for c in reference['contacts']]]
+        events=clip['events'];det=np.array([e['time_s'] for e in events])
+        assert all(t[e['frame']]==e['time_s'] and t[e['peak_frame']]==e['peak_time_s'] for e in events)
+        for ms in (100,50):
+            tol=ms/1000;cost=abs(refs[:,None]-det[None,:]);pairs=match(cost,tol);scores=clip['scores'][str(ms)+'ms']
+            assert len(pairs)==scores['tp']
+            assert np.isclose(sum(cost[i,j] for i,j in pairs)*1000,sum(abs(e['error_ms']) for e in scores['point_matches']),rtol=0,atol=1e-8)
+            remaining=[j for j in range(len(det)) if j not in {j for _,j in pairs}];intervals=reference.get('interval_only_contacts',[])
+            if intervals:
+                bounds=np.array([t[r['range_inclusive']] for r in intervals])
+                distance=np.maximum(0,np.maximum(bounds[:,0,None]-det[remaining],det[remaining]-bounds[:,1,None]))
+                extra=len(match(distance,tol))
+            else:extra=0
+            tp=len(pairs)+extra
+            assert (tp,len(det)-tp,len(refs)+len(intervals)-tp)==tuple(scores['all_confirmed'][k] for k in ('tp','fp','fn'))
+            checks.append(dict(mode=mode,id=tag,tolerance_ms=ms,kind='raw'))
+assert len(checks)==102
+for label in ('regression','build','verify_data','baseline','preflight','collect','evaluate','windows','intervals','fit',
+              *(prefix+mode for prefix in ('train_','trace_') for mode in plan['modes'])):
+    assert read(WORK/(label+'-process.json'))['native_returncode']==0
+windows=read(ROOT/'data/work/hit_tree_event_windows/results.json')
+assert windows['windows']==102 and windows['base_exactly_reproduces_original_windows'] and windows['background_exactly_reproduces_original_windows']
+assert len(read(ROOT/'data/work/hit_tree_event_intervals/results.json')['models'])==4
+assert len(read(WORK/'training-fit/results.json')['models'])==10
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+write(WORK/'all-checkpoint-hashes.json',hashes);write(WORK/'best-nonzero-diagnostic.json',best_nonzero)
+write(WORK/'verification.json',dict(all_checks_passed=True,script_sha256=digest(Path(__file__)),plan_sha256=digest(WORK/'plan.json'),
+    checkpoint_hashes=len(hashes),selection_entries=entries,empty_forests_exact=3,independent_matcher_checks=checks,
+    training_rows_partitioned_once=True,full_actual_training_derivatives_checked=True,all_actual_proposals_and_line_searches_replayed=True,
+    trace_summaries=trace_summaries,all_checkpoint_arrays_and_correction_hashes_replayed=True,complete_zero_source_outputs_exact=22,
+    regression_tests=277,original_records_arrays_and_evaluation_references_unchanged=True,
+    production_default_and_first_test_unchanged=True,new_independent_inference=False))
+print('Verified243 checkpoints,3159 entries,240 proposals and102 independent assignments',flush=True)

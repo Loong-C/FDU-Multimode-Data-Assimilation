@@ -1,0 +1,85 @@
+"""Freeze old/current raw supervision crossed with the existing ranking loss."""
+from pathlib import Path
+from hashlib import sha256
+import datetime,json,subprocess,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from scripts.hit_supervision_revision import revise_contact_groups
+from prepare_local_event_ranking import OLD,BASE,BASE_SHA,CASEFILE,SOURCE,START,START_SHA,start_networks
+from evaluate_guarded_events import cached
+PREVIOUS=ROOT/'data/work/hit_local_event_ranking_v2'
+WORK=ROOT/'data/work/hit_supervision_revision_v1'
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+def write(p,v):Path(p).write_text(json.dumps(v,indent=2,allow_nan=False)+'\n',encoding='utf-8',newline='\n')
+
+def freeze():
+    assert not WORK.exists();WORK.mkdir()
+    previous=read(PREVIOUS/'plan.json');paths=set(previous['source_files_sha256'])|set((
+        'scripts/hit_supervision_revision.py','scripts/validate_hit_supervision_revision.py','data/work/prepare_supervision_revision.py',
+        'data/work/train_supervision_revision.py','data/work/verify_supervision_revision_data.py','data/work/evaluate_supervision_revision.py',
+        'data/work/preflight_supervision_revision.py','data/work/run_supervision_revision.py',
+        'data/work/hit_local_event_ranking_v2/data.json','data/work/hit_local_event_ranking_v2/selection.json',
+        'configs/hit-events/development-reference-corrections.json','results/hit_detection/development-raw-reference-proposal.json',
+        'results/hit_detection/local-event-ranking-development-v1/supervision-audit.json',
+        'configs/hit-events/blind-raw-v2.json'))
+    # The exact current raw references are also frozen in the preceding data ledger.
+    plan=dict(previous,experiment='confirmed-supervision-revision-v1',frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        git_head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+        previous_plan_sha256=digest(PREVIOUS/'plan.json'),previous_selection_sha256=digest(PREVIOUS/'selection.json'),
+        objectives=dict(old_control=dict(supervision='original',rank_coefficient=0.,replay='control'),
+            old_ranking=dict(supervision='original',rank_coefficient=.5,replay='rank_half'),
+            revised_control=dict(supervision='revised',rank_coefficient=0.,replay=None),
+            revised_ranking=dict(supervision='revised',rank_coefficient=.5,replay=None)),
+        positive_radius_s=.05,negative_guard_s=.1,
+        amendments='Only the three existing representative-point corrections (3_18_17 450->453,506->508; match1_1_01_00 add568) and the existing confirmed interval professional_match4_2_05_07 [314,316]. Never alter evaluation references, infer a midpoint, or open new videos.',
+        supervision='Original NPZ inputs, Gaussian targets and masks remain immutable. Replace affected old event groups and add projected candidates within 50ms of existing reviewed point/closed interval. New positive-only supervised candidates are appended after the original 165901 tensor rows. Shared residual regularization still samples exactly the original 165901 rows; new rows enter only event supervision. All BFMD supervision is unchanged. Remove existing negative memberships <=100ms from revised contacts; never add negatives. Drop original local ranking pairs with retired positive anchors or now-protected negatives; do not invent exact anchors or new ranking pairs for intervals.',
+        hypothesis='Previously confirmed raw contacts were absent or mistimed in historical event supervision. Test whether synchronizing those references prevents the ranking-model raw interval regression while retaining development gains.',
+        architecture='Exactly the same trajectory_arm members and warm-start background epoch33 as prior ranking experiment; no new inference features/parameters.',
+        matching='Four objectives share original row order, uniform positive/negative/background/ranking draws and optimizer settings. Mapped bag indices can differ when revised bag counts differ. Require old_control and old_ranking to reproduce every previous parameter array and cutoff entry exactly.',
+        selection='Same two BFMD development matches, F1@100 then F1@50, cutoff nearest .65, earlier epoch, smaller cutoff. 4*41*13=2132 entries. Raw training clips, windows and interval sensitivity remain diagnostics; no new independent inference.',
+        source_files_sha256={p:digest(ROOT/p) for p in sorted(paths)})
+    for name in ('preparation_revision','previous_preparation_plan_sha256','preparation_correction','ranking'):plan.pop(name,None)
+    write(WORK/'plan.json',plan);print('Frozen',digest(WORK/'plan.json'),flush=True)
+
+def build():
+    plan=read(WORK/'plan.json');assert not (WORK/'data.json').exists()
+    for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+    old=read(PREVIOUS/'data.json');raw={r['id']:r for r in old['raw_evaluation']};clocks={k:cached(r)['times'] for k,r in raw.items()}
+    specs=[]
+    for correction in read(ROOT/'configs/hit-events/development-reference-corrections.json')['corrections']:
+        tag=correction['clip'];assert correction['source_sha256']==raw[tag]['reference']['video_sha256']
+        frame=correction['reviewed_frame'];assert frame in [c['frame'] for c in raw[tag]['reference']['contacts']]
+        specs.append(dict(id=tag+f'/reviewed-{frame}',clip=tag,old_visual_frame=correction['original_frame'],
+            source_range_inclusive=[frame,frame],evidence_supported_range_inclusive=correction['supported_frame_interval'],
+            output_interval_s=[float(clocks[tag][frame])]*2,kind='existing_reviewed_point'))
+    tag='professional_match4_2_05_07';intervals=raw[tag]['reference']['interval_only_contacts'];assert len(intervals)==1 and intervals[0]['range_inclusive']==[314,316]
+    specs.append(dict(id=tag+'/interval-314-316',clip=tag,old_visual_frame=None,source_range_inclusive=[314,316],
+        output_interval_s=clocks[tag][[314,316]].tolist(),kind='existing_confirmed_interval'))
+    result=dict(old,training=[],plan_sha256=digest(WORK/'plan.json'),previous_data_sha256=digest(PREVIOUS/'data.json'),revisions=specs)
+    totals=dict(positive_groups=0,negative_groups=0,ranking_pairs=0,added_supervised_candidate_frames=0,touched_records=0)
+    for row in old['training']:
+        z=cached(row);assert digest(ROOT/row['projection']['path'])==row['projection']['sha256']
+        with np.load(ROOT/row['projection']['path'],allow_pickle=False) as src:projection=src['frames']
+        revisions=[]
+        if row['kind']=='raw':
+            tag=next(tag for tag in raw if row['id'].startswith(tag+'/'));start=row['source_start_frame']
+            np.testing.assert_allclose(z['times'],clocks[tag][start:start+len(z['times'])],rtol=0,atol=1e-8)
+            for spec in specs:
+                if spec['clip']!=tag:continue
+                lo,hi=spec['output_interval_s']
+                if hi+plan['positive_radius_s']<z['times'][0]-1e-9 or lo-plan['positive_radius_s']>z['times'][-1]+1e-9:continue
+                retired=sorted({d-start for run in row['conversions'] for d,v in zip(run['source_departure'],run['source_visual']) if v==spec['old_visual_frame']})
+                revisions.append(dict(id=spec['id'],output_interval_s=spec['output_interval_s'],retire_reference_frames=retired))
+        amended=revise_contact_groups(z['times'],z['candidates'],z['loss_mask'],projection,row['positive_bags'],row['negative_bags']['legacy'],row['local_ranking']['pairs'],
+            revisions,positive_radius_s=plan['positive_radius_s'],negative_guard_s=plan['negative_guard_s'])
+        effective=amended.pop('effective_loss_mask');amended['effective_loss_mask_sha256']=sha256(effective.tobytes()).hexdigest();amended['applied_revisions']=revisions
+        if not revisions:
+            assert amended['positive_groups']==row['positive_bags'] and amended['negative_groups']==row['negative_bags']['legacy'] and amended['ranking_pairs']==row['local_ranking']['pairs']
+        for key in ('positive_groups','negative_groups','ranking_pairs','added_supervised_candidate_frames'):totals[key]+=len(amended[key])
+        totals['touched_records']+=int(bool(revisions));result['training'].append(dict(row,revised_supervision=amended))
+        if revisions:print(row['id'],{k:amended[k] for k in ('added_supervised_candidate_frames','retired_reference_frames','removed_negative_frames','dropped_ranking_reference_frames','unrepresented_revisions')},flush=True)
+    result['revision_totals']=totals;write(WORK/'data.json',result);print(totals,flush=True)
+
+if __name__=='__main__':{'freeze':freeze,'build':build}[sys.argv[1]]()

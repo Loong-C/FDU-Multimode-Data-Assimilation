@@ -1,0 +1,34 @@
+"""Real full-batch loss/autograd and deterministic backend/export checks."""
+from pathlib import Path
+import sys,time
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np,torch
+from sklearn.tree import DecisionTreeRegressor
+from badminton.hit_tree_residual import predict_correction
+from scripts.hit_event_tree_training import pack_groups,event_objective,export_tree
+from scripts.hit_event_training import weighted_peak_bce
+from tree_event_common import WORK,read,write,tree_json
+
+assert not (WORK/'preflight-verification.json').exists();plan=read(WORK/'plan.json');torch.set_num_threads(2)
+with np.load(WORK/'training.npz',allow_pickle=False) as src:x=src['features'];base=src['base_logits'];prior=src['regularizer']
+groups=read(WORK/'groups.json');positive,negative=[pack_groups(groups[k],len(x)) for k in ('positive','negative')]
+delta=np.zeros(len(x));loss,g,h,parts=event_objective(delta,base,positive,negative,prior)
+v=torch.tensor(base,requires_grad=True);expected=0.
+for group,label in ((positive,1.),(negative,0.)):
+    expected=expected+.5*weighted_peak_bce(v[torch.from_numpy(group['indices'])],torch.from_numpy(group['valid']),
+        torch.full((len(group['weights']),),label,dtype=torch.float64),torch.from_numpy(group['weights']))
+gradient=torch.autograd.grad(expected,v)[0].numpy()
+np.testing.assert_allclose(g,gradient,rtol=1e-12,atol=1e-15);assert np.isclose(loss,float(expected.detach()),rtol=1e-12,atol=1e-15)
+fit_h=np.maximum(h,plan['hessian_floor']);response=np.clip(-g/fit_h,-plan['response_limit'],plan['response_limit']);weights=fit_h/fit_h.mean()
+previous=None;timings=[]
+for repetition in range(2):
+    start=time.perf_counter();reg=DecisionTreeRegressor(max_depth=4,min_samples_leaf=plan['min_samples_leaf'],max_features=plan['max_features'],random_state=plan['seed']+1)
+    reg.fit(x,response,sample_weight=weights);forest=export_tree(reg,leaf_limit=plan['leaf_limit'])
+    np.testing.assert_array_equal(predict_correction(x,forest),np.clip(reg.predict(x),-plan['leaf_limit'],plan['leaf_limit']))
+    if previous is not None:assert tree_json(previous)==tree_json(forest)
+    previous=forest;timings.append(time.perf_counter()-start)
+write(WORK/'preflight-verification.json',dict(all_checks_passed=True,real_training_rows=len(x),objective=loss,components=parts,
+    maximum_autograd_logit_error=float(np.max(abs(g-gradient))),all_exported_training_predictions_exact=True,
+    repeated_full_fit_tree_exact=True,fit_seconds=timings,first_depth4_proposal=tree_json(forest)))
+print('Full-batch derivatives and repeated real tree/export checks passed',timings,flush=True)
