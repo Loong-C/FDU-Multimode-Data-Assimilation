@@ -207,8 +207,9 @@ class NormScopeTests(unittest.TestCase):
                     stub(fresh, "build_training_dataset", return_value=([], NORM))
                     stub(fresh, "ENSEMBLE_SEEDS", new=(17,))
 
-                    def no_training(*args, norm_scope):
-                        return rally.RallyHitNet(norm_scope=norm_scope), 0, {}
+                    def no_training(*args, norm_scope, gru_training_backend):
+                        return rally.RallyHitNet(norm_scope=norm_scope,
+                                                 gru_training_backend=gru_training_backend), 0, {}
 
                     stub(fresh, "train_single_member", side_effect=no_training)
                     stub(fresh, "score_validation_groups", return_value=[[], [], []])

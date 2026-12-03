@@ -1,0 +1,267 @@
+{
+  "started_at_utc": "2026-12-02T15:37:47.238903+00:00",
+  "finished_at_utc": "2026-12-02T15:38:12.837376+00:00",
+  "scope": "Synthetic native subprocess diagnostics. Parent runner success does not override individual child exit codes.",
+  "python": "D:\\Users\\hp\\anaconda3\\python.exe",
+  "results": [
+    {
+      "case": "cpu-rally-training-step",
+      "command": [
+        "D:\\Users\\hp\\anaconda3\\python.exe",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_exit_diagnostic\\trace_synthetic_exit.py",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_exit_diagnostic\\synthetic-cases\\cpu-rally-training-step\\trace.jsonl",
+        "--device",
+        "cpu",
+        "--network",
+        "rally",
+        "--imports",
+        "training",
+        "--action",
+        "step",
+        "--steps",
+        "1"
+      ],
+      "returncode": 0,
+      "elapsed_s": 4.7108566999668255,
+      "stdout_bytes": 2019,
+      "stderr_bytes": 0,
+      "trace_kinds": [
+        "begin",
+        "runpy_returned_normally",
+        "atexit_callback"
+      ],
+      "runpy_returned_normally": true,
+      "atexit_callback_observed": true,
+      "files_sha256": {
+        "stderr.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.bin": "27ad3139600057ccec0265ba0d426dc8a89ac859ca3eaba43749be879c61e715",
+        "stdout.txt": "627e57f87a7bde072dedcbc8231e5f9ca64566ea4b39fbe53258f62716ecb60b",
+        "trace.jsonl": "d75643f8965011c04ebd560f1abe030e7e92f5d47ccb42be48d6f6b33fceacbb"
+      }
+    },
+    {
+      "case": "cuda-conv-minimal-forward",
+      "command": [
+        "D:\\Users\\hp\\anaconda3\\python.exe",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_exit_diagnostic\\trace_synthetic_exit.py",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_exit_diagnostic\\synthetic-cases\\cuda-conv-minimal-forward\\trace.jsonl",
+        "--device",
+        "cuda",
+        "--network",
+        "conv",
+        "--imports",
+        "minimal",
+        "--action",
+        "forward",
+        "--steps",
+        "1"
+      ],
+      "returncode": 0,
+      "elapsed_s": 2.157196699990891,
+      "stdout_bytes": 742,
+      "stderr_bytes": 0,
+      "trace_kinds": [
+        "begin",
+        "runpy_returned_normally",
+        "atexit_callback"
+      ],
+      "runpy_returned_normally": true,
+      "atexit_callback_observed": true,
+      "files_sha256": {
+        "stderr.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.bin": "c4e1317b77310ab8d0bac4f983ea154898751865fc494fd5c498e5c9555ea53f",
+        "stdout.txt": "2d0b507e8a6717a06ccb1c396dcb9e89dcc5813c29358acf6e771829abb70a40",
+        "trace.jsonl": "7920e2a63dcea3ac53b23e597ee4634314fe8f50936de89f0ab18b2355a124d6"
+      }
+    },
+    {
+      "case": "cuda-conv-minimal-backward",
+      "command": [
+        "D:\\Users\\hp\\anaconda3\\python.exe",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_exit_diagnostic\\trace_synthetic_exit.py",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_exit_diagnostic\\synthetic-cases\\cuda-conv-minimal-backward\\trace.jsonl",
+        "--device",
+        "cuda",
+        "--network",
+        "conv",
+        "--imports",
+        "minimal",
+        "--action",
+        "backward",
+        "--steps",
+        "1"
+      ],
+      "returncode": 0,
+      "elapsed_s": 2.1863150999415666,
+      "stdout_bytes": 743,
+      "stderr_bytes": 0,
+      "trace_kinds": [
+        "begin",
+        "runpy_returned_normally",
+        "atexit_callback"
+      ],
+      "runpy_returned_normally": true,
+      "atexit_callback_observed": true,
+      "files_sha256": {
+        "stderr.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.bin": "54812a3adeed261ce5112b911e781c3b5db64e54fbf9b6184b147b5050267959",
+        "stdout.txt": "4fec08e5a1b1766fd7e0c05249e50e84ed91b5605d4824dd02090312a1865d6d",
+        "trace.jsonl": "170cf57e7f50b91f64242c411126c2fed6aeccb870ac6db4991eaf08e14c31ab"
+      }
+    },
+    {
+      "case": "cuda-conv-minimal-step",
+      "command": [
+        "D:\\Users\\hp\\anaconda3\\python.exe",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_exit_diagnostic\\trace_synthetic_exit.py",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_exit_diagnostic\\synthetic-cases\\cuda-conv-minimal-step\\trace.jsonl",
+        "--device",
+        "cuda",
+        "--network",
+        "conv",
+        "--imports",
+        "minimal",
+        "--action",
+        "step",
+        "--steps",
+        "1"
+      ],
+      "returncode": 0,
+      "elapsed_s": 3.4500964999897406,
+      "stdout_bytes": 739,
+      "stderr_bytes": 0,
+      "trace_kinds": [
+        "begin",
+        "runpy_returned_normally",
+        "atexit_callback"
+      ],
+      "runpy_returned_normally": true,
+      "atexit_callback_observed": true,
+      "files_sha256": {
+        "stderr.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.bin": "d8139c173031eb9c9a41b79d4b2a250884ec468ce1493a2d8bf2fd2abc30ac07",
+        "stdout.txt": "50e9d2fffdc6e7e495e821e348c041d4ae45a1dd60d1f2d61d72d981e56e3b40",
+        "trace.jsonl": "456198ac32c31c6bcf04be46dbf4b9289beae4e1196b5bc5504ae2589ad49233"
+      }
+    },
+    {
+      "case": "cuda-rally-training-forward",
+      "command": [
+        "D:\\Users\\hp\\anaconda3\\python.exe",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_exit_diagnostic\\trace_synthetic_exit.py",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_exit_diagnostic\\synthetic-cases\\cuda-rally-training-forward\\trace.jsonl",
+        "--device",
+        "cuda",
+        "--network",
+        "rally",
+        "--imports",
+        "training",
+        "--action",
+        "forward",
+        "--steps",
+        "1"
+      ],
+      "returncode": 3221226505,
+      "elapsed_s": 3.975329100037925,
+      "stdout_bytes": 2031,
+      "stderr_bytes": 0,
+      "trace_kinds": [
+        "begin",
+        "runpy_returned_normally",
+        "atexit_callback"
+      ],
+      "runpy_returned_normally": true,
+      "atexit_callback_observed": true,
+      "files_sha256": {
+        "stderr.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.bin": "f15696e732ec1543096c74fc5ae06870b1bba3fe82086fa6f3bca87b8e99c192",
+        "stdout.txt": "60dbf7cd7e56f5618a7540cae90cadaca3469aa1493bec38250c8b92c52a6bfe",
+        "trace.jsonl": "3f926c3118e5debb3cf1fcc6b1a8119971ea9420e65da3d7ca2d53722bb35f8d"
+      }
+    },
+    {
+      "case": "cuda-rally-training-backward",
+      "command": [
+        "D:\\Users\\hp\\anaconda3\\python.exe",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_exit_diagnostic\\trace_synthetic_exit.py",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_exit_diagnostic\\synthetic-cases\\cuda-rally-training-backward\\trace.jsonl",
+        "--device",
+        "cuda",
+        "--network",
+        "rally",
+        "--imports",
+        "training",
+        "--action",
+        "backward",
+        "--steps",
+        "1"
+      ],
+      "returncode": 3221226505,
+      "elapsed_s": 3.999728300026618,
+      "stdout_bytes": 2033,
+      "stderr_bytes": 0,
+      "trace_kinds": [
+        "begin",
+        "runpy_returned_normally",
+        "atexit_callback"
+      ],
+      "runpy_returned_normally": true,
+      "atexit_callback_observed": true,
+      "files_sha256": {
+        "stderr.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.bin": "98795fae25e7159fd555c61b99b8d64d9d4912748aa34e180654fafed760f549",
+        "stdout.txt": "f7d2601b85a99332311f4a398a67e9154afc1e36ad276e4d85ba2e8de91b9daa",
+        "trace.jsonl": "767afbcafacec133a2cea7ad2191e4b1ace5cae04c1f03cff3754601c57cd385"
+      }
+    },
+    {
+      "case": "cuda-rally-training-step",
+      "command": [
+        "D:\\Users\\hp\\anaconda3\\python.exe",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_exit_diagnostic\\trace_synthetic_exit.py",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_exit_diagnostic\\synthetic-cases\\cuda-rally-training-step\\trace.jsonl",
+        "--device",
+        "cuda",
+        "--network",
+        "rally",
+        "--imports",
+        "training",
+        "--action",
+        "step",
+        "--steps",
+        "1"
+      ],
+      "returncode": 3221226505,
+      "elapsed_s": 5.05630439997185,
+      "stdout_bytes": 2029,
+      "stderr_bytes": 0,
+      "trace_kinds": [
+        "begin",
+        "runpy_returned_normally",
+        "atexit_callback"
+      ],
+      "runpy_returned_normally": true,
+      "atexit_callback_observed": true,
+      "files_sha256": {
+        "stderr.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.bin": "40e3d017a9f195cadb1fb8e9172914aa54073f9f9783597f218789a6a8444637",
+        "stdout.txt": "1f015fdf82cec7b3858fc7324b31af1c811213c722412c6726719ba3613d840a",
+        "trace.jsonl": "e2532780d70b6de81929efb6475a1d9543f3c1211732bb57e292c661c021f9e5"
+      }
+    }
+  ],
+  "all_child_returncodes_zero": false,
+  "reproduced_exit1_after_normal_runpy": false,
+  "scripts_sha256": {
+    "run_synthetic_cases.py": "e44a0bdd2b58710be585b2836f9f726b1c06034f94f302c9eda982afeef89147",
+    "trace_synthetic_exit.py": "b2b418c3150dd8b63f79188546cfe39181f83b48586cf97ce063ea552c3db348",
+    "synthetic_exit_workload.py": "867268ff12fdca3c71568845c2c9bd22817f2c9072c64be9c0bdd277dea53a04"
+  }
+}

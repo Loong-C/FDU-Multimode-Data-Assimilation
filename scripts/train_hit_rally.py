@@ -459,10 +459,11 @@ def detailed_dev_metrics(scored_group, policy):
     )
 
 
-def train_single_member(member_seed, dataset, norm, dev_groups, epochs, device, *, norm_scope="temporal"):
+def train_single_member(member_seed, dataset, norm, dev_groups, epochs, device, *, norm_scope="temporal",
+                        gru_training_backend="auto"):
     torch.manual_seed(member_seed)
     np.random.seed(member_seed)
-    net = rhm.RallyHitNet(norm_scope=norm_scope).to(device)
+    net = rhm.RallyHitNet(norm_scope=norm_scope, gru_training_backend=gru_training_backend).to(device)
     optimizer = torch.optim.AdamW(net.parameters(), lr=1.3e-3, weight_decay=1.5e-2)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs, eta_min=1.2e-4)
     rng = np.random.default_rng(member_seed)
@@ -511,6 +512,8 @@ def main():
     parser.add_argument("--pre-serve-window", type=float, default=kin.PRE_SERVE_WINDOW_S)
     parser.add_argument("--norm-scope", choices=rhm.NORM_VERSIONS, default="temporal",
                         help="Normalize each channel group across time or separately at each source frame")
+    parser.add_argument("--gru-training-backend", choices=rhm.GRU_TRAINING_BACKENDS, default="auto",
+                        help="Auto avoids the observed Windows CUDA cuDNN training/dropout exit failure; cudnn reproduces the legacy path")
     args = parser.parse_args()
 
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
@@ -542,9 +545,11 @@ def main():
     member_meta = []
     for m_seed in ENSEMBLE_SEEDS:
         net, best_ep, hist = train_single_member(m_seed, dataset, norm, dev_groups, args.epochs, device,
-                                                norm_scope=args.norm_scope)
+                                                norm_scope=args.norm_scope,
+                                                gru_training_backend=args.gru_training_backend)
         members.append(net)
-        member_meta.append(dict(seed=m_seed, selected_epoch=best_ep, checkpoints=hist))
+        member_meta.append(dict(seed=m_seed, selected_epoch=best_ep, checkpoints=hist,
+                                gru_training_backend=net.gru_backend_info(device, training=True)))
 
     # Jointly evaluate the 2-seed ensemble on validation and lock operating policy
     ens_model = dict(**norm, networks=members)
@@ -562,6 +567,7 @@ def main():
         pre_serve_window_s=args.pre_serve_window,
         padding_aware_normalization=True,
         norm_scope=args.norm_scope,
+        training_gru_backend=args.gru_training_backend,
         model_version=rhm.NORM_VERSIONS[args.norm_scope],
         ensemble_seeds=list(ENSEMBLE_SEEDS),
         stress_seed=STRESS_SEED,

@@ -1,0 +1,299 @@
+{
+  "scope": "Synthetic native subprocess exit diagnostics only. No real training data, saved weights, or evaluation pools were used; no production files or persistent environment settings were changed.",
+  "python": "D:/Users/hp/anaconda3/python.exe",
+  "torch": "2.11.0+cu128",
+  "cuda_runtime": "12.8",
+  "cudnn_version_integer": 91900,
+  "valid_cases": 17,
+  "native_fast_fail_cases": 6,
+  "normal_exit_cases": 11,
+  "reproduction": "A pure torch.nn.GRU with two layers, nonzero dropout, packed variable-length batch2 and CUDA train-mode forward reproduces native returncode3221226505 (0xC0000409) after runpy_returned_normally and atexit_callback, with empty stderr. Backward, AdamW, project model, sklearn, and real data are not required by this reproducer.",
+  "controls": {
+    "CPU_Rally_full_training_imports_AdamW": "exit0",
+    "CUDA_Conv_minimal_forward_backward_AdamW": "all exit0",
+    "CUDA_Conv_full_training_imports": "exit0",
+    "CUDA_Rally_minimal_imports_train": "0xC0000409",
+    "CUDA_Rally_full_imports_forward_backward_AdamW": "all 0xC0000409",
+    "explicit_GRU_flatten_parameters": "0xC0000409, did not help",
+    "pure_GRU_eval": "exit0",
+    "pure_GRU_train_dropout0": "exit0",
+    "pure_GRU_train_cudnn_off": "exit0",
+    "Rally_full_imports_cudnn_off_AdamW": "exit0",
+    "Rally_full_imports_only_GRU_cudnn_off_3_AdamW_steps": "exit0, finite outputs/gradients, original dropout retained, outer cuDNN flag restored"
+  },
+  "interpretation": "The tested differentiator is the cuDNN GRU train/nonzero-dropout path and shutdown. This is a Windows fail-fast status; it does not identify an actual buffer overflow, faulty DLL, destructor, or prove historical full training had the identical native status. Historical external shell exit1 remains unchanged.",
+  "candidate_not_applied": "An explicitly recorded training-only local native-GRU CUDA backend avoids the synthetic failure while retaining nonzero dropout and cuDNN convolutions. This is a candidate workaround requiring performance and real short-run verification before adoption; it is not an equivalence claim for stochastic training.",
+  "not_used": [
+    "os._exit",
+    "exception suppression",
+    "forced successful exit",
+    "KMP_DUPLICATE_LIB_OK assignment by these scripts",
+    "real data or checkpoint training",
+    "production code edits"
+  ],
+  "import_environment_observation": "Parent and torch-only workers start with KMP_DUPLICATE_LIB_OK unset. Current sklearn/__init__.py line56 sets it to True on import. This existing library side effect was observed and logged, not introduced as a workaround. Pure-GRU failure reproduces without sklearn.",
+  "diagnostic_script_error": {
+    "case": "cuda-gru-minimal-forward in round2",
+    "returncode": 1,
+    "cause": "Worker branch initially left variable training unbound; explicit Python traceback and runpy_exception. It is excluded from original-symptom conclusions and corrected in round3. The failed script version and streams are retained."
+  },
+  "reproduction_commands": [
+    "D:/Users/hp/anaconda3/python.exe -m data.work.hit_exit_diagnostic.run_synthetic_cases",
+    "D:/Users/hp/anaconda3/python.exe -m data.work.hit_exit_diagnostic.run_isolation_cases",
+    "D:/Users/hp/anaconda3/python.exe -m data.work.hit_exit_diagnostic.run_cudnn_controls",
+    "D:/Users/hp/anaconda3/python.exe -m data.work.hit_exit_diagnostic.run_scoped_gru_control"
+  ],
+  "source_versions": "Each round report records exact script hashes. Historical copies are in synthetic-round1-source, isolation-round2-source and cudnn-round3-source; restore those script bytes to the main diagnostic directory to replay that historical round, including its documented round2 script bug. Current scripts include the bugfix and narrow-GRU control.",
+  "local_package_sources": [
+    {
+      "path": "D:\\Users\\hp\\anaconda3\\Lib\\site-packages\\torch\\backends\\cudnn\\rnn.py",
+      "sha256": "13d81306a01bd397617a41b53f46dac30bf49307c5fd07623129de6e96c591b2"
+    },
+    {
+      "path": "D:\\Users\\hp\\anaconda3\\Lib\\site-packages\\sklearn\\__init__.py",
+      "sha256": "ee90855901358fefed403675a8e71a0976a8d5c980fa88323e86c0cda99a8968"
+    }
+  ],
+  "reports_sha256": {
+    "synthetic-cases.json": "6dfb8914dd324d49c8966b423ba391ade835997120c51d27cbec97c45a241248",
+    "isolation-cases.json": "c3ba1e3dc0b497e0220fc77302662ec97016563fad06ff13daebbc1b294f37e8",
+    "cudnn-controls.json": "23a29ae2b175582651dbcde35d226d1adc2e6b8760d993e514819fd3a6fb13a7",
+    "scoped-gru-control.json": "96069bb0c79a3c184f456fb496de7663877fbd7357b28763cc4deed32dcaaf6f"
+  },
+  "cases": [
+    {
+      "round_report": "synthetic-cases.json",
+      "case": "cpu-rally-training-step",
+      "returncode": 0,
+      "returncode_hex": "0x0",
+      "trace_kinds": [
+        "begin",
+        "runpy_returned_normally",
+        "atexit_callback"
+      ],
+      "stderr_bytes": 0,
+      "valid_original_symptom_test": true
+    },
+    {
+      "round_report": "synthetic-cases.json",
+      "case": "cuda-conv-minimal-forward",
+      "returncode": 0,
+      "returncode_hex": "0x0",
+      "trace_kinds": [
+        "begin",
+        "runpy_returned_normally",
+        "atexit_callback"
+      ],
+      "stderr_bytes": 0,
+      "valid_original_symptom_test": true
+    },
+    {
+      "round_report": "synthetic-cases.json",
+      "case": "cuda-conv-minimal-backward",
+      "returncode": 0,
+      "returncode_hex": "0x0",
+      "trace_kinds": [
+        "begin",
+        "runpy_returned_normally",
+        "atexit_callback"
+      ],
+      "stderr_bytes": 0,
+      "valid_original_symptom_test": true
+    },
+    {
+      "round_report": "synthetic-cases.json",
+      "case": "cuda-conv-minimal-step",
+      "returncode": 0,
+      "returncode_hex": "0x0",
+      "trace_kinds": [
+        "begin",
+        "runpy_returned_normally",
+        "atexit_callback"
+      ],
+      "stderr_bytes": 0,
+      "valid_original_symptom_test": true
+    },
+    {
+      "round_report": "synthetic-cases.json",
+      "case": "cuda-rally-training-forward",
+      "returncode": 3221226505,
+      "returncode_hex": "0xc0000409",
+      "trace_kinds": [
+        "begin",
+        "runpy_returned_normally",
+        "atexit_callback"
+      ],
+      "stderr_bytes": 0,
+      "valid_original_symptom_test": true
+    },
+    {
+      "round_report": "synthetic-cases.json",
+      "case": "cuda-rally-training-backward",
+      "returncode": 3221226505,
+      "returncode_hex": "0xc0000409",
+      "trace_kinds": [
+        "begin",
+        "runpy_returned_normally",
+        "atexit_callback"
+      ],
+      "stderr_bytes": 0,
+      "valid_original_symptom_test": true
+    },
+    {
+      "round_report": "synthetic-cases.json",
+      "case": "cuda-rally-training-step",
+      "returncode": 3221226505,
+      "returncode_hex": "0xc0000409",
+      "trace_kinds": [
+        "begin",
+        "runpy_returned_normally",
+        "atexit_callback"
+      ],
+      "stderr_bytes": 0,
+      "valid_original_symptom_test": true
+    },
+    {
+      "round_report": "isolation-cases.json",
+      "case": "cuda-rally-minimal-forward",
+      "returncode": 3221226505,
+      "returncode_hex": "0xc0000409",
+      "trace_kinds": [
+        "begin",
+        "runpy_returned_normally",
+        "atexit_callback"
+      ],
+      "stderr_bytes": 0,
+      "valid_original_symptom_test": true
+    },
+    {
+      "round_report": "isolation-cases.json",
+      "case": "cuda-gru-minimal-forward",
+      "returncode": 1,
+      "returncode_hex": "0x1",
+      "trace_kinds": [
+        "begin",
+        "runpy_exception",
+        "atexit_callback"
+      ],
+      "stderr_bytes": 795,
+      "valid_original_symptom_test": false
+    },
+    {
+      "round_report": "isolation-cases.json",
+      "case": "cuda-conv-training-forward",
+      "returncode": 0,
+      "returncode_hex": "0x0",
+      "trace_kinds": [
+        "begin",
+        "runpy_returned_normally",
+        "atexit_callback"
+      ],
+      "stderr_bytes": 0,
+      "valid_original_symptom_test": true
+    },
+    {
+      "round_report": "isolation-cases.json",
+      "case": "cuda-rally-training-forward-flatten",
+      "returncode": 3221226505,
+      "returncode_hex": "0xc0000409",
+      "trace_kinds": [
+        "begin",
+        "runpy_returned_normally",
+        "atexit_callback"
+      ],
+      "stderr_bytes": 0,
+      "valid_original_symptom_test": true
+    },
+    {
+      "round_report": "isolation-cases.json",
+      "case": "cuda-rally-training-forward-no-cudnn",
+      "returncode": 0,
+      "returncode_hex": "0x0",
+      "trace_kinds": [
+        "begin",
+        "runpy_returned_normally",
+        "atexit_callback"
+      ],
+      "stderr_bytes": 0,
+      "valid_original_symptom_test": true
+    },
+    {
+      "round_report": "cudnn-controls.json",
+      "case": "cuda-gru-minimal-train-forward",
+      "returncode": 3221226505,
+      "returncode_hex": "0xc0000409",
+      "trace_kinds": [
+        "begin",
+        "runpy_returned_normally",
+        "atexit_callback"
+      ],
+      "stderr_bytes": 0,
+      "valid_original_symptom_test": true
+    },
+    {
+      "round_report": "cudnn-controls.json",
+      "case": "cuda-gru-minimal-eval-forward",
+      "returncode": 0,
+      "returncode_hex": "0x0",
+      "trace_kinds": [
+        "begin",
+        "runpy_returned_normally",
+        "atexit_callback"
+      ],
+      "stderr_bytes": 0,
+      "valid_original_symptom_test": true
+    },
+    {
+      "round_report": "cudnn-controls.json",
+      "case": "cuda-gru-minimal-dropout0-forward",
+      "returncode": 0,
+      "returncode_hex": "0x0",
+      "trace_kinds": [
+        "begin",
+        "runpy_returned_normally",
+        "atexit_callback"
+      ],
+      "stderr_bytes": 0,
+      "valid_original_symptom_test": true
+    },
+    {
+      "round_report": "cudnn-controls.json",
+      "case": "cuda-gru-minimal-no-cudnn-forward",
+      "returncode": 0,
+      "returncode_hex": "0x0",
+      "trace_kinds": [
+        "begin",
+        "runpy_returned_normally",
+        "atexit_callback"
+      ],
+      "stderr_bytes": 0,
+      "valid_original_symptom_test": true
+    },
+    {
+      "round_report": "cudnn-controls.json",
+      "case": "cuda-rally-training-no-cudnn-step",
+      "returncode": 0,
+      "returncode_hex": "0x0",
+      "trace_kinds": [
+        "begin",
+        "runpy_returned_normally",
+        "atexit_callback"
+      ],
+      "stderr_bytes": 0,
+      "valid_original_symptom_test": true
+    },
+    {
+      "round_report": "scoped-gru-control.json",
+      "case": "cuda-rally-training-scoped-gru-3-step",
+      "returncode": 0,
+      "returncode_hex": "0x0",
+      "trace_kinds": [
+        "begin",
+        "runpy_returned_normally",
+        "atexit_callback"
+      ],
+      "stderr_bytes": 0,
+      "valid_original_symptom_test": true
+    }
+  ]
+}

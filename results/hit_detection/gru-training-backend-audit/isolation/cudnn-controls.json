@@ -1,0 +1,189 @@
+{
+  "updated_at_utc": "2026-12-02T15:42:49.936059+00:00",
+  "results": [
+    {
+      "case": "cuda-gru-minimal-train-forward",
+      "command": [
+        "D:\\Users\\hp\\anaconda3\\python.exe",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_exit_diagnostic\\trace_synthetic_exit.py",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_exit_diagnostic\\cudnn-controls\\cuda-gru-minimal-train-forward\\trace.jsonl",
+        "--device",
+        "cuda",
+        "--network",
+        "gru",
+        "--imports",
+        "minimal",
+        "--action",
+        "forward",
+        "--steps",
+        "1"
+      ],
+      "returncode": 3221226505,
+      "returncode_hex": "0xc0000409",
+      "elapsed_s": 2.209820899995975,
+      "stdout_bytes": 939,
+      "stderr_bytes": 0,
+      "trace_kinds": [
+        "begin",
+        "runpy_returned_normally",
+        "atexit_callback"
+      ],
+      "files_sha256": {
+        "stderr.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.bin": "8cd1fb340813d5ac6d7a4106f76c754f3414fa2ceabb9b660b0ccfa8387cb8de",
+        "stdout.txt": "8430e8feef83b1aee758b69999ea607709b51a86c396fbc26aee73424c3bfd0c",
+        "trace.jsonl": "f1b9b40901d5bee108a041ab1b1974efaddf2e2fc3493627887a4ae8139e67cc"
+      }
+    },
+    {
+      "case": "cuda-gru-minimal-eval-forward",
+      "command": [
+        "D:\\Users\\hp\\anaconda3\\python.exe",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_exit_diagnostic\\trace_synthetic_exit.py",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_exit_diagnostic\\cudnn-controls\\cuda-gru-minimal-eval-forward\\trace.jsonl",
+        "--device",
+        "cuda",
+        "--network",
+        "gru",
+        "--imports",
+        "minimal",
+        "--action",
+        "forward",
+        "--steps",
+        "1",
+        "--eval"
+      ],
+      "returncode": 0,
+      "returncode_hex": "0x0",
+      "elapsed_s": 2.409465500037186,
+      "stdout_bytes": 936,
+      "stderr_bytes": 0,
+      "trace_kinds": [
+        "begin",
+        "runpy_returned_normally",
+        "atexit_callback"
+      ],
+      "files_sha256": {
+        "stderr.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.bin": "337321bf11d1b3786a612b93633b8a878b77e359a72b71f74dce48084ee59177",
+        "stdout.txt": "e64533dafb702294a8b7d71003f0f26d2dc17a62b227ef1c67e154956bc202aa",
+        "trace.jsonl": "1f64e6fb35e678b14e1d3d8a354d71b96f6b919e67ce4d3593bb66d901cb145a"
+      }
+    },
+    {
+      "case": "cuda-gru-minimal-dropout0-forward",
+      "command": [
+        "D:\\Users\\hp\\anaconda3\\python.exe",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_exit_diagnostic\\trace_synthetic_exit.py",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_exit_diagnostic\\cudnn-controls\\cuda-gru-minimal-dropout0-forward\\trace.jsonl",
+        "--device",
+        "cuda",
+        "--network",
+        "gru",
+        "--imports",
+        "minimal",
+        "--action",
+        "forward",
+        "--steps",
+        "1",
+        "--dropout-zero"
+      ],
+      "returncode": 0,
+      "returncode_hex": "0x0",
+      "elapsed_s": 2.4417846999131143,
+      "stdout_bytes": 937,
+      "stderr_bytes": 0,
+      "trace_kinds": [
+        "begin",
+        "runpy_returned_normally",
+        "atexit_callback"
+      ],
+      "files_sha256": {
+        "stderr.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.bin": "6f46f388f6b521be37c42322c6b3e3a01829bb04d15998a4a8c307f7537473c9",
+        "stdout.txt": "87faa2c132a876ef2691fb2b129b8c4ae9708d650c30832bcf2258bb8018c287",
+        "trace.jsonl": "0c145abedcdef0393d64a09e638a87cf438ec80600eda2144fb0fbc0473d4f89"
+      }
+    },
+    {
+      "case": "cuda-gru-minimal-no-cudnn-forward",
+      "command": [
+        "D:\\Users\\hp\\anaconda3\\python.exe",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_exit_diagnostic\\trace_synthetic_exit.py",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_exit_diagnostic\\cudnn-controls\\cuda-gru-minimal-no-cudnn-forward\\trace.jsonl",
+        "--device",
+        "cuda",
+        "--network",
+        "gru",
+        "--imports",
+        "minimal",
+        "--action",
+        "forward",
+        "--steps",
+        "1",
+        "--disable-cudnn"
+      ],
+      "returncode": 0,
+      "returncode_hex": "0x0",
+      "elapsed_s": 2.4282050000038,
+      "stdout_bytes": 939,
+      "stderr_bytes": 0,
+      "trace_kinds": [
+        "begin",
+        "runpy_returned_normally",
+        "atexit_callback"
+      ],
+      "files_sha256": {
+        "stderr.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.bin": "161335189174fc509b90b6020527fa1f6829c2caa6684b3a4d55b35102fb5378",
+        "stdout.txt": "de5c2000d098b9b0f5f0bf010d798e8dc6d4250f7d481787dab503c805cd3999",
+        "trace.jsonl": "a5c64c29486ee8da84f4d230ae0512173a003f2d622260a4369a45c18d1bad67"
+      }
+    },
+    {
+      "case": "cuda-rally-training-no-cudnn-step",
+      "command": [
+        "D:\\Users\\hp\\anaconda3\\python.exe",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_exit_diagnostic\\trace_synthetic_exit.py",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_exit_diagnostic\\cudnn-controls\\cuda-rally-training-no-cudnn-step\\trace.jsonl",
+        "--device",
+        "cuda",
+        "--network",
+        "rally",
+        "--imports",
+        "training",
+        "--action",
+        "step",
+        "--steps",
+        "1",
+        "--disable-cudnn"
+      ],
+      "returncode": 0,
+      "returncode_hex": "0x0",
+      "elapsed_s": 6.113076300011016,
+      "stdout_bytes": 2222,
+      "stderr_bytes": 0,
+      "trace_kinds": [
+        "begin",
+        "runpy_returned_normally",
+        "atexit_callback"
+      ],
+      "files_sha256": {
+        "stderr.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.bin": "97bf748269b0ffd8772feaf20c7828483bd0baf89f9927687542a07f014e775e",
+        "stdout.txt": "2208952674bc2846b3dc0d7476eb25e02cffea88a95dc90b7c4ead603e28740c",
+        "trace.jsonl": "6e28118278dd539e8e0cc50a8c4d654a4aea4d3b6283f666a35c1177ed3a73df"
+      }
+    }
+  ],
+  "scripts_sha256": {
+    "run_cudnn_controls.py": "2424444b4e12c9ca5d7feb0d47feddb25dd9bcec3c6c2088b01c70f2962a5791",
+    "trace_synthetic_exit.py": "b2b418c3150dd8b63f79188546cfe39181f83b48586cf97ce063ea552c3db348",
+    "synthetic_exit_workload.py": "ad0f0cad93c63a11a3d9df0749224221f794dfedb67cd0d2ef12786bed3ecd0e"
+  }
+}

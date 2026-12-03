@@ -9,6 +9,7 @@ Operates directly on native video timestamps without lossy 30 Hz resampling:
 """
 
 from pathlib import Path
+import sys
 import numpy as np
 from scipy.signal import find_peaks
 import torch
@@ -22,6 +23,8 @@ MODEL_VERSION = 2
 FRAME_NORM_MODEL_VERSION = 3
 NORM_VERSIONS = {"temporal": MODEL_VERSION, "frame": FRAME_NORM_MODEL_VERSION}
 SUPPORTED_MODEL_VERSIONS = tuple(NORM_VERSIONS.values())
+GRU_TRAINING_BACKENDS = ("auto", "cudnn")
+GRU_TRAINING_BACKEND_POLICY = "windows-cuda-training-dropout-native-v1"
 CHANNELS = 96
 GRU_HIDDEN = 96
 DEFAULT_MODEL = Path(__file__).resolve().parents[1] / "results/hit_detection/rally_hit_v2.npz"
@@ -73,9 +76,10 @@ class RallyHitNet(nn.Module):
     """Multi-scale dilated Conv1d + 2-layer BiGRU predicting 5 per-frame heads."""
 
     def __init__(self, in_dim=2 * kin.FEATURE_COUNT + 2, channels=CHANNELS, hidden=GRU_HIDDEN,
-                 dropout=0.20, *, norm_scope="temporal"):
+                 dropout=0.20, *, norm_scope="temporal", gru_training_backend="auto"):
         super().__init__()
         self.set_norm_scope(norm_scope)
+        self.set_gru_training_backend(gru_training_backend)
         self.stem = nn.Sequential(
             nn.Conv1d(in_dim, channels, 1),
             nn.GroupNorm(8, channels),
@@ -105,6 +109,32 @@ class RallyHitNet(nn.Module):
             raise ValueError(f"Unknown RallyHitNet normalization scope: {scope!r}")
         self.norm_scope = scope
 
+    def set_gru_training_backend(self, backend):
+        """Set a runtime training policy; state_dict and archive format are unchanged."""
+        if backend not in GRU_TRAINING_BACKENDS:
+            raise ValueError(f"Unknown GRU training backend: {backend!r}")
+        self.gru_training_backend = backend
+
+    def _native_gru_training(self, device, training=None):
+        active = self.training and self.gru.training if training is None else bool(training)
+        return (self.gru_training_backend == "auto" and sys.platform == "win32"
+                and torch.device(device).type == "cuda" and active and self.gru.dropout > 0)
+
+    def gru_backend_info(self, device=None, *, training=True):
+        """Describe training policy even after eval(); pass training=None for current mode.
+
+        An explicit training boolean describes the recursive net.train(mode)
+        setting. This metadata is runtime provenance, not a serialized weight.
+        """
+        device = next(self.parameters()).device if device is None else torch.device(device)
+        native = self._native_gru_training(device, training)
+        return dict(policy=GRU_TRAINING_BACKEND_POLICY, requested=self.gru_training_backend,
+                    effective="native_cuda" if native else "default",
+                    platform=sys.platform, device=str(device),
+                    training=bool(self.training and self.gru.training) if training is None else bool(training),
+                    gru_dropout=float(self.gru.dropout),
+                    cudnn_disabled_only_inside_gru=native)
+
     def forward(self, x, lengths):
         """x: (B, L, C_in), lengths: (B,) -> out: (B, L, 5)."""
         _, seq_len, _ = x.shape
@@ -117,7 +147,16 @@ class RallyHitNet(nn.Module):
         packed = nn.utils.rnn.pack_padded_sequence(
             c.transpose(1, 2), lengths.cpu(), batch_first=True, enforce_sorted=False
         )
-        gru_out, _ = self.gru(packed)
+        # On the installed Windows CUDA runtime, cuDNN GRU training with
+        # dropout can fail-fast during interpreter shutdown after normal return.
+        # Keep dropout and cuDNN convolutions; scope the fallback to this GRU.
+        # CPU and eval calls retain their original path. "cudnn" is an explicit
+        # historical-policy override for controlled comparisons/diagnostics.
+        if self._native_gru_training(x.device):
+            with torch.backends.cudnn.flags(enabled=False):
+                gru_out, _ = self.gru(packed)
+        else:
+            gru_out, _ = self.gru(packed)
         g, _ = nn.utils.rnn.pad_packed_sequence(gru_out, batch_first=True, total_length=seq_len)
         fused = torch.cat([c.transpose(1, 2), g], dim=-1)
         out = self.head(fused)

@@ -11,3 +11,5 @@
 整理时未重新训练或改动算法。四个 Python 文件通过编译；归档模型可在 CPU 加载为两个集成成员，两个不同长度的合成输入均产生有限的五头输出。模型 SHA-256 为 `3736cb819c840d600f1567a38251dca4455eaa83f4d0465baa7513e2cf1e9f1d`，与已有验证记录一致。这些检查确认文件完整和基本推理可运行，不替代完整比赛测试。
 
 生成的三维回放站点目录 `artifacts/depth2-replay-root/` 留在本地并加入忽略规则，避免将可再生成的资源重复提交。
+
+Windows CUDA 训练后端现默认使用 `--gru-training-backend auto`：在 GRU 训练且 dropout 非零时，仅为 GRU 关闭 cuDNN，避免本机已复现的进程收尾异常。卷积、CPU 和推理路径保持原样，权重格式不变。两种历史权重的 CPU/GPU 推理逐位一致，原有异常退出记录仍保留。训练后端变化会影响随机训练结果，应重跑同后端基线后再比较新数据增强。[复现、证据和适用范围](../results/hit_detection/gru-training-backend-audit/README.md)

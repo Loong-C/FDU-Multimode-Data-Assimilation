@@ -337,6 +337,8 @@ def main():
                         help="Use frozen pixel-reviewed Fuzhou points and exclude interval-only supervision")
     parser.add_argument("--norm-scope", choices=rhm.NORM_VERSIONS,
                         help="Student normalization scope (defaults to the parent model's scope)")
+    parser.add_argument("--gru-training-backend", choices=rhm.GRU_TRAINING_BACKENDS, default="auto",
+                        help="Auto avoids the observed Windows CUDA cuDNN training/dropout exit failure; cudnn reproduces the legacy path")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--threads", type=int, default=4)
     args = parser.parse_args()
@@ -401,6 +403,8 @@ def main():
         torch.manual_seed(seed)
         net = copy.deepcopy(source)
         net.set_norm_scope(student_scope)
+        net.set_gru_training_backend(args.gru_training_backend)
+        gru_backend = net.gru_backend_info(args.device, training=True)
         rng = np.random.default_rng(seed)
         optimizer = torch.optim.AdamW(net.parameters(), lr=args.learning_rate, weight_decay=.015)
         scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
@@ -423,13 +427,15 @@ def main():
         net.load_state_dict(best[2])
         net.eval()
         members.append(net)
-        histories.append(dict(seed=seed, selected_epoch=best[1], checkpoints=history))
+        histories.append(dict(seed=seed, selected_epoch=best[1], checkpoints=history,
+                              gru_training_backend=gru_backend))
         args.output.with_suffix(".training.json").write_text(
             json.dumps(dict(parent_model_sha256=digest(args.model), parent_norm_scope=teacher["norm_scope"],
                             parent_model_version=teacher["version"], norm_scope=student_scope,
                             model_version=student_meta["version"], training_camera_views=args.camera_views,
                             training_camera_target_policy=args.camera_target_policy,
                             training_boundary_negative_views=args.boundary_negative_views,
+                            training_gru_backend=args.gru_training_backend,
                             training_fuzhou_review=(reviewed_provenance["policy"] if reviewed_provenance else None),
                             members=histories), indent=2) + "\n",
             encoding="utf-8")
@@ -459,6 +465,7 @@ def main():
                                       "serve identity is preserved and zero when outside; live retains the original "
                                       "whole-rally range. Crop geometry, uncropped/raw targets and validation groups unchanged."),
                   epochs=args.epochs, learning_rate=args.learning_rate, dataset=counts,
+                  training_gru_backend=args.gru_training_backend,
                   raw_training_sources=provenance, raw_timing_conversion=conversions,
                   opened_raw_training_sources=promoted_provenance,
                   reviewed_raw_training_sources=reviewed_provenance,

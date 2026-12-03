@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "F:\Personal\Code\badminton\data\work\hit_exit_diagnostic\trace_synthetic_exit.py", line 44, in <module>
+    runpy.run_module(module,run_name='__main__')
+  File "<frozen runpy>", line 229, in run_module
+  File "<frozen runpy>", line 88, in _run_code
+  File "F:\Personal\Code\badminton\data\work\hit_exit_diagnostic\synthetic_exit_workload.py", line 100, in <module>
+    main()
+  File "F:\Personal\Code\badminton\data\work\hit_exit_diagnostic\synthetic_exit_workload.py", line 54, in main
+    torch_threads=torch.get_num_threads(),train_module_loaded=training is not None,
+                                                              ^^^^^^^^
+UnboundLocalError: cannot access local variable 'training' where it is not associated with a value

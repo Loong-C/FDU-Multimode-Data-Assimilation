@@ -8,3 +8,7 @@ results/hit_detection/supplement-clock-audit/*.log -whitespace
 results/hit_detection/frame-reviewed-* -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 results/hit_detection/fuzhou-reviewed-*-pair* -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 results/hit_detection/left-boundary-training-audit/* -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+results/hit_detection/gru-training-backend-audit/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+# Historical decoded subprocess streams preserve their original CRCRLF bytes.
+results/hit_detection/gru-training-backend-audit/**/stdout.txt -whitespace
+results/hit_detection/gru-training-backend-audit/**/stderr.txt -whitespace

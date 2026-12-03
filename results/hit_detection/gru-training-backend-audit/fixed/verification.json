@@ -1,0 +1,281 @@
+{
+  "scope": "Synthetic native-subprocess backend regression and read-only existing-weight equivalence; no training data used.",
+  "all_required_checks_passed": true,
+  "legacy_native_fail_fast_preserved": true,
+  "new_auto_training_native_exit0": true,
+  "default_auto_three_adamw_steps": true,
+  "dropout_retained_and_active": true,
+  "cpu_and_cuda_eval_bitwise_equal": true,
+  "cpu_train_same_rng_bitwise_equal": true,
+  "existing_archive_bytes_unchanged": true,
+  "no_training_numerical_equivalence_claim": true,
+  "script_sha256": "b17d883fefa71733354cb90774e3be3b5dd5c09b7f85dcaf649024008ef8506a",
+  "model_source_sha256": "fa8013d859adf9278a80cde2de65c0cf039415438deefea71cbcdfc2e20ea954",
+  "results": [
+    {
+      "case": "legacy-cuda",
+      "command": [
+        "D:\\Users\\hp\\anaconda3\\python.exe",
+        "-m",
+        "scripts.validate_hit_training_backend",
+        "--trace-child",
+        "legacy-cuda",
+        "--output",
+        "data\\work\\hit_exit_diagnostic\\backend-fix-final\\legacy-cuda"
+      ],
+      "returncode": 3221226505,
+      "returncode_hex": "0xc0000409",
+      "elapsed_s": 9.461268199956976,
+      "trace_kinds": [
+        "begin",
+        "runpy_returned_normally",
+        "atexit_callback"
+      ],
+      "stderr_bytes": 0,
+      "result": {
+        "case": "legacy-cuda",
+        "torch_version": "2.11.0+cu128",
+        "torch_path": "D:\\Users\\hp\\anaconda3\\Lib\\site-packages\\torch\\__init__.py",
+        "cuda_runtime": "12.8",
+        "cudnn_version": 91900,
+        "python": "D:\\Users\\hp\\anaconda3\\python.exe",
+        "model_source_lf_sha256": "5f3d976b6d255bb6e75fcd294500ed8307fa89e0d7514bb8181fcf69d302cd01",
+        "initial_parameter_sha256": "4fc16e3b12254474ff97d3949509caadc677710c03537a86334b1092479e0d0a",
+        "backend": {
+          "policy": "windows-cuda-training-dropout-native-v1",
+          "requested": "cudnn",
+          "effective": "default",
+          "platform": "win32",
+          "device": "cuda:0",
+          "training": true,
+          "gru_dropout": 0.2,
+          "cudnn_disabled_only_inside_gru": false
+        },
+        "losses": [
+          0.9348147511482239,
+          0.9285581707954407,
+          0.9181213974952698
+        ],
+        "steps": 3,
+        "finite_nonzero_gradients": true,
+        "padding_zero": true,
+        "observed_gru_cudnn_flags": [
+          true,
+          true,
+          true
+        ],
+        "all_convolutions_keep_cudnn": true,
+        "state_dict_keys_unchanged": true,
+        "cudnn_enabled_after_forward": true
+      },
+      "files_sha256": {
+        "stderr.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.bin": "bbf8e0792faea0790bb3223ffee792f8bf7b738f93fb54efd63f121bb02e7c03",
+        "stdout.txt": "28550592a08be0222d8bd8ac548fcefd6d3e1b1dffc17b8cf4810c87e73fbea4",
+        "trace.jsonl": "a5c4569f192d26a2b9d0a82b83c7262c6462dfe34a2f59b1fcff5f0c96b7f069",
+        "worker-result.json": "3ac95d627503fab749505c850df96792156c85f55a94a21beeb82ecd15ce0c1d"
+      }
+    },
+    {
+      "case": "auto-cuda",
+      "command": [
+        "D:\\Users\\hp\\anaconda3\\python.exe",
+        "-m",
+        "scripts.validate_hit_training_backend",
+        "--trace-child",
+        "auto-cuda",
+        "--output",
+        "data\\work\\hit_exit_diagnostic\\backend-fix-final\\auto-cuda"
+      ],
+      "returncode": 0,
+      "returncode_hex": "0x0",
+      "elapsed_s": 9.322327699977905,
+      "trace_kinds": [
+        "begin",
+        "runpy_returned_normally",
+        "atexit_callback"
+      ],
+      "stderr_bytes": 0,
+      "result": {
+        "case": "auto-cuda",
+        "torch_version": "2.11.0+cu128",
+        "torch_path": "D:\\Users\\hp\\anaconda3\\Lib\\site-packages\\torch\\__init__.py",
+        "cuda_runtime": "12.8",
+        "cudnn_version": 91900,
+        "python": "D:\\Users\\hp\\anaconda3\\python.exe",
+        "model_source_lf_sha256": "5f3d976b6d255bb6e75fcd294500ed8307fa89e0d7514bb8181fcf69d302cd01",
+        "initial_parameter_sha256": "4fc16e3b12254474ff97d3949509caadc677710c03537a86334b1092479e0d0a",
+        "backend": {
+          "policy": "windows-cuda-training-dropout-native-v1",
+          "requested": "auto",
+          "effective": "native_cuda",
+          "platform": "win32",
+          "device": "cuda:0",
+          "training": true,
+          "gru_dropout": 0.2,
+          "cudnn_disabled_only_inside_gru": true
+        },
+        "losses": [
+          0.9321005344390869,
+          0.9357393383979797,
+          0.9218311905860901
+        ],
+        "steps": 3,
+        "finite_nonzero_gradients": true,
+        "padding_zero": true,
+        "observed_gru_cudnn_flags": [
+          false,
+          false,
+          false
+        ],
+        "all_convolutions_keep_cudnn": true,
+        "state_dict_keys_unchanged": true,
+        "cudnn_enabled_after_forward": true,
+        "gru_dropout_retained_and_active": true,
+        "training_metadata_remains_correct_after_eval": true
+      },
+      "files_sha256": {
+        "stderr.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.bin": "57c29b88dbffd7979a6529359c6259ad665a64f8234a80b0ebbb58a6984f2744",
+        "stdout.txt": "29c14e8227f73342d886daa0d5d540e1a8c4ede6e1ed737468090aead3a92329",
+        "trace.jsonl": "066ffb3bb8d117fc3860496ac92e5da7a8fea2113099c1d62fac12415ebfc7e2",
+        "worker-result.json": "35ca544f7e59b15fe2938d83c35d87bf02c54c6e8fb797070c5e60c8bf73d410"
+      }
+    },
+    {
+      "case": "eval-equivalence",
+      "command": [
+        "D:\\Users\\hp\\anaconda3\\python.exe",
+        "-m",
+        "scripts.validate_hit_training_backend",
+        "--trace-child",
+        "eval-equivalence",
+        "--output",
+        "data\\work\\hit_exit_diagnostic\\backend-fix-final\\eval-equivalence"
+      ],
+      "returncode": 0,
+      "returncode_hex": "0x0",
+      "elapsed_s": 4.894559200038202,
+      "trace_kinds": [
+        "begin",
+        "runpy_returned_normally",
+        "atexit_callback"
+      ],
+      "stderr_bytes": 436,
+      "result": {
+        "case": "eval-equivalence",
+        "torch_version": "2.11.0+cu128",
+        "torch_path": "D:\\Users\\hp\\anaconda3\\Lib\\site-packages\\torch\\__init__.py",
+        "cuda_runtime": "12.8",
+        "cudnn_version": 91900,
+        "python": "D:\\Users\\hp\\anaconda3\\python.exe",
+        "model_source_lf_sha256": "5f3d976b6d255bb6e75fcd294500ed8307fa89e0d7514bb8181fcf69d302cd01",
+        "comparisons": [
+          {
+            "archive": "rally_hit_raw.npz",
+            "sha256": "6c77beb994cc273145c2cbc872846a7e3fa5b29b6afa8c5c2cc2650181c4fed4",
+            "model_version": 2,
+            "norm_scope": "temporal",
+            "device": "cpu",
+            "member": 0,
+            "eval_bitwise_equal": true,
+            "max_absolute_difference": 0.0,
+            "parameter_keys_and_values_equal": true,
+            "cpu_training_same_rng_bitwise_equal": true
+          },
+          {
+            "archive": "rally_hit_raw.npz",
+            "sha256": "6c77beb994cc273145c2cbc872846a7e3fa5b29b6afa8c5c2cc2650181c4fed4",
+            "model_version": 2,
+            "norm_scope": "temporal",
+            "device": "cpu",
+            "member": 1,
+            "eval_bitwise_equal": true,
+            "max_absolute_difference": 0.0,
+            "parameter_keys_and_values_equal": true,
+            "cpu_training_same_rng_bitwise_equal": true
+          },
+          {
+            "archive": "rally_hit_raw.npz",
+            "sha256": "6c77beb994cc273145c2cbc872846a7e3fa5b29b6afa8c5c2cc2650181c4fed4",
+            "model_version": 2,
+            "norm_scope": "temporal",
+            "device": "cuda",
+            "member": 0,
+            "eval_bitwise_equal": true,
+            "max_absolute_difference": 0.0,
+            "parameter_keys_and_values_equal": true
+          },
+          {
+            "archive": "rally_hit_raw.npz",
+            "sha256": "6c77beb994cc273145c2cbc872846a7e3fa5b29b6afa8c5c2cc2650181c4fed4",
+            "model_version": 2,
+            "norm_scope": "temporal",
+            "device": "cuda",
+            "member": 1,
+            "eval_bitwise_equal": true,
+            "max_absolute_difference": 0.0,
+            "parameter_keys_and_values_equal": true
+          },
+          {
+            "archive": "rally_hit_promoted_frame.npz",
+            "sha256": "e47cc193db24db4fe33c5e75f96bd01ba600ad3236e46dac8eead45e69ca8038",
+            "model_version": 3,
+            "norm_scope": "frame",
+            "device": "cpu",
+            "member": 0,
+            "eval_bitwise_equal": true,
+            "max_absolute_difference": 0.0,
+            "parameter_keys_and_values_equal": true,
+            "cpu_training_same_rng_bitwise_equal": true
+          },
+          {
+            "archive": "rally_hit_promoted_frame.npz",
+            "sha256": "e47cc193db24db4fe33c5e75f96bd01ba600ad3236e46dac8eead45e69ca8038",
+            "model_version": 3,
+            "norm_scope": "frame",
+            "device": "cpu",
+            "member": 1,
+            "eval_bitwise_equal": true,
+            "max_absolute_difference": 0.0,
+            "parameter_keys_and_values_equal": true,
+            "cpu_training_same_rng_bitwise_equal": true
+          },
+          {
+            "archive": "rally_hit_promoted_frame.npz",
+            "sha256": "e47cc193db24db4fe33c5e75f96bd01ba600ad3236e46dac8eead45e69ca8038",
+            "model_version": 3,
+            "norm_scope": "frame",
+            "device": "cuda",
+            "member": 0,
+            "eval_bitwise_equal": true,
+            "max_absolute_difference": 0.0,
+            "parameter_keys_and_values_equal": true
+          },
+          {
+            "archive": "rally_hit_promoted_frame.npz",
+            "sha256": "e47cc193db24db4fe33c5e75f96bd01ba600ad3236e46dac8eead45e69ca8038",
+            "model_version": 3,
+            "norm_scope": "frame",
+            "device": "cuda",
+            "member": 1,
+            "eval_bitwise_equal": true,
+            "max_absolute_difference": 0.0,
+            "parameter_keys_and_values_equal": true
+          }
+        ],
+        "all_archives_unchanged": true
+      },
+      "files_sha256": {
+        "stderr.bin": "ef61450b045692fd8ba4ac33f7867221b072445cea4a3518abece075566d03aa",
+        "stderr.txt": "ead0df73e4b216a7e4fc7102a8a9cbf20b08a10e3eb31703dfa9c9b1897cfb71",
+        "stdout.bin": "82db8f93287c231855e01d631813e47ad2b239c07ba1c035bda7eb2662609b67",
+        "stdout.txt": "877d0d54f4b6a01280b568f8afcb35c64f3febd5070bb0f3be2d4570e5491d95",
+        "trace.jsonl": "d1e425b12206119c73aa2a2623d6bdd4c7f843699d1667b702e2f29a68db0de2",
+        "worker-result.json": "67fb312918b989686866893d98f0c055c24604a8563b971fdaeb9b6aac455d13"
+      }
+    }
+  ]
+}
