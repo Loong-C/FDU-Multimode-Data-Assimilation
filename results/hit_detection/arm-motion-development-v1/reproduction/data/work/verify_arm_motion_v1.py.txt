@@ -1,0 +1,64 @@
+"""Verify the shared gate, unchanged targets/base predictions, and motion results."""
+from pathlib import Path
+import sys,subprocess,platform
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+import scipy
+import torch
+from badminton import hit_arm_motion as arm
+from prepare_arm_motion_v1 import WORK,OLD,read,write,digest
+from evaluate_arm_motion_v1 import cached,load_networks
+
+assert not (WORK/'verification.json').exists()
+torch.set_num_threads(2)
+plan=read(WORK/'plan.json');data=read(WORK/'data.json');old=read(OLD/'data.json');selected=read(WORK/'selection.json')
+for path,expected in plan['source_files_sha256'].items():assert digest(ROOT/path)==expected,path
+for action in ('build','baseline','train','evaluate'):
+    assert read(WORK/(action+'-process.json'))['native_returncode']==0
+assert {r['path']:r['sha256'] for r in data['training']}==selected['optimizer_input_sha256']
+assert not set(r['path'] for r in data['validation']) & set(selected['optimizer_input_sha256'])
+records=[]
+for group in ('training','validation','raw_evaluation'):
+    assert len(data[group])==len(old[group])
+    for row,previous in zip(data[group],old[group]):
+        assert row['id']==previous['id'] and row['previous_cache_sha256']==previous['sha256']
+        d=cached(row)
+        assert digest(OLD/previous['path'])==previous['sha256']
+        with np.load(OLD/previous['path'],allow_pickle=False) as src:
+            for key in src.files:
+                np.testing.assert_array_equal(d['static_gate' if key=='gate' else key],src[key])
+        assert not (d['gate'] & ~d['static_gate']).any()
+        assert not d['motion'][~d['gate']].any()
+        assert np.isfinite(d['motion']).all()
+        if group=='validation':assert 'targets' not in d and 'loss_mask' not in d
+        full=arm.encode_inputs(d,d['geometry'],d['motion'],d['anchors'])
+        np.testing.assert_array_equal(full[:,:24],arm.encode_inputs(d,d['geometry'],d['motion'],d['anchors'],mode='static_geometry'))
+        np.testing.assert_array_equal(full[:,:12],arm.encode_inputs(d,d['geometry'],d['motion'],d['anchors'],mode='head_context_control'))
+        records.append(dict(id=row['id'],group=group,static_gate=int(d['static_gate'].sum()),motion_gate=int(d['gate'].sum())))
+process=subprocess.run([sys.executable,'-m','unittest','scripts.validate_hit_arm_fusion','scripts.validate_hit_arm_motion'],cwd=ROOT,capture_output=True)
+(WORK/'unit.stdout.bin').write_bytes(process.stdout);(WORK/'unit.stderr.bin').write_bytes(process.stderr)
+assert process.returncode==0
+frames={'bangkok_1_05_02':[52,53,54,55], 'professional_match4_1_15_10':[0,1,2,3],
+        'professional_match4_2_05_07':[125,126,127,128]}
+failure=[]
+for mode,chosen in selected['selected'].items():
+    path=WORK/chosen['path'];assert digest(path)==chosen['sha256']
+    nets=load_networks(path)
+    for row in data['raw_evaluation']:
+        d=cached(row);boost=arm.residual_boost(d,d['geometry'],d['motion'],d['gate'],d['anchors'],nets,strength=chosen['strength'])
+        assert not boost[~d['gate']|~d['eligible']].any()
+        assert abs(boost).max()<=2*chosen['strength']+1e-7
+        if row['id'] in frames:
+            failure.append(dict(id=row['id'],mode=mode,frames=[dict(frame=f,gate=bool(d['gate'][f]),
+                base_hit=float(d['p_hit'][f]),logit_correction=float(boost[f]),
+                anchors=d['anchors'][f].tolist(),motion=d['motion'][f].tolist()) for f in frames[row['id']]]))
+write(WORK/'verification.json',dict(frozen_sources_unchanged=True,all_native_stages_exit_zero=True,
+    all_base_scores_clocks_geometry_targets_masks_exactly_unchanged=True,optimizer_training_sources_only=True,
+    future_gate_is_subset_of_static_gate=True,all_modes_share_gated_rows_and_head_context=True,
+    exact_missing_evidence_and_eligibility_fallback=True,unit_tests=17,unit_native_returncode=process.returncode,
+    independent_final_matchers='DP/Hungarian/selector agree for every model at both tolerances, see evaluation.json.',
+    reference_and_independent_test_files_unchanged=True,records=records,failure_geometry=failure,
+    runtime=dict(python=sys.version,numpy=np.__version__,scipy=scipy.__version__,torch=torch.__version__,
+                 platform=platform.platform(),device='cpu',threads=2)))
+print('Verified original targets/base scores unchanged, shared-gate controls and 17 unit tests',flush=True)

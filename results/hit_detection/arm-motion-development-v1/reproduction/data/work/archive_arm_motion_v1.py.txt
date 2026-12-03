@@ -1,0 +1,44 @@
+"""Archive selected motion/control weights, histories, checks and source snapshots."""
+from pathlib import Path
+import json,shutil,subprocess
+from hashlib import sha256
+ROOT=Path(__file__).resolve().parents[2]
+WORK=ROOT/'data/work/hit_arm_motion_v1'
+DEST=ROOT/'results/hit_detection/arm-motion-development-v1'
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+assert read(WORK/'verification.json')['all_base_scores_clocks_geometry_targets_masks_exactly_unchanged']
+assert not DEST.exists()
+paths=['configs/hit-events/bfmd.json','configs/hit-events/blind-raw-v2.json',
+       'configs/hit-events/unseen-matches-v3.json','configs/hit-events/rally-v2-bfmd-freeze.json',
+       'results/hit_detection/rally-v2-bfmd-test-first.json',
+       'results/hit_detection/native-v2-first-unseen-clips.json']
+references={}
+for rel in paths:
+    current=(ROOT/rel).read_bytes().replace(b'\r\n',b'\n')
+    committed=subprocess.check_output(['git','show','HEAD:'+rel],cwd=ROOT).replace(b'\r\n',b'\n')
+    assert current==committed,rel
+    references[rel]=sha256(current).hexdigest()
+(WORK/'reference-integrity.json').write_text(json.dumps(dict(compared_to_git_head=subprocess.check_output(
+    ['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),lf_sha256=references),indent=2)+'\n',encoding='utf-8')
+selected=read(WORK/'selection.json')['selected']
+weights={p.relative_to(WORK).as_posix():digest(p) for p in sorted((WORK/'models').glob('*.npz'))}
+assert len(weights)==183
+(WORK/'all-checkpoint-hashes.json').write_text(json.dumps(weights,indent=2)+'\n',encoding='utf-8')
+DEST.mkdir(parents=True)
+def copy(p,rel):
+    out=DEST/rel;out.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,out)
+for p in sorted(WORK.iterdir()):
+    if p.is_file() and p.suffix in ('.json','.bin','.md'):copy(p,p.name)
+retained={row['path'] for row in selected.values()}
+retained.update('models/'+mode+'-epoch-00.npz' for mode in selected)
+for rel in sorted(retained):copy(WORK/rel,rel)
+scripts=['prepare_arm_motion_v1.py','train_arm_motion_v1.py','evaluate_arm_motion_v1.py',
+         'run_arm_motion_stage.py','verify_arm_motion_v1.py','archive_arm_motion_v1.py']
+for name in scripts:copy(ROOT/'data/work'/name,Path('reproduction/data/work')/(name+'.txt'))
+for rel in ('badminton/hit_arm_fusion.py','badminton/hit_arm_motion.py','scripts/validate_hit_arm_motion.py'):
+    copy(ROOT/rel,Path('reproduction')/(rel+'.txt'))
+files={p.relative_to(DEST).as_posix():digest(p) for p in sorted(DEST.rglob('*')) if p.is_file()}
+(DEST/'integrity.json').write_text(json.dumps(dict(files_sha256=files,
+    scope='Forward-arm motion, static geometry and head-context controls on repeated development data; independent references unchanged.'),indent=2)+'\n',encoding='utf-8')
+print('Archived',len(files),'files',sum(p.stat().st_size for p in DEST.rglob('*') if p.is_file()),'bytes')
