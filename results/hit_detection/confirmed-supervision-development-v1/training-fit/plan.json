@@ -1,0 +1,105 @@
+{
+  "scope": "Post-hoc fit diagnosis, five BFMD training matches only. Selected policy and final epoch at both fixed .65 and selected cutoff, full strength. No selection change or independent test.",
+  "evidence": "Full-clock greedy counts independently checked by Hungarian; store unmatched source frames and SHA256 of canonical complete event objects, not duplicate full event lists.",
+  "training_rows": {
+    "indonesia_chen_vitidsarn": "19b0dc0e4b868e08f20e70968a88f0ab1d8d3b92daac4514d354eb6909e10e5a",
+    "indonesia_shi_antonsen": "d7f25582980f9de0b8a71d73d042f6f3840d1063f01ebfec7aec6de81d86d987",
+    "malaysia": "e78a93a4a3ee222f4b62581fe88b4ad531dcfbbb88afc4ce9bc2945800536afb",
+    "malaysia_shi_li": "10ac7c99dcde19307153a65b1547124f3ff5810105b2969893845a33b58cc7bc",
+    "china_shi_wang": "dd659d9923edb3bb3169c79fbef5a1c7620c67e291ea0b99f2ece9f440226e31"
+  },
+  "models": {
+    "frozen_background": {
+      "path": null,
+      "strength": 1.0,
+      "score_cutoff": 0.65
+    },
+    "selected/old_control": {
+      "path": "models/old_control-epoch-00.npz",
+      "sha256": "99f717116717b9e997831b6c50a417ccbdf1c34481849b6a9275f103295468cb",
+      "strength": 1.0,
+      "epoch": 0,
+      "score_cutoff": 0.65
+    },
+    "last_fixed/old_control": {
+      "path": "models/old_control-epoch-40.npz",
+      "sha256": "f6f8e6f203ac0649c1f37b628fd6d53e8541cc40479d32d780b1a02410d0673c",
+      "strength": 1.0,
+      "epoch": 40,
+      "score_cutoff": 0.65
+    },
+    "last_selected_cutoff/old_control": {
+      "path": "models/old_control-epoch-40.npz",
+      "sha256": "f6f8e6f203ac0649c1f37b628fd6d53e8541cc40479d32d780b1a02410d0673c",
+      "strength": 1.0,
+      "epoch": 40,
+      "score_cutoff": 0.65
+    },
+    "selected/old_ranking": {
+      "path": "models/old_ranking-epoch-24.npz",
+      "sha256": "18b9e3c4520ce474f94180db5fff1e8744e426b035cf35006b2f80148263230c",
+      "strength": 1.0,
+      "epoch": 24,
+      "score_cutoff": 0.75
+    },
+    "last_fixed/old_ranking": {
+      "path": "models/old_ranking-epoch-40.npz",
+      "sha256": "e2f15659258da79aab572c70487b4ffa2435e2c8cb69ac38da30c4dc363f02ab",
+      "strength": 1.0,
+      "epoch": 40,
+      "score_cutoff": 0.65
+    },
+    "last_selected_cutoff/old_ranking": {
+      "path": "models/old_ranking-epoch-40.npz",
+      "sha256": "e2f15659258da79aab572c70487b4ffa2435e2c8cb69ac38da30c4dc363f02ab",
+      "strength": 1.0,
+      "epoch": 40,
+      "score_cutoff": 0.75
+    },
+    "selected/revised_control": {
+      "path": "models/revised_control-epoch-06.npz",
+      "sha256": "407fac95d14bbd5989008f02f9a1003b00b301a15e61d9689eff0f8a9aa8152c",
+      "strength": 1.0,
+      "epoch": 6,
+      "score_cutoff": 0.7
+    },
+    "last_fixed/revised_control": {
+      "path": "models/revised_control-epoch-40.npz",
+      "sha256": "039dc4ee0da1bf01378463a6e08d83e69ee21ef774201210926bab74ebc34cda",
+      "strength": 1.0,
+      "epoch": 40,
+      "score_cutoff": 0.65
+    },
+    "last_selected_cutoff/revised_control": {
+      "path": "models/revised_control-epoch-40.npz",
+      "sha256": "039dc4ee0da1bf01378463a6e08d83e69ee21ef774201210926bab74ebc34cda",
+      "strength": 1.0,
+      "epoch": 40,
+      "score_cutoff": 0.7
+    },
+    "selected/revised_ranking": {
+      "path": "models/revised_ranking-epoch-40.npz",
+      "sha256": "77d6f0bd77f2d8e9d510092fff154da7d84b65abf4ec9fc0214f2aab3d9a90c4",
+      "strength": 1.0,
+      "epoch": 40,
+      "score_cutoff": 0.75
+    },
+    "last_fixed/revised_ranking": {
+      "path": "models/revised_ranking-epoch-40.npz",
+      "sha256": "77d6f0bd77f2d8e9d510092fff154da7d84b65abf4ec9fc0214f2aab3d9a90c4",
+      "strength": 1.0,
+      "epoch": 40,
+      "score_cutoff": 0.65
+    },
+    "last_selected_cutoff/revised_ranking": {
+      "path": "models/revised_ranking-epoch-40.npz",
+      "sha256": "77d6f0bd77f2d8e9d510092fff154da7d84b65abf4ec9fc0214f2aab3d9a90c4",
+      "strength": 1.0,
+      "epoch": 40,
+      "score_cutoff": 0.75
+    }
+  },
+  "selection_sha256": "b103443fd19b7c123bffc06fc064e996b771e1ebbc59406a72b86061243a7485",
+  "data_sha256": "e78898066447c0aa6e402a62a3d05efc533089aa59c2b6889e8f8b7df4808075",
+  "script_sha256": "6ffe2341c6d770d1e7785cf3e0c70c36c5f7b85950acc88d2e63d65b4989bf8c"
+}

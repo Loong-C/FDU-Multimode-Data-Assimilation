@@ -1,0 +1,57 @@
+"""Measure the four revised contacts without changing checkpoint selection."""
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np,torch
+from badminton import hit_trajectory_fusion as fusion
+from prepare_supervision_revision import WORK,START,START_SHA,SOURCE,read,write,digest
+from evaluate_guarded_events import cached,policy,decode,load_networks
+data=read(WORK/'data.json');selection=read(WORK/'selection.json');evaluation=read(WORK/'evaluation.json')
+specs={'frozen_background':dict(path=str(START),sha256=START_SHA,score_cutoff=.65)}
+for name,chosen in selection['selected'].items():
+    specs['selected/'+name]=dict(path=str(WORK/chosen['path']),sha256=chosen['sha256'],score_cutoff=chosen['score_cutoff'])
+    path=WORK/'models'/f'{name}-epoch-40.npz';specs['last_fixed/'+name]=dict(path=str(path),sha256=digest(path),score_cutoff=.65)
+assert not (WORK/'revision-targets-plan.json').exists()
+write(WORK/'revision-targets-plan.json',dict(scope='Post-hoc diagnostic on four existing training-source contact amendments. Individual target proximity is not a new aggregate accuracy metric; full one-to-one scores remain in evaluation.json.',
+    script_sha256=digest(Path(__file__)),data_sha256=digest(WORK/'data.json'),selection_sha256=digest(WORK/'selection.json'),models=specs))
+torch.set_num_threads(2);tags={r['clip'] for r in data['revisions']};raw={r['id']:(r,cached(r)) for r in data['raw_evaluation'] if r['id'] in tags}
+training=[]
+for row in data['training']:
+    if not row['revised_supervision']['applied_revisions']:continue
+    z=cached(row)
+    with np.load(ROOT/row['projection']['path'],allow_pickle=False) as src:projection=src['frames'].copy()
+    training.append((row,z,projection))
+report=dict(models={})
+for name,spec in specs.items():
+    assert digest(spec['path'])==spec['sha256'];nets=load_networks(spec['path']);p=dict(policy(),score_cutoff=spec['score_cutoff'])
+    events={tag:decode(z,p,nets,1.,raw=True) for tag,(row,z) in raw.items()}
+    if name.startswith('selected/'):
+        previous=evaluation['models'][name.split('/',1)[1]]['raw_clips']
+        assert all(events[tag]==previous[tag]['events'] for tag in tags)
+    if name=='frozen_background':
+        previous=read(SOURCE/'evaluation.json')['models']['background']['raw_clips']
+        assert all(events[tag]==previous[tag]['events'] for tag in tags)
+    individual=[];groups=[]
+    for revision in data['revisions']:
+        local=events[revision['clip']];lo,hi=revision['output_interval_s']
+        ordered=sorted(local,key=lambda e:(max(0.,lo-e['time_s'],e['time_s']-hi),e['time_s']))
+        nearest=ordered[0] if ordered else None
+        distance=max(0.,lo-nearest['time_s'],nearest['time_s']-hi) if nearest else None
+        individual.append(dict(id=revision['id'],source_range_inclusive=revision['source_range_inclusive'],nearest_event=nearest,
+            nearest_distance_ms=None if distance is None else distance*1000,
+            within_50ms=distance is not None and distance<=.05+1e-12,within_100ms=distance is not None and distance<=.1+1e-12))
+    for row,z,projection in training:
+        scores,_=fusion.calibrated_scores(z,z['fusion_x'],z['pose_features'],z['gate'],z['candidates'],nets,p,strength=1.)
+        for bag in row['revised_supervision']['positive_groups']:
+            if 'revision_id' not in bag:continue
+            frames=np.asarray(bag['frames']);f=int(frames[np.argmax(scores[frames])]);dest=int(projection[f]);assert dest>=0
+            lo,hi=bag['output_interval_s'];distance=max(0.,lo-z['times'][dest],z['times'][dest]-hi)
+            assert distance<=.05+1e-9
+            groups.append(dict(record=row['id'],revision_id=bag['revision_id'],maximum_positive_score=float(scores[f]),
+                at_or_above_cutoff=bool(scores[f]>=spec['score_cutoff']),source_peak_frame=f+row['source_start_frame'],
+                isolated_output_source_frame=dest+row['source_start_frame'],output_distance_ms=float(distance*1000)))
+    report['models'][name]=dict(spec=spec,individual_contacts=individual,new_positive_groups=groups)
+    print(name,[(v['id'],v['within_100ms'],v['within_50ms']) for v in individual],flush=True)
+assert digest(WORK/'data.json')==read(WORK/'revision-targets-plan.json')['data_sha256']
+write(WORK/'revision-targets.json',report)

@@ -1,0 +1,57 @@
+"""Independently enumerate safe local comparisons from original source frames."""
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from prepare_local_event_ranking import WORK,OLD,read,write,digest
+from evaluate_guarded_events import cached
+
+plan=read(WORK/'plan.json');data=read(WORK/'data.json');old=read(OLD/'data.json');checks=[];pairs=negative_rows=0
+assert not (WORK/'data-verification.json').exists()
+for group in ('training','validation','raw_evaluation'):
+    assert len(data[group])==len(old[group])
+    for row,prior in zip(data[group],old[group]):
+        assert {k:v for k,v in row.items() if k!='local_ranking'}==prior
+        assert digest(ROOT/row['path'])==row['sha256']
+        if group!='training':continue
+        z=cached(row);t=z['times'];refs=np.asarray(row['output_reference_frames'],int)
+        with np.load(ROOT/row['projection']['path'],allow_pickle=False) as src:projection=src['frames']
+        mask=z['candidates']&z['loss_mask'];run_id=np.full(len(t),-1,int);starts={};stops={};current=-1
+        for f in range(len(t)):
+            if not mask[f]:continue
+            if f==0 or not mask[f-1] or t[f]-t[f-1]>.050000001:current+=1;starts[current]=f
+            run_id[f]=current;stops[current]=f
+        positive_set={f for b in prior['positive_bags'] for f in b['frames']}
+        expected=[];missing=[]
+        for b in prior['positive_bags']:
+            ref=b['reference_frame'];rid=run_id[b['frames'][0]];lo,hi=starts[rid],stops[rid]
+            if prior['kind']=='bfmd':output_ref=ref
+            else:
+                matched=[v-prior['source_start_frame'] for conversion in prior['conversions']
+                    for i,v in enumerate(conversion['source_visual']) if conversion['source_departure'][i]-prior['source_start_frame']==ref]
+                assert matched and len(set(matched))==1
+                output_ref=matched[0]
+            assert output_ref in refs
+            # Explicit source-frame enumeration with pairwise reference distances,
+            # independent from production nearest-index/guarded-bag construction.
+            run=np.arange(lo,hi+1);outputs=projection[run]
+            possible=run[(outputs>=lo)&(outputs<=hi)]
+            possible=possible[abs(t[projection[possible]]-t[output_ref])<=plan['radius_s']+1e-9]
+            safe=[]
+            for f in possible:
+                if int(f) in positive_set:continue
+                distance=abs(t[refs]-t[projection[f]])
+                if distance.min()<=plan['guard_s']+1e-9:continue
+                closest=refs[np.flatnonzero(distance<=distance.min()+1e-9)[0]]
+                if closest==output_ref:safe.append(int(f))
+            if safe:expected.append(dict(reference_frame=ref,output_reference_frame=output_ref,positive_frames=b['frames'],negative_frames=safe))
+            else:missing.append(ref)
+        assert row['local_ranking']==dict(pairs=expected,without_local_negative=missing,positive_bags_count=len(prior['positive_bags'])),row['id']
+        pairs+=len(expected);local=sum(len(v['negative_frames']) for v in expected);negative_rows+=local
+        checks.append(dict(id=row['id'],pairs=len(expected),negative_frame_memberships=local,without_local_negative=len(missing)))
+assert pairs==data['local_ranking_pairs']
+for rel,h in plan['source_files_sha256'].items():assert digest(ROOT/rel)==h,rel
+write(WORK/'data-verification.json',dict(all_checks_passed=True,original_records_targets_masks_bags_unchanged=True,
+    independently_enumerated_pairs=pairs,independently_enumerated_negative_memberships=negative_rows,checks=checks))
+print('Independently verified',pairs,'local comparisons and',negative_rows,'negative frame memberships',flush=True)

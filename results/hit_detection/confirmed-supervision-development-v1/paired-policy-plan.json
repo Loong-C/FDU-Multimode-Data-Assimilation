@@ -1,0 +1,64 @@
+{
+  "scope": "Post-hoc comparison of old and revised supervision at identical epochs and cutoffs. Four selected-policy/final-epoch comparisons; all raw videos are training sources. No selection changes or independent inference.",
+  "script_sha256": "c9b19797fa171f8dbf613d858e4ea058a7bfaaca93e414882b264b3738e3ff3e",
+  "selection_sha256": "b103443fd19b7c123bffc06fc064e996b771e1ebbc59406a72b86061243a7485",
+  "data_sha256": "e78898066447c0aa6e402a62a3d05efc533089aa59c2b6889e8f8b7df4808075",
+  "models": {
+    "old_control/6/0.7": {
+      "objective": "old_control",
+      "epoch": 6,
+      "score_cutoff": 0.7,
+      "path": "models/old_control-epoch-06.npz",
+      "sha256": "76ae9bff6cd447facfdf45c8d4a096ec34000d31f0aa762867893dbefa6eee52"
+    },
+    "revised_control/6/0.7": {
+      "objective": "revised_control",
+      "epoch": 6,
+      "score_cutoff": 0.7,
+      "path": "models/revised_control-epoch-06.npz",
+      "sha256": "407fac95d14bbd5989008f02f9a1003b00b301a15e61d9689eff0f8a9aa8152c"
+    },
+    "old_ranking/24/0.75": {
+      "objective": "old_ranking",
+      "epoch": 24,
+      "score_cutoff": 0.75,
+      "path": "models/old_ranking-epoch-24.npz",
+      "sha256": "18b9e3c4520ce474f94180db5fff1e8744e426b035cf35006b2f80148263230c"
+    },
+    "revised_ranking/24/0.75": {
+      "objective": "revised_ranking",
+      "epoch": 24,
+      "score_cutoff": 0.75,
+      "path": "models/revised_ranking-epoch-24.npz",
+      "sha256": "8885a78b8e650d003fb16529b192b2aefb14aadebcaf089c233b2b18193d398b"
+    },
+    "old_ranking/40/0.75": {
+      "objective": "old_ranking",
+      "epoch": 40,
+      "score_cutoff": 0.75,
+      "path": "models/old_ranking-epoch-40.npz",
+      "sha256": "e2f15659258da79aab572c70487b4ffa2435e2c8cb69ac38da30c4dc363f02ab"
+    },
+    "revised_ranking/40/0.75": {
+      "objective": "revised_ranking",
+      "epoch": 40,
+      "score_cutoff": 0.75,
+      "path": "models/revised_ranking-epoch-40.npz",
+      "sha256": "77d6f0bd77f2d8e9d510092fff154da7d84b65abf4ec9fc0214f2aab3d9a90c4"
+    },
+    "old_ranking/40/0.65": {
+      "objective": "old_ranking",
+      "epoch": 40,
+      "score_cutoff": 0.65,
+      "path": "models/old_ranking-epoch-40.npz",
+      "sha256": "e2f15659258da79aab572c70487b4ffa2435e2c8cb69ac38da30c4dc363f02ab"
+    },
+    "revised_ranking/40/0.65": {
+      "objective": "revised_ranking",
+      "epoch": 40,
+      "score_cutoff": 0.65,
+      "path": "models/revised_ranking-epoch-40.npz",
+      "sha256": "77d6f0bd77f2d8e9d510092fff154da7d84b65abf4ec9fc0214f2aab3d9a90c4"
+    }
+  }
+}

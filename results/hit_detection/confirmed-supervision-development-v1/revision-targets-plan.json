@@ -1,0 +1,53 @@
+{
+  "scope": "Post-hoc diagnostic on four existing training-source contact amendments. Individual target proximity is not a new aggregate accuracy metric; full one-to-one scores remain in evaluation.json.",
+  "script_sha256": "ed8ba8b78f031344ef4dec37a12471a335d36c85ff642d00f811ad1350cd6d8a",
+  "data_sha256": "e78898066447c0aa6e402a62a3d05efc533089aa59c2b6889e8f8b7df4808075",
+  "selection_sha256": "b103443fd19b7c123bffc06fc064e996b771e1ebbc59406a72b86061243a7485",
+  "models": {
+    "frozen_background": {
+      "path": "F:\\Personal\\Code\\badminton\\results\\hit_detection\\guarded-event-development-v1\\models\\background-epoch-33.npz",
+      "sha256": "977fbde75059a1259478793761daa9ed912d0d4929074fb8dd51239afd35e368",
+      "score_cutoff": 0.65
+    },
+    "selected/old_control": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_supervision_revision_v1\\models\\old_control-epoch-00.npz",
+      "sha256": "99f717116717b9e997831b6c50a417ccbdf1c34481849b6a9275f103295468cb",
+      "score_cutoff": 0.65
+    },
+    "last_fixed/old_control": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_supervision_revision_v1\\models\\old_control-epoch-40.npz",
+      "sha256": "f6f8e6f203ac0649c1f37b628fd6d53e8541cc40479d32d780b1a02410d0673c",
+      "score_cutoff": 0.65
+    },
+    "selected/old_ranking": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_supervision_revision_v1\\models\\old_ranking-epoch-24.npz",
+      "sha256": "18b9e3c4520ce474f94180db5fff1e8744e426b035cf35006b2f80148263230c",
+      "score_cutoff": 0.75
+    },
+    "last_fixed/old_ranking": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_supervision_revision_v1\\models\\old_ranking-epoch-40.npz",
+      "sha256": "e2f15659258da79aab572c70487b4ffa2435e2c8cb69ac38da30c4dc363f02ab",
+      "score_cutoff": 0.65
+    },
+    "selected/revised_control": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_supervision_revision_v1\\models\\revised_control-epoch-06.npz",
+      "sha256": "407fac95d14bbd5989008f02f9a1003b00b301a15e61d9689eff0f8a9aa8152c",
+      "score_cutoff": 0.7
+    },
+    "last_fixed/revised_control": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_supervision_revision_v1\\models\\revised_control-epoch-40.npz",
+      "sha256": "039dc4ee0da1bf01378463a6e08d83e69ee21ef774201210926bab74ebc34cda",
+      "score_cutoff": 0.65
+    },
+    "selected/revised_ranking": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_supervision_revision_v1\\models\\revised_ranking-epoch-40.npz",
+      "sha256": "77d6f0bd77f2d8e9d510092fff154da7d84b65abf4ec9fc0214f2aab3d9a90c4",
+      "score_cutoff": 0.75
+    },
+    "last_fixed/revised_ranking": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_supervision_revision_v1\\models\\revised_ranking-epoch-40.npz",
+      "sha256": "77d6f0bd77f2d8e9d510092fff154da7d84b65abf4ec9fc0214f2aab3d9a90c4",
+      "score_cutoff": 0.65
+    }
+  }
+}

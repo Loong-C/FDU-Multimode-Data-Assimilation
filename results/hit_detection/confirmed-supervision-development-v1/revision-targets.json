@@ -1,0 +1,1363 @@
+{
+  "models": {
+    "frozen_background": {
+      "spec": {
+        "path": "F:\\Personal\\Code\\badminton\\results\\hit_detection\\guarded-event-development-v1\\models\\background-epoch-33.npz",
+        "sha256": "977fbde75059a1259478793761daa9ed912d0d4929074fb8dd51239afd35e368",
+        "score_cutoff": 0.65
+      },
+      "individual_contacts": [
+        {
+          "id": "match1_1_01_00/reviewed-568",
+          "source_range_inclusive": [
+            568,
+            568
+          ],
+          "nearest_event": {
+            "frame": 568,
+            "time_s": 18.952285618952285,
+            "score": 0.9906067307993359,
+            "peak_frame": 569,
+            "peak_time_s": 18.985652318985654
+          },
+          "nearest_distance_ms": 0.0,
+          "within_50ms": true,
+          "within_100ms": true
+        },
+        {
+          "id": "3_18_17/reviewed-453",
+          "source_range_inclusive": [
+            453,
+            453
+          ],
+          "nearest_event": {
+            "frame": 453,
+            "time_s": 18.12,
+            "score": 0.9928771096875082,
+            "peak_frame": 454,
+            "peak_time_s": 18.16
+          },
+          "nearest_distance_ms": 0.0,
+          "within_50ms": true,
+          "within_100ms": true
+        },
+        {
+          "id": "3_18_17/reviewed-508",
+          "source_range_inclusive": [
+            508,
+            508
+          ],
+          "nearest_event": {
+            "frame": 507,
+            "time_s": 20.28,
+            "score": 0.9982057220220664,
+            "peak_frame": 507,
+            "peak_time_s": 20.28
+          },
+          "nearest_distance_ms": 39.99999999999915,
+          "within_50ms": true,
+          "within_100ms": true
+        },
+        {
+          "id": "professional_match4_2_05_07/interval-314-316",
+          "source_range_inclusive": [
+            314,
+            316
+          ],
+          "nearest_event": {
+            "frame": 317,
+            "time_s": 12.68,
+            "score": 0.8060891618801564,
+            "peak_frame": 317,
+            "peak_time_s": 12.68
+          },
+          "nearest_distance_ms": 39.99999999999915,
+          "within_50ms": true,
+          "within_100ms": true
+        }
+      ],
+      "new_positive_groups": [
+        {
+          "record": "3_18_17/track",
+          "revision_id": "3_18_17/reviewed-453",
+          "maximum_positive_score": 0.9968865320759454,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 454,
+          "isolated_output_source_frame": 453,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "3_18_17/track",
+          "revision_id": "3_18_17/reviewed-508",
+          "maximum_positive_score": 0.9954414550093523,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 509,
+          "isolated_output_source_frame": 509,
+          "output_distance_ms": 39.99999999999915
+        },
+        {
+          "record": "3_18_17/enhanced",
+          "revision_id": "3_18_17/reviewed-453",
+          "maximum_positive_score": 0.9928771096875082,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 454,
+          "isolated_output_source_frame": 453,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "3_18_17/enhanced",
+          "revision_id": "3_18_17/reviewed-508",
+          "maximum_positive_score": 0.9982057220220664,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 507,
+          "isolated_output_source_frame": 507,
+          "output_distance_ms": 39.99999999999915
+        },
+        {
+          "record": "match1_1_01_00/track",
+          "revision_id": "match1_1_01_00/reviewed-568",
+          "maximum_positive_score": 0.9915030065810733,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 569,
+          "isolated_output_source_frame": 568,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "match1_1_01_00/enhanced",
+          "revision_id": "match1_1_01_00/reviewed-568",
+          "maximum_positive_score": 0.9906067307993359,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 569,
+          "isolated_output_source_frame": 568,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "professional_match4_2_05_07/316-405/track",
+          "revision_id": "professional_match4_2_05_07/interval-314-316",
+          "maximum_positive_score": 0.8036562540641897,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 317,
+          "isolated_output_source_frame": 317,
+          "output_distance_ms": 39.99999999999915
+        },
+        {
+          "record": "professional_match4_2_05_07/316-405/enhanced",
+          "revision_id": "professional_match4_2_05_07/interval-314-316",
+          "maximum_positive_score": 0.8060891618801564,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 317,
+          "isolated_output_source_frame": 317,
+          "output_distance_ms": 39.99999999999915
+        }
+      ]
+    },
+    "selected/old_control": {
+      "spec": {
+        "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_supervision_revision_v1\\models\\old_control-epoch-00.npz",
+        "sha256": "99f717116717b9e997831b6c50a417ccbdf1c34481849b6a9275f103295468cb",
+        "score_cutoff": 0.65
+      },
+      "individual_contacts": [
+        {
+          "id": "match1_1_01_00/reviewed-568",
+          "source_range_inclusive": [
+            568,
+            568
+          ],
+          "nearest_event": {
+            "frame": 568,
+            "time_s": 18.952285618952285,
+            "score": 0.9906067307993359,
+            "peak_frame": 569,
+            "peak_time_s": 18.985652318985654
+          },
+          "nearest_distance_ms": 0.0,
+          "within_50ms": true,
+          "within_100ms": true
+        },
+        {
+          "id": "3_18_17/reviewed-453",
+          "source_range_inclusive": [
+            453,
+            453
+          ],
+          "nearest_event": {
+            "frame": 453,
+            "time_s": 18.12,
+            "score": 0.9928771096875082,
+            "peak_frame": 454,
+            "peak_time_s": 18.16
+          },
+          "nearest_distance_ms": 0.0,
+          "within_50ms": true,
+          "within_100ms": true
+        },
+        {
+          "id": "3_18_17/reviewed-508",
+          "source_range_inclusive": [
+            508,
+            508
+          ],
+          "nearest_event": {
+            "frame": 507,
+            "time_s": 20.28,
+            "score": 0.9982057220220664,
+            "peak_frame": 507,
+            "peak_time_s": 20.28
+          },
+          "nearest_distance_ms": 39.99999999999915,
+          "within_50ms": true,
+          "within_100ms": true
+        },
+        {
+          "id": "professional_match4_2_05_07/interval-314-316",
+          "source_range_inclusive": [
+            314,
+            316
+          ],
+          "nearest_event": {
+            "frame": 317,
+            "time_s": 12.68,
+            "score": 0.8060891618801564,
+            "peak_frame": 317,
+            "peak_time_s": 12.68
+          },
+          "nearest_distance_ms": 39.99999999999915,
+          "within_50ms": true,
+          "within_100ms": true
+        }
+      ],
+      "new_positive_groups": [
+        {
+          "record": "3_18_17/track",
+          "revision_id": "3_18_17/reviewed-453",
+          "maximum_positive_score": 0.9968865320759454,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 454,
+          "isolated_output_source_frame": 453,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "3_18_17/track",
+          "revision_id": "3_18_17/reviewed-508",
+          "maximum_positive_score": 0.9954414550093523,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 509,
+          "isolated_output_source_frame": 509,
+          "output_distance_ms": 39.99999999999915
+        },
+        {
+          "record": "3_18_17/enhanced",
+          "revision_id": "3_18_17/reviewed-453",
+          "maximum_positive_score": 0.9928771096875082,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 454,
+          "isolated_output_source_frame": 453,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "3_18_17/enhanced",
+          "revision_id": "3_18_17/reviewed-508",
+          "maximum_positive_score": 0.9982057220220664,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 507,
+          "isolated_output_source_frame": 507,
+          "output_distance_ms": 39.99999999999915
+        },
+        {
+          "record": "match1_1_01_00/track",
+          "revision_id": "match1_1_01_00/reviewed-568",
+          "maximum_positive_score": 0.9915030065810733,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 569,
+          "isolated_output_source_frame": 568,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "match1_1_01_00/enhanced",
+          "revision_id": "match1_1_01_00/reviewed-568",
+          "maximum_positive_score": 0.9906067307993359,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 569,
+          "isolated_output_source_frame": 568,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "professional_match4_2_05_07/316-405/track",
+          "revision_id": "professional_match4_2_05_07/interval-314-316",
+          "maximum_positive_score": 0.8036562540641897,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 317,
+          "isolated_output_source_frame": 317,
+          "output_distance_ms": 39.99999999999915
+        },
+        {
+          "record": "professional_match4_2_05_07/316-405/enhanced",
+          "revision_id": "professional_match4_2_05_07/interval-314-316",
+          "maximum_positive_score": 0.8060891618801564,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 317,
+          "isolated_output_source_frame": 317,
+          "output_distance_ms": 39.99999999999915
+        }
+      ]
+    },
+    "last_fixed/old_control": {
+      "spec": {
+        "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_supervision_revision_v1\\models\\old_control-epoch-40.npz",
+        "sha256": "f6f8e6f203ac0649c1f37b628fd6d53e8541cc40479d32d780b1a02410d0673c",
+        "score_cutoff": 0.65
+      },
+      "individual_contacts": [
+        {
+          "id": "match1_1_01_00/reviewed-568",
+          "source_range_inclusive": [
+            568,
+            568
+          ],
+          "nearest_event": {
+            "frame": 568,
+            "time_s": 18.952285618952285,
+            "score": 0.9985626642437818,
+            "peak_frame": 569,
+            "peak_time_s": 18.985652318985654
+          },
+          "nearest_distance_ms": 0.0,
+          "within_50ms": true,
+          "within_100ms": true
+        },
+        {
+          "id": "3_18_17/reviewed-453",
+          "source_range_inclusive": [
+            453,
+            453
+          ],
+          "nearest_event": {
+            "frame": 453,
+            "time_s": 18.12,
+            "score": 0.9962764389485993,
+            "peak_frame": 454,
+            "peak_time_s": 18.16
+          },
+          "nearest_distance_ms": 0.0,
+          "within_50ms": true,
+          "within_100ms": true
+        },
+        {
+          "id": "3_18_17/reviewed-508",
+          "source_range_inclusive": [
+            508,
+            508
+          ],
+          "nearest_event": {
+            "frame": 507,
+            "time_s": 20.28,
+            "score": 0.9999461246644584,
+            "peak_frame": 507,
+            "peak_time_s": 20.28
+          },
+          "nearest_distance_ms": 39.99999999999915,
+          "within_50ms": true,
+          "within_100ms": true
+        },
+        {
+          "id": "professional_match4_2_05_07/interval-314-316",
+          "source_range_inclusive": [
+            314,
+            316
+          ],
+          "nearest_event": {
+            "frame": 317,
+            "time_s": 12.68,
+            "score": 0.7969839814164481,
+            "peak_frame": 317,
+            "peak_time_s": 12.68
+          },
+          "nearest_distance_ms": 39.99999999999915,
+          "within_50ms": true,
+          "within_100ms": true
+        }
+      ],
+      "new_positive_groups": [
+        {
+          "record": "3_18_17/track",
+          "revision_id": "3_18_17/reviewed-453",
+          "maximum_positive_score": 0.9989716135940732,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 454,
+          "isolated_output_source_frame": 453,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "3_18_17/track",
+          "revision_id": "3_18_17/reviewed-508",
+          "maximum_positive_score": 0.9997386269753185,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 507,
+          "isolated_output_source_frame": 507,
+          "output_distance_ms": 39.99999999999915
+        },
+        {
+          "record": "3_18_17/enhanced",
+          "revision_id": "3_18_17/reviewed-453",
+          "maximum_positive_score": 0.9962764389485993,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 454,
+          "isolated_output_source_frame": 453,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "3_18_17/enhanced",
+          "revision_id": "3_18_17/reviewed-508",
+          "maximum_positive_score": 0.9999461246644584,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 507,
+          "isolated_output_source_frame": 507,
+          "output_distance_ms": 39.99999999999915
+        },
+        {
+          "record": "match1_1_01_00/track",
+          "revision_id": "match1_1_01_00/reviewed-568",
+          "maximum_positive_score": 0.998731645911343,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 569,
+          "isolated_output_source_frame": 568,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "match1_1_01_00/enhanced",
+          "revision_id": "match1_1_01_00/reviewed-568",
+          "maximum_positive_score": 0.9985626642437818,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 569,
+          "isolated_output_source_frame": 568,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "professional_match4_2_05_07/316-405/track",
+          "revision_id": "professional_match4_2_05_07/interval-314-316",
+          "maximum_positive_score": 0.8038979677379348,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 317,
+          "isolated_output_source_frame": 317,
+          "output_distance_ms": 39.99999999999915
+        },
+        {
+          "record": "professional_match4_2_05_07/316-405/enhanced",
+          "revision_id": "professional_match4_2_05_07/interval-314-316",
+          "maximum_positive_score": 0.7969839814164481,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 317,
+          "isolated_output_source_frame": 317,
+          "output_distance_ms": 39.99999999999915
+        }
+      ]
+    },
+    "selected/old_ranking": {
+      "spec": {
+        "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_supervision_revision_v1\\models\\old_ranking-epoch-24.npz",
+        "sha256": "18b9e3c4520ce474f94180db5fff1e8744e426b035cf35006b2f80148263230c",
+        "score_cutoff": 0.75
+      },
+      "individual_contacts": [
+        {
+          "id": "match1_1_01_00/reviewed-568",
+          "source_range_inclusive": [
+            568,
+            568
+          ],
+          "nearest_event": {
+            "frame": 568,
+            "time_s": 18.952285618952285,
+            "score": 0.9967063256212949,
+            "peak_frame": 569,
+            "peak_time_s": 18.985652318985654
+          },
+          "nearest_distance_ms": 0.0,
+          "within_50ms": true,
+          "within_100ms": true
+        },
+        {
+          "id": "3_18_17/reviewed-453",
+          "source_range_inclusive": [
+            453,
+            453
+          ],
+          "nearest_event": {
+            "frame": 453,
+            "time_s": 18.12,
+            "score": 0.9906684057338166,
+            "peak_frame": 454,
+            "peak_time_s": 18.16
+          },
+          "nearest_distance_ms": 0.0,
+          "within_50ms": true,
+          "within_100ms": true
+        },
+        {
+          "id": "3_18_17/reviewed-508",
+          "source_range_inclusive": [
+            508,
+            508
+          ],
+          "nearest_event": {
+            "frame": 507,
+            "time_s": 20.28,
+            "score": 0.9999920175738771,
+            "peak_frame": 507,
+            "peak_time_s": 20.28
+          },
+          "nearest_distance_ms": 39.99999999999915,
+          "within_50ms": true,
+          "within_100ms": true
+        },
+        {
+          "id": "professional_match4_2_05_07/interval-314-316",
+          "source_range_inclusive": [
+            314,
+            316
+          ],
+          "nearest_event": {
+            "frame": 338,
+            "time_s": 13.52,
+            "score": 0.9994343570665841,
+            "peak_frame": 339,
+            "peak_time_s": 13.56
+          },
+          "nearest_distance_ms": 879.999999999999,
+          "within_50ms": false,
+          "within_100ms": false
+        }
+      ],
+      "new_positive_groups": [
+        {
+          "record": "3_18_17/track",
+          "revision_id": "3_18_17/reviewed-453",
+          "maximum_positive_score": 0.9975094205449925,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 454,
+          "isolated_output_source_frame": 453,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "3_18_17/track",
+          "revision_id": "3_18_17/reviewed-508",
+          "maximum_positive_score": 0.9999718795503576,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 507,
+          "isolated_output_source_frame": 507,
+          "output_distance_ms": 39.99999999999915
+        },
+        {
+          "record": "3_18_17/enhanced",
+          "revision_id": "3_18_17/reviewed-453",
+          "maximum_positive_score": 0.9906684057338166,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 454,
+          "isolated_output_source_frame": 453,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "3_18_17/enhanced",
+          "revision_id": "3_18_17/reviewed-508",
+          "maximum_positive_score": 0.9999920175738771,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 507,
+          "isolated_output_source_frame": 507,
+          "output_distance_ms": 39.99999999999915
+        },
+        {
+          "record": "match1_1_01_00/track",
+          "revision_id": "match1_1_01_00/reviewed-568",
+          "maximum_positive_score": 0.9970052711612516,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 569,
+          "isolated_output_source_frame": 568,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "match1_1_01_00/enhanced",
+          "revision_id": "match1_1_01_00/reviewed-568",
+          "maximum_positive_score": 0.9967063256212949,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 569,
+          "isolated_output_source_frame": 568,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "professional_match4_2_05_07/316-405/track",
+          "revision_id": "professional_match4_2_05_07/interval-314-316",
+          "maximum_positive_score": 0.7507078333644203,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 317,
+          "isolated_output_source_frame": 317,
+          "output_distance_ms": 39.99999999999915
+        },
+        {
+          "record": "professional_match4_2_05_07/316-405/enhanced",
+          "revision_id": "professional_match4_2_05_07/interval-314-316",
+          "maximum_positive_score": 0.7306618072370828,
+          "at_or_above_cutoff": false,
+          "source_peak_frame": 317,
+          "isolated_output_source_frame": 317,
+          "output_distance_ms": 39.99999999999915
+        }
+      ]
+    },
+    "last_fixed/old_ranking": {
+      "spec": {
+        "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_supervision_revision_v1\\models\\old_ranking-epoch-40.npz",
+        "sha256": "e2f15659258da79aab572c70487b4ffa2435e2c8cb69ac38da30c4dc363f02ab",
+        "score_cutoff": 0.65
+      },
+      "individual_contacts": [
+        {
+          "id": "match1_1_01_00/reviewed-568",
+          "source_range_inclusive": [
+            568,
+            568
+          ],
+          "nearest_event": {
+            "frame": 568,
+            "time_s": 18.952285618952285,
+            "score": 0.9985665347311333,
+            "peak_frame": 569,
+            "peak_time_s": 18.985652318985654
+          },
+          "nearest_distance_ms": 0.0,
+          "within_50ms": true,
+          "within_100ms": true
+        },
+        {
+          "id": "3_18_17/reviewed-453",
+          "source_range_inclusive": [
+            453,
+            453
+          ],
+          "nearest_event": {
+            "frame": 453,
+            "time_s": 18.12,
+            "score": 0.9953895297123495,
+            "peak_frame": 454,
+            "peak_time_s": 18.16
+          },
+          "nearest_distance_ms": 0.0,
+          "within_50ms": true,
+          "within_100ms": true
+        },
+        {
+          "id": "3_18_17/reviewed-508",
+          "source_range_inclusive": [
+            508,
+            508
+          ],
+          "nearest_event": {
+            "frame": 507,
+            "time_s": 20.28,
+            "score": 0.9999982741837149,
+            "peak_frame": 507,
+            "peak_time_s": 20.28
+          },
+          "nearest_distance_ms": 39.99999999999915,
+          "within_50ms": true,
+          "within_100ms": true
+        },
+        {
+          "id": "professional_match4_2_05_07/interval-314-316",
+          "source_range_inclusive": [
+            314,
+            316
+          ],
+          "nearest_event": {
+            "frame": 317,
+            "time_s": 12.68,
+            "score": 0.7858891857388047,
+            "peak_frame": 317,
+            "peak_time_s": 12.68
+          },
+          "nearest_distance_ms": 39.99999999999915,
+          "within_50ms": true,
+          "within_100ms": true
+        }
+      ],
+      "new_positive_groups": [
+        {
+          "record": "3_18_17/track",
+          "revision_id": "3_18_17/reviewed-453",
+          "maximum_positive_score": 0.9990090492672551,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 454,
+          "isolated_output_source_frame": 453,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "3_18_17/track",
+          "revision_id": "3_18_17/reviewed-508",
+          "maximum_positive_score": 0.9999939298824447,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 507,
+          "isolated_output_source_frame": 507,
+          "output_distance_ms": 39.99999999999915
+        },
+        {
+          "record": "3_18_17/enhanced",
+          "revision_id": "3_18_17/reviewed-453",
+          "maximum_positive_score": 0.9953895297123495,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 454,
+          "isolated_output_source_frame": 453,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "3_18_17/enhanced",
+          "revision_id": "3_18_17/reviewed-508",
+          "maximum_positive_score": 0.9999982741837149,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 507,
+          "isolated_output_source_frame": 507,
+          "output_distance_ms": 39.99999999999915
+        },
+        {
+          "record": "match1_1_01_00/track",
+          "revision_id": "match1_1_01_00/reviewed-568",
+          "maximum_positive_score": 0.9986571810840403,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 569,
+          "isolated_output_source_frame": 568,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "match1_1_01_00/enhanced",
+          "revision_id": "match1_1_01_00/reviewed-568",
+          "maximum_positive_score": 0.9985665347311333,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 569,
+          "isolated_output_source_frame": 568,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "professional_match4_2_05_07/316-405/track",
+          "revision_id": "professional_match4_2_05_07/interval-314-316",
+          "maximum_positive_score": 0.8017902684582899,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 317,
+          "isolated_output_source_frame": 317,
+          "output_distance_ms": 39.99999999999915
+        },
+        {
+          "record": "professional_match4_2_05_07/316-405/enhanced",
+          "revision_id": "professional_match4_2_05_07/interval-314-316",
+          "maximum_positive_score": 0.7858891857388047,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 317,
+          "isolated_output_source_frame": 317,
+          "output_distance_ms": 39.99999999999915
+        }
+      ]
+    },
+    "selected/revised_control": {
+      "spec": {
+        "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_supervision_revision_v1\\models\\revised_control-epoch-06.npz",
+        "sha256": "407fac95d14bbd5989008f02f9a1003b00b301a15e61d9689eff0f8a9aa8152c",
+        "score_cutoff": 0.7
+      },
+      "individual_contacts": [
+        {
+          "id": "match1_1_01_00/reviewed-568",
+          "source_range_inclusive": [
+            568,
+            568
+          ],
+          "nearest_event": {
+            "frame": 568,
+            "time_s": 18.952285618952285,
+            "score": 0.9919548455017868,
+            "peak_frame": 569,
+            "peak_time_s": 18.985652318985654
+          },
+          "nearest_distance_ms": 0.0,
+          "within_50ms": true,
+          "within_100ms": true
+        },
+        {
+          "id": "3_18_17/reviewed-453",
+          "source_range_inclusive": [
+            453,
+            453
+          ],
+          "nearest_event": {
+            "frame": 453,
+            "time_s": 18.12,
+            "score": 0.992526164029066,
+            "peak_frame": 454,
+            "peak_time_s": 18.16
+          },
+          "nearest_distance_ms": 0.0,
+          "within_50ms": true,
+          "within_100ms": true
+        },
+        {
+          "id": "3_18_17/reviewed-508",
+          "source_range_inclusive": [
+            508,
+            508
+          ],
+          "nearest_event": {
+            "frame": 507,
+            "time_s": 20.28,
+            "score": 0.9986610312662912,
+            "peak_frame": 507,
+            "peak_time_s": 20.28
+          },
+          "nearest_distance_ms": 39.99999999999915,
+          "within_50ms": true,
+          "within_100ms": true
+        },
+        {
+          "id": "professional_match4_2_05_07/interval-314-316",
+          "source_range_inclusive": [
+            314,
+            316
+          ],
+          "nearest_event": {
+            "frame": 317,
+            "time_s": 12.68,
+            "score": 0.8666754081506587,
+            "peak_frame": 317,
+            "peak_time_s": 12.68
+          },
+          "nearest_distance_ms": 39.99999999999915,
+          "within_50ms": true,
+          "within_100ms": true
+        }
+      ],
+      "new_positive_groups": [
+        {
+          "record": "3_18_17/track",
+          "revision_id": "3_18_17/reviewed-453",
+          "maximum_positive_score": 0.9972842005981117,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 454,
+          "isolated_output_source_frame": 453,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "3_18_17/track",
+          "revision_id": "3_18_17/reviewed-508",
+          "maximum_positive_score": 0.9945531308072036,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 509,
+          "isolated_output_source_frame": 509,
+          "output_distance_ms": 39.99999999999915
+        },
+        {
+          "record": "3_18_17/enhanced",
+          "revision_id": "3_18_17/reviewed-453",
+          "maximum_positive_score": 0.992526164029066,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 454,
+          "isolated_output_source_frame": 453,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "3_18_17/enhanced",
+          "revision_id": "3_18_17/reviewed-508",
+          "maximum_positive_score": 0.9986610312662912,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 507,
+          "isolated_output_source_frame": 507,
+          "output_distance_ms": 39.99999999999915
+        },
+        {
+          "record": "match1_1_01_00/track",
+          "revision_id": "match1_1_01_00/reviewed-568",
+          "maximum_positive_score": 0.9927947195049946,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 569,
+          "isolated_output_source_frame": 568,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "match1_1_01_00/enhanced",
+          "revision_id": "match1_1_01_00/reviewed-568",
+          "maximum_positive_score": 0.9919548455017868,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 569,
+          "isolated_output_source_frame": 568,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "professional_match4_2_05_07/316-405/track",
+          "revision_id": "professional_match4_2_05_07/interval-314-316",
+          "maximum_positive_score": 0.8646657938498012,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 317,
+          "isolated_output_source_frame": 317,
+          "output_distance_ms": 39.99999999999915
+        },
+        {
+          "record": "professional_match4_2_05_07/316-405/enhanced",
+          "revision_id": "professional_match4_2_05_07/interval-314-316",
+          "maximum_positive_score": 0.8666754081506587,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 317,
+          "isolated_output_source_frame": 317,
+          "output_distance_ms": 39.99999999999915
+        }
+      ]
+    },
+    "last_fixed/revised_control": {
+      "spec": {
+        "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_supervision_revision_v1\\models\\revised_control-epoch-40.npz",
+        "sha256": "039dc4ee0da1bf01378463a6e08d83e69ee21ef774201210926bab74ebc34cda",
+        "score_cutoff": 0.65
+      },
+      "individual_contacts": [
+        {
+          "id": "match1_1_01_00/reviewed-568",
+          "source_range_inclusive": [
+            568,
+            568
+          ],
+          "nearest_event": {
+            "frame": 568,
+            "time_s": 18.952285618952285,
+            "score": 0.9980207221703347,
+            "peak_frame": 569,
+            "peak_time_s": 18.985652318985654
+          },
+          "nearest_distance_ms": 0.0,
+          "within_50ms": true,
+          "within_100ms": true
+        },
+        {
+          "id": "3_18_17/reviewed-453",
+          "source_range_inclusive": [
+            453,
+            453
+          ],
+          "nearest_event": {
+            "frame": 453,
+            "time_s": 18.12,
+            "score": 0.9956833502338379,
+            "peak_frame": 454,
+            "peak_time_s": 18.16
+          },
+          "nearest_distance_ms": 0.0,
+          "within_50ms": true,
+          "within_100ms": true
+        },
+        {
+          "id": "3_18_17/reviewed-508",
+          "source_range_inclusive": [
+            508,
+            508
+          ],
+          "nearest_event": {
+            "frame": 507,
+            "time_s": 20.28,
+            "score": 0.999895310763418,
+            "peak_frame": 507,
+            "peak_time_s": 20.28
+          },
+          "nearest_distance_ms": 39.99999999999915,
+          "within_50ms": true,
+          "within_100ms": true
+        },
+        {
+          "id": "professional_match4_2_05_07/interval-314-316",
+          "source_range_inclusive": [
+            314,
+            316
+          ],
+          "nearest_event": {
+            "frame": 317,
+            "time_s": 12.68,
+            "score": 0.9452324328991688,
+            "peak_frame": 317,
+            "peak_time_s": 12.68
+          },
+          "nearest_distance_ms": 39.99999999999915,
+          "within_50ms": true,
+          "within_100ms": true
+        }
+      ],
+      "new_positive_groups": [
+        {
+          "record": "3_18_17/track",
+          "revision_id": "3_18_17/reviewed-453",
+          "maximum_positive_score": 0.9988205236204893,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 454,
+          "isolated_output_source_frame": 453,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "3_18_17/track",
+          "revision_id": "3_18_17/reviewed-508",
+          "maximum_positive_score": 0.9994883435883434,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 507,
+          "isolated_output_source_frame": 507,
+          "output_distance_ms": 39.99999999999915
+        },
+        {
+          "record": "3_18_17/enhanced",
+          "revision_id": "3_18_17/reviewed-453",
+          "maximum_positive_score": 0.9956833502338379,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 454,
+          "isolated_output_source_frame": 453,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "3_18_17/enhanced",
+          "revision_id": "3_18_17/reviewed-508",
+          "maximum_positive_score": 0.999895310763418,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 507,
+          "isolated_output_source_frame": 507,
+          "output_distance_ms": 39.99999999999915
+        },
+        {
+          "record": "match1_1_01_00/track",
+          "revision_id": "match1_1_01_00/reviewed-568",
+          "maximum_positive_score": 0.9982602863555053,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 569,
+          "isolated_output_source_frame": 568,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "match1_1_01_00/enhanced",
+          "revision_id": "match1_1_01_00/reviewed-568",
+          "maximum_positive_score": 0.9980207221703347,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 569,
+          "isolated_output_source_frame": 568,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "professional_match4_2_05_07/316-405/track",
+          "revision_id": "professional_match4_2_05_07/interval-314-316",
+          "maximum_positive_score": 0.9442860268496522,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 317,
+          "isolated_output_source_frame": 317,
+          "output_distance_ms": 39.99999999999915
+        },
+        {
+          "record": "professional_match4_2_05_07/316-405/enhanced",
+          "revision_id": "professional_match4_2_05_07/interval-314-316",
+          "maximum_positive_score": 0.9452324328991688,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 317,
+          "isolated_output_source_frame": 317,
+          "output_distance_ms": 39.99999999999915
+        }
+      ]
+    },
+    "selected/revised_ranking": {
+      "spec": {
+        "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_supervision_revision_v1\\models\\revised_ranking-epoch-40.npz",
+        "sha256": "77d6f0bd77f2d8e9d510092fff154da7d84b65abf4ec9fc0214f2aab3d9a90c4",
+        "score_cutoff": 0.75
+      },
+      "individual_contacts": [
+        {
+          "id": "match1_1_01_00/reviewed-568",
+          "source_range_inclusive": [
+            568,
+            568
+          ],
+          "nearest_event": {
+            "frame": 568,
+            "time_s": 18.952285618952285,
+            "score": 0.9981446398518824,
+            "peak_frame": 569,
+            "peak_time_s": 18.985652318985654
+          },
+          "nearest_distance_ms": 0.0,
+          "within_50ms": true,
+          "within_100ms": true
+        },
+        {
+          "id": "3_18_17/reviewed-453",
+          "source_range_inclusive": [
+            453,
+            453
+          ],
+          "nearest_event": {
+            "frame": 453,
+            "time_s": 18.12,
+            "score": 0.994793086629027,
+            "peak_frame": 454,
+            "peak_time_s": 18.16
+          },
+          "nearest_distance_ms": 0.0,
+          "within_50ms": true,
+          "within_100ms": true
+        },
+        {
+          "id": "3_18_17/reviewed-508",
+          "source_range_inclusive": [
+            508,
+            508
+          ],
+          "nearest_event": {
+            "frame": 507,
+            "time_s": 20.28,
+            "score": 0.99997754309053,
+            "peak_frame": 507,
+            "peak_time_s": 20.28
+          },
+          "nearest_distance_ms": 39.99999999999915,
+          "within_50ms": true,
+          "within_100ms": true
+        },
+        {
+          "id": "professional_match4_2_05_07/interval-314-316",
+          "source_range_inclusive": [
+            314,
+            316
+          ],
+          "nearest_event": {
+            "frame": 317,
+            "time_s": 12.68,
+            "score": 0.955429866074482,
+            "peak_frame": 317,
+            "peak_time_s": 12.68
+          },
+          "nearest_distance_ms": 39.99999999999915,
+          "within_50ms": true,
+          "within_100ms": true
+        }
+      ],
+      "new_positive_groups": [
+        {
+          "record": "3_18_17/track",
+          "revision_id": "3_18_17/reviewed-453",
+          "maximum_positive_score": 0.998912539879092,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 454,
+          "isolated_output_source_frame": 453,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "3_18_17/track",
+          "revision_id": "3_18_17/reviewed-508",
+          "maximum_positive_score": 0.9998802686660541,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 507,
+          "isolated_output_source_frame": 507,
+          "output_distance_ms": 39.99999999999915
+        },
+        {
+          "record": "3_18_17/enhanced",
+          "revision_id": "3_18_17/reviewed-453",
+          "maximum_positive_score": 0.994793086629027,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 454,
+          "isolated_output_source_frame": 453,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "3_18_17/enhanced",
+          "revision_id": "3_18_17/reviewed-508",
+          "maximum_positive_score": 0.99997754309053,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 507,
+          "isolated_output_source_frame": 507,
+          "output_distance_ms": 39.99999999999915
+        },
+        {
+          "record": "match1_1_01_00/track",
+          "revision_id": "match1_1_01_00/reviewed-568",
+          "maximum_positive_score": 0.9982826220492661,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 569,
+          "isolated_output_source_frame": 568,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "match1_1_01_00/enhanced",
+          "revision_id": "match1_1_01_00/reviewed-568",
+          "maximum_positive_score": 0.9981446398518824,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 569,
+          "isolated_output_source_frame": 568,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "professional_match4_2_05_07/316-405/track",
+          "revision_id": "professional_match4_2_05_07/interval-314-316",
+          "maximum_positive_score": 0.9564429496227173,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 317,
+          "isolated_output_source_frame": 317,
+          "output_distance_ms": 39.99999999999915
+        },
+        {
+          "record": "professional_match4_2_05_07/316-405/enhanced",
+          "revision_id": "professional_match4_2_05_07/interval-314-316",
+          "maximum_positive_score": 0.955429866074482,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 317,
+          "isolated_output_source_frame": 317,
+          "output_distance_ms": 39.99999999999915
+        }
+      ]
+    },
+    "last_fixed/revised_ranking": {
+      "spec": {
+        "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_supervision_revision_v1\\models\\revised_ranking-epoch-40.npz",
+        "sha256": "77d6f0bd77f2d8e9d510092fff154da7d84b65abf4ec9fc0214f2aab3d9a90c4",
+        "score_cutoff": 0.65
+      },
+      "individual_contacts": [
+        {
+          "id": "match1_1_01_00/reviewed-568",
+          "source_range_inclusive": [
+            568,
+            568
+          ],
+          "nearest_event": {
+            "frame": 568,
+            "time_s": 18.952285618952285,
+            "score": 0.9981446398518824,
+            "peak_frame": 569,
+            "peak_time_s": 18.985652318985654
+          },
+          "nearest_distance_ms": 0.0,
+          "within_50ms": true,
+          "within_100ms": true
+        },
+        {
+          "id": "3_18_17/reviewed-453",
+          "source_range_inclusive": [
+            453,
+            453
+          ],
+          "nearest_event": {
+            "frame": 453,
+            "time_s": 18.12,
+            "score": 0.994793086629027,
+            "peak_frame": 454,
+            "peak_time_s": 18.16
+          },
+          "nearest_distance_ms": 0.0,
+          "within_50ms": true,
+          "within_100ms": true
+        },
+        {
+          "id": "3_18_17/reviewed-508",
+          "source_range_inclusive": [
+            508,
+            508
+          ],
+          "nearest_event": {
+            "frame": 507,
+            "time_s": 20.28,
+            "score": 0.99997754309053,
+            "peak_frame": 507,
+            "peak_time_s": 20.28
+          },
+          "nearest_distance_ms": 39.99999999999915,
+          "within_50ms": true,
+          "within_100ms": true
+        },
+        {
+          "id": "professional_match4_2_05_07/interval-314-316",
+          "source_range_inclusive": [
+            314,
+            316
+          ],
+          "nearest_event": {
+            "frame": 317,
+            "time_s": 12.68,
+            "score": 0.955429866074482,
+            "peak_frame": 317,
+            "peak_time_s": 12.68
+          },
+          "nearest_distance_ms": 39.99999999999915,
+          "within_50ms": true,
+          "within_100ms": true
+        }
+      ],
+      "new_positive_groups": [
+        {
+          "record": "3_18_17/track",
+          "revision_id": "3_18_17/reviewed-453",
+          "maximum_positive_score": 0.998912539879092,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 454,
+          "isolated_output_source_frame": 453,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "3_18_17/track",
+          "revision_id": "3_18_17/reviewed-508",
+          "maximum_positive_score": 0.9998802686660541,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 507,
+          "isolated_output_source_frame": 507,
+          "output_distance_ms": 39.99999999999915
+        },
+        {
+          "record": "3_18_17/enhanced",
+          "revision_id": "3_18_17/reviewed-453",
+          "maximum_positive_score": 0.994793086629027,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 454,
+          "isolated_output_source_frame": 453,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "3_18_17/enhanced",
+          "revision_id": "3_18_17/reviewed-508",
+          "maximum_positive_score": 0.99997754309053,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 507,
+          "isolated_output_source_frame": 507,
+          "output_distance_ms": 39.99999999999915
+        },
+        {
+          "record": "match1_1_01_00/track",
+          "revision_id": "match1_1_01_00/reviewed-568",
+          "maximum_positive_score": 0.9982826220492661,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 569,
+          "isolated_output_source_frame": 568,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "match1_1_01_00/enhanced",
+          "revision_id": "match1_1_01_00/reviewed-568",
+          "maximum_positive_score": 0.9981446398518824,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 569,
+          "isolated_output_source_frame": 568,
+          "output_distance_ms": 0.0
+        },
+        {
+          "record": "professional_match4_2_05_07/316-405/track",
+          "revision_id": "professional_match4_2_05_07/interval-314-316",
+          "maximum_positive_score": 0.9564429496227173,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 317,
+          "isolated_output_source_frame": 317,
+          "output_distance_ms": 39.99999999999915
+        },
+        {
+          "record": "professional_match4_2_05_07/316-405/enhanced",
+          "revision_id": "professional_match4_2_05_07/interval-314-316",
+          "maximum_positive_score": 0.955429866074482,
+          "at_or_above_cutoff": true,
+          "source_peak_frame": 317,
+          "isolated_output_source_frame": 317,
+          "output_distance_ms": 39.99999999999915
+        }
+      ]
+    }
+  }
+}

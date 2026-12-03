@@ -1,0 +1,17 @@
+"""Create adapters to unchanged baseline, evaluation and GPU preflight routines."""
+from pathlib import Path
+folder=Path(__file__).resolve().parent
+specs={
+    'evaluate_supervision_revision.py':('evaluate_local_event_ranking.py',[('prepare_local_event_ranking','prepare_supervision_revision')]),
+    'preflight_supervision_revision.py':('preflight_local_event_ranking.py',[
+        ('prepare_local_event_ranking','prepare_supervision_revision'),
+        ("for objective,coefficient in plan['objectives'].items():", "for objective,config in plan['objectives'].items():\n    coefficient=config['rank_coefficient']"),
+        ('All six initialized members','All eight initialized members')]),
+    'run_supervision_revision.py':('run_local_event_ranking.py',[
+        ('hit_local_event_ranking_v2','hit_supervision_revision_v1'),('verify_local_ranking_data','verify_supervision_revision_data'),
+        ('local_event_ranking','supervision_revision')])}
+for name,(source,replacements) in specs.items():
+    path=folder/name;assert not path.exists();text=(folder/source).read_text(encoding='utf-8')
+    for old,new in replacements:assert old in text,(source,old);text=text.replace(old,new)
+    path.write_text(text,encoding='utf-8',newline='\n')
+print('Prepared baseline/evaluation/preflight/process adapters')

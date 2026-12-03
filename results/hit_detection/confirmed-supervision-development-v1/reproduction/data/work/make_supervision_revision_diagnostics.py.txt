@@ -1,0 +1,15 @@
+from pathlib import Path
+folder=Path(__file__).resolve().parent
+tasks={
+    'check_supervision_revision_windows.py':('check_local_ranking_windows.py',[
+        ('prepare_local_event_ranking','prepare_supervision_revision'),('hit_local_ranking_windows','hit_supervision_revision_windows'),
+        ("('local_ranking',CALIBRATION)","('supervision_revision',CALIBRATION)")]),
+    'check_supervision_revision_intervals.py':('check_local_ranking_intervals.py',[
+        ('hit_local_ranking_intervals','hit_supervision_revision_intervals'),
+        ("('local_ranking',ROOT/'data/work/hit_local_event_ranking_v2/evaluation.json',('control','rank_quarter','rank_half'))", "('supervision_revision',ROOT/'data/work/hit_supervision_revision_v1/evaluation.json',('old_control','old_ranking','revised_control','revised_ranking'))")]),
+    'check_supervision_revision_fit.py':('check_local_ranking_fit.py',[('prepare_local_event_ranking','prepare_supervision_revision')])}
+for target,(source,replacements) in tasks.items():
+    destination=folder/target;assert not destination.exists();content=(folder/source).read_text(encoding='utf-8')
+    for old,new in replacements:assert old in content,(source,old);content=content.replace(old,new)
+    destination.write_text(content,encoding='utf-8',newline='\n')
+print('Prepared window, interval and training-fit adapters')

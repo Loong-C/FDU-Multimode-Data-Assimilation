@@ -1,0 +1,63 @@
+"""Post-hoc equal-epoch/equal-cutoff comparison, with no reselection."""
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np,torch
+from scipy.optimize import linear_sum_assignment
+from scripts import evaluate_hit_native as scoring
+from prepare_supervision_revision import WORK,CASEFILE,read,write,digest
+from evaluate_guarded_events import cached,policy,decode,load_networks
+
+selection=read(WORK/'selection.json');data=read(WORK/'data.json');ledger=read(WORK/'all-checkpoint-hashes.json');chosen=read(WORK/'evaluation.json')
+specs={}
+for family,epoch,cutoff in (('control',6,.70),('ranking',24,.75),('ranking',40,.75),('ranking',40,.65)):
+    for supervision in ('old','revised'):
+        mode=f'{supervision}_{family}';path=f'models/{mode}-epoch-{epoch:02d}.npz'
+        specs[f'{mode}/{epoch}/{cutoff}']=dict(objective=mode,epoch=epoch,score_cutoff=cutoff,path=path,sha256=ledger[path])
+assert not (WORK/'paired-policy-plan.json').exists()
+write(WORK/'paired-policy-plan.json',dict(scope='Post-hoc comparison of old and revised supervision at identical epochs and cutoffs. Four selected-policy/final-epoch comparisons; all raw videos are training sources. No selection changes or independent inference.',
+    script_sha256=digest(Path(__file__)),selection_sha256=digest(WORK/'selection.json'),data_sha256=digest(WORK/'data.json'),models=specs))
+torch.set_num_threads(2);cases={c['tag']:c for c in read(CASEFILE)['rows']};raw=[]
+for row in data['raw_evaluation']:
+    z=cached(row);meta=read(ROOT/cases[row['id']]['cache']/'shuttle.json')
+    assert meta['cache_key']['video_sha256']==row['reference']['video_sha256'];raw.append((row,z,meta['fps']))
+
+def match(cost,tol):
+    if not cost.shape[0] or not cost.shape[1]:return []
+    dummy=1+(cost.shape[0]+1)*tol
+    ri,di=linear_sum_assignment(np.column_stack((np.where(cost<=tol+1e-12,cost,2*dummy),np.full((cost.shape[0],cost.shape[0]),dummy))))
+    return [(int(i),int(j)) for i,j in zip(ri,di) if j<cost.shape[1]]
+
+report=dict(models={},independent_checks=0)
+for name,spec in specs.items():
+    assert digest(WORK/spec['path'])==spec['sha256'];nets=load_networks(WORK/spec['path']);p=dict(policy(),score_cutoff=spec['score_cutoff'])
+    bfmd=next(v['scores'] for v in selection['histories'][spec['objective']]['epochs'][spec['epoch']]['validation'] if v['score_cutoff']==spec['score_cutoff'])
+    clips={};totals={ms:dict(tp=0,fp=0,fn=0) for ms in ('100ms','50ms')}
+    for row,z,fps in raw:
+        events=decode(z,p,nets,1.,raw=True);reference=row['reference'];t=z['times']
+        scored=scoring.score_clip(reference,dict(events=events,source_frames=len(t),frame_index_origin=0,fps=fps),t)['scores']
+        selected=selection['selected'][spec['objective']]
+        if selected['epoch']==spec['epoch'] and selected['score_cutoff']==spec['score_cutoff']:
+            original=chosen['models'][spec['objective']]['raw_clips'][row['id']]
+            assert events==original['events'] and scored==original['scores']
+        refs=t[[c['frame'] for c in reference['contacts']]];det=np.array([e['time_s'] for e in events])
+        for ms in (100,50):
+            tol=ms/1000;cost=abs(refs[:,None]-det[None,:]);pairs=match(cost,tol);score=scored[str(ms)+'ms']
+            assert len(pairs)==score['tp']
+            assert np.isclose(sum(cost[i,j] for i,j in pairs)*1000,sum(abs(e['error_ms']) for e in score['point_matches']))
+            remaining=[j for j in range(len(det)) if j not in {j for _,j in pairs}];intervals=reference.get('interval_only_contacts',[])
+            if intervals:
+                bounds=np.array([t[r['range_inclusive']] for r in intervals]);distance=np.maximum(0,np.maximum(bounds[:,0,None]-det[remaining],det[remaining]-bounds[:,1,None]));extra=len(match(distance,tol))
+            else:extra=0
+            tp=len(pairs)+extra;counts=dict(tp=tp,fp=len(det)-tp,fn=len(refs)+len(intervals)-tp)
+            assert all(counts[k]==score['all_confirmed'][k] for k in counts)
+            for k,v in counts.items():totals[str(ms)+'ms'][k]+=v
+            report['independent_checks']+=1
+        clips[row['id']]=dict(events=events,scores=scored)
+    report['models'][name]=dict(spec=spec,bfmd_scores_from_frozen_grid=bfmd,raw_totals=totals,raw_clips=clips)
+    print(name,totals,flush=True)
+assert report['independent_checks']==240
+plan=read(WORK/'paired-policy-plan.json')
+assert digest(WORK/'selection.json')==plan['selection_sha256'] and digest(WORK/'data.json')==plan['data_sha256']
+write(WORK/'paired-policy-results.json',report)
