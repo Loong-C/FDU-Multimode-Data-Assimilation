@@ -16,6 +16,8 @@ from badminton import hit_kinematics as kin, hit_rally_model as rhm
 
 POLICY = "bfmd-native-flight-boundary-negative-v1"
 DEFAULT_SEED = 8017
+POSITIVE_POLICY = "bfmd-native-contact-boundary-positive-v1"
+POSITIVE_SEED = 8118
 TRAIN_MATCHES = frozenset(("indonesia_chen_vitidsarn", "indonesia_shi_antonsen",
                            "malaysia", "malaysia_shi_li", "china_shi_wang"))
 PREFIX_S = .12
@@ -148,4 +150,82 @@ def make_boundary_negative_view(record, rng, *, pre_serve_window_s=kin.PRE_SERVE
         reasons.append("unsafe_first_120ms")
     if not np.isfinite(cleaned_movement) or cleaned_movement <= MIN_MOVEMENT:
         reasons.append("insufficient_cleaned_movement_100ms")
+    return finish(None if reasons else view, reasons)
+
+
+def make_boundary_positive_view(record, rng, *, pre_serve_window_s=kin.PRE_SERVE_WINDOW_S):
+    """Sample one non-serve contact wholly inside the first 120ms of a crop.
+
+    Only native BFMD training records are accepted. The contact's conservative
+    [departure-40ms, departure] envelope stays inside the crop. Preserve source
+    labels/clock/serve identity, and reject failed cleaning without redrawing.
+    Use a dedicated Generator with POSITIVE_SEED, separate from all old RNGs.
+    """
+    t, xy, size, hits, bounces = _validate(record, rng, pre_serve_window_s)
+    audit = dict(policy=POSITIVE_POLICY, source_record_id=record["id"], match=record["match"],
+                 source_frames=len(t), source_clock_sha256=_hash_array(t),
+                 source_xy_sha256=_hash_array(xy), source_hits_sha256=_hash_array(hits),
+                 source_bounces_sha256=_hash_array(bounces), rng_before_sha256=_rng_hash(rng),
+                 candidate_start_count=0, attempts=0, accepted=False, rejection_reasons=[])
+
+    def finish(view, reasons):
+        audit.update(accepted=view is not None, rejection_reasons=list(reasons),
+                     rng_after_sha256=_rng_hash(rng))
+        return view, audit
+
+    seen = np.isfinite(xy).all(axis=1)
+    candidates = []
+    for ordinal, hit in enumerate(hits):
+        if ordinal == 0:
+            continue
+        frame = int(np.argmin(np.abs(t-hit)))
+        if abs(t[frame]-hit) > 1e-9:
+            raise ValueError("Expected native BFMD contact times on the source frame grid")
+        if frame+2 >= len(t) or not seen[frame:frame+3].all():
+            continue
+        for lead in (2, 3):
+            start = frame-lead
+            if start < 0 or not seen[start:start+3].all() or t[-1]-t[start] < .8-1e-9:
+                continue
+            if len(bounces) and np.min(np.abs(bounces-hit)) <= BOUNCE_MARGIN_S+1e-9:
+                continue
+            if hit-VISUAL_DEPARTURE_UNCERTAINTY_S < t[start]-1e-9 or hit > t[start]+PREFIX_S+1e-9:
+                continue
+            candidates.append((start, frame, ordinal))
+    audit["candidate_start_count"] = len(candidates)
+    if not candidates:
+        return finish(None, ["no_visible_contact_safe_start"])
+    start, frame, ordinal = candidates[int(rng.integers(len(candidates)))]
+    duration = float(rng.uniform(.8, 2.0))
+    stop = int(np.searchsorted(t, t[start]+duration, side="right"))
+    view = dict(record, id=record["id"]+"/boundary-positive-0", source_record_id=record["id"],
+                times_s=t[start:stop].copy(), xy_px=xy[start:stop].copy(),
+                hits_s=hits.copy(), bounces_s=bounces.copy(), camera_target_policy="visible-events-v2",
+                boundary_positive_policy=POSITIVE_POLICY)
+    audit.update(attempts=1, source_start_index=start, source_stop_exclusive=stop,
+                 source_time_start_s=float(t[start]), source_time_last_s=float(t[stop-1]),
+                 requested_duration_s=duration, source_departure_index=frame,
+                 contact_ordinal=ordinal, departure_time_s=float(hits[ordinal]),
+                 departure_after_start_s=float(hits[ordinal]-t[start]),
+                 visual_contact_envelope_s=[float(hits[ordinal]-.04), float(hits[ordinal])],
+                 original_serve_time_s=float(hits[0]), original_last_contact_time_s=float(hits[-1]),
+                 crop_clock_sha256=_hash_array(view["times_s"]), crop_xy_sha256=_hash_array(view["xy_px"]))
+    runs = list(rhm.macro_runs(view["times_s"], view["xy_px"], size,
+                             pre_serve_window_s=pre_serve_window_s))
+    if not runs:
+        return finish(None, ["no_encoded_macro"])
+    indices, clock, _, clean = runs[0]
+    reasons = []
+    clean_first = bool(indices[0] == 0 and np.isfinite(clean[0]).all())
+    if not clean_first:
+        reasons.append("crop_zero_not_retained_visible")
+    at = np.flatnonzero(indices == frame-start)
+    if not len(at):
+        reasons.append("departure_not_in_first_macro")
+    elif not np.isfinite(clean[at[0]]).all():
+        reasons.append("departure_removed_by_cleanup")
+    elif abs(clock[at[0]]-hits[ordinal]) > 1e-9:
+        reasons.append("departure_time_changed")
+    audit.update(first_encoded_view_index=int(indices[0]), first_encoded_clean_seen=clean_first,
+                 departure_encoded_index=int(at[0]) if len(at) else None)
     return finish(None if reasons else view, reasons)

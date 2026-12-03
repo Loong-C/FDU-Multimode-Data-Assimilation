@@ -13,3 +13,5 @@
 生成的三维回放站点目录 `artifacts/depth2-replay-root/` 留在本地并加入忽略规则，避免将可再生成的资源重复提交。
 
 Windows CUDA 训练后端现默认使用 `--gru-training-backend auto`：在 GRU 训练且 dropout 非零时，仅为 GRU 关闭 cuDNN，避免本机已复现的进程收尾异常。卷积、CPU 和推理路径保持原样，权重格式不变。两种历史权重的 CPU/GPU 推理逐位一致，原有异常退出记录仍保留。训练后端变化会影响随机训练结果，应重跑同后端基线后再比较新数据增强。[复现、证据和适用范围](../results/hit_detection/gru-training-backend-audit/README.md)
+
+训练入口新增默认关闭的 `--boundary-positive-views 1`，只从五场 BFMD 训练比赛追加切入后 120 ms 内有完整击球时间范围的样本。实际重算确认旧有 4,408 条序列的输入、标签和顺序逐位不变，追加 448 条后共 4,856 条；107 项回归通过。这是待训练检验的改进方向，尚不代表准确率提升。[采样规则、逐样本审计及复现](../results/hit_detection/boundary-positive-proposal/README.md)

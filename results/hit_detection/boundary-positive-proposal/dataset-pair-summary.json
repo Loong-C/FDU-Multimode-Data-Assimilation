@@ -1,0 +1,52 @@
+{
+  "scope": "Two complete CPU encodings of all five BFMD training matches and fifteen exposed raw clips; no feature-cache reuse, validation/test/legacy/v3 inference or training.",
+  "teacher_sha256": "6c77beb994cc273145c2cbc872846a7e3fa5b29b6afa8c5c2cc2650181c4fed4",
+  "legacy_build_sha256": "7d35dc52ae813fcb4757679760b29b51b1a7d0a6203605fc3c143c0c0b5b1ac4",
+  "training_source_lf_sha256": {
+    "scripts/train_hit_raw_adaptation.py": "d6424de989b1fe9f6881ea8cf946bec229632404590b211e6ab0a6751d80ab63",
+    "scripts/hit_boundary_training.py": "aa2668efe12eb4af43c38a6e1a98a0f8fb222543b3516debb0198a822af348a6",
+    "scripts/train_hit_rally.py": "afb87719e871164bf6a52b611323f529c33915fc274e218b740d191fb13b5a0f"
+  },
+  "old_counts": {
+    "bfmd_sequences": 3653,
+    "camera_cut_sequences": 1802,
+    "raw_sequences": 76,
+    "raw_repeats": 4,
+    "boundary_negative_sequences": 451,
+    "boundary_negative_source_records": 461,
+    "boundary_negative_candidates": 452,
+    "boundary_negative_accepted": 451,
+    "boundary_negative_rejected": 1,
+    "boundary_negative_no_candidate": 9
+  },
+  "new_counts": {
+    "bfmd_sequences": 3653,
+    "camera_cut_sequences": 1802,
+    "raw_sequences": 76,
+    "raw_repeats": 4,
+    "boundary_negative_sequences": 451,
+    "boundary_negative_source_records": 461,
+    "boundary_negative_candidates": 452,
+    "boundary_negative_accepted": 451,
+    "boundary_negative_rejected": 1,
+    "boundary_negative_no_candidate": 9,
+    "boundary_positive_sequences": 448,
+    "boundary_positive_source_records": 461,
+    "boundary_positive_candidates": 453,
+    "boundary_positive_accepted": 448,
+    "boundary_positive_rejected": 5,
+    "boundary_positive_no_candidate": 8
+  },
+  "old_sequences": 4408,
+  "new_sequences": 4856,
+  "exact_old_prefix_x_y_equal": true,
+  "old_negative_crop_audits_equal": true,
+  "raw_timing_conversions_equal": true,
+  "all_461_prototype_sampling_decisions_reproduced": true,
+  "all_448_positive_envelopes_inside_first120ms": true,
+  "old_prefix_sha256": "c945f833fb05b2c7ef1882c451eaff34e87a9b44e00635ee93443caf2b110abc",
+  "new_prefix_sha256": "c945f833fb05b2c7ef1882c451eaff34e87a9b44e00635ee93443caf2b110abc",
+  "appended_sha256": "794857605c4eb144f798baf62810aeb5ff164941472fcf2f6e1dcf10c53eceea",
+  "elapsed_s": 148.62256499996874,
+  "script_sha256": "85924ba579b51bec71ea8c4643921e48c4fc07dd7f5530cfb6a01c70dde49d22"
+}

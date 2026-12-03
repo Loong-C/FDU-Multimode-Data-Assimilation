@@ -1,0 +1,22 @@
+"""Freeze the implemented positive-crop checks without replacing prototype evidence."""
+from hashlib import sha256
+import gzip,json
+from pathlib import Path
+import shutil
+
+WORK=Path(__file__).resolve().parent
+ROOT=WORK.parents[2]
+DEST=ROOT/'results/hit_detection/boundary-positive-proposal'
+pair=json.loads((WORK/'dataset-pair.json').read_bytes())
+assert pair['exact_old_prefix_x_y_equal'] and pair['old_sequences']==4408 and pair['new_sequences']==4856
+assert json.loads((WORK/'regression.json').read_bytes())['returncode']==0
+assert b'Ran 107 tests' in (WORK/'regression.stderr.bin').read_bytes()
+large=('positive_audits','old_prefix_sequences','appended_sequence_hashes','raw_source_provenance','opened_source_provenance')
+(DEST/'dataset-pair-summary.json').write_text(json.dumps({k:v for k,v in pair.items() if k not in large},indent=2)+'\n',encoding='utf-8')
+(DEST/'dataset-pair.json.gz').write_bytes(gzip.compress((WORK/'dataset-pair.json').read_bytes(),mtime=0))
+for name in ('verify_dataset.py','regression.json','regression.stdout.bin','regression.stderr.bin','archive_final.py'):
+    shutil.copyfile(WORK/name,DEST/(name+('.txt' if name.endswith('.py') else '')))
+manifest={str(p.relative_to(DEST)).replace('\\','/'):sha256(p.read_bytes()).hexdigest()
+          for p in sorted(DEST.rglob('*')) if p.is_file() and p.name!='integrity.json'}
+(DEST/'integrity.json').write_text(json.dumps(dict(algorithm='sha256',files=manifest),indent=2)+'\n',encoding='utf-8')
+print('Archived',len(manifest),'files; verified 4408 unchanged prefix + 448 appended sequences; 107 regressions passed.')

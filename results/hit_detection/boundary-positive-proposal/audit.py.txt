@@ -1,0 +1,156 @@
+"""Replay existing camera supervision and inspect an untrained positive-boundary proposal.
+
+Five BFMD training matches only. No inference labels, defaults or training code change.
+"""
+from hashlib import sha256
+import gzip,json
+from pathlib import Path
+import sys,time
+
+ROOT=Path(__file__).resolve().parents[3]
+sys.path.insert(0,str(ROOT))
+import numpy as np
+import torch
+from badminton import hit_rally_model as rally
+from scripts import train_hit_rally as training,train_hit_raw_adaptation as adaptation
+from scripts.hit_boundary_training import _validate
+from scripts.train_hit_detector import SEED,perturb_track
+from scripts.probe_hit_left_boundary_training import arrhash,predict
+from scripts.hit_training_data import _entries
+
+OUT=Path(__file__).resolve().parent
+ARCHIVE=ROOT/'results/hit_detection/native-backend-boundary-development'
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+write=lambda p,v:Path(p).write_text(json.dumps(v,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+POSITIVE_SEED=SEED+505
+
+def proposal(record,rng,window):
+    t,xy,size,hits,bounces=_validate(record,rng,window)
+    seen=np.isfinite(xy).all(1)
+    candidates=[]
+    for shot,h in enumerate(hits):
+        if shot==0:
+            continue
+        frame=int(np.argmin(abs(t-h)))
+        assert abs(t[frame]-h)<1e-9
+        if frame+2>=len(t) or not seen[frame:frame+3].all():
+            continue
+        for lead in (2,3):
+            start=frame-lead
+            if start<0 or not seen[start:start+3].all() or t[-1]-t[start]<.8-1e-9:
+                continue
+            if len(bounces) and np.min(abs(bounces-h))<=.22+1e-9:
+                continue
+            # The whole [departure-40ms, departure] contact envelope is inside
+            # the first 120ms. Earlier outside events are never relabeled serves.
+            assert h-.04>=t[start]-1e-9 and h<=t[start]+.12+1e-9
+            candidates.append((start,frame,shot))
+    audit=dict(id=record['id'],match=record['match'],candidates=len(candidates),accepted=False)
+    if not candidates:
+        audit['reasons']=['no_candidate'];return None,audit
+    start,frame,shot=candidates[int(rng.integers(len(candidates)))]
+    duration=float(rng.uniform(.8,2.0))
+    stop=int(np.searchsorted(t,t[start]+duration,side='right'))
+    view=dict(record,id=record['id']+'/positive-boundary-proposal',
+        times_s=t[start:stop].copy(),xy_px=xy[start:stop].copy(),camera_target_policy='visible-events-v2')
+    runs=list(rally.macro_runs(view['times_s'],view['xy_px'],size,pre_serve_window_s=window))
+    reasons=[]
+    if not runs:
+        reasons.append('no_macro')
+    else:
+        ids,clock,features,clean=runs[0]
+        if ids[0]!=0 or not np.isfinite(clean[0]).all():
+            reasons.append('crop_zero_not_retained_visible')
+        where=np.flatnonzero(ids==frame-start)
+        if not len(where):
+            reasons.append('departure_not_in_first_macro')
+        elif not np.isfinite(clean[where[0]]).all():
+            reasons.append('departure_removed_by_cleanup')
+        else:
+            y=adaptation.camera_sequence_targets(clock,hits,bounces,'visible-events-v2')
+            if y[where[0],0]<.99999:
+                reasons.append('encoded_contact_not_positive')
+    audit.update(start=start,stop=stop,departure_index=frame,contact_ordinal=shot,
+        departure_after_start_ms=float((hits[shot]-t[start])*1000),
+        first_time_s=float(t[start]),last_time_s=float(t[stop-1]),
+        clock_sha256=arrhash(view['times_s']),xy_sha256=arrhash(view['xy_px']),reasons=reasons,accepted=not reasons)
+    return (None if reasons else view),audit
+
+def inspect_view(view,models,norm,kind,variant):
+    runs=list(rally.macro_runs(view['times_s'],view['xy_px'],view['image_size'],pre_serve_window_s=norm['pre_serve_window_s']))
+    row=dict(id=view['id'],kind=kind,variant=variant,macro_count=len(runs),first=None)
+    if not runs:return row
+    ids,t,f,clean=runs[0]
+    y=adaptation.camera_sequence_targets(t,view['hits_s'],view['bounces_s'],'visible-events-v2')
+    prefix=t<=t[0]+.12+1e-9
+    hits=np.asarray(view['hits_s']);inside=hits[(hits>=t[0]-1e-9)&(hits<=t[-1]+1e-9)]
+    early=inside[(inside>=t[0]-1e-9)&(inside<=t[0]+.12+1e-9)]
+    row['first']=dict(crop_index=int(ids[0]),visible=bool(np.isfinite(clean[0]).all()),
+        departure_contacts_first120ms=len(early),whole_visual_envelope_inside_first120ms=int(((early-.04>=t[0]-1e-9)&(early<=t[0]+.12+1e-9)).sum()),
+        first_hit_target=float(y[0,0]),prefix_max_hit_target=float(y[prefix,0].max()),
+        prefix_positive_target_rows=int((y[prefix,0]>=.5).sum()),
+        prefix_tiny_targets=bool((y[prefix,0]<1e-5).all()))
+    selected=int(sha256((kind+'/'+view['id']+'/'+variant).encode()).hexdigest()[:8],16)%8==0
+    if selected and ids[0]==0 and row['first']['visible']:
+        x=rally.encode_inputs(t,f,norm)
+        row['heads']={}
+        for name,model in models.items():
+            h,s=predict(x,model)
+            row['heads'][name]=dict(first_p_hit=float(h['p_hit'][0]),prefix_max_p_hit=float(h['p_hit'][prefix].max()),
+                first_composite=float(s[0]),prefix_max_composite=float(s[prefix].max()))
+    return row
+
+def summarize(rows):
+    first=[r['first'] for r in rows if r['first'] is not None]
+    visible=[f for f in first if f['crop_index']==0 and f['visible']]
+    return dict(views=len(rows),encoded=len(first),visible_crop_zero=len(visible),
+        first_target_at_least_half=sum(f['first_hit_target']>=.5 for f in first),
+        visible_start_any_departure_first120ms=sum(f['departure_contacts_first120ms']>0 for f in visible),
+        visible_start_whole_visual_envelope_first120ms=sum(f['whole_visual_envelope_inside_first120ms']>0 for f in visible),
+        visible_start_any_target_at_least_half_first120ms=sum(f['prefix_positive_target_rows']>0 for f in visible),
+        visible_start_all_prefix_targets_below_1e5=sum(f['prefix_tiny_targets'] for f in visible),
+        fixed_hash_scored_samples=sum('heads'in r for r in rows))
+
+def main():
+    torch.set_num_threads(2)
+    models={name:rally.load_model(ARCHIVE/name/f'rally_hit_native_{name}.npz',device='cpu') for name in ('baseline','boundary')}
+    norm=models['baseline']
+    assert all(np.array_equal(norm[k],models['boundary'][k]) for k in ('center','scale','pre_serve_window_s'))
+    window=float(norm['pre_serve_window_s'])
+    old_path=ROOT/'results/hit_detection/left-boundary-training-audit/random-camera-rows.json.gz'
+    old=json.loads(gzip.decompress(old_path.read_bytes()))
+    records=[training.pad_missing_context(r,before_s=window+.25) for r in training.iter_rich_rallies('train')]
+    stress=np.random.default_rng(SEED);raw1=np.random.default_rng(SEED+101);raw2=np.random.default_rng(SEED+202)
+    camera=np.random.default_rng(SEED+303);positive=np.random.default_rng(POSITIVE_SEED)
+    camera_rows=[];positive_rows=[];audits=[];index=0;started=time.perf_counter()
+    for ri,record in enumerate(records):
+        variants=[record,dict(record,xy_px=perturb_track(record,stress)),
+                  training.augment_raw_domain(record,raw1),training.augment_raw_domain(record,raw2)]
+        for name,variant in zip(('native','stress','raw_domain_1','raw_domain_2'),variants):
+            for view in adaptation.random_camera_views(variant,camera,1,target_policy='visible-events-v2'):
+                before=old[index];index+=1
+                assert before['id']==view['id'] and before['variant']==name
+                assert before['clock_sha256']==arrhash(view['times_s']) and before['xy_sha256']==arrhash(view['xy_px'])
+                row=inspect_view(view,models,norm,'existing_camera',name)
+                if row['first'] is not None:
+                    assert row['first']['first_hit_target']==before['macro_first']['hit_target']
+                camera_rows.append(row)
+        view,audit=proposal(record,positive,window);audits.append(audit)
+        if view is not None:
+            positive_rows.append(inspect_view(view,models,norm,'positive_proposal','native'))
+        if (ri+1)%50==0:print(ri+1,'rallies',round(time.perf_counter()-started,1),'s',flush=True)
+    assert index==len(old)==1844 and len(records)==461
+    report=dict(scope='Five BFMD training matches only. Existing camera inputs/first targets reproduce their frozen audit. Positive views are an untrained proposal, never inference labels.',
+        counts=dict(existing_camera=summarize(camera_rows),positive_proposal=summarize(positive_rows)),
+        proposal=dict(seed=POSITIVE_SEED,rule='One uniform candidate per rally: non-serve departure 2 or 3 native frames after crop start; first3 and departure+next2 samples visible; bounce farther than220ms; at least800ms remain; uniform duration800-2000ms. Entire [departure-40ms,departure] envelope inside first120ms. Actual macro cleanup must retain visible first sample and labeled departure. No redraw after rejection; original serve/live identity retained.',
+            attempts=sum(a['candidates']>0 for a in audits),accepted=sum(a['accepted'] for a in audits),audits=audits),
+        model_sha256={n:digest(ARCHIVE/n/f'rally_hit_native_{n}.npz') for n in models},
+        original_camera_audit_sha256=digest(old_path),script_lf_sha256=sha256(Path(__file__).read_bytes().replace(b'\r\n',b'\n')).hexdigest(),
+        source_files={f'data/raw/bfmd/{tag}/{kind}.json':entry['files'][kind]['sha256'] for tag,entry in _entries('train') for kind in ('shot_type','shuttle')},
+        head_scope='Fixed id-hash modulus8 sampled before model scores; head probabilities only, not decoded FP/TP or independent accuracy.',
+        existing_camera_rows=camera_rows,positive_proposal_rows=positive_rows,elapsed_s=time.perf_counter()-started)
+    write(OUT/'report.json',report)
+    print(json.dumps(report['counts'],indent=2),flush=True)
+
+if __name__=='__main__':main()

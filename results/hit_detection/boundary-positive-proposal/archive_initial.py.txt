@@ -1,0 +1,25 @@
+from hashlib import sha256
+import gzip,json
+from pathlib import Path
+import shutil,subprocess,sys
+
+ROOT=Path(__file__).resolve().parents[3]
+sys.path.insert(0,str(ROOT))
+from scripts.evaluate_hit_native import code_provenance
+WORK=Path(__file__).resolve().parent
+DEST=ROOT/'results/hit_detection/boundary-positive-proposal'
+assert not DEST.exists()
+DEST.mkdir()
+report=json.loads((WORK/'report.json').read_bytes())
+summary={k:v for k,v in report.items() if k not in ('existing_camera_rows','positive_proposal_rows','proposal')}
+summary['proposal']={k:v for k,v in report['proposal'].items() if k!='audits'}
+summary['start_revision']=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
+summary['code']=code_provenance()
+summary['training_source_lf_sha256']={p:sha256((ROOT/p).read_bytes().replace(b'\r\n',b'\n')).hexdigest() for p in
+    ('scripts/train_hit_raw_adaptation.py','scripts/train_hit_rally.py','scripts/hit_boundary_training.py',
+     'scripts/probe_hit_left_boundary_training.py','scripts/hit_training_data.py','scripts/train_hit_detector.py')}
+(DEST/'summary.json').write_text(json.dumps(summary,indent=2)+'\n',encoding='utf-8')
+(DEST/'report.json.gz').write_bytes(gzip.compress((WORK/'report.json').read_bytes(),mtime=0))
+for name in ('audit.py','archive_initial.py','build-before-positive.txt'):
+    shutil.copyfile(WORK/name,DEST/(name+('.txt' if name.endswith('.py') else '')))
+print('Frozen proposal evidence',summary['start_revision'])

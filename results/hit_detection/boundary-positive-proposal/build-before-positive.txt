@@ -1,0 +1,62 @@
+def build_dataset(bfmd, raw, teacher, raw_repeats, *, max_serve_delay_s=.26,
+                  long_serve_delay_probability=0., camera_views=0,
+                  camera_target_policy="source-context-v1", boundary_negative_views=0,
+                  boundary_audit=None):
+    if boundary_negative_views not in (0, 1):
+        raise ValueError("Boundary negative views must be 0 or 1 per native BFMD rally")
+    dataset, conversions = [], []
+    stress = np.random.default_rng(SEED)
+    raw_rng1 = np.random.default_rng(SEED + 101)
+    raw_rng2 = np.random.default_rng(SEED + 202)
+    camera_rng = np.random.default_rng(SEED + 303)
+    boundary_examples, boundary_records = [], []
+    if boundary_negative_views:
+        from scripts.hit_boundary_training import make_boundary_negative_view
+
+        boundary_rng = np.random.default_rng(SEED + 404)
+    camera_sequences = 0
+    for record in bfmd:
+        variants = [record, dict(record, xy_px=perturb_track(record, stress)),
+                    training.augment_raw_domain(record, raw_rng1, max_serve_delay_s=max_serve_delay_s,
+                                                long_serve_delay_probability=long_serve_delay_probability),
+                    training.augment_raw_domain(record, raw_rng2, max_serve_delay_s=max_serve_delay_s,
+                                                long_serve_delay_probability=long_serve_delay_probability)]
+        for variant in variants:
+            examples, _ = encode_record(variant, teacher)
+            dataset.extend(examples)
+            for view in random_camera_views(variant, camera_rng, camera_views, target_policy=camera_target_policy):
+                examples, _ = encode_record(view, teacher)
+                dataset.extend(examples)
+                camera_sequences += len(examples)
+        if boundary_negative_views:
+            # Only the native padded record is sampled, once. Keep the existing
+            # augmentation RNGs and the complete original dataset prefix intact.
+            view, audit = make_boundary_negative_view(
+                record, boundary_rng,
+                pre_serve_window_s=float(teacher.get("pre_serve_window_s", kin.PRE_SERVE_WINDOW_S)))
+            extra, _ = encode_record(view, teacher) if view is not None else ([], None)
+            audit["encoded_sequences"] = len(extra)
+            boundary_examples.extend(extra)
+            boundary_records.append(audit)
+    raw_examples = []
+    for record in raw:
+        for variant in (record, dict(record, id=record["id"] + "/perturbed",
+                                     xy_px=perturb_track(record, stress))):
+            examples, conversion = encode_record(variant, teacher, raw=True)
+            raw_examples.extend(examples)
+            conversions.append(conversion)
+    counts = dict(bfmd_sequences=len(dataset), camera_cut_sequences=camera_sequences,
+                  raw_sequences=len(raw_examples), raw_repeats=raw_repeats)
+    dataset.extend(raw_examples * raw_repeats)
+    if boundary_negative_views:
+        dataset.extend(boundary_examples)
+        counts.update(boundary_negative_sequences=len(boundary_examples),
+                      boundary_negative_source_records=len(boundary_records),
+                      boundary_negative_candidates=sum(row["attempts"] for row in boundary_records),
+                      boundary_negative_accepted=sum(row["accepted"] for row in boundary_records),
+                      boundary_negative_rejected=sum(row["attempts"] and not row["accepted"]
+                                                     for row in boundary_records),
+                      boundary_negative_no_candidate=sum(not row["attempts"] for row in boundary_records))
+        if boundary_audit is not None:
+            boundary_audit.extend(boundary_records)
+    return dataset, counts, conversions

@@ -1,0 +1,82 @@
+"""Actually encode both full datasets and reproduce all 461 prototype decisions."""
+import copy,gc,gzip,hashlib,json
+from pathlib import Path
+import sys,time
+
+ROOT=Path(__file__).resolve().parents[3]
+sys.path.insert(0,str(ROOT))
+import numpy as np
+import torch
+from threadpoolctl import threadpool_limits
+from badminton import hit_rally_model as rally
+from scripts import train_hit_raw_adaptation as adaptation,train_hit_rally as training
+from scripts.hit_exposed_training import load_exposed_raw_training
+from scripts.audit_hit_boundary_dataset import dataset_hashes
+
+WORK=Path(__file__).resolve().parent
+DEST=ROOT/'results/hit_detection/boundary-positive-proposal'
+digest=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+def main():
+    torch.set_num_threads(2)
+    source=(DEST/'build-before-positive.txt').read_bytes()
+    assert hashlib.sha256(source).hexdigest()=='7d35dc52ae813fcb4757679760b29b51b1a7d0a6203605fc3c143c0c0b5b1ac4'
+    namespace=dict(vars(adaptation));exec(source.decode(),namespace)
+    teacher_path=ROOT/'results/hit_detection/rally_hit_raw.npz'
+    teacher=rally.load_model(teacher_path,device='cpu')
+    raw,provenance=adaptation.load_raw_training()
+    opened,opened_provenance=load_exposed_raw_training();raw+=opened
+    window=float(teacher['pre_serve_window_s'])
+    bfmd=[training.pad_missing_context(r,before_s=window+.25) for r in training.iter_rich_rallies('train')]
+    assert len(bfmd)==461 and len({r['match'] for r in bfmd})==5
+    opts=dict(camera_views=1,camera_target_policy='visible-events-v2',boundary_negative_views=1)
+    old_negative=[];started=time.perf_counter()
+    with threadpool_limits(limits=2):
+        old,old_counts,old_conversion=namespace['build_dataset'](bfmd,raw,teacher,4,**opts,boundary_audit=old_negative)
+        old_rows,old_hash=dataset_hashes(old);old_len=len(old)
+        assert old_len==4408
+        del old;gc.collect()
+        print('Actually encoded old negative recipe:',old_len,round(time.perf_counter()-started,1),'s',flush=True)
+        negative=[];positive=[]
+        new,new_counts,new_conversion=adaptation.build_dataset(bfmd,raw,teacher,4,**opts,boundary_audit=negative,
+                                                              boundary_positive_views=1,boundary_positive_audit=positive)
+        new_rows,new_hash=dataset_hashes(new[:old_len])
+        extra_rows,extra_hash=dataset_hashes(new[old_len:])
+    assert old_rows==new_rows and old_hash==new_hash
+    assert old_conversion==new_conversion and old_negative==negative
+    assert all(new_counts[k]==v for k,v in old_counts.items())
+    assert len(new)==4856 and len(extra_rows)==448 and len(positive)==461
+    proposal=json.loads(gzip.decompress((DEST/'report.json.gz').read_bytes()))
+    expected={a['id']:a for a in proposal['proposal']['audits']}
+    for audit in positive:
+        proto=expected[audit['source_record_id']]
+        assert audit['candidate_start_count']==proto['candidates'] and audit['accepted']==proto['accepted']
+        if audit['attempts']:
+            assert audit['source_start_index']==proto['start'] and audit['source_stop_exclusive']==proto['stop']
+            assert audit['source_departure_index']==proto['departure_index']
+            assert audit['crop_clock_sha256']==proto['clock_sha256'] and audit['crop_xy_sha256']==proto['xy_sha256']
+        assert audit['encoded_sequences']==int(audit['accepted'])
+    accepted=[a for a in positive if a['accepted']]
+    for audit,(x,y) in zip(accepted,new[old_len:],strict=True):
+        frame=audit['departure_encoded_index']
+        assert frame in (2,3) and float(y[frame,0])>.99999
+        assert bool((y[:,1]==0).all()) and bool((y[:frame+1,3]==1).all())
+        assert float(y[frame,5])>0 and bool((y[:,6]==1).all())
+        assert np.isfinite(x.numpy()).all() and np.isfinite(y.numpy()).all()
+        assert audit['visual_contact_envelope_s'][0]>=audit['source_time_start_s']-1e-9
+        assert audit['visual_contact_envelope_s'][1]<=audit['source_time_start_s']+.12+1e-9
+    report=dict(scope='Two complete CPU encodings of all five BFMD training matches and fifteen exposed raw clips; no feature-cache reuse, validation/test/legacy/v3 inference or training.',
+        teacher_sha256=digest(teacher_path),legacy_build_sha256=hashlib.sha256(source).hexdigest(),
+        training_source_lf_sha256={p:hashlib.sha256((ROOT/p).read_bytes().replace(b'\r\n',b'\n')).hexdigest() for p in
+            ('scripts/train_hit_raw_adaptation.py','scripts/hit_boundary_training.py','scripts/train_hit_rally.py')},
+        old_counts=old_counts,new_counts=new_counts,old_sequences=old_len,new_sequences=len(new),
+        exact_old_prefix_x_y_equal=True,old_negative_crop_audits_equal=True,raw_timing_conversions_equal=True,
+        all_461_prototype_sampling_decisions_reproduced=True,all_448_positive_envelopes_inside_first120ms=True,
+        old_prefix_sha256=old_hash,new_prefix_sha256=new_hash,appended_sha256=extra_hash,
+        positive_audits=positive,old_prefix_sequences=old_rows,appended_sequence_hashes=extra_rows,
+        raw_source_provenance=provenance,opened_source_provenance=opened_provenance,
+        elapsed_s=time.perf_counter()-started,script_sha256=digest(Path(__file__)))
+    (WORK/'dataset-pair.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+    print(json.dumps({k:v for k,v in report.items() if k not in ('positive_audits','old_prefix_sequences','appended_sequence_hashes','raw_source_provenance','opened_source_provenance')},indent=2),flush=True)
+
+if __name__=='__main__':main()
