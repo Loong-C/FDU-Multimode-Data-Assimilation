@@ -1,0 +1,29 @@
+{
+  "scope": "Post-hoc order sensitivity, not a newly trained control or independent test. No model or cutoff selection.",
+  "model": {
+    "epoch": 35,
+    "score_cutoff": 0.75,
+    "scores": {
+      "50ms": {
+        "tp": 1202,
+        "fp": 140,
+        "fn": 196,
+        "precision": 0.8956780923994039,
+        "recall": 0.8597997138769671,
+        "f1": 0.8773722627737226
+      },
+      "100ms": {
+        "tp": 1289,
+        "fp": 53,
+        "fn": 109,
+        "precision": 0.9605067064083458,
+        "recall": 0.9220314735336195,
+        "f1": 0.9408759124087591
+      }
+    },
+    "path": "models/ordered-epoch-35.npz",
+    "sha256": "2f0b198a28cd2bb65c6e5de24df3e7c9b1be14355b9d34a6ac5bc381d5f11554"
+  },
+  "intervention": "Reverse the order of available source frame indices in each context row, preserving the exact multiset, unavailable positions, age channels and gates. This is deliberately counterfactual, not a physically valid replacement clock.",
+  "script_sha256": "5d6957aaecb76bda0d1f8b2f4e3cedcb08fd76c48b95fa1f6e56dc90842d749b"
+}

@@ -1,0 +1,23 @@
+{
+  "scope": "Synthetic inputs only, before real training; no reference or evaluation inference.",
+  "gpu": "NVIDIA GeForce RTX 4060 Ti",
+  "torch": "2.11.0+cu128",
+  "cuda": "12.8",
+  "checks": [
+    {
+      "mode": "current",
+      "deterministic_two_replays_exact": true,
+      "finite_gradient_step": true
+    },
+    {
+      "mode": "mean",
+      "deterministic_two_replays_exact": true,
+      "finite_gradient_step": true
+    },
+    {
+      "mode": "ordered",
+      "deterministic_two_replays_exact": true,
+      "finite_gradient_step": true
+    }
+  ]
+}

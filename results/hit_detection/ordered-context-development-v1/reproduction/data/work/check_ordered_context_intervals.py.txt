@@ -1,0 +1,65 @@
+"""Supplementary frozen-pixel-interval sensitivity, without changing predictions."""
+from pathlib import Path
+from hashlib import sha256
+import importlib.util,json,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT))
+import numpy as np
+WORK=ROOT/'data/work/hit_ordered_context_intervals';WORK.mkdir(exist_ok=True)
+assert not (WORK/'results.json').exists()
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+helper=ROOT/'results/hit_detection/fuzhou-reference-sensitivity/score_model_sensitivity.py'
+spec=importlib.util.spec_from_file_location('frozen_sensitivity',helper)
+scoring=importlib.util.module_from_spec(spec);spec.loader.exec_module(scoring)
+proposal_path=ROOT/'results/hit_detection/fuzhou-reference-review/proposal.json'
+assert digest(proposal_path)==scoring.FROZEN_PROPOSAL_SHA
+proposal=read(proposal_path)
+source_path=ROOT/'results/hit_detection/fuzhou-reference-review/sources.json'
+source={r['tag']:r for r in read(source_path)['clips']}
+models={}
+for name,path,modes in (
+    ('frozen_background',ROOT/'results/hit_detection/guarded-event-development-v1/evaluation.json',('background',)),
+    ('ordered_context',ROOT/'data/work/hit_ordered_context_v1/evaluation.json',('current','mean','ordered'))):
+    values=read(path)
+    for mode in modes:models[name+'/'+mode]=dict(data=values['models'][mode],source=path.relative_to(ROOT).as_posix(),sha256=digest(path))
+report=dict(scope='Post-hoc sensitivity on three training videos and the previously frozen non-blind 58-contact pixel review. No new inference, model selection, reference change or independent test.',
+    protocol='Current protocol points, historical points recorded in the pixel proposal, nearest closed interval, and worst distance to either interval endpoint; one-to-one maximum cardinality then minimum cost. Every real assignment is independently checked with Hungarian.',
+    proposal_sha256=digest(proposal_path),source_clock_sha256=digest(source_path),helper_sha256=digest(helper),script_sha256=digest(Path(__file__)),
+    reference_corrections_sha256=digest(ROOT/'configs/hit-events/development-reference-corrections.json'),
+    models={},reference_point_changes_since_pixel_proposal=[],source_frames_without_feasible_worst_50ms=[])
+for clip in proposal['clips']:
+    t=np.asarray(source[clip['tag']]['source_timestamps_s'])
+    for c in clip['contacts']:
+        a,b=c['minimum_reliable_contact_interval_inclusive']
+        if not (np.maximum(abs(t-t[a]),abs(t-t[b]))<=.05+1e-12).any():
+            report['source_frames_without_feasible_worst_50ms'].append(dict(clip=clip['tag'],shot_index=c['shot_index'],interval=[a,b]))
+for name,info in models.items():
+    model=dict(source=info['source'],source_sha256=info['sha256'],selected=info['data']['selected'],clips={},summaries={})
+    for clip in proposal['clips']:
+        tag=clip['tag'];t=np.asarray(source[tag]['source_timestamps_s']);contacts=clip['contacts']
+        original=info['data']['raw_clips'][tag];events=original['events']
+        assert original['reference']['video_sha256']==clip['video_sha256']
+        assert all(e['time_s']==t[e['frame']] for e in events)
+        bounds=[tuple(t[c['minimum_reliable_contact_interval_inclusive']]) for c in contacts]
+        points=[(t[c['original_frame']],)*2 for c in contacts]
+        current_points=[(t[c['frame']],)*2 for c in original['reference']['contacts']]
+        assert len(current_points)==len(contacts)
+        if name==next(iter(models)):
+            report['reference_point_changes_since_pixel_proposal'].extend(
+                dict(clip=tag,shot_index=c['shot_index'],proposal_original_frame=c['original_frame'],current_frame=ref['frame'])
+                for c,ref in zip(contacts,original['reference']['contacts']) if c['original_frame']!=ref['frame'])
+        scores={}
+        for ms in (50,100):
+            key=str(ms)+'ms';scores[key]={}
+            for label,intervals,mode in (('current_protocol_point',current_points,'nearest'),('proposal_original_point',points,'nearest'),('nearest_interval',bounds,'nearest'),('worst_interval',bounds,'worst')):
+                result=scoring.score(contacts,intervals,events,mode,ms/1000)
+                scores[key][label]=result
+                total=model['summaries'].setdefault(key,{}).setdefault(label,dict(tp=0,fp=0,fn=0))
+                for k in total:total[k]+=result[k]
+            assert all(scores[key]['current_protocol_point'][k]==original['scores'][key]['all_confirmed'][k] for k in ('tp','fp','fn'))
+        model['clips'][tag]=dict(events=events,scores=scores)
+    report['models'][name]=model
+    print(name,model['summaries'],flush=True)
+(WORK/'results.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+print('Infeasible worst-case 50ms source-frame contacts:',len(report['source_frames_without_feasible_worst_50ms']),flush=True)

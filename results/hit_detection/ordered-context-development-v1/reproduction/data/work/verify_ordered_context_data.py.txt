@@ -1,0 +1,50 @@
+"""Independently enumerate sampled native observations and audit unchanged records."""
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from badminton import hit_ordered_context as ordered
+from prepare_ordered_context import WORK,OLD,read,write,digest
+from evaluate_ordered_context import cached
+assert not (WORK/'data-verification.json').exists()
+plan=read(WORK/'plan.json');new=read(WORK/'data.json');old=read(OLD/'data.json')
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+checks=[];sample_rows=tokens=arrays=0;rng=np.random.default_rng(58523)
+for group in ('training','validation','raw_evaluation'):
+    assert len(new[group])==len(old[group])
+    for row,original in zip(new[group],old[group]):
+        assert {k:v for k,v in row.items() if k!='ordered'}==original
+        assert digest(ROOT/row['path'])==row['sha256']
+        with np.load(ROOT/row['path'],allow_pickle=False) as a:arrays+=len(a.files)
+        z=cached(row);t=z['times'];view=z.get('main_view',np.ones(len(t),bool));n=len(t)
+        components=np.zeros(n,int)
+        for i in range(1,n):components[i]=components[i-1]+int(not view[i] or not view[i-1] or t[i]-t[i-1]>.050000001)
+        chosen=np.unique(np.r_[0,n-1,rng.choice(n,min(98,n),replace=False)])
+        for i in chosen:
+            expected=np.full(33,-1,np.int32);ages=np.zeros(33,np.float32)
+            if view[i]:
+                possible=np.arange(np.searchsorted(t,t[i]-.826),np.searchsorted(t,t[i]+.826,side='right'))
+                possible=possible[view[possible]&(components[possible]==components[i])]
+                for k,offset in enumerate(ordered.OFFSETS_S):
+                    distance=abs(t[possible]-(t[i]+offset));minimum=distance.min()
+                    j=possible[np.flatnonzero(distance<=minimum+1e-9)[0]]
+                    if abs(t[j]-(t[i]+offset))<=.025000001:
+                        expected[k]=j;ages[k]=(t[j]-t[i])/.8
+            np.testing.assert_array_equal(z['source_indices'][i],expected)
+            np.testing.assert_array_equal(z['source_ages'][i],ages)
+            tokens+=int((expected>=0).sum());sample_rows+=1
+        # Verify all observation payloads against the old fixed features, not a label array.
+        features=z['source_frames'];width=4
+        np.testing.assert_array_equal(features[:,width:width+208],z['trajectory'])
+        np.testing.assert_array_equal(features[:,-25:-1],z['pose_features']*z['gate'][:,None])
+        np.testing.assert_array_equal(features[:,-1],z['gate'])
+        assert features.shape==(n,ordered.FRAME_WIDTH) and np.isfinite(features).all()
+        checks.append(dict(group=group,id=row['id'],frames=n,sampled_rows=len(chosen),original_record_exact=True))
+assert new['training_supervised_rows']==old['training_supervised_rows']==165901
+assert new['positive_bags']==old['positive_bags']==5715
+assert new['negative_bags']==old['negative_bags'] and new['background_rows']==old['background_rows']==23089
+write(WORK/'data-verification.json',dict(all_checks_passed=True,plan_sha256=digest(WORK/'plan.json'),
+    original_npz_arrays_preserved=arrays,sampled_rows=sample_rows,independently_enumerated_source_tokens=tokens,checks=checks,
+    original_targets_masks_candidates_record_order_exact=True))
+print('Verified',sample_rows,'sampled rows,',tokens,'actual source tokens and',arrays,'unchanged arrays',flush=True)

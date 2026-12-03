@@ -1,0 +1,88 @@
+"""Fixed nine-source cut diagnostic for all frozen arm residual candidates."""
+from pathlib import Path
+import sys,json,time
+from hashlib import sha256
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+import torch
+from badminton import hit_trajectory_fusion as arm,hit_temporal_calibration as context,hit_arm_motion as motion,hit_rally_model as rally,hit_wrist,hit_multimodal as visual
+from scripts.probe_hit_camera_windows import collect,score_window
+from scripts.probe_hit_multimodal import clips
+from scripts.evaluate_hit_native import code_provenance
+from evaluate_ordered_context import load_networks
+from badminton import hit_ordered_context as ordered
+from prepare_ordered_context import BASE,BASE_SHA,WORK as CALIBRATION
+WORK=ROOT/'data/work/hit_ordered_context_windows'
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+def write(p,value):Path(p).write_text(json.dumps(value,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+
+WORK.mkdir(exist_ok=True);assert not (WORK/'results.json').exists()
+torch.set_num_threads(2);code=code_provenance();start=time.perf_counter()
+models={}
+for name,source in [('ordered_context',CALIBRATION)]:
+    selected=read(source/'selection.json')['selected']
+    for mode,row in selected.items():
+        path=source/row['path'];assert digest(path)==row['sha256']
+        models[name+'/'+mode]=dict(path=str(path),sha256=digest(path),strength=1.,mode=mode,score_cutoff=row['score_cutoff'])
+write(WORK/'plan.json',dict(protocol='Reuse the exact nine-source 60-frame grid 15+40*k and original window references. No fixed wrist rescue, for comparability with the original temporal-only diagnostic. This is cached-input development analysis, not a fresh pixel extraction or independent test.',
+    base_sha256=BASE_SHA,models=models,source_sha256={str(p.relative_to(ROOT)):digest(p) for p in [Path(__file__),ROOT/'scripts/probe_hit_camera_windows.py',ROOT/'badminton/hit_trajectory_fusion.py',ROOT/'badminton/hit_temporal_calibration.py',ROOT/'badminton/hit_arm_motion.py',ROOT/'badminton/hit_ordered_context.py']},
+    corrections_sha256=digest(ROOT/'configs/hit-events/development-reference-corrections.json')))
+assert digest(BASE)==BASE_SHA
+base=rally.load_model(BASE,device='cpu')
+cases=collect(ROOT/'data/work/hit_cut_validation')
+assert sum(len(c['windows']) for c in cases)==102
+videos={tag:video for _,tag,video,_,_ in clips()}
+windows=[]
+for case in cases:
+    cache=ROOT/'data/work/hit_cut_validation'/case['tag']
+    cues,cue_sha=visual.read_player_cue_cache(cache,case['source']['video_sha256'])
+    pose=hit_wrist.extract_wrist_pose(videos[case['tag']],cues,cache_dir=cache,
+         player_cues_sha256=cue_sha,expected_video_sha256=case['source']['video_sha256'])
+    assert np.allclose(pose['times'],case['times'],atol=.001,rtol=0)
+    for variant in ('raw','enhanced'):
+        for a,b in case['windows']:
+            clock=case['times'][a:b];xy=case[variant][a:b]
+            preds=rally.score_track(clock,xy,case['size'],base)
+            head,candidates,anchors=context.head_context(clock,preds)
+            trajectory,_=arm.trajectory_features(clock,xy,case['size'],base)
+            local_pose={key:pose[key][a:b] for key in ('xy','quality','height')}
+            geometry,movement,arm_gate,_=motion.forward_motion(clock,xy,local_pose)
+            fusion_x,pose_features=arm.combine_inputs(head,trajectory,geometry,movement)
+            refs=case['refs'][(case['refs']>=a)&(case['refs']<b)]-a
+            windows.append(dict(clip=case['tag'],variant=variant,a=a,b=b,clock=clock,refs=refs,
+                                fusion_x=fusion_x,pose_features=pose_features,arm_gate=arm_gate,candidates=candidates,preds=preds,source_frames=ordered.frame_features(preds,trajectory,pose_features,arm_gate), source_indices=ordered.source_indices(clock)[0], source_ages=ordered.source_indices(clock)[1]))
+    print('Prepared windows:',case['tag'],flush=True)
+report=dict(plan_sha256=digest(WORK/'plan.json'),source_code=code,sources={c['tag']:c['source'] for c in cases},windows=102,models={})
+for name in ['base',*models]:
+    networks=None if name=='base' else load_networks(models[name]['path'])
+    rows={v:[] for v in ('raw','enhanced')};totals={v:{} for v in rows}
+    for window in windows:
+        preds=window['preds'];clock=window['clock'];variant=window['variant']
+        if networks is None:
+            scores=rally.composite_scores(preds,**{k:float(base[k]) for k in ('bounce_weight','live_weight','serve_boost')})
+        else:
+            scores,preds=ordered.calibrated_scores(preds,window['fusion_x'],window['pose_features'],window['arm_gate'],window['candidates'],window['source_frames'],window['source_indices'],window['source_ages'],networks,base)
+        events=rally.decode_events(clock,scores,preds,score_cutoff=float(base['score_cutoff']) if name=='base' else models[name]['score_cutoff'],separation_s=float(base['separation_s']),offset_gain=float(base['offset_gain']))
+        events=rally.align_visual_contacts(clock,preds['clean_seen'],events)
+        result=score_window(clock,window['refs'],events)
+        for ms,counts in result.items():
+            total=totals[variant].setdefault(ms,{key:0 for key in counts})
+            for key,value in counts.items():total[key]+=value
+        rows[variant].append(dict(clip=window['clip'],window=[window['a'],window['b']],references=(window['refs']+window['a']).tolist(),
+            candidate_frames=int(window['candidates'].sum()),events=[dict(e,frame=e['frame']+window['a'],peak_frame=e['peak_frame']+window['a']) for e in events],scores=result))
+    report['models'][name]={v:dict(totals=totals[v],rows=rows[v]) for v in rows}
+    print(name,totals,flush=True)
+original=read(BASE.parent/'camera-windows.json')['models'][BASE_SHA]['variants']
+for variant in ('raw','enhanced'):
+    actual=report['models']['base'][variant]
+    assert actual['totals']==original[variant]['totals']
+    for a,b in zip(actual['rows'],original[variant]['rows']):
+        assert all(a[key]==b[key] for key in ('clip','window','references','events','scores'))
+report['base_exactly_reproduces_original_windows']=True
+assert code_provenance()==code and digest(BASE)==BASE_SHA
+assert all(digest(row['path'])==row['sha256'] for row in models.values())
+report['elapsed_seconds']=time.perf_counter()-start
+write(WORK/'results.json',report)
+print('All frozen base-window event objects exactly reproduced',flush=True)
