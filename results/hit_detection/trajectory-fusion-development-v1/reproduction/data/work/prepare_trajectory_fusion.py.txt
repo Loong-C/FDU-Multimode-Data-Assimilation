@@ -1,0 +1,91 @@
+"""Add automatic native-track features without changing targets or candidates."""
+from pathlib import Path
+import sys,json,subprocess
+from hashlib import sha256
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from badminton import hit_trajectory_fusion as fusion
+from prepare_temporal_calibration import WORK as OLD,BASE,BASE_SHA,CASEFILE
+from prepare_arm_fusion_v1 import raw_case
+from scripts.hit_training_data import iter_matches
+from scripts.train_hit_raw_adaptation import load_raw_training
+from scripts.hit_exposed_training import load_exposed_raw_training
+
+WORK=ROOT/'data/work/hit_trajectory_fusion_v1'
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+def write(p,value):Path(p).write_text(json.dumps(value,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+def array_sha(value):
+    a=np.ascontiguousarray(value);return sha256(str((a.dtype.str,a.shape)).encode()+a.tobytes()).hexdigest()
+
+def freeze():
+    assert digest(BASE)==BASE_SHA
+    WORK.mkdir(exist_ok=True);assert not (WORK/'plan.json').exists()
+    plan=dict(version=fusion.VERSION,base_sha256=BASE_SHA,base_model=BASE.relative_to(ROOT).as_posix(),
+        git_head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+        seeds=[8649,18649],modes=list(fusion.MODES),epochs=60,batch_size=2048,
+        optimizer='AdamW',learning_rate=.001,weight_decay=.0001,residual_square_penalty=.005,
+        loss='Focal BCE on corrected composite logit, positive weight 4.2 for y>.25; focal exponent 1.35, floor .05. Existing raw weight 4.',
+        strengths=[0.,.25,.5,1.],threads=2,device='cpu',
+        architecture='Ungated 96/48 MLP reads 36 trajectory-head context values plus 104 normalized kinematics and 104 observation flags. Optional additive 64/32 branch reads those inputs and 24 static/motion arm features, or only the trajectory inputs for the shared-gate control. All outputs linear, final layers zero-initialized.',
+        normalization='Frozen base training-only center/scale; clip normalized kinematics to [-8,8], replace nonfinite values by zero and append observation flags. No extra time-step or absolute-position feature. Original normalized image x/y and automatic visibility/gap features remain part of kinematics.',
+        feature_support='Native source clocks; automatic camera flags and clock gaps >50ms split extraction. Pre-serve support extends frozen base pre_serve_window_s by .8s; manual rally labels are never feature inputs.',
+        arm_control='Use the exact prior forward-arm gate and geometry/motion arrays. Gate is not a numeric input; it enables an additive branch. Gate-control uses identical availability but no arm values. Publisher pose availability is confined to annotated rallies, so this control remains necessary and all claims require raw-video validation.',
+        training='Same 39 records and 165901 supervised rows as temporal calibration, unchanged targets, masks, weights, head-context and candidates. No extra augmentation or hard-negative weights.',
+        selection='Maximize BFMD development global F1@100ms then F1@50ms, smaller strength, earlier epoch. The same two validation matches select weights; all 15 raw videos are training sources.',
+        independent_test='No BFMD test/legacy or sealed v3 inference; no reference edits.',
+        limitations='Different input/parameter counts are reported. Optional branches change capacity; the gate control distinguishes geometry from the shared availability mechanism, not perfectly matched capacity. Existing candidate expansion, fixed -8 absent-base prior and decoder from temporal calibration retained.',
+        source_files_sha256={p:digest(ROOT/p) for p in (
+            'badminton/hit_trajectory_fusion.py','scripts/validate_hit_trajectory_fusion.py',
+            'badminton/hit_temporal_calibration.py','badminton/hit_kinematics.py','badminton/hit_rally_model.py',
+            'data/work/prepare_trajectory_fusion.py','data/work/train_trajectory_fusion.py',
+            'data/work/evaluate_trajectory_fusion.py','data/work/hit_temporal_calibration_v1/data.json',
+            'data/work/hit_temporal_calibration_v1/data-verification.json')})
+    write(WORK/'plan.json',plan);print('Frozen',digest(WORK/'plan.json'),flush=True)
+
+def build():
+    plan=read(WORK/'plan.json');old=read(OLD/'data.json')
+    for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+    assert not (WORK/'data.json').exists();(WORK/'cache').mkdir(exist_ok=True)
+    with np.load(BASE,allow_pickle=False) as a:norm={k:a[k] for k in ('center','scale','pre_serve_window_s')}
+    report=dict(plan_sha256=digest(WORK/'plan.json'),previous_data_sha256=digest(OLD/'data.json'),
+                sources=old['sources'],training=[],validation=[],raw_evaluation=[])
+    def transform(row,clock,xy,size):
+        path=OLD/row['path'];assert digest(path)==row['sha256']
+        with np.load(path,allow_pickle=False) as a:z={k:a[k] for k in a.files}
+        np.testing.assert_allclose(clock,z['times'],atol=1e-8,rtol=0)
+        view=z.get('main_view',np.ones(len(clock),dtype=bool))
+        encoded,raw=fusion.trajectory_features(z['times'],xy,size,norm,view)
+        z['trajectory']=encoded
+        path=WORK/row['path'];assert not path.exists();np.savez_compressed(path,**z)
+        info=dict(row,previous_cache_sha256=row['sha256'],sha256=digest(path),
+                  trajectory_source=dict(clock_sha256=array_sha(z['times']),xy_sha256=array_sha(xy),
+                    view_sha256=array_sha(view),image_size=np.asarray(size).tolist()),
+                  frames_with_kinematics=int(np.isfinite(raw).any(axis=1).sum()))
+        if 'references' in row:
+            info['reference_frames_without_any_kinematics']=[f for f in row['references'] if not np.isfinite(raw[f]).any()]
+        return info
+    by_id={r['id']:r for r in old['training']+old['validation'] if r['kind']=='bfmd'}
+    for split,group in (('train','training'),('validation','validation')):
+        for match in iter_matches(split):
+            row=by_id[match['match']]
+            info=transform(row,np.arange(len(match['xy_px']))/match['fps'],match['xy_px'],match['image_size'])
+            report[group].append(info);print(split,row['id'],info['frames_with_kinematics'],flush=True)
+    original,_=load_raw_training();exposed,_=load_exposed_raw_training()
+    records={r['id']:r for r in original+exposed}
+    for row in old['training']:
+        if row['kind']=='raw':
+            r=records[row['id']];report['training'].append(transform(row,r['times_s'],r['xy_px'],r['image_size']))
+    cases={r['tag']:r for r in read(CASEFILE)['rows']}
+    for row in old['raw_evaluation']:
+        clock,raw,enhanced,filtered,cues,pose,source=raw_case(cases[row['id']])
+        assert source==old['sources'][row['id']]
+        report['raw_evaluation'].append(transform(row,clock,enhanced,cues['image_size']))
+    assert [r['id'] for r in report['training']]==[r['id'] for r in old['training']]
+    report['training_supervised_rows']=old['training_supervised_rows']
+    report['training_positive_rows']=old['training_positive_rows']
+    write(WORK/'data.json',report)
+    print('Prepared unchanged',report['training_supervised_rows'],'optimizer rows plus kinematics',flush=True)
+
+if __name__=='__main__':{'freeze':freeze,'build':build}[sys.argv[1]]()

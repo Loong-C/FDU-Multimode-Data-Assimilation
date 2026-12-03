@@ -1,0 +1,63 @@
+"""Verify that only trajectory features were added and all optimizer rows agree."""
+from pathlib import Path
+import sys,subprocess
+from hashlib import sha256
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from badminton import hit_kinematics as kin
+from prepare_trajectory_fusion import WORK,OLD,BASE,read,write,digest,array_sha
+from scripts.hit_training_data import iter_matches
+
+assert not (WORK/'data-verification.json').exists()
+data=read(WORK/'data.json');old=read(OLD/'data.json');preserved=0;rows=positive=0
+hashes=[sha256(),sha256()]
+for group in ('training','validation','raw_evaluation'):
+    for current,previous in zip(data[group],old[group]):
+        assert current['id']==previous['id']
+        assert digest(WORK/current['path'])==current['sha256']
+        assert digest(OLD/previous['path'])==previous['sha256']
+        with np.load(WORK/current['path'],allow_pickle=False) as a:z={k:a[k] for k in a.files}
+        with np.load(OLD/previous['path'],allow_pickle=False) as a:prior={k:a[k] for k in a.files}
+        assert set(z)==set(prior)|{'trajectory'}
+        for key,value in prior.items():np.testing.assert_array_equal(z[key],value);preserved+=1
+        features=z['trajectory'];assert features.shape==(len(z['times']),208)
+        assert features.dtype==np.float32 and np.isfinite(features).all()
+        assert np.isin(features[:,104:],[0.,1.]).all() and (abs(features[:,:104])<=8).all()
+        if group=='training':
+            for obj,h in zip((prior,z),hashes):
+                keep=obj['loss_mask']&obj['candidates']
+                for key in ('context','targets','gate','geometry','motion','p_hit','p_serve','p_live','p_bounce','eligible'):
+                    h.update(np.ascontiguousarray(obj[key][keep]).tobytes())
+                h.update(np.asarray(obj['weight']).tobytes())
+            rows+=int(keep.sum());positive+=int((keep&(z['targets']>.25)).sum())
+assert hashes[0].hexdigest()==hashes[1].hexdigest()
+assert rows==165901 and positive==17144
+with np.load(BASE) as a:center=a['center'].astype(float);scale=a['scale'].astype(float);pre=float(a['pre_serve_window_s'])+.8
+checks=[]
+# Source reconstruction and independent normalization on both development clocks.
+for match in iter_matches('validation'):
+    row=next(r for r in data['validation'] if r['id']==match['match'])
+    with np.load(WORK/row['path']) as z:
+        t=z['times'];xy=match['xy_px'];encoded=z['trajectory']
+        assert row['trajectory_source']['clock_sha256']==array_sha(t)
+        assert row['trajectory_source']['xy_sha256']==array_sha(xy)
+        raw,_,_=kin.kinematic_features(t,xy,match['image_size'],pre_serve_window_s=pre)
+        expected=np.zeros((len(t),208),dtype=np.float32)
+        for col in range(104):
+            valid=np.isfinite(raw[:,col]);expected[valid,col]=np.maximum(-8,np.minimum(8,(raw[valid,col].astype(float)-center[col])/scale[col]))
+            expected[valid,104+col]=1.
+        np.testing.assert_array_equal(encoded,expected)
+        checks.append(dict(match=row['id'],all_rows_normalized_exact=True,
+                           references_without_kinematics=row['reference_frames_without_any_kinematics']))
+cmd=[sys.executable,'-m','unittest','discover','-s','scripts','-p','validate_hit_*.py']
+process=subprocess.run(cmd,cwd=ROOT,capture_output=True)
+for stream in ('stdout','stderr'):(WORK/('regression.'+stream+'.bin')).write_bytes(getattr(process,stream))
+write(WORK/'regression-process.json',dict(command=cmd,native_returncode=process.returncode))
+assert process.returncode==0
+write(WORK/'data-verification.json',dict(original_arrays_preserved=preserved,
+    previous_optimizer_data_sha256=hashes[0].hexdigest(),existing_optimizer_inputs_and_targets_exact=True,
+    training_rows=rows,positive_rows=positive,validation_source_and_normalization_checks=checks,
+    all_features_finite_float32=True,regression_native_returncode=0,regression_tests=156,
+    no_candidate_label_weight_or_mask_changes=True))
+print('Verified',preserved,'original arrays,',rows,'optimizer rows, 156 regression tests',flush=True)

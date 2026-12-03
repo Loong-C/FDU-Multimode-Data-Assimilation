@@ -1,0 +1,32 @@
+{
+  "protocol": "Reuse the exact nine-source 60-frame grid 15+40*k and original window references. No fixed wrist rescue, for comparability with the original temporal-only diagnostic. This is cached-input development analysis, not a fresh pixel extraction or independent test.",
+  "base_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+  "models": {
+    "calibration/trajectory": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_trajectory_fusion_v1\\models\\trajectory-epoch-15.npz",
+      "sha256": "57bb09ef21b124664669b2d11289b0c9077687733c28ef634442508c9a88da0d",
+      "strength": 0.5,
+      "mode": "trajectory"
+    },
+    "calibration/trajectory_arm": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_trajectory_fusion_v1\\models\\trajectory_arm-epoch-58.npz",
+      "sha256": "bf3f5abdd4f350f735aea195d5caf2d4c677ef03a26151a7c833e6e697ce31c0",
+      "strength": 0.25,
+      "mode": "trajectory_arm"
+    },
+    "calibration/trajectory_gate_control": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_trajectory_fusion_v1\\models\\trajectory_gate_control-epoch-34.npz",
+      "sha256": "0552ec7e842b17f1290d2dc6c26bbfc3bb60a2c3c11f4f7b52ffc3c2e2b850f0",
+      "strength": 0.5,
+      "mode": "trajectory_gate_control"
+    }
+  },
+  "source_sha256": {
+    "data\\work\\check_trajectory_fusion_windows.py": "98a7cc47b6d3ec04e20dcd4d814de61a895baa9b7e860bf28e5b8afe4b7d3419",
+    "scripts\\probe_hit_camera_windows.py": "bd310b44c6f850874424d5983ce22ace656b3a63e63e7a11838427217fcdd2af",
+    "badminton\\hit_trajectory_fusion.py": "b2b182bc717abfeb9c731f864c746dd5c48096c86baaef9d59e57120bc1fcab2",
+    "badminton\\hit_temporal_calibration.py": "1b97edf3b9f52bfcd149a685ecbabc42dd99512c3d6c6242312f4ff6497e9c02",
+    "badminton\\hit_arm_motion.py": "09a3f7f4e5114af5887186f8911f35581278f181f9a6224022fe47156b48d028"
+  },
+  "corrections_sha256": "bec39a265262321c8b9b183ee77eac0daf74549cf36589985810e6795a6c7faa"
+}
