@@ -1,0 +1,72 @@
+"""Freeze a strict continuation of the committed depth-four tree sequence."""
+from pathlib import Path
+import datetime,gzip,shutil,subprocess,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np,torch,sklearn
+from badminton.hit_tree_residual import predict_correction
+from scripts.hit_event_tree_training import pack_groups,event_objective
+from tree_event_common import read,write,digest,load_forest,read_cache,cached,validation_grid
+PARENT=ROOT/'data/work/hit_tree_event_v1';WORK=ROOT/'data/work/hit_tree_extension_v1'
+ARCHIVE=ROOT/'results/hit_detection/tree-event-development-v1'
+
+def freeze():
+    assert not WORK.exists();WORK.mkdir();old=read(PARENT/'plan.json')
+    paths=[ROOT/p for p in old['source_files_sha256']]
+    paths += [Path(__file__),ROOT/'data/work/make_tree_extension.py',ROOT/'data/work/train_tree_extension.py',ROOT/'data/work/run_tree_extension.py',
+              ROOT/'data/work/evaluate_tree_extension.py',ROOT/'data/work/verify_tree_extension_trace.py',
+              PARENT/'plan.json',PARENT/'verification.json',PARENT/'dataset.json',PARENT/'groups.json',PARENT/'training.npz',PARENT/'depth4-selection.json',
+              ARCHIVE/'integrity.json',ARCHIVE/'all-checkpoint-hashes.json',ARCHIVE/'depth4-selection.json.gz',
+              ARCHIVE/'models/depth4-iteration-080.npz',ROOT/'scripts/validate_hit_tree_residual.py']
+    plan=dict(old,experiment='tree-event-continuation-v1',frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        git_head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),modes={'depth4':4},iterations=320,
+        parent_plan_sha256=digest(PARENT/'plan.json'),resume_after_iteration=80,additional_iterations=240,
+        selection='Strict continuation of the already used depth4 sequence, original0..80 plus new81..320;13 original cutoffs and unchanged F1@100,F1@50,nearest .65,earliest iteration,smallest cutoff rule.4173 total entries,3120 new. No development-driven early stopping or hyperparameter changes.',
+        continuation='Restore exact original forest80 and replay its training/development sums in the same addition order. Preserve all81 earlier checkpoints and all their trace entries by committed hashes. Original seed8649+absolute iteration continues, all features/groups/objective/priors/tree/line search settings unchanged. Capacity is the only changed training bound.',
+        source_files_sha256={p.relative_to(ROOT).as_posix():digest(p) for p in paths})
+    assert sklearn.__version__==old['sklearn_version']
+    write(WORK/'plan.json',plan);print('Frozen',digest(WORK/'plan.json'),flush=True)
+
+def prepare():
+    plan=read(WORK/'plan.json');assert not (WORK/'resume-verification.json').exists()
+    for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+    ledger=read(ARCHIVE/'all-checkpoint-hashes.json')
+    for name in ('integrity.json','all-checkpoint-hashes.json','depth4-selection.json.gz','models/depth4-iteration-080.npz'):
+        rel=(ARCHIVE/name).relative_to(ROOT).as_posix()
+        assert subprocess.check_output(['git','show',plan['git_head']+':'+rel],cwd=ROOT)==(ARCHIVE/name).read_bytes()
+    for rel,h in read(ARCHIVE/'integrity.json')['files_sha256'].items():assert digest(ARCHIVE/rel)==h,rel
+    old=read(PARENT/'depth4-selection.json')
+    assert old==__import__('json').loads(gzip.decompress((ARCHIVE/'depth4-selection.json.gz').read_bytes()))
+    assert old['plan_sha256']==plan['parent_plan_sha256']
+    parent_code=(ROOT/'data/work/train_tree_event.py').read_text(encoding='utf-8')
+    resumed_code=(ROOT/'data/work/train_tree_extension.py').read_text(encoding='utf-8')
+    body=lambda code:code[code.index('        info=dict(iteration=iteration)'):code.index('        history.append(info)')+len('        history.append(info)')]
+    assert body(parent_code)==body(resumed_code)
+    (WORK/'models').mkdir();hashes={}
+    for iteration in range(81):
+        rel=f'models/depth4-iteration-{iteration:03d}.npz';assert digest(PARENT/rel)==ledger[rel]
+        shutil.copyfile(PARENT/rel,WORK/rel);assert digest(WORK/rel)==ledger[rel];hashes[rel]=ledger[rel]
+    for name in ('data.json','dataset.json','preflight-verification.json'):
+        shutil.copyfile(PARENT/name,WORK/name);assert digest(PARENT/name)==digest(WORK/name)
+    dataset=read(PARENT/'dataset.json');assert digest(PARENT/'training.npz')==dataset['training_sha256']
+    with np.load(PARENT/'training.npz',allow_pickle=False) as src:x=src['features'];base=src['base_logits'];prior=src['regularizer']
+    groups=read(PARENT/'groups.json');positive,negative=[pack_groups(groups[k],len(x)) for k in ('positive','negative')]
+    torch.set_num_threads(2);forest=load_forest(WORK/'models/depth4-iteration-080.npz')
+    delta=predict_correction(x,forest);last=old['epochs'][-1]
+    assert __import__('hashlib').sha256(delta.tobytes()).hexdigest()==last['training_correction_sha256']
+    validation=[(r,cached(r),read_cache(dataset['evaluation'][r['id']])) for r in read(PARENT/'data.json')['validation']]
+    vd=[predict_correction(blob['features'],forest) for _,z,blob in validation]
+    assert [__import__('hashlib').sha256(v.tobytes()).hexdigest() for v in vd]==last['validation_correction_sha256']
+    loss,g,h,parts=event_objective(delta,base,positive,negative,prior)
+    assert loss==last['objective'] and parts==last['components']
+    fitting=np.maximum(h,plan['hessian_floor']);response=np.clip(-g/fitting,-plan['response_limit'],plan['response_limit']);weight=fitting/fitting.mean()
+    assert validation_grid(validation,vd,plan['cutoffs'],80)==last['validation']
+    write(WORK/'resume-verification.json',dict(all_checks_passed=True,script_sha256=digest(Path(__file__)),parent_git_head=plan['git_head'],
+        committed_parent_checkpoints=hashes,update_body_exactly_unchanged=True,initial_forest_training_and_development_sums_exact=True,initial_validation_grid_exact=True,
+        initial_objective=loss,initial_components=parts,training_rows=len(x),regression_tests_inherited=277,
+        initial_response_sha256=__import__('hashlib').sha256(response.tobytes()).hexdigest(),
+        initial_weight_sha256=__import__('hashlib').sha256(weight.tobytes()).hexdigest()))
+    for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+    print('Restored81 committed checkpoints and exact full-source state at iteration80',flush=True)
+
+if __name__=='__main__':{'freeze':freeze,'prepare':prepare}[sys.argv[1]]()

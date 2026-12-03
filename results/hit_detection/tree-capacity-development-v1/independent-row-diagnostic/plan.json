@@ -1,0 +1,41 @@
+{
+  "frozen_utc": "2026-12-03T21:22:53.531217+00:00",
+  "git_head": "66eedb574ef8126cf05d6c8adfc69e81410135b7",
+  "scope": "Independent-row training diagnostic on the original disjoint groups with unchanged max-BCE and priors. This directly uses training group membership, ignores shared features and is NOT an inference model or accuracy result. No development/test predictions, reference changes or retraining choices depend on this fit.",
+  "correction_limit": 10.0,
+  "fixed_models": {
+    "parent_285": {
+      "path": "results/hit_detection/tree-event-continuation-v1/models/depth4-iteration-285.npz",
+      "sha256": "8b9f4d398da912b2c4570b9a37b5d73623dad73ba79a7a97fa78f7622178902c"
+    },
+    "control_365": {
+      "path": "results/hit_detection/tree-crop-development-v1/models/control-iteration-365.npz",
+      "sha256": "37c2b63442ac4eb35950d4eec791f104bb7be325321c0749a89f96bd19073cc1"
+    }
+  },
+  "future_final_models": {
+    "depth4_leaf32": {
+      "path": "data/work/hit_tree_capacity_v1/models/depth4_leaf32-iteration-365.npz"
+    },
+    "depth8_leaf128": {
+      "path": "data/work/hit_tree_capacity_v1/models/depth8_leaf128-iteration-365.npz"
+    },
+    "depth8_leaf32": {
+      "path": "data/work/hit_tree_capacity_v1/models/depth8_leaf32-iteration-365.npz"
+    }
+  },
+  "source_files_sha256": {
+    "scripts/hit_event_capacity.py": "1b62541d40ea2420c8283d5042fe6dd8aed1860d67e3a4c5fc729fe0e0e5c94f",
+    "scripts/validate_hit_event_capacity.py": "bcc1b8adafd660699442d5a65d315e096524ce92ff74131f1f41c15c04776200",
+    "scripts/hit_event_tree_training.py": "fb632f522498305b4a30526a70767d3231f6b108945e358c7e8351bb8f6f230e",
+    "data/work/audit_tree_capacity_floor.py": "ddec5cc42016fa7da87b848791e28c7d44c92d2d9b3b9abba41a6c1f1a083a3d",
+    "data/work/compare_tree_capacity_floor.py": "f26321ae6b0132adf32f3810e69a2f74938c0180bcab4a34371e38849a4b8ba2",
+    "data/work/run_tree_capacity_floor.py": "62c7d5c1c03e4ded1cf59bc27fa514f25baf8898827c4a9a73a8327564316d50",
+    "data/work/hit_tree_event_v1/training.npz": "174004a9f6433ea3624f8fc37aad49af3097ab38ec479565f9f8d29cd3749892",
+    "data/work/hit_tree_event_v1/groups.json": "e74767a244d500185eb3173af186c49345dd2f55c3c8138dd2558632d3196f41",
+    "data/work/tree_capacity_common.py": "eac2414ed29d0e1c15d8968efea4f516a13ed1524ebee8a75512f5aa44812107",
+    "data/work/hit_tree_capacity_v1/plan.json": "140c22ce5f0b1d96cbca67f36a5c32369ea87926061776b9e06881a8c6088deb",
+    "results/hit_detection/tree-event-continuation-v1/models/depth4-iteration-285.npz": "8b9f4d398da912b2c4570b9a37b5d73623dad73ba79a7a97fa78f7622178902c",
+    "results/hit_detection/tree-crop-development-v1/models/control-iteration-365.npz": "37c2b63442ac4eb35950d4eec791f104bb7be325321c0749a89f96bd19073cc1"
+  }
+}

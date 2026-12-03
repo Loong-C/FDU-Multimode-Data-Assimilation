@@ -108,6 +108,8 @@ python -m badminton.hit_video "比赛片段.mp4" --device cpu --model results/hi
 
 据此只过滤原正组的错时成员，保持全部 5721 个触拍组、189013 行输入、负组及先验不变，并比较可选的组内时刻排序损失。两组各训练 80 次，305 项回归通过，162 个新检查点和全部提议完整重放。过滤组选定 325 / 0.80，两场开发 ±100 ms 为 1298/49/100、±50 ms 为 1208/139/190；15 段训练原片为 214/0/0 与 203/11/11。排序组选回起点 285，未改善选模指标；过滤方案在固定原轨迹窗口又少命中，尚无全面收益。默认模型及原首次六片报告保持不变，100% 目标仍未达到。[正组时刻配对训练与独立核验](../results/hit_detection/tree-positive-timing-development-v1/README.md)
 
+进一步固定原事件目标，比较树深 4 / 8 与最小叶子 128 / 32，复用旧对照、另训练三组各 80 轮。更深的树把同轮次、同阈值的 BFMD 训练漏检从 48 降至 19，但开发漏检从 96 增至 98，说明训练拟合收益尚未迁移。8 层 / 128 的选定配置为 348 / 0.70，开发 ±100 ms 1303/52/95、±50 ms 1210/145/188；15 段训练原片为 214/0/0 与 202/12/12，裁切窗口仍有退化。新逐行诊断确认原损失允许更好的训练组分离，但它直接使用训练分组，绝非可推理模型或 100% 事件准确率。完整 311 项回归、243 个检查点、240 次提议及独立匹配通过；区间适配器的一次名称错误与修正记录完整保留。默认权重和首次独立测试未改。[容量对照、逐行诊断与完整记录](../results/hit_detection/tree-capacity-development-v1/README.md)
+
 ```powershell
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_v2.npz --mode multimodal --output hits-v2.json
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_raw.npz --mode pose --output hits-pose.json

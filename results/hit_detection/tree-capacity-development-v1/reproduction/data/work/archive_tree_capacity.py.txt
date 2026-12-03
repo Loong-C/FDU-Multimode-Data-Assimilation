@@ -1,0 +1,64 @@
+"""Preserve capacity factorial, exact source bindings and separate row-capacity diagnostic."""
+from pathlib import Path
+import gzip,shutil,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+from tree_capacity_common import WORK,read,write,digest
+ARCHIVE=ROOT/'results/hit_detection/tree-capacity-development-v1'
+assert not ARCHIVE.exists()
+verify=read(WORK/'verification.json');assert verify['all_checks_passed']
+assert read(WORK/'verify-process.json')['native_returncode']==0
+assert verify['script_sha256']==digest(ROOT/'data/work/verify_tree_capacity_v2.py')
+window_check=read(WORK/'window-verification.json')
+assert window_check['all_checks_passed'] and window_check['independent_maximum_cardinality_minimum_cost_checks']==2448
+assert window_check['script_sha256']==digest(ROOT/'data/work/verify_tree_capacity_windows.py')
+assert window_check['results_sha256']==digest(ROOT/'data/work/hit_tree_capacity_windows_v1/results.json')
+for mode in ('depth4_leaf32','depth8_leaf128','depth8_leaf32'):
+    transitions=read(WORK/f'error-transitions-{mode}.json')
+    assert transitions['script_sha256']==digest(ROOT/'data/work/check_tree_capacity_changes.py')
+    assert transitions['evaluation_sha256']==digest(WORK/'evaluation.json')
+plan=read(WORK/'plan.json');selection=read(WORK/'selection.json');evaluation=read(WORK/'evaluation.json')
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+ARCHIVE.mkdir();compression={}
+def copy(source,relative):
+    target=ARCHIVE/relative;target.parent.mkdir(parents=True,exist_ok=True)
+    raw=source.read_bytes()
+    if source.suffix=='.json' and len(raw)>300000:
+        target=target.with_suffix(target.suffix+'.gz');target.write_bytes(gzip.compress(raw,compresslevel=9,mtime=0))
+        assert gzip.decompress(target.read_bytes())==raw
+        compression[target.relative_to(ARCHIVE).as_posix()]=dict(uncompressed_name=relative,uncompressed_sha256=digest(source),uncompressed_bytes=len(raw))
+    else:shutil.copyfile(source,target);assert digest(source)==digest(target)
+for p in WORK.iterdir():
+    if p.is_file() and p.suffix!='.npz' and not p.name.endswith('-progress.json'):copy(p,p.name)
+for folder,dest in ((WORK/'training-fit','training-fit'),(ROOT/'data/work/hit_tree_capacity_windows_v1','camera-windows'),(ROOT/'data/work/hit_tree_capacity_intervals_v1','pixel-intervals')):
+    for p in folder.iterdir():
+        if p.is_file():copy(p,dest+'/'+p.name)
+kept=set();ledger=read(WORK/'all-checkpoint-hashes.json');nonzero=read(WORK/'best-nonzero-diagnostic.json')
+for mode,chosen in selection['selected'].items():
+    kept.update([chosen['path'],f'models/{mode}-iteration-285.npz',f'models/{mode}-iteration-365.npz',f"models/{mode}-iteration-{nonzero[mode]['iteration']:03d}.npz"])
+for name in sorted(kept):assert digest(WORK/name)==ledger[name];copy(WORK/name,name)
+sources={ROOT/p for p in plan['source_files_sha256'] if p.endswith('.py')}
+for file in ('supplemental-diagnostics-plan.json','diagnostic-repair-plan.json'):
+    sources.update(ROOT/p for p in read(WORK/file)['files_sha256'] if p.endswith('.py'))
+sources.add(Path(__file__))
+sources.add(ROOT/'data/work/document_tree_capacity.py')
+floor=ROOT/'data/work/hit_tree_capacity_floor_v1'
+floor_plan=read(floor/'plan.json')
+for p,h in floor_plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+for label in ('audit','regression','compare'):assert read(floor/(label+'-process.json'))['native_returncode']==0
+assert 'Ran 311 tests' in (floor/'regression.stderr.bin').read_text()
+assert read(floor/'results.json')['all_checks_passed'] and read(floor/'comparison.json')['all_checks_passed']
+assert read(floor/'results.json')['script_sha256']==digest(ROOT/'data/work/audit_tree_capacity_floor.py')
+assert read(floor/'comparison.json')['script_sha256']==digest(ROOT/'data/work/compare_tree_capacity_floor.py')
+for p in floor.iterdir():
+    if p.is_file():copy(p,'independent-row-diagnostic/'+p.name)
+sources.update(ROOT/p for p in floor_plan['source_files_sha256'] if p.endswith('.py'))
+fixed=read(WORK/'fixed-grid.json');assert fixed['script_sha256']==digest(ROOT/'data/work/check_tree_capacity_fixed_grid.py')
+assert fixed['selection_sha256']==digest(WORK/'selection.json')
+sources.update(ROOT/'data/work'/name for name in ('verify_tree_capacity_windows.py','check_tree_capacity_changes.py'))
+for p in sorted(sources):copy(p,'reproduction/'+p.relative_to(ROOT).as_posix()+'.txt')
+write(ARCHIVE/'compression.json',compression)
+copy(WORK/'decision.md','README.md')
+files={p.relative_to(ARCHIVE).as_posix():digest(p) for p in sorted(ARCHIVE.rglob('*')) if p.is_file() and p.name!='integrity.json'}
+write(ARCHIVE/'integrity.json',dict(files_sha256=files))
+print('Archived',len(files),'files,',len(kept),'weights,',len(compression),'compressed reports',flush=True)

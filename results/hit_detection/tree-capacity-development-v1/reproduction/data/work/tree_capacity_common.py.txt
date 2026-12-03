@@ -1,0 +1,20 @@
+"""Fixed original event objective and data for a depth/leaf-size factorial."""
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from tree_event_common import *
+from scripts.hit_event_tree_training import event_objective,pack_groups
+PARENT=ROOT/'data/work/hit_tree_event_v1'
+CONTINUATION=ROOT/'data/work/hit_tree_extension_v1'
+WORK=ROOT/'data/work/hit_tree_capacity_v1'
+CONTROL=ROOT/'results/hit_detection/tree-crop-development-v1'
+PARENT_FOREST=ROOT/'results/hit_detection/tree-event-continuation-v1/models/depth4-iteration-285.npz'
+def training_inputs(mode):
+    plan=read(WORK/'plan.json');dataset=read(WORK/'dataset.json')
+    assert mode=='control' or mode in plan['modes']
+    assert digest(PARENT/'training.npz')==dataset['training_sha256']
+    assert digest(PARENT/'groups.json')==dataset['groups_sha256']
+    with np.load(PARENT/'training.npz',allow_pickle=False) as z:x=z['features'];base=z['base_logits'];prior=z['regularizer']
+    groups=read(PARENT/'groups.json');positive,negative=[pack_groups(groups[k],len(x)) for k in ('positive','negative')]
+    def objective(delta):return event_objective(delta,base,positive,negative,prior)
+    return x,objective,len(x)

@@ -1,0 +1,66 @@
+"""Post-selection error transitions; no new prediction or threshold search."""
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from scipy.optimize import linear_sum_assignment
+from tree_event_common import WORK,read,write,digest
+
+PARENT=ROOT/'data/work/hit_tree_extension_v1';WORK=ROOT/'data/work/hit_tree_capacity_v1'
+mode=sys.argv[1];assert mode in ('depth4_leaf32','depth8_leaf128','depth8_leaf32')
+assert not (WORK/f'error-transitions-{mode}.json').exists()
+data=read(WORK/'data.json');evaluation=read(WORK/'evaluation.json')
+parent_evaluation=read(PARENT/'evaluation.json')
+baseline=parent_evaluation['models']['depth4'];selected=evaluation['models'][mode]
+assert baseline['selected']['iteration']==285 and baseline['selected']['score_cutoff']==.7
+
+def match(cost,tol):
+    if not cost.shape[0] or not cost.shape[1]:return []
+    dummy=1+(cost.shape[0]+1)*tol
+    ri,di=linear_sum_assignment(np.column_stack((np.where(cost<=tol+1e-12,cost,2*dummy),np.full((cost.shape[0],cost.shape[0]),dummy))))
+    return [(int(i),int(j)) for i,j in zip(ri,di) if j<cost.shape[1]]
+
+report=dict(scope='Post-hoc parent285 versus selected crop experiment mode. Native-clock point-first then remaining interval assignment, maximum cardinality/minimum distance. Reference identity transitions depend on this valid tie assignment. No selection changes.',
+    script_sha256=digest(Path(__file__)),baseline_evaluation_sha256=digest(PARENT/'evaluation.json'),evaluation_sha256=digest(WORK/'evaluation.json'),sources={},totals={})
+for group,raw in (('validation',False),('raw_evaluation',True)):
+    report['totals'][group]={str(ms):dict(recovered=0,newly_missed=0,baseline_fp=0,selected_fp=0) for ms in (100,50)}
+    for row in data[group]:
+        tag=row['id']
+        with np.load(ROOT/row['path'],allow_pickle=False) as src:t=src['times']
+        if raw:
+            ref=baseline['raw_clips'][tag]['reference'];assert ref==selected['raw_clips'][tag]['reference']
+            points=[c['frame'] for c in ref['contacts']];intervals=[r['range_inclusive'] for r in ref.get('interval_only_contacts',[])]
+        else:points=row['references'];intervals=[]
+        labels=[dict(frame=f) for f in points]+[dict(range_inclusive=b) for b in intervals]
+        record=dict(kind=group,tolerances={})
+        for ms in (100,50):
+            states=[]
+            for model in (baseline,selected):
+                events=model['raw_clips'][tag]['events'] if raw else model['bfmd_events'][tag]
+                det=np.array([e['time_s'] for e in events]);pairs=match(abs(t[points,None]-det[None,:]),ms/1000)
+                remaining=[i for i in range(len(events)) if i not in {j for _,j in pairs}]
+                if intervals:
+                    bounds=t[np.array(intervals)];cost=np.maximum(0,np.maximum(bounds[:,0,None]-det[remaining],det[remaining]-bounds[:,1,None]))
+                    pairs += [(len(points)+i,remaining[j]) for i,j in match(cost,ms/1000)]
+                matched={i:events[j] for i,j in pairs};extras=[e for j,e in enumerate(events) if j not in {j for _,j in pairs}]
+                states.append((matched,extras))
+                if raw:expected=model['raw_clips'][tag]['scores'][str(ms)+'ms']['all_confirmed']
+                else:expected=next(v for v in model['independent_matcher_checks'] if v['id']==tag and v['tolerance_ms']==ms)
+                assert (len(matched),len(extras),len(labels)-len(matched))==tuple(expected[k] for k in ('tp','fp','fn'))
+            old,new=states;lost=sorted(old[0].keys()-new[0].keys());recovered=sorted(new[0].keys()-old[0].keys())
+            def details(ids,state,other):
+                events=list(other[0].values())+other[1]
+                result=[]
+                for i in ids:
+                    b=labels[i];bounds=t[b['range_inclusive']] if 'range_inclusive' in b else (t[b['frame']],)*2
+                    distance=lambda e:max(0,bounds[0]-e['time_s'],e['time_s']-bounds[1])
+                    nearest=min(events,key=distance) if events else None
+                    result.append(dict(reference=b,matched_event=state[0][i],other_nearest_event=nearest,other_distance_ms=1000*distance(nearest) if nearest else None))
+                return result
+            counts=dict(recovered=len(recovered),newly_missed=len(lost),baseline_fp=len(old[1]),selected_fp=len(new[1]))
+            record['tolerances'][str(ms)]=dict(counts=counts,recovered=details(recovered,new,old),newly_missed=details(lost,old,new),baseline_extra_events=old[1],selected_extra_events=new[1])
+            for k,v in counts.items():report['totals'][group][str(ms)][k]+=v
+        report['sources'][tag]=record
+write(WORK/f'error-transitions-{mode}.json',report)
+print(report['totals'],flush=True)

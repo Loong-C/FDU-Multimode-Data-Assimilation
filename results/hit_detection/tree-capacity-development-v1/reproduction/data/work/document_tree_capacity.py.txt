@@ -1,0 +1,55 @@
+"""Render verified capacity results without changing any selection."""
+from pathlib import Path
+import sys,gzip,json
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from tree_capacity_common import *
+assert read(WORK/'verification.json')['all_checks_passed'];assert not (WORK/'decision.md').exists()
+selection=read(WORK/'selection.json');evaluation=read(WORK/'evaluation.json');grid=read(WORK/'fixed-grid.json')
+windows=read(ROOT/'data/work/hit_tree_capacity_windows_v1/results.json');fit=read(WORK/'training-fit/results.json')
+intervals=read(ROOT/'data/work/hit_tree_capacity_intervals_v1/results.json')
+floor=read(ROOT/'data/work/hit_tree_capacity_floor_v1/results.json');comparison=read(ROOT/'data/work/hit_tree_capacity_floor_v1/comparison.json')
+parent=read(CONTINUATION/'evaluation.json')['models']['depth4']
+control=json.loads(gzip.decompress((CONTROL/'evaluation.json.gz').read_bytes()))['models']['control']
+c=lambda x:'/'.join(str(x[k]) for k in ('tp','fp','fn'))
+lines=['# 固定事件目标的树深与叶子样本数对照','',
+'前序训练在五场 BFMD 训练比赛本身仍漏 76 拍；延长浅树训练、增加裁切或过滤正组都没有全面消除原片与窗口错误。本轮仅检验容量：树深 4 / 8 与最小叶子 128 / 32 的两因素组合。保持原目标、全部输入和标注，复用已有 4 / 128 对照，其余三组各续训 80 次。此处均为开发结果，目标仍是零误报、零漏报，不能用最佳 F1 代替。','',
+'## 冻结方案与数据','',
+'方案 SHA-256：`'+digest(WORK/'plan.json')+'`；父提交 `66eedb574ef8126cf05d6c8adfc69e81410135b7`。原 189013 行、269 维、5721 正组、21486 负组、逐行先验及冻结神经背景均保持原样；没有采用上一轮过滤正组或时刻排序，也没有新增标签、裁切、输入掩码、源身份或像素。分组与矩阵沿用父实验绑定。','',
+'全部从第 285 轮开始，训练至 365。学习率 0.1、完整训练目标回溯、目标与叶值裁剪、绝对种子 8649 + 轮次不变。更深模式只追加最多 8 层的树，旧森林仍是 4 层。真实首棵提议在所有训练／开发候选上与 sklearn 后端逐值一致，混合深度后也保持旧树预测，并用固定取样的 256 个独立逐节点遍历核对。','',
+'历史 4 / 128 对照已在 tree-crop-development-v1 提交，本轮不是重训。检查了提交中字节、81 份权重散列、全部数值配置，并重新计算起点损失、导数与首棵实际提议。原有完整重放证据沿用旧归档。','',
+'模型仍仅由已反复使用的两场 BFMD 开发比赛选择：81 检查点 × 13 阈值 × 3 组，共 3159 项；按 F1@100、F1@50、接近 0.65、较早轮次、较小阈值排序。窗口和原片结果不参与选择。']
+for mode,h in selection['histories'].items():
+ counts={str(v):sum(e.get('accepted_step')==v for e in h['epochs'][1:]) for v in sorted({e['accepted_step'] for e in h['epochs'][1:]})}
+ lines+=['',f"{mode}：原训练目标 {h['epochs'][0]['objective']:.10f} → {h['epochs'][-1]['objective']:.10f}，内部耗时 {h['elapsed_seconds']:.3f} 秒，接受步长计数 `{counts}`。"]
+lines+=['','## 完整原时钟结果','','表中为命中 / 多报 / 漏检。15 原片全为训练来源；两场 BFMD 为开发比赛。', '', '| 配置 | 轮次 / 阈值 | BFMD ±100 ms | BFMD ±50 ms | 15 原片 ±100 ms | 15 原片 ±50 ms |','|---|---|---|---|---|---|']
+for name,r in [('起点285',parent),('复用4层/128',control),*evaluation['models'].items()]:
+ s=r['selected'];raw={ms:{k:sum(v['scores'][ms]['all_confirmed'][k] for v in r['raw_clips'].values()) for k in ('tp','fp','fn')} for ms in ('100ms','50ms')}
+ lines+=['| '+name+f" | {s['iteration']} / {s['score_cutoff']} | "+' | '.join(c(x) for x in (r['bfmd_global']['100ms'],r['bfmd_global']['50ms'],raw['100ms'],raw['50ms']))+' |']
+for name,r in evaluation['models'].items():
+ v=r['bfmd_global'];a=v['100ms'];b=v['50ms'];lines+=['',f"{name}：±100 ms precision {100*a['precision']:.4f}%、recall {100*a['recall']:.4f}%；±50 ms precision {100*b['precision']:.4f}%、recall {100*b['recall']:.4f}%。"]
+lines+=['','## 同轮次同阈值对照','','以下只读取事先声明的第 365 轮、0.65 / 0.70 / 0.75 阈值，避免把选定配置之间的阈值差异全归因于容量。没有据此重新选模型。四组第 285 轮的损失、修正散列和全部阈值成绩精确一致。','','| 配置 | 阈值 | BFMD ±100 ms | BFMD ±50 ms |','|---|---|---|---|']
+for name,r in grid['models'].items():
+ for cutoff,scores in r['fixed_thresholds'].items():lines+=['| '+name+' | '+cutoff+' | '+c(scores['100ms'])+' | '+c(scores['50ms'])+' |']
+lines+=['','## 裁切与训练拟合','','102 个固定窗口共享既有训练来源，原轨迹与增强轨迹都重新计算裁切内特征；不使用窗外上下文或手腕补拍。基座、神经背景和第 285 轮的全部旧窗口对象精确复现。这不是独立测试。','','| 配置 | 原轨迹 ±100 ms | 原轨迹 ±50 ms | 增强轨迹 ±100 ms | 增强轨迹 ±50 ms |','|---|---|---|---|---|']
+for name in ['parent_285']+['tree_capacity/'+m for m in selection['selected']]:
+ r=windows['models'][name];lines+=['| '+name+' | '+' | '.join(c(r[v]['totals'][ms]) for v in ('raw','enhanced') for ms in ('100','50'))+' |']
+lines+=['','| 五场 BFMD 训练拟合 | ±100 ms | ±50 ms |','|---|---|---|']
+for name,r in fit['models'].items():lines+=['| '+name+' | '+c(r['scores']['100ms'])+' | '+c(r['scores']['50ms'])+' |']
+lines+=['','末轮固定 0.65 和末轮选定阈值均是训练前声明的拟合诊断，不用于另选参数。','','## 已有像素区间敏感性','','| 58 个既有接触 | 最近区间 ±100 / ±50 ms | 最坏端点 ±100 ms | 最坏端点 ±50 ms |','|---|---|---|---|']
+for name,r in intervals['models'].items():
+ s=r['summaries'];lines+=['| '+name+' | '+c(s['100ms']['nearest_interval'])+' ; '+c(s['50ms']['nearest_interval'])+' | '+c(s['100ms']['worst_interval'])+' | '+c(s['50ms']['worst_interval'])+' |']
+lines+=['','最近区间相容不等于准确接触时刻；原有四个宽区间仍无任何帧能保证最坏 ±50 ms。没有新增像素标注或删除不利参考。','','## 单独的逐行容量诊断','','训练运行期间，另冻结独立逐行修正实验，方案见 independent-row-diagnostic/plan.json。该诊断直接读取训练分组、去掉特征参数共享，让每行修正在 [-10,10] 内独立变化。它不是可用于推理的模型，也没有在开发或测试来源产生预测。只有在待比较森林的全部训练修正都在同一边界内时才报告目标差。','',
+'因为全部正负组互不重叠，正组可枚举唯一需提高的成员，逐个解一维凸问题；负组可优化共同的最大 margin，将超出该值的成员压到该值，其他成员保持原值。组外行取零修正。全部 5721 正组、21486 负组另用有界目标最小化器独立复算，并显式检查边界；它不使用同一个导数求根实现。组重叠会报错，不能套用该分解。','',
+f"同一目标的逐行最优值约 {floor['objective']:.10f}，独立组目标最大差 {max(floor['independent_bounded_objective_max_errors'].values()):.3g}。第 285 轮与原样第 365 轮分别为 {floor['fixed_models']['parent_285']['objective']:.10f}、{floor['fixed_models']['control_365']['objective']:.10f}。这说明原损失允许更好的训练组拟合，不能推出当前特征或共享模型能泛化到该水平。",'',
+'| 森林 | 完整训练目标 | 全部修正在边界内 | 高于逐行最优值 |','|---|---|---|---|']
+for name,r in [*floor['fixed_models'].items(),*comparison['models'].items()]:lines+=['| '+name+f" | {r['objective']:.10f} | {r['within_diagnostic_box']} | {r['excess_over_box_optimum']} |"]
+lines+=['','所有逐行正组最大分数跨过 0.65 / 0.70 / 0.75、所有负组在阈值下，只是分组代理目标的检查，绝非真实事件 precision / recall。候选峰、相互抑制、时刻偏移、窗口上下文和未知来源都未由该逐行诊断解决。','',
+'## 核验、结论与复现','',
+'容量训练启动前原 305 项回归通过；逐行诊断新增 6 项检查，包括独立全局数值搜索、零先验、赢家切换、负组并列与非法重叠，之后完整 311 项回归通过。两个过程原始字节日志分别保留，未把后来的检查伪称训练前已执行。训练、主评估与最终核验均原生退出 0。首次区间适配脚本残留上一实验的模式名称，原生退出 1（KeyError: filtered），尚未产生结果；原方案、原代码和失败字节流完整保留。新 v2 脚本仅换成当前三组名称后重跑，单独记录退出 0。最终核验器的 v2 版本验证这项例外及新旧源码散列，数值评分规则不变，见 diagnostic-repair-plan.json。','',
+'全部 243 个新检查点、240 次拟合提议、实际叶成员下限及加权均值、完整损失回溯、训练／开发修正散列完整重放。3159 项选择重新求最大值；只在起点、320、选定、末轮的并集重新解码阈值网格，不声称重算所有逐轮解码。102 组完整来源评分及 2448 组窗口匹配，均独立核验最大匹配、最小总时差和原时钟，窗口另核对左右边缘；确认区间只匹配点标签后的剩余预测。','',
+(WORK/'interpretation.md').read_text(encoding='utf-8'),'',
+'默认模型、参考及首次独立报告保持不变。本轮未对已打开的六片或 BFMD 独立组重跑。原首次六片 ±100 ms 仍为 97/2/1，±50 ms 为 96/3/2；上游 TrackNet 可能见过源像素，片段也不能代表完整比赛死球期误报。当前仍未达到 100%。','',
+'恢复 reproduction 对应路径及父实验缓存后，在新工作目录运行 prepare_tree_capacity.py freeze，再用 run_tree_capacity.py 执行 build、verify_data、regression，以及三项 train_*。训练正常结束后运行 train_tree_capacity.py collect，再执行 trace_*、evaluate、windows、fit。补充包装器执行 fixed_grid、window_verify、changes_*；区间及最终核验应运行 run_tree_capacity_repair.py 的 intervals_repaired、verify，原 intervals 适配器保留以记录已知失败。额外逐行诊断由独立方案绑定，run_tree_capacity_floor.py 的 audit、regression、compare 分别保存过程，compare 依赖全部新训练完成。已有结果拒绝覆盖，重新冻结的时间／提交号会改变元数据散列。','',
+'大矩阵仍沿用父实验，不重复分发；保留起点、选定、末轮、最佳新增轮次的权重并集和全部检查点散列。训练森林不是便携 MP4 包；公开视频入口继续支持原有 tree-video-v1 便携模型，未在此更换默认权重。compression.json 和 integrity.json 分别核验解压内容及归档字节。']
+(WORK/'decision.md').write_text('\n'.join(lines)+'\n',encoding='utf-8',newline='\n')
+print('Rendered verified capacity report',flush=True)

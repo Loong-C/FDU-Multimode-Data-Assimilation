@@ -1,0 +1,14 @@
+"""Predeclared common-iteration and common-threshold development contrasts."""
+from pathlib import Path
+import sys,gzip,json
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from tree_capacity_common import *
+assert not (WORK/'fixed-grid.json').exists()
+control=json.loads(gzip.decompress((CONTROL/'control-selection.json.gz').read_bytes()));selection=read(WORK/'selection.json')
+reports={}
+for mode,history in [('control_depth4_leaf128',control),*selection['histories'].items()]:
+    first=history['epochs'][0];last=history['epochs'][-1];assert first['iteration']==285 and last['iteration']==365
+    for key in ('objective','components','validation','training_correction_sha256','validation_correction_sha256'):assert first[key]==control['epochs'][0][key],(mode,key)
+    reports[mode]=dict(last_iteration=365,last_objective=last['objective'],last_components=last['components'],selected=history['selected'],fixed_thresholds={str(v['score_cutoff']):v['scores'] for v in last['validation'] if v['score_cutoff'] in (.65,.7,.75)})
+write(WORK/'fixed-grid.json',dict(scope='Training/development diagnostic at common last iteration365 and predeclared cutoffs.65/.70/.75. Read saved grids only; no new selection or independent inference.',script_sha256=digest(Path(__file__)),selection_sha256=digest(WORK/'selection.json'),control_history_sha256=digest(CONTROL/'control-selection.json.gz'),all_initial_grids_and_objective_equal=True,models=reports))
+print('Fixed grid contrasts saved',flush=True)

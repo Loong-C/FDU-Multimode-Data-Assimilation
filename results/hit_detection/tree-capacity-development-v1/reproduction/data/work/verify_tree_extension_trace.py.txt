@@ -1,0 +1,90 @@
+"""Replay every saved proposal, objective decision and numeric checkpoint."""
+from pathlib import Path
+from hashlib import sha256
+import sys,time
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np,torch
+from badminton.hit_tree_residual import empty_forest,append_tree,predict_correction,validate_forest,NODE_KEYS
+from scripts.hit_event_tree_training import pack_groups,event_objective
+from tree_event_common import WORK,read,write,digest,json_tree,load_forest,read_cache,cached,validation_grid
+
+PARENT=WORK;WORK=ROOT/'data/work/hit_tree_extension_v1'
+mode=sys.argv[1];plan=read(WORK/'plan.json');result=read(WORK/(mode+'-selection.json'));dataset=read(WORK/'dataset.json')
+assert not (WORK/(mode+'-trace-verification.json')).exists()
+assert read(WORK/'train-process.json')['native_returncode']==0
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+torch.set_num_threads(2);started=time.perf_counter()
+with np.load(PARENT/'training.npz',allow_pickle=False) as src:x=src['features'];base=src['base_logits'];prior=src['regularizer']
+groups=read(PARENT/'groups.json');positive,negative=[pack_groups(groups[k],len(x)) for k in ('positive','negative')]
+data=read(WORK/'data.json');validation=[(r,cached(r),read_cache(dataset['evaluation'][r['id']])) for r in data['validation']]
+forest=empty_forest();delta=np.zeros(len(x));vd=[np.zeros(len(blob['features'])) for row,z,blob in validation]
+hashes={};accepted_count=0;leaf_error=0.;checked_grids=[];proposals=0;trials_checked=0
+assert len(result['epochs'])==321
+for iteration,epoch in enumerate(result['epochs']):
+    assert epoch['iteration']==iteration
+    if iteration:
+        before,g,h,_=event_objective(delta,base,positive,negative,prior)
+        assert np.isclose(before,epoch['before_objective'],rtol=0,atol=1e-13)
+        fitting_h=np.maximum(h,plan['hessian_floor']);response=np.clip(-g/fitting_h,-plan['response_limit'],plan['response_limit']);weights=fitting_h/fitting_h.mean()
+        assert sha256(response.tobytes()).hexdigest()==epoch['response_sha256']
+        assert sha256(weights.tobytes()).hexdigest()==epoch['fitting_weight_sha256']
+        proposal=json_tree(epoch['proposal']);assert proposal['depth']<=plan['modes'][mode]
+        assert len(proposal['roots'])==1 and len(proposal['value'])<=2**(plan['modes'][mode]+1)-1
+        if mode=='depth4' and iteration==1:assert epoch['proposal']==read(WORK/'preflight-verification.json')['first_depth4_proposal']
+        # Independently route all rows, then recompute each leaf's weighted
+        # regression mean, checking minimum leaf size and clipped export values.
+        nodes=np.zeros(len(x),np.int64);rows=np.arange(len(x))
+        for _ in range(proposal['depth']):
+            left=x[rows,proposal['feature'][nodes]]<=proposal['threshold'][nodes]
+            nodes=np.where(left,proposal['left'][nodes],proposal['right'][nodes])
+        leaves=np.flatnonzero(proposal['left']==np.arange(len(proposal['left'])))
+        count=np.bincount(nodes,minlength=len(proposal['value']))
+        assert (count[leaves]>=plan['min_samples_leaf']).all()
+        mass=np.bincount(nodes,weights=weights,minlength=len(proposal['value']))
+        total=np.bincount(nodes,weights=weights*response,minlength=len(proposal['value']))
+        expected=np.clip(total[leaves]/mass[leaves],-plan['leaf_limit'],plan['leaf_limit'])
+        np.testing.assert_allclose(expected,proposal['value'][leaves],rtol=1e-10,atol=1e-10)
+        leaf_error=max(leaf_error,float(np.max(abs(expected-proposal['value'][leaves]))));proposals+=1
+        direction=proposal['value'][nodes];np.testing.assert_array_equal(direction,predict_correction(x,proposal))
+        accepted=0.;observed=[]
+        for factor in plan['backtracking']:
+            step=plan['learning_rate']*factor;loss,_,_,parts=event_objective(delta+step*direction,base,positive,negative,prior)
+            observed.append(dict(step=step,objective=loss,components=parts))
+            if loss<before-1e-12:accepted=step;break
+        assert len(observed)==len(epoch['trials']) and accepted==epoch['accepted_step']
+        for a,b in zip(observed,epoch['trials']):
+            assert a['step']==b['step'] and np.isclose(a['objective'],b['objective'],rtol=0,atol=1e-13)
+            assert all(np.isclose(a['components'][k],b['components'][k],rtol=0,atol=1e-13) for k in a['components'])
+            trials_checked+=1
+        if accepted:
+            proposal['value']*=accepted;forest=append_tree(forest,proposal);delta+=predict_correction(x,proposal);accepted_count+=1
+            for i,(row,z,blob) in enumerate(validation):vd[i]+=predict_correction(blob['features'],proposal)
+    path=WORK/'models'/f'{mode}-iteration-{iteration:03d}.npz';loaded=load_forest(path)
+    with np.load(path,allow_pickle=False) as metadata:
+        assert str(metadata['mode'])==mode and int(metadata['iteration'])==iteration and str(metadata['plan_sha256'])==(plan['parent_plan_sha256'] if iteration<=80 else digest(WORK/'plan.json'))
+    assert loaded['depth']==forest['depth']
+    for key in ('roots',*NODE_KEYS):np.testing.assert_array_equal(loaded[key],forest[key])
+    assert len(forest['roots'])==epoch['trees'] and len(forest['value'])==epoch['nodes']
+    assert sha256(delta.tobytes()).hexdigest()==epoch['training_correction_sha256']
+    assert [sha256(d.tobytes()).hexdigest() for d in vd]==epoch['validation_correction_sha256']
+    actual,_,_,parts=event_objective(delta,base,positive,negative,prior)
+    assert np.isclose(actual,epoch['objective'],rtol=0,atol=1e-13)
+    assert all(np.isclose(parts[k],epoch['components'][k],rtol=0,atol=1e-13) for k in parts)
+    assert [v['score_cutoff'] for v in epoch['validation']]==plan['cutoffs']
+    if iteration in (0,80,result['selected']['iteration'],plan['iterations']):
+        assert validation_grid(validation,vd,plan['cutoffs'],iteration)==epoch['validation'];checked_grids.append(iteration)
+    hashes[path.relative_to(WORK).as_posix()]=digest(path)
+entries=[v for epoch in result['epochs'] for v in epoch['validation']]
+key=lambda v:(v['scores']['100ms']['f1'],v['scores']['50ms']['f1'],-abs(v['score_cutoff']-.65),-v['iteration'],-v['score_cutoff'])
+best=max(entries,key=key);assert all(result['selected'][k]==best[k] for k in best)
+assert hashes[result['selected']['path']]==result['selected']['sha256']
+assert len(entries)==4173 and proposals==320
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+write(WORK/(mode+'-trace-verification.json'),dict(all_checks_passed=True,mode=mode,script_sha256=digest(Path(__file__)),
+    checkpoints=321,proposals_replayed=proposals,accepted_trees=accepted_count,backtracking_trials_replayed=trials_checked,
+    all_actual_training_leaf_means_and_minimum_counts_verified=True,maximum_leaf_mean_error=leaf_error,
+    all_training_and_validation_correction_hashes_exact=True,all_checkpoint_arrays_exact=True,
+    validation_grids_recomputed=checked_grids,selection_entries=4173,all_checkpoint_hashes=hashes,
+    best_nonzero=max((v for v in entries if v['iteration']>0),key=key),elapsed_seconds=time.perf_counter()-started))
+print('Verified',mode,321,'checkpoints,320 proposals,',trials_checked,'backtracking trials',flush=True)

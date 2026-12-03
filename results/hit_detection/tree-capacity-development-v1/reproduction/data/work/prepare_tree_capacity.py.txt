@@ -1,0 +1,35 @@
+"""Freeze a two-factor capacity comparison on the original immutable training rows."""
+from pathlib import Path
+import sys,datetime,subprocess,shutil
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from tree_capacity_common import *
+
+def freeze():
+    assert not WORK.exists();WORK.mkdir();old=read(CONTROL/'plan.json')
+    numeric=('sklearn_version','learning_rate','backtracking','seed','min_samples_leaf','max_features','response_limit','leaf_limit','hessian_floor','cutoffs','threads')
+    paths=set(read(CONTINUATION/'plan.json')['source_files_sha256'])
+    paths.update(['data/work/'+n for n in ('tree_capacity_common.py','prepare_tree_capacity.py','verify_tree_capacity_data.py','train_tree_capacity.py','run_tree_capacity.py','verify_tree_capacity_trace.py','evaluate_tree_capacity.py','check_tree_capacity_windows.py','check_tree_capacity_fit.py','check_tree_capacity_intervals.py')])
+    paths.update(['data/work/hit_tree_event_v1/'+n for n in ('data.json','dataset.json','training.npz','groups.json')])
+    paths.update(['results/hit_detection/tree-crop-development-v1/'+n for n in ('plan.json','control-selection.json.gz','control-trace-verification.json','all-checkpoint-hashes.json')])
+    paths.add(PARENT_FOREST.relative_to(ROOT).as_posix())
+    plan=dict(experiment='tree-capacity-factorial-v1',frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),git_head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+      **{k:old[k] for k in numeric},modes={'depth4_leaf32':4,'depth8_leaf128':8,'depth8_leaf32':8},mode_min_samples_leaf={'depth4_leaf32':32,'depth8_leaf128':128,'depth8_leaf32':32},
+      start_iteration=285,iterations=365,parent_model_sha256=digest(PARENT_FOREST),
+      motivation='Original depth4/leaf128 forest still misses76/5294 BFMD training references at100ms. Longer training, crop supervision and positive timing changes did not remove full-source and cropped errors. Isolate depth and minimum leaf-size with the original unchanged objective.',
+      data='Exactly original189013rows,269features,5721positive/21486negativegroups,all priors,frozen neural background,and existing references. No new candidates,labels,loss weights,crops,input masks or source IDs. Positive filtering/ranking from the preceding experiment is NOT used.',
+      factorial='Cross depth4/depth8 with leaf128/leaf32. Reuse previously committed depth4_leaf128 control285..365; train the other3 settings80updates each. Baseline model at285 has depth4; deeper modes append deeper trees and global traversal depth8 must preserve old leaf predictions.',
+      objective='Original full max-BCE plus existing per-row correction priors, relative to frozen neural background. Same derivatives, target/leaf clips, absolute seed and full training-loss backtracking. No development-driven step acceptance.',
+      preflight='Verify source bindings and committed control history81checkpoints; reproduce initial loss,gradients and first actual control proposal. Fit first proposal for each new mode on all real rows; verify exported single/mixed-depth forest predictions against sklearn on every training/development candidate and independent sample traversal. Record training-only loss; no preflight threshold search or conditional mode selection.',
+      selection='Same13cutoffs and F1@100,F1@50,nearest.65,earlieriteration,smallercutoff on the two repeatedly reused BFMD development matches.3*81*13=3159newentries; historicalcontrol1053 separate. Raw15 training clips,102windows and58pixel contacts are diagnostics only.',
+      diagnostics='Allnewselected models plus frozen baselines on full original clocks,102raw/enhancedwindows,58existingpixelintervals. Five BFMD training clocks: selected,last_fixed.65,last_selected_cutoff per mode. Replay all checkpoints/proposals; recompute grids285,320,selected,365. Preflight compares backend exports for all actual rows.',
+      limitations='Development capacity comparison, not independent or whole-pipeline unseen test. Existing label and publisher-metadata limitations remain. No default model change or first-test rerun. Goal remains zero errors, not best F1.',
+      source_files_sha256={p:digest(ROOT/p) for p in sorted(paths)})
+    write(WORK/'plan.json',plan);print('Frozen capacity factorial',digest(WORK/'plan.json'),flush=True)
+
+def build():
+    plan=read(WORK/'plan.json');assert not (WORK/'dataset.json').exists()
+    for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+    shutil.copyfile(PARENT/'data.json',WORK/'data.json');d=read(PARENT/'dataset.json')
+    write(WORK/'dataset.json',dict(d,plan_sha256=digest(WORK/'plan.json'),original_dataset_sha256=digest(PARENT/'dataset.json')))
+    print('Same original189013 rows and all original groups',flush=True)
+if __name__=='__main__':{'freeze':freeze,'build':build}[sys.argv[1]]()

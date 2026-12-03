@@ -1,0 +1,52 @@
+{
+  "scope": "Training objective capacity diagnostic only, no free-row model applied to development or inference.",
+  "script_sha256": "f26321ae6b0132adf32f3810e69a2f74938c0180bcab4a34371e38849a4b8ba2",
+  "plan_sha256": "2bd3a092a326c168fc8c7ef6830fc6bf3d20cc03eb7664816174692a5ec7dc7f",
+  "results_sha256": "01799b17dfe3f5a978b51b4834c60a70167deeca1c0f2d83a25b4baec07635db",
+  "selection_sha256": "0ea98b6ef8ab0400f78f72e839e65d6a452e1191343f4e3f815528d59a3708a0",
+  "models": {
+    "depth4_leaf32": {
+      "path": "data/work/hit_tree_capacity_v1/models/depth4_leaf32-iteration-365.npz",
+      "sha256": "ea50e44c90d4e362f1dc09d16f00c62d7f329b03ea46d4240e0144bf44e116b6",
+      "objective": 0.030585963801548915,
+      "components": {
+        "prior": 0.0023206401837206356,
+        "positive": 0.011572809682345208,
+        "negative": 0.016692513935483072
+      },
+      "minimum_correction": -4.029373918643415,
+      "maximum_correction": 5.299898924935623,
+      "within_diagnostic_box": true,
+      "excess_over_box_optimum": 0.02354319227867916
+    },
+    "depth8_leaf128": {
+      "path": "data/work/hit_tree_capacity_v1/models/depth8_leaf128-iteration-365.npz",
+      "sha256": "5b0c6622809bec9328956e215232c6ad6e1244a736f1d767f83ce0837c5d7623",
+      "objective": 0.022586389180514553,
+      "components": {
+        "prior": 0.002681936108826502,
+        "positive": 0.008183955781828381,
+        "negative": 0.01172049728985967
+      },
+      "minimum_correction": -5.000306713701789,
+      "maximum_correction": 6.49611249550145,
+      "within_diagnostic_box": true,
+      "excess_over_box_optimum": 0.015543617657644799
+    },
+    "depth8_leaf32": {
+      "path": "data/work/hit_tree_capacity_v1/models/depth8_leaf32-iteration-365.npz",
+      "sha256": "cabe6f518dcf8ed8f8817461a9122dc4c3e6529907923a37af4f100db741b33e",
+      "objective": 0.021468419106068365,
+      "components": {
+        "prior": 0.002667190522627254,
+        "positive": 0.007799624893734801,
+        "negative": 0.01100160368970631
+      },
+      "minimum_correction": -5.569663252236106,
+      "maximum_correction": 6.885554978213828,
+      "within_diagnostic_box": true,
+      "excess_over_box_optimum": 0.01442564758319861
+    }
+  },
+  "all_checks_passed": true
+}

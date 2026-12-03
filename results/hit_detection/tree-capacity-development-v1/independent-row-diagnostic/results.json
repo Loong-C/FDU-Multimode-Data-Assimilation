@@ -1,0 +1,70 @@
+{
+  "scope": "Independent-row training diagnostic on the original disjoint groups with unchanged max-BCE and priors. This directly uses training group membership, ignores shared features and is NOT an inference model or accuracy result. No development/test predictions, reference changes or retraining choices depend on this fit.",
+  "script_sha256": "ddec5cc42016fa7da87b848791e28c7d44c92d2d9b3b9abba41a6c1f1a083a3d",
+  "plan_sha256": "2bd3a092a326c168fc8c7ef6830fc6bf3d20cc03eb7664816174692a5ec7dc7f",
+  "rows": 189013,
+  "objective": 0.007042771522869753,
+  "components": {
+    "prior": 0.003092773301109206,
+    "positive": 0.0007979083326995989,
+    "negative": 0.0031520898890609484
+  },
+  "limit": 10.0,
+  "group_counts": {
+    "positive": 5721,
+    "negative": 21486
+  },
+  "independent_bounded_objective_max_errors": {
+    "positive": 8.470329472543003e-22,
+    "negative": 1.376428539288238e-21
+  },
+  "groups_with_correction_at_bound": {
+    "positive": 15,
+    "negative": 0
+  },
+  "group_maximum_threshold_diagnostics": {
+    "positive": {
+      "0.65": 0,
+      "0.7": 0,
+      "0.75": 0
+    },
+    "negative": {
+      "0.65": 0,
+      "0.7": 0,
+      "0.75": 0
+    }
+  },
+  "group_threshold_counts_are_not_event_precision_or_recall": true,
+  "zero_prior_rows": 23,
+  "fixed_models": {
+    "parent_285": {
+      "objective": 0.0336561746679855,
+      "components": {
+        "prior": 0.0021638811141777054,
+        "positive": 0.013088168097172781,
+        "negative": 0.018404125456635008
+      },
+      "minimum_correction": -3.8389370881436577,
+      "maximum_correction": 5.0488286149976656,
+      "within_diagnostic_box": true,
+      "excess_over_box_optimum": 0.026613403145115743,
+      "correction_sha256": "fa1908dcd8ecaf90b907c5d26f66f4f4762e3a1f843223d603962255d1538482"
+    },
+    "control_365": {
+      "objective": 0.030687505291783716,
+      "components": {
+        "prior": 0.0023346571347910242,
+        "positive": 0.011613222262949885,
+        "negative": 0.016739625894042806
+      },
+      "minimum_correction": -4.48585325725775,
+      "maximum_correction": 5.3368223435602795,
+      "within_diagnostic_box": true,
+      "excess_over_box_optimum": 0.02364473376891396,
+      "correction_sha256": "3b04ccd94fe2eb27db9745d3e9ffff96f5ee8a11f9125f951d3359730e5ead3e"
+    }
+  },
+  "independent_correction_sha256": "51d5548845bbe1c2de68eeec51a3c1a052dafe113d2e04211be3156033320406",
+  "all_checks_passed": true,
+  "elapsed_seconds": 20.8673077999847
+}

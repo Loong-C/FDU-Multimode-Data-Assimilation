@@ -1,0 +1,56 @@
+"""Box-constrained independent-row training diagnostic, never an inference model."""
+from pathlib import Path
+from hashlib import sha256
+import sys,time
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+import numpy as np
+from scipy.optimize import minimize_scalar
+from scripts.hit_event_capacity import independent_event_fit
+from scripts.hit_event_tree_training import pack_groups,event_objective
+from tree_event_common import read,write,digest,load_forest
+from badminton.hit_tree_residual import predict_correction
+WORK=ROOT/'data/work/hit_tree_capacity_floor_v1';PARENT=ROOT/'data/work/hit_tree_event_v1'
+plan=read(WORK/'plan.json');assert not (WORK/'results.json').exists();start=time.perf_counter()
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+with np.load(PARENT/'training.npz',allow_pickle=False) as z:base=z['base_logits'];prior=z['regularizer'];x=z['features']
+groups=read(PARENT/'groups.json');limit=plan['correction_limit'];result=independent_event_fit(base,prior,groups,limit=limit)
+correction=result.pop('correction');assert abs(correction).max()<=limit+1e-12
+# An independent bounded objective minimizer checks every possible positive winner
+# and every negative maximum; explicitly include endpoints to handle zero priors.
+counts={};errors={};bound_optima={};maximizer_thresholds={}
+for key in ('positive','negative'):
+ weights=np.array([g['weight'] for g in groups[key]],float);scales=.5*weights/weights.sum();worst=0.;bound_count=0
+ for group,scale,reported in zip(groups[key],scales,result['groups'][key]):
+  ids=np.array(group['rows']);b=base[ids];q=prior[ids];top=b.max();candidates=[]
+  if key=='positive':
+   for bi,qi in zip(b,q):
+    lo=max(0.,top-bi);hi=limit
+    if lo>hi:continue
+    f=lambda d:float(scale*np.logaddexp(0,-bi-d)+qi*d*d)
+    candidates.extend([f(lo),f(hi)])
+    if hi>lo:candidates.append(float(minimize_scalar(f,bounds=(lo,hi),method='bounded',options={'xatol':1e-12}).fun))
+  else:
+   lo=top-limit;hi=top
+   f=lambda m:float(scale*np.logaddexp(0,m)+np.dot(q,np.minimum(0.,m-b)**2))
+   candidates=[f(lo),f(hi),float(minimize_scalar(f,bounds=(lo,hi),method='bounded',options={'xatol':1e-12}).fun)]
+  error=abs(reported['objective']-min(candidates));worst=max(worst,error)
+  assert error<1e-10,(key,error)
+  bound_count+=int(np.any(abs(correction[ids])>=limit-1e-9))
+ counts[key]=len(groups[key]);errors[key]=worst;bound_optima[key]=bound_count
+ packed=pack_groups(groups[key],len(base));peaks=np.array([v['maximum_logit'] for v in result['groups'][key]])
+ maximizer_thresholds[key]={str(c):int(np.sum(peaks<np.log(c/(1-c)))) if key=='positive' else int(np.sum(peaks>=np.log(c/(1-c)))) for c in (.65,.7,.75)}
+np.savez_compressed(WORK/'independent-row-correction.npz',correction=correction,plan_sha256=digest(WORK/'plan.json'))
+parents={}
+for name,spec in plan['fixed_models'].items():
+ assert digest(ROOT/spec['path'])==spec['sha256'];forest=load_forest(ROOT/spec['path']);d=predict_correction(x,forest)
+ pos,neg=[pack_groups(groups[k],len(base)) for k in ('positive','negative')];loss,_,_,parts=event_objective(d,base,pos,neg,prior)
+ inside=bool(np.all(abs(d)<=limit));parents[name]=dict(objective=loss,components=parts,minimum_correction=float(d.min()),maximum_correction=float(d.max()),within_diagnostic_box=inside,
+  excess_over_box_optimum=loss-result['objective'] if inside else None,correction_sha256=sha256(d.tobytes()).hexdigest())
+ if inside:assert loss>=result['objective']-1e-12
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+write(WORK/'results.json',dict(scope=plan['scope'],script_sha256=digest(Path(__file__)),plan_sha256=digest(WORK/'plan.json'),rows=len(base),
+ objective=result['objective'],components=result['components'],limit=limit,group_counts=counts,independent_bounded_objective_max_errors=errors,
+ groups_with_correction_at_bound=bound_optima,group_maximum_threshold_diagnostics=maximizer_thresholds,
+ group_threshold_counts_are_not_event_precision_or_recall=True,zero_prior_rows=int(np.sum(prior==0)),fixed_models=parents,
+ independent_correction_sha256=digest(WORK/'independent-row-correction.npz'),all_checks_passed=True,elapsed_seconds=time.perf_counter()-start))
+print('Independent-row diagnostic objective',result['objective'],'fixed models',parents,flush=True)

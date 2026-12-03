@@ -1,0 +1,19 @@
+"""Compare only predeclared final forests to the training-only box optimum."""
+from pathlib import Path
+from hashlib import sha256
+import sys
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+import numpy as np
+from tree_capacity_common import read,write,digest,load_forest,training_inputs,WORK
+from badminton.hit_tree_residual import predict_correction
+OUT=ROOT/'data/work/hit_tree_capacity_floor_v1';plan=read(OUT/'plan.json');report=read(OUT/'results.json');assert not (OUT/'comparison.json').exists()
+assert report['all_checks_passed'];selection=read(WORK/'selection.json');models={}
+for mode,spec in plan['future_final_models'].items():
+ history=selection['histories'][mode];epoch=history['epochs'][-1];assert epoch['iteration']==365
+ x,objective,n=training_inputs(mode);path=ROOT/spec['path'];forest=load_forest(path);d=predict_correction(x,forest);loss,_,_,parts=objective(d)
+ assert loss==epoch['objective'] and parts==epoch['components'] and sha256(d.tobytes()).hexdigest()==epoch['training_correction_sha256']
+ inside=bool(np.all(abs(d)<=plan['correction_limit']));gap=loss-report['objective'] if inside else None
+ if inside:assert gap>=-1e-12
+ models[mode]=dict(path=spec['path'],sha256=digest(path),objective=loss,components=parts,minimum_correction=float(d.min()),maximum_correction=float(d.max()),within_diagnostic_box=inside,excess_over_box_optimum=gap)
+write(OUT/'comparison.json',dict(scope='Training objective capacity diagnostic only, no free-row model applied to development or inference.',script_sha256=digest(Path(__file__)),plan_sha256=digest(OUT/'plan.json'),results_sha256=digest(OUT/'results.json'),selection_sha256=digest(WORK/'selection.json'),models=models,all_checks_passed=True))
+print('Compared three final forests to fixed training diagnostic',flush=True)

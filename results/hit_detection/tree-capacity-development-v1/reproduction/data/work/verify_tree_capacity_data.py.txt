@@ -1,0 +1,69 @@
+"""Verify original inputs, historical control and actual mixed-depth exports."""
+from pathlib import Path
+from hashlib import sha256
+import sys,time,json,gzip,subprocess
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+import numpy as np,torch,sklearn
+from sklearn.tree import DecisionTreeRegressor
+from tree_capacity_common import *
+from badminton.hit_tree_residual import append_tree,predict_correction
+from scripts.hit_event_tree_training import export_tree
+started=time.perf_counter();torch.set_num_threads(2);plan=read(WORK/'plan.json');d=read(WORK/'dataset.json')
+assert not (WORK/'data-verification.json').exists();assert sklearn.__version__==plan['sklearn_version']
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+old=read(PARENT/'dataset.json');assert all(d[k]==v for k,v in old.items() if k!='plan_sha256')
+assert digest(WORK/'data.json')==digest(PARENT/'data.json')==d['data_sha256']
+assert digest(PARENT/'training.npz')==d['training_sha256'] and digest(PARENT/'groups.json')==d['groups_sha256']
+assert d['rows']==189013 and d['features']==269
+groups=read(PARENT/'groups.json');assert len(groups['positive'])==5721 and len(groups['negative'])==21486
+p=CONTROL/'control-selection.json.gz';raw=subprocess.check_output(['git','show',plan['git_head']+':'+p.relative_to(ROOT).as_posix()]);assert raw==p.read_bytes()
+control=json.loads(gzip.decompress(raw));cp=read(CONTROL/'plan.json')
+for k in ('sklearn_version','learning_rate','backtracking','seed','min_samples_leaf','max_features','response_limit','leaf_limit','hessian_floor','cutoffs','start_iteration','iterations','parent_model_sha256'):assert plan[k]==cp[k],k
+ledger=read(CONTROL/'all-checkpoint-hashes.json');model_hashes={}
+for epoch in control['epochs']:
+    rel=f"models/control-iteration-{epoch['iteration']:03d}.npz";assert digest(ROOT/'data/work/hit_tree_crop_v1'/rel)==ledger[rel];model_hashes[rel]=ledger[rel]
+x,objective,n=training_inputs('control');forest=load_forest(PARENT_FOREST);delta=predict_correction(x,forest)
+loss,g,h,parts=objective(delta);initial=control['epochs'][0];first=control['epochs'][1]
+assert loss==initial['objective'] and parts==initial['components'] and sha256(delta.tobytes()).hexdigest()==initial['training_correction_sha256']
+hfloor=np.maximum(h,plan['hessian_floor']);response=np.clip(-g/hfloor,-plan['response_limit'],plan['response_limit']);weights=hfloor/hfloor.mean()
+assert sha256(response.tobytes()).hexdigest()==first['response_sha256'] and sha256(weights.tobytes()).hexdigest()==first['fitting_weight_sha256']
+data=read(WORK/'data.json');validation=[(r,cached(r),read_cache(d['evaluation'][r['id']])) for r in data['validation']]
+vd=[predict_correction(b['features'],forest) for r,z,b in validation]
+probes={};scalar_checks=0
+specs={'control':(4,128),**{m:(depth,plan['mode_min_samples_leaf'][m]) for m,depth in plan['modes'].items()}}
+for mode,(depth,minimum) in specs.items():
+    estimator=DecisionTreeRegressor(max_depth=depth,min_samples_leaf=minimum,max_features=plan['max_features'],criterion='squared_error',random_state=plan['seed']+286)
+    estimator.fit(x,response,sample_weight=weights);proposal=export_tree(estimator,leaf_limit=plan['leaf_limit'])
+    if mode=='control':assert tree_json(proposal)==first['proposal']
+    elif depth==8:assert proposal['depth']>4
+    direction=predict_correction(x,proposal);np.testing.assert_array_equal(direction,np.clip(estimator.predict(x),-plan['leaf_limit'],plan['leaf_limit']))
+    trials=[];step=0.
+    for factor in plan['backtracking']:
+        candidate=plan['learning_rate']*factor;value,_,_,terms=objective(delta+candidate*direction);trials.append(dict(step=candidate,objective=value,components=terms))
+        if value<loss-1e-12:step=candidate;break
+    assert step>0
+    scaled={k:v.copy() if isinstance(v,np.ndarray) else v for k,v in proposal.items()};scaled['value']*=step;mixed=append_tree(forest,scaled)
+    np.testing.assert_array_equal(predict_correction(x,mixed),delta+np.clip(estimator.predict(x),-plan['leaf_limit'],plan['leaf_limit'])*step)
+    for (row,z,blob),prior in zip(validation,vd):
+        features=blob['features'];backend=np.clip(estimator.predict(features),-plan['leaf_limit'],plan['leaf_limit'])
+        np.testing.assert_array_equal(predict_correction(features,proposal),backend)
+        np.testing.assert_array_equal(predict_correction(features,mixed),prior+backend*step)
+    # Traverse each original and appended tree to a true leaf for fixed label-free samples.
+    indices=np.linspace(0,n-1,64,dtype=int);manual=[]
+    for i in indices:
+        total=0.
+        for root in mixed['roots']:
+            node=int(root)
+            while mixed['left'][node]!=node:
+                node=int(mixed['left'][node] if x[i,mixed['feature'][node]]<=mixed['threshold'][node] else mixed['right'][node])
+            total+=mixed['value'][node]
+        manual.append(total);scalar_checks+=1
+    np.testing.assert_array_equal(predict_correction(x[indices],mixed),manual)
+    probes[mode]=dict(depth=depth,minimum_leaf=minimum,actual_depth=proposal['depth'],nodes=len(proposal['value']),proposal=tree_json(proposal),trials=trials,accepted_step=step,
+        full_train_and_development_single_and_mixed_export_exact=True,training_direction_sha256=sha256(direction.tobytes()).hexdigest())
+for p,hsh in plan['source_files_sha256'].items():assert digest(ROOT/p)==hsh,p
+write(WORK/'data-verification.json',dict(all_checks_passed=True,script_sha256=digest(Path(__file__)),plan_sha256=digest(WORK/'plan.json'),dataset_sha256=digest(WORK/'dataset.json'),
+ original_rows_groups_and_references_unchanged=True,reused_control_committed_history_exact=True,reused_control_checkpoint_hashes=model_hashes,
+ reused_control_initial_objective_derivatives_and_actual_first_tree_exact=True,original_objective=loss,first_proposals=probes,independent_scalar_mixed_depth_checks=scalar_checks,
+ all_source_files_unchanged=True,elapsed_seconds=time.perf_counter()-started))
+print('Verified original data, historical control and4real single/mixed-depth proposals;256scalar checks',flush=True)
