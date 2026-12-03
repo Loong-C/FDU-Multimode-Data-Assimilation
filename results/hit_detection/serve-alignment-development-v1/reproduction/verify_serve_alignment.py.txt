@@ -1,0 +1,71 @@
+"""Independent assignment counts and selection recomputation for the timing audit."""
+from pathlib import Path
+import json,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from scipy.optimize import linear_sum_assignment
+from scripts.stage7_fetch_tracknet import digest
+from scripts.probe_hit_camera_windows import collect
+from audit_serve_alignment import WORK,check
+read=lambda p:json.loads(Path(p).read_bytes())
+plan=check();full=read(WORK/'full.json');windows=read(WORK/'windows.json');intervals=read(WORK/'intervals.json')
+source=read(ROOT/'results/hit_detection/guarded-event-development-v1/data.json')
+clocks={}
+for row in source['raw_evaluation']:
+    with np.load(ROOT/row['path'],allow_pickle=False) as a:clocks[row['id']]=a['times']
+def assign(cost,tol):
+    if not cost.shape[0] or not cost.shape[1]:return []
+    dummy=1+(cost.shape[0]+1)*tol
+    ri,ci=linear_sum_assignment(np.column_stack((np.where(cost<=tol+1e-12,cost,2*dummy),np.full((cost.shape[0],cost.shape[0]),dummy))))
+    return [(int(i),int(j)) for i,j in zip(ri,ci) if j<cost.shape[1]]
+full_checks=0;window_checks=0
+for p in plan['policies']:
+    name=p['name'];item=full['models'][name];sums={ms:dict(tp=0,fp=0,fn=0,exact=0) for ms in ('100','50')}
+    for tag,c in item['clips'].items():
+        t=clocks[tag];ref=c['reference'];pred=c['prediction']['events'];times=np.array([e['time_s'] for e in pred]);refs=t[[e['frame'] for e in ref['contacts']]]
+        assert all(t[e['frame']]==e['time_s'] for e in pred)
+        assert np.all(np.diff([e['frame'] for e in pred])>0)
+        for ms in ('100','50'):
+            tol=int(ms)/1000;cost=np.abs(refs[:,None]-times[None,:]);pairs=assign(cost,tol);expected=c['scores'][ms+'ms']
+            assert len(pairs)==expected['tp']
+            assert np.isclose(sum(cost[i,j] for i,j in pairs)*1000,sum(abs(e['error_ms']) for e in expected['point_matches']))
+            used={j for _,j in pairs};remaining=[j for j in range(len(times)) if j not in used]
+            ranges=ref.get('interval_only_contacts',[])
+            if ranges:
+                bounds=np.array([t[x['range_inclusive']] for x in ranges]);dist=np.maximum(0,np.maximum(bounds[:,0,None]-times[remaining],times[remaining]-bounds[:,1,None]))
+                count=len(assign(dist,tol))
+            else:count=0
+            tp=len(pairs)+count;fp=len(times)-tp;fn=len(refs)+len(ranges)-tp
+            assert [tp,fp,fn]==[expected['all_confirmed'][k] for k in ('tp','fp','fn')],(name,tag,ms)
+            for k,v in dict(tp=tp,fp=fp,fn=fn).items():sums[ms][k]+=v
+            sums[ms]['exact']+=int(fp==fn==0);full_checks+=1
+    for ms,total in sums.items():
+        summary=item['summary'][ms+'ms']
+        assert all(total[k]==summary['all_confirmed'][k] for k in ('tp','fp','fn'))
+        assert total['exact']==summary['exact_clips']
+cases={c['tag']:c for c in collect(ROOT/'data/work/hit_cut_validation')}
+for name,variants in windows['models'].items():
+    for variant,item in variants.items():
+        sums={ms:dict(tp=0,fp=0,fn=0) for ms in ('100','50')}
+        for w in item['rows']:
+            case=cases[w['clip']];t=case['times'];refs=t[w['references']];times=np.array([e['time_s'] for e in w['events']])
+            for ms in ('100','50'):
+                pairs=assign(np.abs(refs[:,None]-times[None,:]),int(ms)/1000)
+                values=dict(tp=len(pairs),fp=len(times)-len(pairs),fn=len(refs)-len(pairs))
+                assert all(values[k]==w['scores'][ms][k] for k in values),(name,variant,w['window'],ms)
+                for k,v in values.items():sums[ms][k]+=v
+                window_checks+=1
+        for ms,total in sums.items():assert all(v==item['totals'][ms][k] for k,v in total.items())
+rank=lambda p:(full['models'][p['name']]['summary']['100ms']['all_confirmed']['f1'],full['models'][p['name']]['summary']['50ms']['all_confirmed']['f1'],-full['models'][p['name']]['changed_event_pairs'],-plan['policies'].index(p))
+assert max(plan['policies'],key=rank)==full['selected']
+for name,item in intervals['models'].items():
+    for key,total in item['totals'].items():assert all(total[k]==sum(c[key][k] for c in item['clips'].values()) for k in total)
+for phase in ('full','windows','intervals'):assert read(WORK/(phase+'-process.json'))['native_returncode']==0
+check()
+out=dict(plan_sha256=digest(WORK/'plan.json'),full_independent_assignment_checks=full_checks,
+    window_independent_assignment_checks=window_checks,interval_helper_uses_independent_hungarian=True,
+    selected=full['selected'],all_frozen_inputs_unchanged=True,unseen_first_report_unchanged=True,
+    production_code_and_models_unchanged=True,new_independent_inference=False)
+with (WORK/'verification.json').open('x',encoding='utf-8',newline='\n') as f:f.write(json.dumps(out,indent=2)+'\n')
+print(json.dumps(out,indent=2))

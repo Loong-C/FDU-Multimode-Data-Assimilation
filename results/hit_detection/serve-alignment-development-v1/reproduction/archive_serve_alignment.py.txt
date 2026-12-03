@@ -1,0 +1,66 @@
+from pathlib import Path
+import gzip,json,shutil,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT))
+from scripts.stage7_fetch_tracknet import digest
+WORK=ROOT/'data/work/hit_serve_alignment_audit'
+ARCHIVE=ROOT/'results/hit_detection/serve-alignment-development-v1'
+assert not ARCHIVE.exists();ARCHIVE.mkdir()
+read=lambda p:json.loads(Path(p).read_bytes())
+verification=read(WORK/'verification.json');full=read(WORK/'full.json');windows=read(WORK/'windows.json')
+compressed={}
+for p in WORK.iterdir():
+    if not p.is_file():continue
+    if p.name in ('full.json','windows.json','intervals.json'):
+        target=ARCHIVE/(p.name+'.gz');target.write_bytes(gzip.compress(p.read_bytes(),compresslevel=9,mtime=0))
+        assert gzip.decompress(target.read_bytes())==p.read_bytes()
+        compressed[target.name]=dict(uncompressed_name=p.name,uncompressed_sha256=digest(p),uncompressed_bytes=p.stat().st_size)
+    else:shutil.copyfile(p,ARCHIVE/p.name)
+(ARCHIVE/'compression.json').write_text(json.dumps(compressed,indent=2)+'\n',encoding='utf-8')
+reproduction=ARCHIVE/'reproduction';reproduction.mkdir()
+for relative in ('data/work/audit_serve_alignment.py','data/work/run_serve_alignment.py','data/work/verify_serve_alignment.py','data/work/archive_serve_alignment.py'):
+    shutil.copyfile(ROOT/relative,reproduction/(Path(relative).name+'.txt'))
+table=['| 方法 | 完整视频 ±100 ms | 完整视频 ±50 ms | 增强裁切 ±100 ms | 增强裁切 ±50 ms |','|---|---|---|---|---|']
+for name,label in [('legacy','原规则'),('all_00','全部不提前'),('first_00','每个自动主视角段首个事件不提前'),('all_05','发球分数 ≥0.5 不提前')]:
+    count=lambda d:' / '.join(str(d[k]) for k in ('tp','fp','fn'))
+    counts=[count(full['models'][name]['summary'][ms+'ms']['all_confirmed']) for ms in ('100','50')]
+    counts += [count(windows['models'][name]['enhanced']['totals'][ms]) for ms in ('100','50')]
+    table.append('| '+label+' | '+' | '.join(counts)+' |')
+text=f'''# 发球条件下的视觉帧偏移：开发检查
+
+**保留现有规则。** 21 组检查没有支持“高发球分数时跳过提前一帧”这一简单修正。它使训练来源原片的 ±50 ms 命中数从 200 降到 199；完全取消提前则降到 176，裁切窗口也明显退步。没有替换生产模型、MP4 默认行为或评分参考。
+
+## 动机和边界
+
+此前六段新比赛首次评估显示，两次发球的统一提前一帧扩大了原有时间偏差。该观察发生在开盲之后。本检查明确是由这些错误启发的开发检查，既不重新运行六段测试，也不作新的独立验证声明；原首次报告 SHA-256 固定并核验未变。
+
+方案 SHA-256 `{verification['plan_sha256']}` 在本组输出产生前保存。使用固定的便携背景模型 epoch 33、强度 1、阈值 0.65，以及原基座与候选、峰抑制、学习偏移和手腕补检规则。唯一候选变化是：当原发球头在事件峰帧的分数达到阈值时，对该事件保留解码帧，跳过原先的视觉提前一帧。
+
+共 21 组：原规则，加“所有事件”和“每个自动主视角段的首个事件”两种范围，各取阈值 0.0–0.9、步长 0.1。阈值零是无条件不提前的对照。“首个事件”由自动视角段和预测事件确定，不读取人工发球或回合边界。未更改 BFMD 的发布者离拍时钟，也没有声称解决其事件漏检。
+
+## 结果
+
+数值为命中 / 额外预测 / 漏检；15 段完整视频全部已用于训练，102 个固定裁切窗口也来自已有开发素材。
+
+{chr(10).join(table)}
+
+所有正阈值 0.1–0.9（两种范围）均保持完整片 ±100 ms 的 214/0/0，但 ±50 ms 都为 199/15/15。按完整片 F1@100、F1@50、较少变化事件及预定顺序选择，最终仍是原规则。没有依据已开盲测试调节阈值。
+
+具体退步是 `professional_match3_1_01_00`：已确认参考第 28 帧，原输出第 29 帧，跳过提前后变为第 30 帧，超出 50 ms。同类变化也可使另一段首拍由第 82 帧移到参考第 83 帧，但总计数未改善。高发球分数表明可能是发球，不能判定视觉帧偏移的方向。
+
+原始轨迹裁切、所有 21 组逐事件输出和边界计数均保留。58 个既有像素接触区间也全部计分：原规则最保守 ±50 ms 为 46/12/12，全部不提前退到 31/27/27；正阈值组与原规则相同。所有组的最近区间距离均为 58/0/0，只说明与复核区间相容，不能当作精确帧正确。
+
+## 核验与复现
+
+原规则的 15 段完整事件对象、分数和 204 组裁切输出（102 窗口 × 两种轨迹）与既有冻结报告精确一致。独立 Hungarian 复算通过 {verification['full_independent_assignment_checks']} 组完整片和 {verification['window_independent_assignment_checks']} 组窗口/容差匹配；区间评分沿用已有双算法核验器。选模从全部条目重新求最优，源代码、模型、参考和首次报告哈希保持不变。
+
+完整片、裁切、区间三个阶段均原生退出 0，进程时间和 stdout/stderr 保留。独立复核通过直接工具调用完成，退出 0；没有补造未单独捕获的字节流或运行时刻。生产代码没有改动，最近的 232 项回归结果仍对应相同代码，本次未无故重复该套测试。
+
+为避免反复参考和事件列表占据仓库空间，`full.json.gz`、`windows.json.gz`、`intervals.json.gz` 无损保存全部原 JSON；可用 `gzip.open(path, 'rt', encoding='utf-8')` 读取。`compression.json` 记录解压后字节数与 SHA-256，归档时已逐字节验证。`integrity.json` 覆盖所有文件（除自身），`reproduction/` 保存执行脚本。
+
+后续需要从击球前后连续观测判断接触阶段，同时改进事件判断本身。单一发球分数门槛和统一时间移动都不够；不能把本次否定结果包装成准确率提升。
+'''
+(ARCHIVE/'README.md').write_text(text,encoding='utf-8',newline='\n')
+files={p.relative_to(ARCHIVE).as_posix():digest(p) for p in sorted(ARCHIVE.rglob('*')) if p.is_file() and p.name!='integrity.json'}
+(ARCHIVE/'integrity.json').write_text(json.dumps(dict(files_sha256=files),indent=2)+'\n',encoding='utf-8')
+print('Archived',len(files),'files;',sum(p.stat().st_size for p in ARCHIVE.rglob('*') if p.is_file()),'bytes')

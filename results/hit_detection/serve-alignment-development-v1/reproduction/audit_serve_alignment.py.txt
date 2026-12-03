@@ -1,0 +1,153 @@
+"""Development-only audit of conditional visual departure-frame correction."""
+from pathlib import Path
+import datetime,importlib.util,json,subprocess,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np,torch
+from scripts.stage7_fetch_tracknet import digest
+from scripts.evaluate_hit_native import code_provenance,score_clip,aggregate
+from badminton import hit_trajectory_package as package,hit_trajectory_fusion as fusion
+from badminton import hit_rally_model as rally,hit_multimodal as visual,hit_wrist
+from evaluate_guarded_events import cached,PRED_KEYS
+WORK=ROOT/'data/work/hit_serve_alignment_audit'
+BASE=ROOT/'results/hit_detection/native-backend-boundary-development/boundary/rally_hit_native_boundary.npz'
+FUSION=ROOT/'results/hit_detection/trajectory-fusion-video-v1/background.npz'
+DATA=ROOT/'results/hit_detection/guarded-event-development-v1/data.json'
+EXPECTED=ROOT/'results/hit_detection/guarded-event-development-v1/evaluation.json'
+WINDOWS=ROOT/'results/hit_detection/guarded-event-development-v1/camera-windows/results.json'
+read=lambda p:json.loads(Path(p).read_bytes())
+def write(path,value):
+    with Path(path).open('x',encoding='utf-8',newline='\n') as f:f.write(json.dumps(value,indent=2,allow_nan=False)+'\n')
+def policies():
+    return [dict(name='legacy',threshold=None,first_only=False)]+[
+        dict(name=f'{scope}_{i:02d}',threshold=i/10,first_only=scope=='first')
+        for scope in ('all','first') for i in range(10)]
+def aligned(clock,preds,events,policy):
+    seen=preds['clean_seen'].copy()
+    if policy['threshold'] is not None:
+        for i,e in enumerate(events):
+            if (not policy['first_only'] or i==0) and preds['p_serve'][e['peak_frame']]>=policy['threshold']:
+                seen[e['frame']]=False
+    return rally.align_visual_contacts(clock,seen,events)
+def load():
+    torch.set_num_threads(2)
+    base=rally.load_model(BASE,device='cpu')
+    model=package.load_model(FUSION,expected_base_sha256=digest(BASE),device='cpu')
+    return base,model
+def check():
+    plan=read(WORK/'plan.json')
+    assert code_provenance()==plan['code']
+    for path,expected in plan['inputs_sha256'].items():assert digest(ROOT/path)==expected,path
+    return plan
+def freeze():
+    assert not WORK.exists();WORK.mkdir()
+    paths=[BASE,FUSION,DATA,EXPECTED,WINDOWS,Path(__file__),ROOT/'data/work/evaluate_guarded_events.py',
+        ROOT/'scripts/probe_hit_camera_windows.py',ROOT/'configs/hit-events/development-reference-corrections.json',
+        ROOT/'results/hit_detection/fuzhou-reference-review/proposal.json',ROOT/'results/hit_detection/fuzhou-reference-review/sources.json',
+        ROOT/'results/hit_detection/unseen-matches-v3-first/first-report.json']
+    rows=read(DATA)['raw_evaluation'];paths.extend(ROOT/r['path'] for r in rows)
+    write(WORK/'plan.json',dict(frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        git_head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+        scope='Development audit after inspecting two first-test serve timing errors. New first-test outputs are excluded from this audit and selection; no independent claim.',
+        hypothesis='Skip the fixed one-frame visual advance when the existing serve head supports the decoded event; preserve its existing learned offset, score, threshold, candidates and peak identity.',
+        policies=policies(),policy_detail='Threshold at peak frame, >=. First-only means first decoded event per automatic main-view run, never manual rally boundary. Threshold zero is an unconditional no-advance control, all or first-only.',
+        selection='Rank 15 training-source clips by aggregate all-confirmed F1@100ms then F1@50ms, fewer changed event frames, then policy list order. All policies also checked on unchanged 102 windows x raw/enhanced and existing 58-contact pixel intervals. No automatic deployment on this audit alone.',
+        unchanged='BFMD scoring remains on publisher departure clock; this audit changes only visual alignment on raw video. No new BFMD predictions or claim of fixing BFMD event count.',
+        code=code_provenance(),inputs_sha256={p.relative_to(ROOT).as_posix():digest(p) for p in paths},
+        raw_ids=[r['id'] for r in rows],regression_baseline=232))
+    print('Frozen',digest(WORK/'plan.json'),flush=True)
+def full():
+    plan=check();base,model=load();source=read(DATA);expected=read(EXPECTED)['models']['background']['raw_clips']
+    out={p['name']:dict(policy=p,clips={},changed_event_pairs=0) for p in plan['policies']};peak_rows=[]
+    for row in source['raw_evaluation']:
+        z=cached(row);clock=z['times'];preds={k:z[k] for k in PRED_KEYS}
+        scores,preds=fusion.calibrated_scores(preds,z['fusion_x'],z['pose_features'],z['gate'],z['candidates'],model['networks'],base,strength=model['strength'])
+        per_policy={p['name']:[] for p in plan['policies']}
+        for run in visual.main_view_runs(z['main_view']):
+            if run.stop-run.start<3:continue
+            lp={k:v[run] for k,v in preds.items()};t=clock[run]
+            decoded=rally.decode_events(t,scores[run],lp,score_cutoff=model['score_cutoff'],separation_s=float(base['separation_s']),offset_gain=float(base['offset_gain']))
+            pose=dict(times=t,xy=z['pose_xy'][run],quality=z['pose_quality'][run],height=z['pose_height'][run])
+            for p in plan['policies']:
+                a=aligned(t,lp,decoded,p)
+                events=hit_wrist.rescue_events(t,z['raw_xy'][run],z['main_view'][run],pose,a,network_hit_scores=lp['p_hit'])
+                per_policy[p['name']].extend(dict(e,frame=int(e['frame']+run.start),peak_frame=int(e['peak_frame']+run.start)) for e in events)
+            a=aligned(t,lp,decoded,plan['policies'][0])
+            for i,(d,e) in enumerate(zip(decoded,a)):
+                peak_rows.append(dict(id=row['id'],run_start=run.start,first_in_auto_view_run=i==0,peak_frame=d['peak_frame']+run.start,
+                    decoded_frame=d['frame']+run.start,aligned_frame=e['frame']+run.start,serve_probability=float(lp['p_serve'][d['peak_frame']]),
+                    p_hit=float(lp['p_hit'][d['peak_frame']]),decoded_clean_seen=bool(lp['clean_seen'][d['frame']])))
+        assert per_policy['legacy']==expected[row['id']]['events'],row['id']
+        for p in plan['policies']:
+            events=per_policy[p['name']]
+            scored=score_clip(row['reference'],dict(events=events,source_frames=len(clock),frame_index_origin=0,fps=row['reference']['fps']),clock)
+            out[p['name']]['clips'][row['id']]=scored
+            old={(e['peak_frame'],e['frame']) for e in per_policy['legacy']};new={(e['peak_frame'],e['frame']) for e in events}
+            out[p['name']]['changed_event_pairs']+=len(old^new)
+            if p['name']=='legacy':assert scored['scores']==expected[row['id']]['scores']
+        print('Audited full clip',row['id'],flush=True)
+    for item in out.values():item['summary']=aggregate(list(item['clips'].values()))
+    rank=lambda p:(out[p['name']]['summary']['100ms']['all_confirmed']['f1'],out[p['name']]['summary']['50ms']['all_confirmed']['f1'],-out[p['name']]['changed_event_pairs'],-plan['policies'].index(p))
+    chosen=max(plan['policies'],key=rank)
+    write(WORK/'full.json',dict(plan_sha256=digest(WORK/'plan.json'),selected=chosen,models=out,decoded_peak_rows=peak_rows))
+    for name,item in out.items():print(name,{ms:s['all_confirmed'] for ms,s in item['summary'].items()},'changed',item['changed_event_pairs'],flush=True)
+    print('Selected on training-source full clips only:',chosen,flush=True);check()
+def windows():
+    from scripts.probe_hit_camera_windows import collect,score_window
+    from scripts.probe_hit_multimodal import clips
+    from badminton import hit_temporal_calibration as context,hit_arm_motion as motion
+    plan=check();base,model=load();cases=collect(ROOT/'data/work/hit_cut_validation')
+    assert sum(len(c['windows']) for c in cases)==102
+    videos={tag:video for _,tag,video,_,_ in clips()}
+    out={p['name']:{v:dict(totals={},rows=[]) for v in ('raw','enhanced')} for p in plan['policies']}
+    for case in cases:
+        cache=ROOT/'data/work/hit_cut_validation'/case['tag']
+        cues,cue_hash=visual.read_player_cue_cache(cache,case['source']['video_sha256'])
+        pose=hit_wrist.extract_wrist_pose(videos[case['tag']],cues,cache_dir=cache,player_cues_sha256=cue_hash,expected_video_sha256=case['source']['video_sha256'])
+        for variant in ('raw','enhanced'):
+            for a,b in case['windows']:
+                t=case['times'][a:b];xy=case[variant][a:b];preds=rally.score_track(t,xy,case['size'],base)
+                head,candidates,_=context.head_context(t,preds);track,_=fusion.trajectory_features(t,xy,case['size'],base)
+                geometry,movement,gate,_=motion.forward_motion(t,xy,{k:pose[k][a:b] for k in ('xy','quality','height')})
+                x,geo=fusion.combine_inputs(head,track,geometry,movement)
+                scores,preds=fusion.calibrated_scores(preds,x,geo,gate,candidates,model['networks'],base,strength=model['strength'])
+                events=rally.decode_events(t,scores,preds,score_cutoff=model['score_cutoff'],separation_s=float(base['separation_s']),offset_gain=float(base['offset_gain']))
+                refs=case['refs'][(case['refs']>=a)&(case['refs']<b)]-a
+                for p in plan['policies']:
+                    det=aligned(t,preds,events,p);scored=score_window(t,refs,det);slot=out[p['name']][variant]
+                    for ms,counts in scored.items():
+                        total=slot['totals'].setdefault(ms,{k:0 for k in counts})
+                        for k,v in counts.items():total[k]+=v
+                    slot['rows'].append(dict(clip=case['tag'],window=[a,b],references=(refs+a).tolist(),
+                        candidate_frames=int(candidates.sum()),events=[dict(e,frame=e['frame']+a,peak_frame=e['peak_frame']+a) for e in det],scores=scored))
+        print('Audited crop windows',case['tag'],flush=True)
+    expected=read(WINDOWS)['models']['guarded_events/background']
+    for v in ('raw','enhanced'):assert out['legacy'][v]==expected[v],v
+    write(WORK/'windows.json',dict(models=out,legacy_exact=True,windows=102,raw_enhanced_instances=204))
+    for name,item in out.items():print(name,{v:s['totals'] for v,s in item.items()},flush=True)
+    check()
+def intervals():
+    plan=check();full=read(WORK/'full.json')
+    helper=ROOT/'results/hit_detection/fuzhou-reference-sensitivity/score_model_sensitivity.py'
+    spec=importlib.util.spec_from_file_location('interval_sensitivity',helper);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    proposal=read(ROOT/'results/hit_detection/fuzhou-reference-review/proposal.json')
+    assert digest(ROOT/'results/hit_detection/fuzhou-reference-review/proposal.json')==module.FROZEN_PROPOSAL_SHA
+    clocks={r['tag']:np.array(r['source_timestamps_s']) for r in read(ROOT/'results/hit_detection/fuzhou-reference-review/sources.json')['clips']}
+    out={}
+    for name,item in full['models'].items():
+        total={};clips={}
+        for c in proposal['clips']:
+            t=clocks[c['tag']];contacts=c['contacts'];events=item['clips'][c['tag']]['prediction']['events']
+            bounds=[tuple(t[x['minimum_reliable_contact_interval_inclusive']]) for x in contacts]
+            scores={}
+            for ms in (100,50):
+                for distance in ('nearest','worst'):
+                    key=f'{distance}_{ms}ms';s=module.score(contacts,bounds,events,distance,ms/1000);scores[key]=s
+                    sums=total.setdefault(key,dict(tp=0,fp=0,fn=0))
+                    for k in sums:sums[k]+=s[k]
+            clips[c['tag']]=scores
+        out[name]=dict(totals=total,clips=clips)
+    write(WORK/'intervals.json',dict(models=out,helper_sha256=digest(helper),contacts=58))
+    for name,item in out.items():print(name,item['totals'],flush=True)
+    check()
+if __name__=='__main__':{'freeze':freeze,'full':full,'windows':windows,'intervals':intervals}[sys.argv[1]]()

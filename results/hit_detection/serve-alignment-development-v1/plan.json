@@ -1,0 +1,192 @@
+{
+  "frozen_utc": "2026-12-03T16:35:40.312375+00:00",
+  "git_head": "ba171a54c5336e4568a86854bf195d8f6dee67f6",
+  "scope": "Development audit after inspecting two first-test serve timing errors. New first-test outputs are excluded from this audit and selection; no independent claim.",
+  "hypothesis": "Skip the fixed one-frame visual advance when the existing serve head supports the decoded event; preserve its existing learned offset, score, threshold, candidates and peak identity.",
+  "policies": [
+    {
+      "name": "legacy",
+      "threshold": null,
+      "first_only": false
+    },
+    {
+      "name": "all_00",
+      "threshold": 0.0,
+      "first_only": false
+    },
+    {
+      "name": "all_01",
+      "threshold": 0.1,
+      "first_only": false
+    },
+    {
+      "name": "all_02",
+      "threshold": 0.2,
+      "first_only": false
+    },
+    {
+      "name": "all_03",
+      "threshold": 0.3,
+      "first_only": false
+    },
+    {
+      "name": "all_04",
+      "threshold": 0.4,
+      "first_only": false
+    },
+    {
+      "name": "all_05",
+      "threshold": 0.5,
+      "first_only": false
+    },
+    {
+      "name": "all_06",
+      "threshold": 0.6,
+      "first_only": false
+    },
+    {
+      "name": "all_07",
+      "threshold": 0.7,
+      "first_only": false
+    },
+    {
+      "name": "all_08",
+      "threshold": 0.8,
+      "first_only": false
+    },
+    {
+      "name": "all_09",
+      "threshold": 0.9,
+      "first_only": false
+    },
+    {
+      "name": "first_00",
+      "threshold": 0.0,
+      "first_only": true
+    },
+    {
+      "name": "first_01",
+      "threshold": 0.1,
+      "first_only": true
+    },
+    {
+      "name": "first_02",
+      "threshold": 0.2,
+      "first_only": true
+    },
+    {
+      "name": "first_03",
+      "threshold": 0.3,
+      "first_only": true
+    },
+    {
+      "name": "first_04",
+      "threshold": 0.4,
+      "first_only": true
+    },
+    {
+      "name": "first_05",
+      "threshold": 0.5,
+      "first_only": true
+    },
+    {
+      "name": "first_06",
+      "threshold": 0.6,
+      "first_only": true
+    },
+    {
+      "name": "first_07",
+      "threshold": 0.7,
+      "first_only": true
+    },
+    {
+      "name": "first_08",
+      "threshold": 0.8,
+      "first_only": true
+    },
+    {
+      "name": "first_09",
+      "threshold": 0.9,
+      "first_only": true
+    }
+  ],
+  "policy_detail": "Threshold at peak frame, >=. First-only means first decoded event per automatic main-view run, never manual rally boundary. Threshold zero is an unconditional no-advance control, all or first-only.",
+  "selection": "Rank 15 training-source clips by aggregate all-confirmed F1@100ms then F1@50ms, fewer changed event frames, then policy list order. All policies also checked on unchanged 102 windows x raw/enhanced and existing 58-contact pixel intervals. No automatic deployment on this audit alone.",
+  "unchanged": "BFMD scoring remains on publisher departure clock; this audit changes only visual alignment on raw video. No new BFMD predictions or claim of fixing BFMD event count.",
+  "code": {
+    "source_lf_sha256": {
+      "badminton/event_scores.py": "e52ba3dfd450d3a297c18f9523b768f795f1ab46655c4ae8079e972d0ae9133e",
+      "badminton/hit_arm_fusion.py": "c54bd8a144515d2a2c114b92505872ab8edeb0dc6b1a6e36617c95daabc8e835",
+      "badminton/hit_arm_motion.py": "09a3f7f4e5114af5887186f8911f35581278f181f9a6224022fe47156b48d028",
+      "badminton/hit_detector.py": "9d03e8685f68268969111f981252d9bd2263564cc8624e30ebd8b4863c238be2",
+      "badminton/hit_flight.py": "9c3322d77cd5dd910462d5a58e1daee5e73047e0c89371417d277f78a1a710b6",
+      "badminton/hit_kinematics.py": "1d6518a17248e7d50c451d44d364eb9a3acb9c44619ffb851d7d58e2d72712f6",
+      "badminton/hit_multimodal.py": "650c9e851980006c7b6efa455a8109050c81264f8b622c968cca0ded4e33e197",
+      "badminton/hit_rally_model.py": "5f3d976b6d255bb6e75fcd294500ed8307fa89e0d7514bb8181fcf69d302cd01",
+      "badminton/hit_tcn.py": "34d75cdd555d9ed8d474c9947ec1ce2598b990f3d595587a5d8d732460d5ff24",
+      "badminton/hit_timing.py": "b38660044659e3c391b43639a383c4af4d4328c98aabb161b4ed324094382b46",
+      "badminton/hit_temporal_calibration.py": "1b97edf3b9f52bfcd149a685ecbabc42dd99512c3d6c6242312f4ff6497e9c02",
+      "badminton/hit_trajectory_fusion.py": "b2b182bc717abfeb9c731f864c746dd5c48096c86baaef9d59e57120bc1fcab2",
+      "badminton/hit_trajectory_package.py": "597696888aebb0d759092e83c726eeaba62dcd268a2a112d7fe53e324d4cbbb6",
+      "badminton/hit_video.py": "f3e3e05b88945b1d9f7d413895ddd436b0eece7e53838ffb64d6f1aafc19b5a5",
+      "badminton/hit_wrist.py": "2d3a008c0f369685cdbe4cba32a1ba50b29cbd257a3d5eb83605e72d48bff848",
+      "badminton/reconstruct.py": "aa8024c0fcac7875e7899cd57afd7e34a97ad5b0c9a3037de02748ce6e1baca4",
+      "badminton/video_players.py": "91eaf29c05655d28c69c95860770b53ee280736b4203663a7a89f89043f71b64",
+      "badminton/video_rally.py": "8f11096758ae290c46fb47c44cdf76b0022f7aeb53cd8c5e470e241e4d5bac88",
+      "badminton/video_shuttle.py": "4a5c82b8f1dcc16eccc6f4794b5279e3d79a986f5311754277ef294849543c97",
+      "results/hit_detection/raw-timing-calibration.json": "b649a58476643d6daa5146230fc3e990230c76f40833b5e9837c0421c781eeeb",
+      "scripts/evaluate_hit_native.py": "c39c75b74e2817218a02d95609defdb6f82f4c30e054572e9833dcfbc3ab7073",
+      "scripts/evaluate_hit_timing.py": "12576526edbe3c8aa2eaa446ddcd006fc330491dd7fcdef07ef54934f63633d4",
+      "scripts/stage7_fetch_tracknet.py": "c883c3f3162556fa18833f8a09638c55c8d350b600682f9b95486294eca80437",
+      "scripts/stage75_real.py": "4177526471e33a7234edca72550957416d9a4c11077e909b1857c39784f29d5d"
+    },
+    "code_sha256": "d524d291651dd74047c63fc2f5a4cc44248693c87675214ded01fed12bc1f625"
+  },
+  "inputs_sha256": {
+    "results/hit_detection/native-backend-boundary-development/boundary/rally_hit_native_boundary.npz": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+    "results/hit_detection/trajectory-fusion-video-v1/background.npz": "db043b6c0d9de6c0bbc551e9002e9089e083c7a8c9927decd8039f6cbc5f4c36",
+    "results/hit_detection/guarded-event-development-v1/data.json": "00e4a0cab3c05d526c608daa7e182bf49ac78c5c731bd35cb7cec36342e0dc3e",
+    "results/hit_detection/guarded-event-development-v1/evaluation.json": "59400e523a63dc050040b5b5e6892b2189fc82dc7238c88c129a6dc303fabc7d",
+    "results/hit_detection/guarded-event-development-v1/camera-windows/results.json": "83031ffd38a9f6ebd8ff8aa24a0907f6ad3038ff9389827139fb0cc7cc99874c",
+    "data/work/audit_serve_alignment.py": "6b9c67ce4a18b6153a909b74467eb477aebef63bb8e7d64562a2c52adcefcaa3",
+    "data/work/evaluate_guarded_events.py": "f0761e2e290746a462eee685c6261ea7cd6c485dd3906d70c06321e84ace253f",
+    "scripts/probe_hit_camera_windows.py": "bd310b44c6f850874424d5983ce22ace656b3a63e63e7a11838427217fcdd2af",
+    "configs/hit-events/development-reference-corrections.json": "bec39a265262321c8b9b183ee77eac0daf74549cf36589985810e6795a6c7faa",
+    "results/hit_detection/fuzhou-reference-review/proposal.json": "1dbc86cbca3ab62c62b687ae84f2c0e714a7fbf79a3d22ccadd6b4bd045c7af4",
+    "results/hit_detection/fuzhou-reference-review/sources.json": "ecc66a1b6453bc45f50486205325e58fdb325b06b27dad3a9da89b7a313d9909",
+    "results/hit_detection/unseen-matches-v3-first/first-report.json": "a02a2d9378f23fe284c2d1340e7fbef04b171970bd0726a2565a3e03218cf401",
+    "data/work/hit_trajectory_fusion_v1/cache/evaluation-1_03_02.npz": "51c72ef16c102d715073d38e760bc7173d697d5cbfab20745514635703f4ea33",
+    "data/work/hit_trajectory_fusion_v1/cache/evaluation-2_02_05.npz": "3bbdcb5bec2d3e1873ae68acec7b5345d21065a907689d3a3dc25b57e25375b1",
+    "data/work/hit_trajectory_fusion_v1/cache/evaluation-3_18_17.npz": "8ec3f173b39be0627b372841d6b2b47d14c1c397a0b7a291311520cd381743c6",
+    "data/work/hit_trajectory_fusion_v1/cache/evaluation-match1_1_01_00.npz": "28182bd87efaf98030856be3df7cb9a8ffb82d4d3922766bb8ea6469c6aa374e",
+    "data/work/hit_trajectory_fusion_v1/cache/evaluation-match1_1_02_00.npz": "63f0d491c97c585c2d6b0b68ae0a50ffdda088cce0a1b8e9d33fe583be8aec0f",
+    "data/work/hit_trajectory_fusion_v1/cache/evaluation-fuzhou_3_02_00.npz": "477d12f0c7f0034923da297e65e53849eea2719f4136bddae21cf3c75d689aa7",
+    "data/work/hit_trajectory_fusion_v1/cache/evaluation-fuzhou_3_07_05.npz": "f3c62756734830c86fafd12494933e85bc92629e0c4b5b623520ea8747067113",
+    "data/work/hit_trajectory_fusion_v1/cache/evaluation-bangkok_1_02_00.npz": "85d8bea0585c1ffa81955aa0f35d41516e1f887443210634576e56c5e889ac9a",
+    "data/work/hit_trajectory_fusion_v1/cache/evaluation-bangkok_1_05_02.npz": "5963450ae5c8f59715b86c690ef066a878bf9d6115c0c748f3927e1dc6111f9c",
+    "data/work/hit_trajectory_fusion_v1/cache/evaluation-professional_match3_1_01_00.npz": "aeb5cb6193b9db16f2ead1ff25b68164354c62d5ee7c2df713dabfe51dff5960",
+    "data/work/hit_trajectory_fusion_v1/cache/evaluation-professional_match3_1_08_10.npz": "1ae8fb6d2fda40e1b2f3c5f99b42ef85b41a4f375537d4f6c8bd096006d4f530",
+    "data/work/hit_trajectory_fusion_v1/cache/evaluation-professional_match3_1_12_17.npz": "542e0aea0dc6ad2947dfcab0d470c7d046c734e248cf94e53e23eb31deb44664",
+    "data/work/hit_trajectory_fusion_v1/cache/evaluation-professional_match4_1_15_10.npz": "83836bbbc670d08be591c15f9b5428fd82cabf43f63719fa0ee8fb8ce3dbb332",
+    "data/work/hit_trajectory_fusion_v1/cache/evaluation-professional_match4_2_05_07.npz": "8edda014976a7782cc5b746701c070e3d560ddc395c4f543f4ed52bce0b5275c",
+    "data/work/hit_trajectory_fusion_v1/cache/evaluation-professional_match4_2_14_17.npz": "e36b5312499313d26684898527bea30641b30b0fb022653066d11be57a6f438f"
+  },
+  "raw_ids": [
+    "1_03_02",
+    "2_02_05",
+    "3_18_17",
+    "match1_1_01_00",
+    "match1_1_02_00",
+    "fuzhou_3_02_00",
+    "fuzhou_3_07_05",
+    "bangkok_1_02_00",
+    "bangkok_1_05_02",
+    "professional_match3_1_01_00",
+    "professional_match3_1_08_10",
+    "professional_match3_1_12_17",
+    "professional_match4_1_15_10",
+    "professional_match4_2_05_07",
+    "professional_match4_2_14_17"
+  ],
+  "regression_baseline": 232
+}
