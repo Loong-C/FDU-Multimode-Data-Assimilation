@@ -1,0 +1,61 @@
+"""Explicit post-hoc development cutoff calibration of all frozen checkpoints."""
+from pathlib import Path
+import sys,time
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+import torch
+from badminton import hit_trajectory_fusion as fusion,hit_rally_model as rhm
+from prepare_primary_events import WORK,read,write,digest
+from evaluate_primary_events import cached,load_networks,policy,fast_counts,summarize_counts
+OUT=WORK/'calibration'
+
+
+def freeze():
+    OUT.mkdir(exist_ok=True);assert not (OUT/'plan.json').exists()
+    selection=read(WORK/'selection.json')
+    plan=dict(scope='Additional post-hoc development search after the fixed-policy primary event experiment. Not preregistered with original training, not independent testing.',
+        rationale='Primary BCE reduced misses but increased false positives at the old focal-model cutoff. Check score calibration separately before attributing all extra errors to learned ranking.',
+        cutoffs=[round(float(x),2) for x in np.arange(.35,.951,.05)],epochs=list(range(61)),modes=list(selection['selected']),
+        selection='F1@100ms then F1@50ms then closest to original .45 cutoff then earlier epoch, then smaller cutoff. Strength remains 1; all other decoding rules unchanged.',
+        data_sha256=digest(WORK/'data.json'),training_selection_sha256=digest(WORK/'selection.json'),
+        models_sha256={p.relative_to(WORK).as_posix():digest(p) for p in sorted((WORK/'models').glob('*.npz'))},
+        source_files_sha256={p:digest(ROOT/p) for p in ('data/work/calibrate_primary_events.py','data/work/evaluate_calibrated_primary_events.py',
+            'data/work/evaluate_primary_events.py','badminton/hit_trajectory_fusion.py','badminton/hit_rally_model.py')})
+    assert len(plan['models_sha256'])==183
+    write(OUT/'plan.json',plan);write(OUT/'data.json',read(WORK/'data.json'))
+    print('Frozen post-hoc calibration',digest(OUT/'plan.json'),flush=True)
+
+
+def run():
+    plan=read(OUT/'plan.json');assert not (OUT/'selection.json').exists()
+    for rel,h in plan['source_files_sha256'].items():assert digest(ROOT/rel)==h
+    assert digest(WORK/'selection.json')==plan['training_selection_sha256'] and digest(WORK/'data.json')==plan['data_sha256']
+    rows=[(r,cached(r)) for r in read(WORK/'data.json')['validation']];p=policy();torch.set_num_threads(2)
+    result=dict(scope=plan['scope'],plan_sha256=digest(OUT/'plan.json'),selected={},histories={});start=time.perf_counter()
+    for mode in plan['modes']:
+        best=None;history=[]
+        for epoch in plan['epochs']:
+            rel=f'models/{mode}-epoch-{epoch:02d}.npz';path=WORK/rel
+            assert digest(path)==plan['models_sha256'][rel];nets=load_networks(path);predicted=[]
+            for row,z in rows:
+                scores,preds=fusion.calibrated_scores(z,z['fusion_x'],z['pose_features'],z['gate'],z['candidates'],nets,p,strength=1.)
+                predicted.append((row,z,scores,preds))
+            for cutoff in plan['cutoffs']:
+                totals={50:[],100:[]}
+                for row,z,scores,preds in predicted:
+                    events=rhm.decode_events(z['times'],scores,preds,score_cutoff=cutoff,separation_s=p['separation_s'],offset_gain=p['offset_gain'])
+                    det=np.array([e['time_s'] for e in events]);refs=z['times'][row['references']]
+                    for ms in totals:totals[ms].append(fast_counts(refs,det,ms/1000))
+                scored={str(ms)+'ms':summarize_counts(v) for ms,v in totals.items()}
+                entry=dict(epoch=epoch,score_cutoff=cutoff,strength=1.,scores=scored)
+                key=(scored['100ms']['f1'],scored['50ms']['f1'],-abs(cutoff-.45),-epoch,-cutoff)
+                if best is None or key>best[0]:best=(key,dict(entry,path='../'+rel,sha256=digest(path)))
+                history.append(entry)
+            print(mode,epoch,'best',best[1]['epoch'],best[1]['score_cutoff'],best[1]['scores']['100ms'],flush=True)
+        result['selected'][mode]=best[1];result['histories'][mode]=history
+    result['elapsed_seconds']=time.perf_counter()-start;write(OUT/'selection.json',result)
+    print('Completed post-hoc calibration',result['elapsed_seconds'],flush=True)
+
+
+if __name__=='__main__':{'freeze':freeze,'run':run}[sys.argv[1]]()

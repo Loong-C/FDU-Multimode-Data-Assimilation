@@ -1,0 +1,58 @@
+{
+  "version": "primary-contact-bags-v1",
+  "git_head": "d326cea7a79c6f30c09216d2d28d47ea0ebacdd1",
+  "base_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+  "start_sha256": "bf3f5abdd4f350f735aea195d5caf2d4c677ef03a26151a7c833e6e697ce31c0",
+  "start_strength": 0.25,
+  "starting_choice": "Known development/training joint detector; scale both branches final layers by .25, retaining exact initial event objects at strength 1.",
+  "objectives": {
+    "frame_control": {
+      "frame": 1.0,
+      "event": 0.0,
+      "bags": "source"
+    },
+    "event_source": {
+      "frame": 0.0,
+      "event": 1.0,
+      "bags": "source"
+    },
+    "event_output": {
+      "frame": 0.0,
+      "event": 1.0,
+      "bags": "projected"
+    }
+  },
+  "seeds": [
+    8649,
+    18649
+  ],
+  "epochs": 60,
+  "batch_size": 2048,
+  "bags_per_class_per_step": 64,
+  "learning_rate": 0.0003,
+  "weight_decay": 0.0001,
+  "residual_square_penalty": 0.005,
+  "threads": 2,
+  "device": "cpu",
+  "original_rows": "All 165901 original supervised candidate rows retained for frame loss/control or shared residual penalty. Original Gaussian targets, masks, observations, head outputs, candidate masks and raw weight 4 unchanged.",
+  "source_bags": "Exactly the preceding experiment: nearest original departure/BFMD reference within +/-50 ms of peak clock; clear-negative original Gaussian <1e-4 in <=220 ms groups.",
+  "projected_bags": "Same candidate/supervision runs and clear-negative rule, but positive ownership uses isolated decoded output frames. BFMD refs stay native departure; raw refs use the original visual frames from frozen source_visual conversions, shifted only to each record local coordinates.",
+  "projection": "Frozen offset_gain .7, +/-2 native-frame snap, actual eligible run bounds and main-view domains; raw clean_seen subtracts one frame exactly as isolated visual alignment. Projections crossing a known-supervision run are not used. No new label inference.",
+  "event_loss": "Primary event objectives use half positive and half negative weighted max-logit BCE, without Gaussian per-frame BCE. Every objective keeps .005 weighted mean squared total residual on the same original row batches.",
+  "matching": "Same two-member architecture and warm start, AdamW and row permutations. All objectives consume the same 64 uniform draws per class/step; mapped bag indices differ when membership/counts differ. No new gated-only path.",
+  "selection": "Repeatedly used BFMD validation only, F1@100ms then F1@50ms then earlier epoch; strength fixed 1. Save all 61 checkpoints/objective. All 15 raw videos are training sources. No independent test.",
+  "limitations": "Isolated projections ignore neighboring accepted-peak ordering and wrist rescues. Max-bag loss is a surrogate, not full NMS matching. Audit actual event frames against projection, and score full decoder outputs independently. Do not alter unrepresented evaluation references.",
+  "source_files_sha256": {
+    "scripts/hit_event_training.py": "1a6006711e3ea7732bf94f84560b9b9c8f774076970b84f1f1c716a191849408",
+    "scripts/hit_event_projection.py": "5297bccdb6c2443396e2455b96b23ca140b8818e665a8e5a28ce04f4830c49f9",
+    "scripts/validate_hit_event_projection.py": "989692ec45aee0fe62f4dde8a147e7cf01841b932273c497a321d2976076fb67",
+    "badminton/hit_trajectory_fusion.py": "b2b182bc717abfeb9c731f864c746dd5c48096c86baaef9d59e57120bc1fcab2",
+    "badminton/hit_rally_model.py": "fa8013d859adf9278a80cde2de65c0cf039415438deefea71cbcdfc2e20ea954",
+    "data/work/prepare_event_bags.py": "f9fd911efaba8d504b131a054a30e67a9b0dd0906f1c1f8b89b45cfd666d5981",
+    "data/work/prepare_primary_events.py": "ecaf5046a026125c2156849dff2666de859ce8163134602af4f7e933be510ac8",
+    "data/work/train_primary_events.py": "a7f14f6d4da47a810a533d7272c22d0b2a1fe4f4902661a9fe1e3790b5403f69",
+    "data/work/evaluate_primary_events.py": "c0e21a34180c88807f312da879f61fb39f48c22909821910b5385147313364b9",
+    "data/work/hit_event_bags_v1/data.json": "99b8c98e70759927a2ab9bab80a8cb26c90220c89a5eb897cb5cefdfdae1184e",
+    "results/hit_detection/trajectory-fusion-development-v1/evaluation.json": "a1007d692b5dff32120d700e2e84ab4cf3970a0cc7c398583bb8a9505a2db84d"
+  }
+}

@@ -1,0 +1,87 @@
+"""Archive fixed-policy training, separately labeled post-hoc calibration and checks."""
+from pathlib import Path
+from hashlib import sha256
+import sys,subprocess,shutil
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+from prepare_primary_events import WORK,read,write,digest
+DEST=ROOT/'results/hit_detection/primary-event-development-v1'
+assert not DEST.exists()
+plan=read(WORK/'plan.json');data=read(WORK/'data.json');selection=read(WORK/'selection.json');evaluation=read(WORK/'evaluation.json')
+for rel,h in plan['source_files_sha256'].items():assert digest(ROOT/rel)==h,rel
+for stage in ('build','baseline','train','evaluate','verify','regression','windows','intervals','errors','fit'):
+    assert read(WORK/(stage+'-process.json'))['native_returncode']==0,stage
+assert selection['training_rows']==165901 and selection['row_permutations_exact_across_objectives']
+assert {r['path']:r['sha256'] for r in data['training']}==selection['optimizer_input_sha256']
+for group in ('training','validation','raw_evaluation'):
+    for row in data[group]:assert digest(ROOT/row['path'])==row['sha256']
+for row in data['training']:
+    assert digest(WORK/row['projection']['path'])==row['projection']['sha256']
+assert {r['id'] for r in data['training'] if r['kind']=='bfmd'}.isdisjoint(r['id'] for r in data['validation'])
+weights={p.relative_to(WORK).as_posix():digest(p) for p in sorted((WORK/'models').glob('*.npz'))}
+assert len(weights)==183;write(WORK/'all-checkpoint-hashes.json',weights)
+saved=set()
+for mode,chosen in selection['selected'].items():
+    assert weights[chosen['path']]==chosen['sha256'] and evaluation['models'][mode]['bfmd_global']==chosen['scores']
+    entries=[entry for epoch in selection['histories'][mode]['epochs'] for entry in epoch['validation']]
+    best=max(entries,key=lambda e:(e['scores']['100ms']['f1'],e['scores']['50ms']['f1'],-e['epoch']))
+    assert all(chosen[k]==best[k] for k in ('epoch','strength','scores'))
+    saved.update((chosen['path'],f'models/{mode}-epoch-00.npz',f'models/{mode}-epoch-60.npz'))
+diagnosis=read(WORK/'error-diagnosis.json')
+assert diagnosis['selection_sha256']==digest(WORK/'selection.json')
+for row in diagnosis['models'].values():
+    spec=row['spec']
+    if spec['path']:
+        assert weights[spec['path']]==spec['sha256'];saved.add(spec['path'])
+fit=read(WORK/'training-fit/plan.json')
+assert fit['selection_sha256']==digest(WORK/'selection.json') and fit['data_sha256']==digest(WORK/'data.json')
+assert read(WORK/'training-fit/results.json')['plan_sha256']==digest(WORK/'training-fit/plan.json')
+cal=WORK/'calibration';cp=read(cal/'plan.json');cs=read(cal/'selection.json');ce=read(cal/'evaluation.json')
+assert cp['models_sha256']==weights and cs['plan_sha256']==digest(cal/'plan.json')
+for rel,h in cp['source_files_sha256'].items():assert digest(ROOT/rel)==h,rel
+for stage in ('calibrate','evaluate','windows','intervals','projection'):
+    assert read(cal/(stage+'-process.json'))['native_returncode']==0,stage
+for mode,chosen in cs['selected'].items():
+    best=max(cs['histories'][mode],key=lambda e:(e['scores']['100ms']['f1'],e['scores']['50ms']['f1'],-abs(e['score_cutoff']-.45),-e['epoch'],-e['score_cutoff']))
+    assert all(chosen[k]==best[k] for k in ('epoch','score_cutoff','strength','scores'))
+    assert digest(cal/chosen['path'])==chosen['sha256'] and ce['models'][mode]['bfmd_global']==chosen['scores']
+    assert chosen['path'].startswith('../models/');saved.add(chosen['path'][3:])
+refs={}
+for rel in ('configs/hit-events/bfmd.json','configs/hit-events/unseen-matches-v3.json','configs/hit-events/blind-raw-v2.json',
+            'configs/hit-events/development-reference-corrections.json','results/hit_detection/rally-v2-bfmd-test-first.json'):
+    content=(ROOT/rel).read_bytes().replace(b'\r\n',b'\n')
+    assert content==subprocess.check_output(['git','show','HEAD:'+rel],cwd=ROOT).replace(b'\r\n',b'\n')
+    refs[rel]=sha256(content).hexdigest()
+for name in ('hit_primary_events_windows','hit_primary_events_calibrated_windows'):
+    assert read(ROOT/'data/work'/name/'results.json')['base_exactly_reproduces_original_windows']
+verify=read(WORK/'data-verification.json');assert verify['all_checks_passed'] and verify['regression_tests']==206
+write(WORK/'verification.json',dict(all_source_and_cache_hashes_match=True,all_native_stages_exit_zero=True,
+    fixed_and_posthoc_selection_recomputed=True,selected_full_clock_metrics_independently_verified=True,
+    all_training_row_permutations_match_across_objectives=True,regression_tests=206,real_isolated_decoder_calls=verify['actual_isolated_decoder_calls'],
+    source_and_projected_bags_independently_recomputed=True,reference_lf_sha256=refs,
+    saved_model_paths=sorted(saved),no_independent_test_or_default_cli_change=True))
+DEST.mkdir(parents=True)
+def copy(source,relative):
+    path=DEST/relative;path.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source,path)
+for p in sorted(WORK.iterdir()):
+    if p.is_file() and p.suffix in ('.json','.bin') and not p.name.endswith('-progress.json'):copy(p,p.name)
+for rel in sorted(saved):copy(WORK/rel,rel)
+for folder,target in ((WORK/'training-fit','training-fit'),(cal,'calibration'),
+        (ROOT/'data/work/hit_primary_events_windows','camera-windows'),
+        (ROOT/'data/work/hit_primary_events_intervals','interval-sensitivity'),
+        (ROOT/'data/work/hit_primary_events_calibrated_windows','calibration/camera-windows'),
+        (ROOT/'data/work/hit_primary_events_calibrated_intervals','calibration/interval-sensitivity')):
+    for p in sorted(folder.iterdir()):
+        if p.is_file() and p.suffix in ('.json','.bin'):copy(p,Path(target)/p.name)
+for name in ('prepare_primary_events.py','train_primary_events.py','evaluate_primary_events.py','run_primary_events_stage.py',
+             'verify_primary_events.py','check_primary_events_windows.py','run_primary_events_windows.py',
+             'check_primary_events_intervals.py','check_primary_event_fit.py','audit_primary_events_errors.py',
+             'run_primary_events_diagnostics.py','calibrate_primary_events.py','evaluate_calibrated_primary_events.py',
+             'run_primary_event_calibration.py','check_calibrated_primary_windows.py','check_calibrated_primary_intervals.py',
+             'audit_primary_projection_outputs.py','archive_primary_events.py'):
+    copy(ROOT/'data/work'/name,Path('reproduction/data/work')/(name+'.txt'))
+for rel in ('scripts/hit_event_training.py','scripts/hit_event_projection.py','scripts/validate_hit_event_projection.py'):
+    copy(ROOT/rel,Path('reproduction')/(rel+'.txt'))
+write(DEST/'integrity.json',dict(files_sha256={p.relative_to(DEST).as_posix():digest(p) for p in sorted(DEST.rglob('*')) if p.is_file()},
+    scope='Primary event loss controls and explicitly post-hoc development threshold calibration. No independent test or default/CLI change.'))
+print('Verified and archived primary-event experiments;',len(saved),'weights',flush=True)

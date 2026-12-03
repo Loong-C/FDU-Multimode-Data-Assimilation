@@ -1,0 +1,50 @@
+"""Post-hoc precision/recall and false-event distance diagnosis of rejected models."""
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+import torch
+from scipy.optimize import linear_sum_assignment
+from prepare_primary_events import WORK,read,write,digest,start_networks
+from evaluate_primary_events import cached,load_networks,decode,policy,summarize_counts
+assert not (WORK/'error-diagnosis.json').exists()
+selection=read(WORK/'selection.json');data=read(WORK/'data.json')
+specs={'frozen_detector':dict(path=None,strength=1.)}
+for mode,history in selection['histories'].items():
+    entries=[e for epoch in history['epochs'] for e in epoch['validation'] if e['epoch']>0]
+    best=max(entries,key=lambda e:(e['scores']['100ms']['f1'],e['scores']['50ms']['f1'],-e['epoch']))
+    for label,epoch in (('best_nonzero',best['epoch']),('last',60)):
+        path=f'models/{mode}-epoch-{epoch:02d}.npz'
+        specs[label+'/'+mode]=dict(path=path,sha256=digest(WORK/path),epoch=epoch,strength=1.)
+report=dict(scope='Post-hoc diagnosis, existing BFMD validation only. Best nonzero and last epochs are explicitly rejected/descriptive models; this does not revise the fixed-policy selection.',
+    selection_sha256=digest(WORK/'selection.json'),data_sha256=digest(WORK/'data.json'),script_sha256=digest(Path(__file__)),models={})
+torch.set_num_threads(2);p=policy();rows=[(r,cached(r)) for r in data['validation']]
+for name,spec in specs.items():
+    nets=start_networks() if spec['path'] is None else load_networks(WORK/spec['path'])
+    matches={};totals={50:[],100:[]};global_fp=[]
+    for row,z in rows:
+        events=decode(z,p,nets,1.);refs=np.asarray(row['references']);rt=z['times'][refs];dt=np.array([e['time_s'] for e in events])
+        cost=abs(rt[:,None]-dt[None,:]);scores={};false_events=[];missed=[]
+        for ms in (50,100):
+            allowed=cost<=ms/1000+1e-12;ri,di=linear_sum_assignment(np.where(allowed,cost,1e6));okay=allowed[ri,di]
+            tp=int(okay.sum());counts=dict(tp=tp,fp=len(events)-tp,fn=len(refs)-tp)
+            scores[str(ms)+'ms']=counts;totals[ms].append(counts)
+            if ms==100:
+                mr=set(ri[okay]);md=set(di[okay]);first={r['hits'][0] for r in row['rallies'] if r['hits']}
+                missed=[dict(frame=int(f),first_hit=int(f) in first) for i,f in enumerate(refs) if i not in mr]
+                for i,e in enumerate(events):
+                    if i in md:continue
+                    j=int(cost[:,i].argmin());f=e['frame']
+                    item=dict(event=e,nearest_reference=int(refs[j]),nearest_distance_s=float(cost[j,i]),
+                              inside_annotated_rally=any(r['start']<=f<r['stop'] for r in row['rallies']))
+                    false_events.append(item);global_fp.append(item)
+        matches[row['id']]=dict(scores=scores,false_events_100ms=false_events,missed_100ms=missed)
+    scores={str(ms)+'ms':summarize_counts(v) for ms,v in totals.items()}
+    distances=np.array([r['nearest_distance_s'] for r in global_fp])
+    distribution=dict(within_100ms=int((distances<=.1+1e-12).sum()),
+        over100_through350ms=int(((distances>.1+1e-12)&(distances<=.35+1e-12)).sum()),
+        over350ms=int((distances>.35+1e-12).sum()),outside_annotated_rally=sum(not r['inside_annotated_rally'] for r in global_fp))
+    report['models'][name]=dict(spec=spec,scores=scores,false_event_distribution_100ms=distribution,matches=matches)
+    print(name,scores['100ms'],distribution,flush=True)
+write(WORK/'error-diagnosis.json',report)

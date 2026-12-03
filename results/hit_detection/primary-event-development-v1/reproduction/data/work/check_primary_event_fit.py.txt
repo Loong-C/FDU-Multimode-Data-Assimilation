@@ -1,0 +1,46 @@
+"""Post-hoc full-clock training fit, retaining compact independently checked evidence."""
+from pathlib import Path
+from hashlib import sha256
+import sys,json,time
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+import torch
+from scipy.optimize import linear_sum_assignment
+from prepare_primary_events import WORK,read,write,digest,start_networks
+from evaluate_primary_events import cached,load_networks,decode,policy,fast_counts,summarize_counts
+OUT=WORK/'training-fit';OUT.mkdir(exist_ok=True);assert not (OUT/'plan.json').exists()
+data=read(WORK/'data.json');selection=read(WORK/'selection.json')
+specs={'frozen_detector':dict(path=None,strength=1.)}
+for mode,selected in selection['selected'].items():
+    specs['selected/'+mode]=dict(path=selected['path'],sha256=selected['sha256'],strength=1.,epoch=selected['epoch'])
+    path=f'models/{mode}-epoch-60.npz'
+    specs['last/'+mode]=dict(path=path,sha256=digest(WORK/path),strength=1.,epoch=60)
+write(OUT/'plan.json',dict(scope='Post-hoc fit diagnosis, five BFMD training matches only. Selected and final epoch at full strength. No selection change or independent test.',
+    evidence='Full-clock greedy counts independently checked by Hungarian; store unmatched source frames and SHA256 of canonical complete event objects, not duplicate full event lists.',
+    training_rows={r['id']:r['sha256'] for r in data['training'] if r['kind']=='bfmd'},models=specs,
+    selection_sha256=digest(WORK/'selection.json'),data_sha256=digest(WORK/'data.json'),script_sha256=digest(Path(__file__))))
+torch.set_num_threads(2);start=time.perf_counter();p=policy();rows=[(r,cached(r)) for r in data['training'] if r['kind']=='bfmd']
+report=dict(plan_sha256=digest(OUT/'plan.json'),models={})
+for name,spec in specs.items():
+    if spec['path']:
+        assert digest(WORK/spec['path'])==spec['sha256'];nets=load_networks(WORK/spec['path'])
+    else:nets=start_networks()
+    matches={};totals={50:[],100:[]}
+    for row,z in rows:
+        events=decode(z,p,nets,1.);refs=z['times'][row['references']];detections=np.array([e['time_s'] for e in events])
+        cost=abs(refs[:,None]-detections[None,:]);scores={};errors={}
+        for ms in (50,100):
+            counts=fast_counts(refs,detections,ms/1000);allowed=cost<=ms/1000+1e-12
+            ri,di=linear_sum_assignment(np.where(allowed,cost,1e6));okay=allowed[ri,di]
+            assert counts['tp']==int(okay.sum())
+            mr=set(ri[okay]);md=set(di[okay]);key=str(ms)+'ms'
+            scores[key]=counts;totals[ms].append(counts)
+            errors[key]=dict(missed_reference_frames=[f for i,f in enumerate(row['references']) if i not in mr],
+                            false_event_frames=[e['frame'] for i,e in enumerate(events) if i not in md])
+        canonical=json.dumps(events,sort_keys=True,separators=(',',':'),allow_nan=False).encode()
+        matches[row['id']]=dict(scores=scores,errors=errors,events_sha256=sha256(canonical).hexdigest())
+    aggregate={str(ms)+'ms':summarize_counts(v) for ms,v in totals.items()}
+    report['models'][name]=dict(spec=spec,scores=aggregate,matches=matches)
+    print(name,aggregate,flush=True)
+report['elapsed_seconds']=time.perf_counter()-start;write(OUT/'results.json',report)

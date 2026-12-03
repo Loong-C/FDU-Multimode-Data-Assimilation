@@ -1,0 +1,105 @@
+"""Matched primary event losses and original focal control, from one warm start."""
+from pathlib import Path
+from hashlib import sha256
+import sys,time
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+import torch
+from torch.nn import functional as F
+from badminton import hit_trajectory_fusion as fusion,hit_temporal_calibration as context
+from scripts.hit_event_training import weighted_peak_bce
+from prepare_primary_events import WORK,BASE_SHA,read,write,digest,start_networks
+from evaluate_primary_events import cached,policy,validation
+
+
+def save(path,nets,objective,epoch,plan_sha):
+    assert not path.exists()
+    arrays={f'm{i}_'+k:v.detach().cpu().numpy() for i,n in enumerate(nets) for k,v in n.state_dict().items()}
+    np.savez_compressed(path,base_sha256=BASE_SHA,motion_version=fusion.VERSION,mode='trajectory_arm',
+        objective=objective,epoch=epoch,plan_sha256=plan_sha,ensemble_size=len(nets),**arrays)
+
+
+def pack(bags):
+    width=max(len(b['rows']) for b in bags)
+    indices=np.zeros((len(bags),width),dtype=np.int64);valid=np.zeros_like(indices,dtype=bool)
+    for i,b in enumerate(bags):indices[i,:len(b['rows'])]=b['rows'];valid[i,:len(b['rows'])]=True
+    return torch.from_numpy(indices),torch.from_numpy(valid),torch.tensor([b['weight'] for b in bags])
+
+
+def train():
+    start=time.perf_counter();plan=read(WORK/'plan.json');plan_sha=digest(WORK/'plan.json')
+    assert not (WORK/'selection.json').exists()
+    for rel,h in plan['source_files_sha256'].items():assert digest(ROOT/rel)==h,rel
+    assert read(WORK/'baseline-verification.json')['all_event_objects_exact']
+    assert read(WORK/'data-verification.json')['all_checks_passed']
+    torch.set_num_threads(2);torch.use_deterministic_algorithms(True)
+    sources=read(WORK/'data.json');pieces=[];offset=0;hashes={}
+    bagsets={name:dict(positive=[],negative=[]) for name in ('source','projected')};p=policy()
+    for row in sources['training']:
+        assert row['split']=='train'
+        z=cached(row);keep=z['loss_mask']&z['candidates'];frames=np.flatnonzero(keep)
+        inverse=np.full(len(keep),-1,dtype=int);inverse[frames]=np.arange(len(frames))+offset
+        base,_=context.base_logits(z,p);weight=float(z['weight'])
+        pieces.append(dict(x=z['fusion_x'][keep],pose=z['pose_features'][keep],gate=z['gate'][keep],
+            y=z['targets'][keep],weight=np.full(len(frames),weight,dtype=np.float32),base=base[keep].astype(np.float32)))
+        for name,bagset in bagsets.items():
+            for kind in bagset:
+                for bag in row['bags'][name][kind]:
+                    f=bag['frames'] if kind=='positive' else bag
+                    ids=inverse[f];assert (ids>=0).all()
+                    bagset[kind].append(dict(rows=ids,weight=weight))
+        hashes[row['path']]=row['sha256'];offset+=len(frames)
+    tensors={k:torch.from_numpy(np.concatenate([v[k] for v in pieces])) for k in pieces[0]};del pieces
+    assert offset==sources['training_supervised_rows']==165901
+    x,pose,gate,y,weight,base=(tensors[k] for k in ('x','pose','gate','y','weight','base'))
+    bagsets={name:{kind:pack(bags) for kind,bags in bagset.items()} for name,bagset in bagsets.items()}
+    val=[(r,cached(r)) for r in sources['validation']];(WORK/'models').mkdir(exist_ok=True)
+    result=dict(plan_sha256=plan_sha,training_rows=offset,optimizer_input_sha256=hashes,selected={},histories={})
+    first_orders=None
+    for objective,config in plan['objectives'].items():
+        members=start_networks();optimizers=[torch.optim.AdamW(n.parameters(),lr=plan['learning_rate'],weight_decay=plan['weight_decay']) for n in members]
+        rngs=[np.random.default_rng(s) for s in plan['seeds']];history=[];best=None;order_hashes=[]
+        positives,negatives=(bagsets[config['bags']][k] for k in ('positive','negative'))
+        for epoch in range(plan['epochs']+1):
+            losses=[];epoch_orders=[]
+            if epoch:
+                for net,optimizer,rng in zip(members,optimizers,rngs):
+                    net.train();order=rng.permutation(len(y));epoch_orders.append(sha256(order.tobytes()).hexdigest());total=0.;denom=0
+                    for start_row in range(0,len(y),plan['batch_size']):
+                        idx=torch.from_numpy(order[start_row:start_row+plan['batch_size']])
+                        delta=net(x[idx],pose[idx],gate[idx])
+                        loss=plan['residual_square_penalty']*(delta.square()*weight[idx]).sum()/weight[idx].sum()
+                        if config['frame']:
+                            logits=base[idx]+delta;prob=logits.sigmoid();target=y[idx]
+                            pt=torch.where(target>=.5,prob,1-prob);focal=(1-pt).clamp(.05,1)**1.35
+                            positive_weight=torch.where(target>.25,4.2,1.)
+                            frame=F.binary_cross_entropy_with_logits(logits,target,reduction='none')*positive_weight*focal
+                            loss=loss+config['frame']*(frame*weight[idx]).sum()/weight[idx].sum()
+                        for bags,label in ((positives,1.),(negatives,0.)):
+                            choice=torch.from_numpy((rng.random(plan['bags_per_class_per_step'])*len(bags[0])).astype(np.int64))
+                            if config['event']:
+                                bi,bm,bw=(v[choice] for v in bags);flat=bi.flatten()
+                                scores=(base[flat]+net(x[flat],pose[flat],gate[flat])).reshape(bi.shape)
+                                loss=loss+config['event']*.5*weighted_peak_bce(scores,bm,torch.full((len(choice),),label),bw)
+                        optimizer.zero_grad(set_to_none=True);loss.backward()
+                        torch.nn.utils.clip_grad_norm_(net.parameters(),4.);optimizer.step()
+                        total+=float(loss.detach())*len(idx);denom+=len(idx)
+                    losses.append(total/denom)
+            order_hashes.append(epoch_orders)
+            for net in members:net.eval()
+            path=WORK/'models'/f'{objective}-epoch-{epoch:02d}.npz';save(path,members,objective,epoch,plan_sha)
+            scores,_=validation(val,p,members,1.);key=(scores['100ms']['f1'],scores['50ms']['f1'],-epoch)
+            entry=dict(epoch=epoch,strength=1.,scores=scores)
+            if best is None or key>best[0]:best=(key,dict(entry,path=path.relative_to(WORK).as_posix(),sha256=digest(path)))
+            history.append(dict(epoch=epoch,member_losses=losses,validation=[entry]))
+            write(WORK/(objective+'-progress.json'),dict(history=history,best=best[1]))
+            print(objective,epoch,'loss',losses,'best',best[1]['epoch'],best[1]['scores']['100ms'],flush=True)
+        if first_orders is None:first_orders=order_hashes
+        assert order_hashes==first_orders
+        result['selected'][objective]=best[1];result['histories'][objective]=dict(epochs=history,row_permutation_sha256=order_hashes)
+    result['elapsed_seconds']=time.perf_counter()-start;result['row_permutations_exact_across_objectives']=True
+    write(WORK/'selection.json',result);print('Completed primary event training',result['elapsed_seconds'],flush=True)
+
+
+if __name__=='__main__':train()

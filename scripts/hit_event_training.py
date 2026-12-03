@@ -5,7 +5,7 @@ from torch.nn import functional as F
 
 
 def event_bags(times_s, reference_frames, candidates, loss_mask, soft_targets,
-               *, positive_radius_s=.05, negative_span_s=.22):
+               *, positive_radius_s=.05, negative_span_s=.22, projected_frames=None):
     """One positive bag per reachable reference; short clear-negative bags.
 
     Frames never cross camera exclusions, unknown supervision, or >50 ms clock
@@ -13,6 +13,9 @@ def event_bags(times_s, reference_frames, candidates, loss_mask, soft_targets,
     Negative bags only use the original nearly-zero Gaussian targets. Missing
     positive bags are reported and never removed from evaluation references.
     Reference locations and bag membership are supervision, not model inputs.
+    Optional projected output frames replace peak times for positive ownership.
+    A projection outside its known candidate run (or -1) is not put in a bag.
+    Negative labels still require the original nearly-zero Gaussian target.
     """
     t = np.asarray(times_s, dtype=float)
     refs = np.asarray(reference_frames)
@@ -27,18 +30,26 @@ def event_bags(times_s, reference_frames, candidates, loss_mask, soft_targets,
             or not np.isfinite(positive_radius_s) or positive_radius_s <= 0
             or not np.isfinite(negative_span_s) or negative_span_s <= 0):
         raise ValueError("Expected native-clock references, candidate and supervision masks, and soft labels")
+    projected = np.arange(n) if projected_frames is None else np.asarray(projected_frames)
+    if (projected.shape != (n,) or not np.issubdtype(projected.dtype, np.integer)
+            or (len(projected) and (projected.min() < -1 or projected.max() >= n))):
+        raise ValueError("Expected projected native frame indices or -1 for unavailable outputs")
     positive, negative, used = [], [], set()
     rows = np.flatnonzero(candidate & mask)
     if len(rows):
         cuts = np.flatnonzero((np.diff(rows) > 1) | (np.diff(t[rows]) > .050000001)) + 1
         for run in np.split(rows, cuts):
             local = refs[(refs >= run[0]) & (refs <= run[-1])]
+            run = run[(projected[run] >= run[0]) & (projected[run] <= run[-1])]
+            if not len(run):
+                continue
+            output_times = t[projected[run]]
             assigned = np.full(len(run), -1, dtype=int)
             if len(local):
-                hi = np.searchsorted(t[local], t[run]).clip(0, len(local)-1)
+                hi = np.searchsorted(t[local], output_times).clip(0, len(local)-1)
                 lo = np.maximum(0, hi-1)
-                near = np.where(abs(t[local[lo]]-t[run]) <= abs(t[local[hi]]-t[run])+1e-9, lo, hi)
-                keep = abs(t[local[near]]-t[run]) <= positive_radius_s+1e-9
+                near = np.where(abs(t[local[lo]]-output_times) <= abs(t[local[hi]]-output_times)+1e-9, lo, hi)
+                keep = abs(t[local[near]]-output_times) <= positive_radius_s+1e-9
                 assigned[keep] = local[near[keep]]
                 for ref in local:
                     frames = run[assigned == ref]

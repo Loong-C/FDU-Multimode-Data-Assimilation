@@ -1,0 +1,88 @@
+"""Independently check preserved data, bags and real isolated decoding."""
+from pathlib import Path
+import sys,subprocess
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from badminton import hit_rally_model as rhm,hit_multimodal as visual
+from badminton.hit_kinematics import MACRO_GAP_S
+from prepare_primary_events import WORK,OLD,read,write,digest
+
+assert not (WORK/'data-verification.json').exists()
+data=read(WORK/'data.json');old=read(OLD/'data.json');records=[];total_calls=0;total_positive=0;total_negative=0
+for group in ('training','validation','raw_evaluation'):
+    assert [r['id'] for r in data[group]]==[r['id'] for r in old[group]]
+    for row,previous in zip(data[group],old[group]):
+        assert row['path']==previous['path'] and row['sha256']==previous['sha256']==digest(ROOT/row['path'])
+        if group!='training':
+            assert row==previous
+            continue
+        with np.load(ROOT/row['path']) as src:z={k:src[k] for k in src.files}
+        projection=row['projection'];assert digest(WORK/projection['path'])==projection['sha256']
+        with np.load(WORK/projection['path']) as src:projected=src['frames']
+        assert row['bags']['source']==previous['event_bags']
+        t=z['times'];c=z['candidates'];n=len(t);raw=row['kind']=='raw'
+        domains=visual.main_view_runs(z['main_view']) if raw else [slice(0,n)]
+        samples=set(np.linspace(0,n-1,40,dtype=int).tolist())
+        for f in row['output_reference_frames']:samples.update(range(max(0,f-2),min(n,f+3)))
+        checked=0;invalid=0
+        for domain in domains:
+            rows=np.arange(domain.start,domain.stop)[c[domain]]
+            if not len(rows):continue
+            cuts=np.flatnonzero((np.diff(rows)>1)|(np.diff(t[rows])>MACRO_GAP_S))+1
+            for run in np.split(rows,cuts):
+                if len(run)<3:
+                    assert (projected[run]==-1).all();invalid+=len(run);continue
+                # One preceding source frame permits visual alignment before an
+                # eligibility run; domain boundaries still forbid scene crossing.
+                a=max(domain.start,int(run[0])-1);b=int(run[-1])+1
+                frames=sorted((samples|set(run[:3])|set(run[-3:])).intersection(run))
+                for f in frames:
+                    scores=np.zeros(b-a);scores[f-a]=1.
+                    pred=dict(eligible=c[a:b],offset_s=z['offset_s'][a:b])
+                    events=rhm.decode_events(t[a:b],scores,pred,offset_gain=.7)
+                    if raw:events=rhm.align_visual_contacts(t[a:b],z['clean_seen'][a:b],events)
+                    assert len(events)==1 and events[0]['frame']+a==projected[f],(row['id'],f)
+                    checked+=1
+        assert (projected[~c]==-1).all()
+        if raw:assert (projected[~z['main_view']]==-1).all()
+        known=c&z['loss_mask'];rows=np.flatnonzero(known);run_id=np.full(n,-1,int)
+        if len(rows):
+            splits=np.flatnonzero((np.diff(rows)>1)|(np.diff(t[rows])>.050000001))+1
+            for num,run in enumerate(np.split(rows,splits)):run_id[run]=num
+        counts={}
+        for kind in ('source','projected'):
+            refs=np.array(row['reference_frames_for_bags'] if kind=='source' else row['output_reference_frames'])
+            proj=np.arange(n) if kind=='source' else projected;bags=row['bags'][kind]
+            actual={f:b['reference_frame'] for b in bags['positive'] for f in b['frames']}
+            assert len(actual)==sum(len(b['frames']) for b in bags['positive'])
+            expected={}
+            ref_by_run={int(k):refs[run_id[refs]==k] for k in np.unique(run_id[refs]) if k>=0}
+            usable=[]
+            for f in rows:
+                out=int(proj[f]);rid=int(run_id[f])
+                if out<0 or run_id[out]!=rid:continue
+                usable.append(int(f));local=ref_by_run.get(rid)
+                if local is not None:
+                    d=abs(t[local]-t[out]);near=local[d<=d.min()+1e-9][0]
+                    if abs(t[near]-t[out])<=.05+1e-9:expected[int(f)]=int(near)
+            assert expected==actual,(row['id'],kind)
+            negative=[f for b in bags['negative'] for f in b]
+            expected_negative={f for f in usable if f not in actual and z['targets'][f]<1e-4}
+            assert len(negative)==len(set(negative)) and set(negative)==expected_negative
+            for bag in bags['negative']:
+                assert np.all(np.diff(bag)==1) and t[bag[-1]]-t[bag[0]]<.22+1e-9
+            assert bags['unrepresented_references']==[int(r) for r in refs if r not in set(actual.values())]
+            counts[kind]=dict(positive_frames=len(actual),negative_frames=len(negative))
+            total_positive+=len(actual);total_negative+=len(negative)
+        total_calls+=checked;records.append(dict(id=row['id'],real_isolated_decoder_calls=checked,invalid_short_run_frames=invalid,bag_checks=counts))
+cmd=[sys.executable,'-m','unittest','discover','-s','scripts','-p','validate_hit_*.py']
+process=subprocess.run(cmd,cwd=ROOT,capture_output=True)
+for stream in ('stdout','stderr'):(WORK/('regression.'+stream+'.bin')).write_bytes(getattr(process,stream))
+write(WORK/'regression-process.json',dict(command=cmd,native_returncode=process.returncode))
+assert process.returncode==0
+write(WORK/'data-verification.json',dict(all_checks_passed=True,all_original_cache_files_and_data_splits_unchanged=True,
+    source_bags_exactly_reproduce_old_experiment=True,all_positive_ownership_and_negative_membership_independently_checked=True,
+    actual_isolated_decoder_calls=total_calls,positive_frame_memberships_checked=total_positive,negative_frame_memberships_checked=total_negative,
+    regression_native_returncode=0,regression_tests=206,records=records))
+print('Verified all bags,',total_calls,'real decoder calls; 206 regression tests passed',flush=True)

@@ -1,0 +1,86 @@
+"""Freeze primary event-loss controls; preserve original data and reference clocks."""
+from pathlib import Path
+from hashlib import sha256
+import sys,json,subprocess
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from scripts.hit_event_training import event_bags
+from scripts.hit_event_projection import isolated_contact_frames
+from prepare_event_bags import BASE,BASE_SHA,CASEFILE,START,START_SHA,start_networks
+WORK=ROOT/'data/work/hit_primary_events_v1'
+OLD=ROOT/'data/work/hit_event_bags_v1'
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+def write(p,v):Path(p).write_text(json.dumps(v,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+
+
+def freeze():
+    WORK.mkdir(exist_ok=True);assert not (WORK/'plan.json').exists()
+    plan=dict(version='primary-contact-bags-v1',git_head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+        base_sha256=BASE_SHA,start_sha256=START_SHA,start_strength=.25,
+        starting_choice='Known development/training joint detector; scale both branches final layers by .25, retaining exact initial event objects at strength 1.',
+        objectives={'frame_control':dict(frame=1.,event=0.,bags='source'),
+                    'event_source':dict(frame=0.,event=1.,bags='source'),
+                    'event_output':dict(frame=0.,event=1.,bags='projected')},
+        seeds=[8649,18649],epochs=60,batch_size=2048,bags_per_class_per_step=64,
+        learning_rate=.0003,weight_decay=.0001,residual_square_penalty=.005,threads=2,device='cpu',
+        original_rows='All 165901 original supervised candidate rows retained for frame loss/control or shared residual penalty. Original Gaussian targets, masks, observations, head outputs, candidate masks and raw weight 4 unchanged.',
+        source_bags='Exactly the preceding experiment: nearest original departure/BFMD reference within +/-50 ms of peak clock; clear-negative original Gaussian <1e-4 in <=220 ms groups.',
+        projected_bags='Same candidate/supervision runs and clear-negative rule, but positive ownership uses isolated decoded output frames. BFMD refs stay native departure; raw refs use the original visual frames from frozen source_visual conversions, shifted only to each record local coordinates.',
+        projection='Frozen offset_gain .7, +/-2 native-frame snap, actual eligible run bounds and main-view domains; raw clean_seen subtracts one frame exactly as isolated visual alignment. Projections crossing a known-supervision run are not used. No new label inference.',
+        event_loss='Primary event objectives use half positive and half negative weighted max-logit BCE, without Gaussian per-frame BCE. Every objective keeps .005 weighted mean squared total residual on the same original row batches.',
+        matching='Same two-member architecture and warm start, AdamW and row permutations. All objectives consume the same 64 uniform draws per class/step; mapped bag indices differ when membership/counts differ. No new gated-only path.',
+        selection='Repeatedly used BFMD validation only, F1@100ms then F1@50ms then earlier epoch; strength fixed 1. Save all 61 checkpoints/objective. All 15 raw videos are training sources. No independent test.',
+        limitations='Isolated projections ignore neighboring accepted-peak ordering and wrist rescues. Max-bag loss is a surrogate, not full NMS matching. Audit actual event frames against projection, and score full decoder outputs independently. Do not alter unrepresented evaluation references.',
+        source_files_sha256={p:digest(ROOT/p) for p in (
+            'scripts/hit_event_training.py','scripts/hit_event_projection.py','scripts/validate_hit_event_projection.py',
+            'badminton/hit_trajectory_fusion.py','badminton/hit_rally_model.py',
+            'data/work/prepare_event_bags.py','data/work/prepare_primary_events.py','data/work/train_primary_events.py',
+            'data/work/evaluate_primary_events.py','data/work/hit_event_bags_v1/data.json',
+            'results/hit_detection/trajectory-fusion-development-v1/evaluation.json')})
+    write(WORK/'plan.json',plan);print('Frozen primary-event plan',digest(WORK/'plan.json'),flush=True)
+
+
+def build():
+    from scripts.train_hit_raw_adaptation import load_raw_training
+    from scripts.hit_exposed_training import load_exposed_raw_training
+    plan=read(WORK/'plan.json');assert not (WORK/'data.json').exists()
+    for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+    old=read(OLD/'data.json');original,_=load_raw_training();exposed,_=load_exposed_raw_training()
+    records={r['id']:r for r in original+exposed}
+    report=dict(plan_sha256=digest(WORK/'plan.json'),training=[],validation=old['validation'],raw_evaluation=old['raw_evaluation'],
+                training_supervised_rows=old['training_supervised_rows'])
+    (WORK/'projections').mkdir(exist_ok=True)
+    for i,row in enumerate(old['training']):
+        path=ROOT/row['path'];assert digest(path)==row['sha256']
+        with np.load(path) as z:
+            source_refs=np.array(row['reference_frames_for_bags'],dtype=int)
+            source=event_bags(z['times'],source_refs,z['candidates'],z['loss_mask'],z['targets'])
+            assert source==row['event_bags'],row['id']
+            if row['kind']=='bfmd':
+                output_refs=source_refs;start=0;kwargs={}
+            else:
+                record=records[row['id']];start=record.get('source_start_frame',0)
+                np.testing.assert_allclose(z['times'],record['times_s'],rtol=0,atol=1e-8)
+                output_refs=np.unique([f-start for run in row['conversions'] for f in run['source_visual']]).astype(int)
+                original_visual=np.unique(record['visual_frames'])
+                np.testing.assert_array_equal(output_refs,original_visual[z['main_view'][original_visual]])
+                np.testing.assert_array_equal(source_refs,np.unique([f-start for run in row['conversions'] for f in run['source_departure']]))
+                kwargs=dict(main_view=z['main_view'],clean_seen=z['clean_seen'])
+            projection=isolated_contact_frames(z['times'],z['candidates'],z['offset_s'],**kwargs)
+            projected=event_bags(z['times'],output_refs,z['candidates'],z['loss_mask'],z['targets'],projected_frames=projection)
+            dest=WORK/'projections'/f'{i:02d}.npz';np.savez_compressed(dest,frames=projection)
+            info={k:v for k,v in row.items() if k!='event_bags'}
+            info.update(bags=dict(source=source,projected=projected),output_reference_frames=output_refs.tolist(),source_start_frame=start,
+                        projection=dict(path=dest.relative_to(WORK).as_posix(),sha256=digest(dest)))
+            report['training'].append(info)
+    for kind in ('source','projected'):
+        report[kind+'_bag_counts']={name:sum(len(r['bags'][kind][name]) for r in report['training']) for name in ('positive','negative')}
+        report[kind+'_unrepresented']={r['id']:r['bags'][kind]['unrepresented_references'] for r in report['training'] if r['bags'][kind]['unrepresented_references']}
+    assert report['source_bag_counts']==dict(positive=5715,negative=21486)
+    write(WORK/'data.json',report)
+    print({k:v for k,v in report.items() if k not in ('training','validation','raw_evaluation')},flush=True)
+
+
+if __name__=='__main__':{'freeze':freeze,'build':build}[sys.argv[1]]()
