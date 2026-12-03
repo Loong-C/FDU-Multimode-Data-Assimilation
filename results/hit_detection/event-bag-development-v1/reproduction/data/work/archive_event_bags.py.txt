@@ -1,0 +1,84 @@
+"""Archive the unsuccessful matched event-bag objective experiment."""
+from pathlib import Path
+from hashlib import sha256
+import sys,subprocess,shutil
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from prepare_event_bags import WORK,read,write,digest
+DEST=ROOT/'results/hit_detection/event-bag-development-v1'
+assert not DEST.exists()
+plan=read(WORK/'plan.json');data=read(WORK/'data.json');selection=read(WORK/'selection.json')
+evaluation=read(WORK/'evaluation.json')
+frozen=read(ROOT/'results/hit_detection/trajectory-fusion-development-v1/evaluation.json')['models']['trajectory_arm']
+for rel,h in plan['source_files_sha256'].items():assert digest(ROOT/rel)==h,rel
+for stage in ('build','baseline','train','evaluate','windows','regression','intervals','errors'):
+    assert read(WORK/(stage+'-process.json'))['native_returncode']==0,stage
+assert selection['training_rows']==165901
+assert selection['positive_bags']==data['positive_bags']==5715
+assert selection['negative_bags']==data['negative_bags']==21486
+assert {r['path']:r['sha256'] for r in data['training']}==selection['optimizer_input_sha256']
+for row in data['training']+data['validation']+data['raw_evaluation']:assert digest(ROOT/row['path'])==row['sha256']
+assert {r['id'] for r in data['training'] if r['kind']=='bfmd'}.isdisjoint(r['id'] for r in data['validation'])
+best_trained={}
+for mode,chosen in selection['selected'].items():
+    assert digest(WORK/chosen['path'])==chosen['sha256']
+    assert evaluation['models'][mode]['bfmd_global']==chosen['scores']
+    entries=[entry for epoch in selection['histories'][mode]['epochs'] for entry in epoch['validation']]
+    key=lambda e:(e['scores']['100ms']['f1'],e['scores']['50ms']['f1'],-e['epoch'])
+    best=max(entries,key=key)
+    assert all(chosen[k]==best[k] for k in ('epoch','strength','scores'))
+    assert chosen['epoch']==0
+    for field in ('bfmd_global','bfmd_events'):
+        assert evaluation['models'][mode][field]==frozen[field]
+    for tag,clip in evaluation['models'][mode]['raw_clips'].items():
+        assert clip['events']==frozen['raw_clips'][tag]['events']
+        assert clip['scores']==frozen['raw_clips'][tag]['scores']
+    trained=max([e for e in entries if e['epoch']>0],key=key)
+    path=f"models/{mode}-epoch-{trained['epoch']:02d}.npz"
+    best_trained[mode]=dict(trained,path=path,sha256=digest(WORK/path),
+        scope='Descriptive best nonzero epoch; rejected by the prespecified selection including epoch zero. Not evaluated on raw video as a selected model.')
+with np.load(WORK/'models/frame_control-epoch-00.npz') as a:
+    for mode in ('event_005','event_020'):
+        with np.load(WORK/f'models/{mode}-epoch-00.npz') as b:
+            for key in a.files:
+                if key.startswith(('m0_','m1_')):np.testing.assert_array_equal(a[key],b[key])
+write(WORK/'best-trained-rejected.json',best_trained)
+refs={}
+for rel in ('configs/hit-events/bfmd.json','configs/hit-events/unseen-matches-v3.json',
+            'configs/hit-events/blind-raw-v2.json','configs/hit-events/development-reference-corrections.json',
+            'results/hit_detection/rally-v2-bfmd-test-first.json'):
+    content=(ROOT/rel).read_bytes().replace(b'\r\n',b'\n')
+    assert content==subprocess.check_output(['git','show','HEAD:'+rel],cwd=ROOT).replace(b'\r\n',b'\n')
+    refs[rel]=sha256(content).hexdigest()
+window=ROOT/'data/work/hit_event_bags_windows'
+w=read(window/'results.json');prior=read(ROOT/'results/hit_detection/trajectory-fusion-development-v1/camera-windows/results.json')
+assert w['base_exactly_reproduces_original_windows']
+for name in selection['selected']:assert w['models']['event_bags/'+name]==prior['models']['calibration/trajectory_arm']
+write(WORK/'verification.json',dict(frozen_sources_and_caches_exact=True,all_recorded_native_stages_exit_zero=True,
+    only_training_arrays_in_optimizer=True,bag_manifest_sha256=digest(WORK/'data.json'),
+    all_objectives_start_with_identical_weights=True,selection_recomputed_from_all_epochs=True,
+    all_selected_models_are_epoch_zero=True,all_selected_bfmd_and_raw_event_objects_and_scores_exact=True,
+    all_selected_window_objects_exact_to_frozen_joint_detector=True,
+    reference_lf_sha256=refs,regression_tests=177,
+    pose_audit_process='Direct exec_command returned native exit 0; no separate process record or streams. Coverage, not detection accuracy.'))
+weights={p.relative_to(WORK).as_posix():digest(p) for p in sorted((WORK/'models').glob('*.npz'))}
+assert len(weights)==183;write(WORK/'all-checkpoint-hashes.json',weights)
+DEST.mkdir(parents=True)
+def copy(source,relative):
+    path=DEST/relative;path.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source,path)
+for p in sorted(WORK.iterdir()):
+    if p.is_file() and p.suffix in ('.json','.md','.bin'):copy(p,p.name)
+for row in list(selection['selected'].values())+list(best_trained.values()):copy(WORK/row['path'],row['path'])
+for folder,target in ((window,'camera-windows'),(ROOT/'data/work/hit_event_bag_intervals','interval-sensitivity')):
+    for p in sorted(folder.glob('*.json')):copy(p,Path(target)/p.name)
+for name in ('prepare_event_bags.py','train_event_bags.py','evaluate_event_bags.py','run_event_bags_stage.py',
+             'verify_event_bags.py','check_event_bags_windows.py','run_event_bags_windows.py',
+             'check_event_bag_intervals.py','audit_event_bag_errors.py','run_event_bag_diagnostics.py',
+             'audit_ball_independent_pose.py','archive_event_bags.py'):
+    copy(ROOT/'data/work'/name,Path('reproduction/data/work')/(name+'.txt'))
+for rel in ('scripts/hit_event_training.py','scripts/validate_hit_event_training.py'):
+    copy(ROOT/rel,Path('reproduction')/(rel+'.txt'))
+write(DEST/'integrity.json',dict(files_sha256={p.relative_to(DEST).as_posix():digest(p) for p in sorted(DEST.rglob('*')) if p.is_file()},
+    scope='Rejected event-bag loss controls and pose availability diagnosis. No independent test, no default/CLI replacement.'))
+print('Verified and archived event-bag controls',flush=True)

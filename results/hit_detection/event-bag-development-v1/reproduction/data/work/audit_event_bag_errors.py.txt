@@ -1,0 +1,47 @@
+"""Distinguish candidate coverage from recovery of old structurally missed events."""
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+import torch
+from badminton import hit_trajectory_fusion as temporal
+from prepare_event_bags import WORK,read,write,digest
+from evaluate_event_bags import cached,load_networks,policy
+
+assert not (WORK/'structural-recovery.json').exists()
+torch.set_num_threads(2)
+old_path=ROOT/'results/hit_detection/arm-residual-reachability/report.json'
+old=read(old_path);data=read(WORK/'data.json');evaluation=read(WORK/'evaluation.json');p=policy()
+report=dict(scope='Development diagnosis after frozen selection. Match identities use the full-reference one-to-one DP assignments already independently checked by Hungarian, never rematch the difficult subset alone.',
+    previous_bound_sha256=digest(old_path),evaluation_sha256=digest(WORK/'evaluation.json'),
+    models={},limitations='Candidate coverage and threshold reachability are necessary conditions only. Newly matched subset contacts do not imply an overall accuracy gain.')
+for mode,value in evaluation['models'].items():
+    chosen=value['selected'];nets=load_networks(WORK/chosen['path']);model=dict(tolerances={},correction_quantiles={})
+    corrections=[]
+    for row in data['validation']:
+        z=cached(row);scores,out=temporal.calibrated_scores(z,z['fusion_x'],z['pose_features'],z['gate'],z['candidates'],nets,p,strength=chosen['strength'])
+        active=np.flatnonzero(z['candidates'])
+        with torch.inference_mode():
+            delta=chosen['strength']*np.mean([net(torch.from_numpy(z['fusion_x'][active]),torch.from_numpy(z['pose_features'][active]),torch.from_numpy(z['gate'][active])).numpy() for net in nets],axis=0)
+        corrections.append(delta)
+        for ms in (50,100):
+            key=str(ms)+'ms';metrics=next(m for m in value['independent_matcher_checks'] if m['id']==row['id'] and m['tolerance_ms']==ms)
+            mapping={int(row['references'][i]):int(j) for i,j in metrics['matches']}
+            for ref in old['matches'][row['id']]['tolerances'][key]['bounded_unreachable']:
+                f=ref['reference_frame'];peaks=ref['allowed_peak_frames'];index=mapping.get(f)
+                maxscore=float(scores[peaks].max());matched=index is not None
+                model['tolerances'].setdefault(key,[]).append(dict(match=row['id'],reference_frame=f,
+                    original_reason=ref['reason'],matched_in_full_reference_assignment=matched,
+                    matched_event=None if index is None else value['bfmd_events'][row['id']][index],
+                    maximum_score_in_conservative_peak_window=maxscore,
+                    unresolved_condition=None if matched else 'below_cutoff' if maxscore<p['score_cutoff'] else 'threshold_reachable_but_unmatched'))
+    delta=np.concatenate(corrections)
+    model['correction_quantiles']=dict(zip(('minimum','p01','p50','p99','maximum'),np.quantile(delta,[0,.01,.5,.99,1]).tolist()))
+    model['summary']={key:dict(old_unreachable=len(rows),matched=sum(r['matched_in_full_reference_assignment'] for r in rows),
+        below_cutoff=sum(r['unresolved_condition']=='below_cutoff' for r in rows),
+        threshold_reachable_but_unmatched=sum(r['unresolved_condition']=='threshold_reachable_but_unmatched' for r in rows))
+        for key,rows in model['tolerances'].items()}
+    report['models'][mode]=model
+    print(mode,model['summary'],model['correction_quantiles'],flush=True)
+write(WORK/'structural-recovery.json',report)

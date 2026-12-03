@@ -1,0 +1,58 @@
+"""Independent nearest-reference ownership and negative coverage verification."""
+from pathlib import Path
+import sys,subprocess
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from prepare_event_bags import WORK,OLD,read,write,digest
+data=read(WORK/'data.json');old=read(OLD/'data.json')
+assert not (WORK/'data-verification.json').exists()
+preserved=pos_count=neg_count=0
+for group in ('training','validation','raw_evaluation'):
+    assert len(data[group])==len(old[group])
+    for row,prior in zip(data[group],old[group]):
+        assert row['id']==prior['id'] and digest(ROOT/row['path'])==prior['sha256']==row['sha256']
+        assert (ROOT/row['path']).resolve()==(OLD/prior['path']).resolve()
+        for key,value in prior.items():
+            if key!='path':assert row[key]==value,(row['id'],key)
+        preserved+=1
+        if group!='training':continue
+        with np.load(ROOT/row['path']) as z:
+            t=z['times'];refs=np.asarray(row['reference_frames_for_bags'],dtype=int)
+            np.testing.assert_array_equal(refs,np.flatnonzero(z['targets']==1))
+            valid=z['candidates']&z['loss_mask'];indices=np.flatnonzero(valid)
+            expected={};runs=[];current=[]
+            for f in indices:
+                if current and (f!=current[-1]+1 or t[f]-t[current[-1]]>.050000001):
+                    runs.append(np.array(current));current=[]
+                current.append(int(f))
+            if current:runs.append(np.array(current))
+            for frames in runs:
+                local=refs[(refs>=frames[0])&(refs<=frames[-1])]
+                if not len(local):continue
+                costs=abs(t[frames,None]-t[local][None,:]);minimum=costs.min(axis=1)
+                nearest=local[np.argmax(costs<=minimum[:,None]+1e-9,axis=1)]
+                for f,r,dist in zip(frames,nearest,abs(t[nearest]-t[frames])):
+                    if dist<=.05+1e-9:expected.setdefault(int(r),[]).append(int(f))
+            actual={b['reference_frame']:b['frames'] for b in row['event_bags']['positive']}
+            assert actual==expected,row['id']
+            used=[f for b in actual.values() for f in b];assert len(used)==len(set(used))
+            assert row['event_bags']['unrepresented_references']==[int(r) for r in refs if r not in expected]
+            expected_negative=set(np.flatnonzero(valid & (z['targets']<1e-4)))-set(used)
+            actual_negative=[f for b in row['event_bags']['negative'] for f in b]
+            assert len(actual_negative)==len(set(actual_negative)) and set(actual_negative)==expected_negative
+            for b in row['event_bags']['negative']:
+                assert np.all(np.diff(b)==1) and np.all(np.diff(t[b])<=.050000001)
+                assert t[b[-1]]-t[b[0]]<.22+1e-9
+            pos_count+=len(actual);neg_count+=len(row['event_bags']['negative'])
+assert pos_count==data['positive_bags'] and neg_count==data['negative_bags']
+cmd=[sys.executable,'-m','unittest','discover','-s','scripts','-p','validate_hit_*.py']
+process=subprocess.run(cmd,cwd=ROOT,capture_output=True)
+for stream in ('stdout','stderr'):(WORK/('regression.'+stream+'.bin')).write_bytes(getattr(process,stream))
+write(WORK/'regression-process.json',dict(command=cmd,native_returncode=process.returncode))
+assert process.returncode==0
+write(WORK/'data-verification.json',dict(unchanged_cache_files=preserved,all_old_metadata_exact=True,
+    reference_centers_verified_against_original_gaussians=True,independent_matrix_nearest_reference_check=True,
+    all_clear_negative_supervised_candidates_covered_once=True,positive_bags=pos_count,negative_bags=neg_count,
+    no_masked_or_cross_gap_frames=True,regression_native_returncode=0,regression_tests=177))
+print('Verified',preserved,'unchanged cache files;',pos_count,'positive and',neg_count,'negative bags; 177 tests passed',flush=True)

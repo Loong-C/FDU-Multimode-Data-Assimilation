@@ -1,0 +1,42 @@
+{
+  "version": "candidate-event-bags-v1",
+  "git_head": "f6b92f32bc101d0cbcb073854b9b3e86df395cc9",
+  "base_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+  "start_sha256": "bf3f5abdd4f350f735aea195d5caf2d4c677ef03a26151a7c833e6e697ce31c0",
+  "start_strength": 0.25,
+  "starting_choice": "Known development/training choice. Fine-tune the prior joint trajectory+arm detector; its final layers are scaled by .25 to preserve the starting predictions at strength 1.",
+  "objectives": {
+    "frame_control": 0.0,
+    "event_005": 0.05,
+    "event_020": 0.2
+  },
+  "seeds": [
+    8649,
+    18649
+  ],
+  "epochs": 60,
+  "batch_size": 2048,
+  "bags_per_class_per_step": 64,
+  "learning_rate": 0.0003,
+  "weight_decay": 0.0001,
+  "residual_square_penalty": 0.005,
+  "threads": 2,
+  "device": "cpu",
+  "positives": "One max-logit bag within +/-50 ms of each training reference in its candidate and known-supervision run; nearest-reference ownership, earlier on 1 ns ties.",
+  "negatives": "Only original Gaussian target <1e-4, outside positive bags; contiguous <=220 ms chunks. Never cross excluded frames or >50 ms source gaps.",
+  "loss": "Original weighted focal BCE plus alpha times half the weighted mean positive-bag BCE plus half the weighted mean negative-bag BCE. The .005 total-residual square penalty remains. Randomly sample 64 bags per class with replacement per original row minibatch; raw source weight stays 4.",
+  "control": "Same warm start, row permutations, bag RNG draws and original focal loss; alpha 0 skips bag inference only. Same 244/24 features, gates, labels, masks, candidate and decode policy. No timing refiner.",
+  "selection": "Existing BFMD validation only: F1@100ms then F1@50ms then earlier epoch. Inference strength fixed to 1. Keep all three objective histories. No independent test.",
+  "limitations": "Bag loss is a surrogate on peak-frame logits, not the exact ordered decoder objective. It may move peaks or change wrist rescue decisions; all final events must be independently rescored.",
+  "source_files_sha256": {
+    "scripts/hit_event_training.py": "819b5d124492940469bc6e503131dcacda083f03f758a425b0e55051288aadb3",
+    "scripts/validate_hit_event_training.py": "82a25666593de74c1ac088ce81bee72135385dc265bb7fac4d52f89afe5ae0dd",
+    "badminton/hit_trajectory_fusion.py": "b2b182bc717abfeb9c731f864c746dd5c48096c86baaef9d59e57120bc1fcab2",
+    "data/work/prepare_event_bags.py": "f9fd911efaba8d504b131a054a30e67a9b0dd0906f1c1f8b89b45cfd666d5981",
+    "data/work/train_event_bags.py": "82c9f6c54b16d5a19cbaeb67f01a490e7a9ffc722588d4f4052aaca21bb03f28",
+    "data/work/evaluate_event_bags.py": "0d841b60e512a54a9fb9a48bec700e7483fb0498896c21a28b4678675e6f3f79",
+    "data/work/hit_trajectory_fusion_v1/data.json": "c1eeee45c7de6d03228c4d66cb9956673e8cce217f649b3d60df8519992ea561",
+    "data/work/hit_timing_refinement_v1/data.json": "877c434536e2e0c7a3f1ebcc94ef847e8d68f2a54b0e698b749bead3cf78a0ce",
+    "results/hit_detection/trajectory-fusion-development-v1/evaluation.json": "a1007d692b5dff32120d700e2e84ab4cf3970a0cc7c398583bb8a9505a2db84d"
+  }
+}

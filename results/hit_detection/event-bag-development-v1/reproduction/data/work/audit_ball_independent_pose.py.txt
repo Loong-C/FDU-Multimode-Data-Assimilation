@@ -1,0 +1,61 @@
+"""Read-only coverage audit: reliable arm evidence without requiring a ball point."""
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from scripts.hit_training_data import iter_matches
+from prepare_arm_fusion_v1 import bfmd_pose
+from prepare_event_bags import WORK,OLD,read,write,digest
+
+assert not (WORK/'ball-independent-pose-coverage.json').exists()
+data=read(OLD/'data.json')
+source=ROOT/'results/hit_detection/trajectory-fusion-development-v1/evaluation.json'
+frozen=read(source)['models']['trajectory_arm']
+report=dict(scope='Post-hoc coverage only on training and already-used validation matches. No new features fitted, no predictions changed, no test inference.',
+    method='Any of four shoulder-elbow-wrist triplets with finite geometry, height >0 and all three qualities >=.5. Forward availability additionally requires every intervening frame to stay reliable for an 80-120ms native-clock span without >50ms gaps. No shuttle point or nearest-wrist selection.',
+    limitations='Pose availability alone does not identify the striker or a contact. Opponent movements can cause false positives. Publisher pose is available only in manually annotated rallies; a future learned branch needs a shared availability control.',
+    source_evaluation_sha256=digest(source),script_sha256=digest(Path(__file__)),matches={})
+for split,group in (('train','training'),('validation','validation')):
+    by_id={r['id']:r for r in data[group] if r['kind']=='bfmd'}
+    for match in iter_matches(split):
+        row=by_id[match['match']];pose,hashes=bfmd_pose(match)
+        path=OLD/row['path'];assert digest(path)==row['sha256']
+        with np.load(path) as z:
+            t=z['times'];old_static=z['static_gate'];old_motion=z['gate'];candidates=z['candidates']
+        points=np.stack([pose['xy'][:,:,[h,h+2,h+4]] for h in (0,1)],axis=2).reshape(len(t),4,3,2)
+        quality=np.stack([pose['quality'][:,:,[h,h+2,h+4]] for h in (0,1)],axis=2).reshape(len(t),4,3)
+        height=np.repeat(pose['height'],2,axis=1)
+        good=np.isfinite(points).all(axis=(2,3))&np.isfinite(quality).all(axis=2)&(quality>=.5).all(axis=2)&np.isfinite(height)&(height>0)
+        end=np.searchsorted(t,t+.08-1e-9).clip(0,len(t)-1)
+        span=t[end]-t
+        bad=np.vstack((np.zeros((1,4),dtype=int),np.cumsum(~good,axis=0)))
+        gaps=np.r_[0,np.cumsum(np.r_[False,np.diff(t)>.050000001])]
+        forward=(bad[end+1]-bad[np.arange(len(t))])==0
+        forward&=((span>=.08-1e-9)&(span<=.12+1e-9)&(gaps[end+1]==gaps[np.arange(len(t))+1]))[:,None]
+        any_static=good.any(axis=1);any_forward=forward.any(axis=1)
+        # Check the vectorized reliability gate with direct slices at every reference.
+        refs=np.asarray(row['references'],dtype=int)
+        for f in refs:
+            direct=good[f:end[f]+1].all(axis=0)&(.08-1e-9<=span[f]<=.12+1e-9)&np.all(np.diff(t[f:end[f]+1])<=.050000001)
+            np.testing.assert_array_equal(forward[f],direct)
+        first={int(r['source_hit_frames'][0]) for r in match['rallies'] if len(r['source_hit_frames'])}
+        matched=set()
+        if split=='validation':
+            check=next(v for v in frozen['independent_matcher_checks'] if v['id']==row['id'] and v['tolerance_ms']==100)
+            matched={int(refs[i]) for i,j in check['matches']}
+        records=[]
+        for f in refs:
+            records.append(dict(frame=int(f),is_first=int(f) in first,old_static=bool(old_static[f]),old_forward=bool(old_motion[f]),
+                ball_independent_static=bool(any_static[f]),ball_independent_forward=bool(any_forward[f]),
+                ball_missing=not bool(np.isfinite(match['xy_px'][f]).all()),candidate=bool(candidates[f]),
+                missed_100ms=None if split=='train' else int(f) not in matched))
+        summary={}
+        for name,subset in (('all',records),('first',[r for r in records if r['is_first']]),
+                            ('missed',[r for r in records if r['missed_100ms']]),
+                            ('missed_first',[r for r in records if r['missed_100ms'] and r['is_first']])):
+            summary[name]=dict(total=len(subset),**{k:sum(r[k] for r in subset) for k in ('old_static','old_forward','ball_independent_static','ball_independent_forward','ball_missing','candidate')},
+                newly_supported_forward=sum(r['ball_independent_forward'] and not r['old_forward'] for r in subset))
+        report['matches'][row['id']]=dict(split=split,pose_sha256=hashes,summary=summary,references=records)
+        print(row['id'],summary,flush=True)
+write(WORK/'ball-independent-pose-coverage.json',report)
