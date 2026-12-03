@@ -1,0 +1,58 @@
+"""Trace first-test errors using unchanged weights; no tuning or reference edits."""
+from pathlib import Path
+import json,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT))
+import numpy as np,torch
+torch.set_num_threads(2)
+from badminton import hit_trajectory_package as package,hit_trajectory_fusion as fusion
+from badminton import hit_rally_model as rally,hit_multimodal as visual,hit_wrist
+from badminton.video_rally import read_shuttle
+from scripts.stage7_fetch_tracknet import digest
+WORK=ROOT/'data/work/hit_unseen_v3_first';ARCHIVE=ROOT/'results/hit_detection/unseen-matches-v3-first'
+read=lambda p:json.loads(Path(p).read_bytes())
+plan=read(ARCHIVE/'plan.json');report=read(WORK/'first-report.json')
+base=rally.load_model(ROOT/plan['base_model'],device='cpu')
+model=package.load_model(ROOT/plan['fusion_model'],expected_base_sha256=digest(ROOT/plan['base_model']))
+targets={'professional_match18_2_02_02':24,'professional_match21_1_16_17':14,'professional_match21_1_02_01':325}
+rows=[]
+for tag,centre in targets.items():
+    old=report['clips'][tag];ref=old['reference'];cache=ROOT/plan['cache_root']/ref['video_sha256']
+    times,raw,_=read_shuttle(cache/'shuttle.csv')
+    cues,_=visual.read_player_cue_cache(cache,ref['video_sha256']);view=cues['main_view'].astype(bool)
+    with np.load(cache/'wrist_pose.npz',allow_pickle=False) as a:pose={k:a[k] for k in ('times','xy','quality','height')}
+    xy,_,_,filtered=visual.enhance_shuttle_from_heatmaps(times,raw,cache/'shuttle-heatmaps.npz',ref['image_size'],main_view=view,return_filter_info=True)
+    usable_raw=raw.copy();usable_raw[np.array(filtered['rejected_frames'],dtype=int)]=np.nan
+    preds,features,geometry,gate,candidates=package.video_features(times,xy,ref['image_size'],view,pose,base)
+    scores,preds=fusion.calibrated_scores(preds,features,geometry,gate,candidates,model['networks'],base,strength=model['strength'])
+    stages={k:[] for k in ('decoded','aligned','rescued')}
+    for run in visual.main_view_runs(view):
+        if run.stop-run.start<3:continue
+        local_pred={k:v[run] for k,v in preds.items()}
+        decoded=rally.decode_events(times[run],scores[run],local_pred,score_cutoff=model['score_cutoff'],
+            separation_s=float(base['separation_s']),offset_gain=float(base['offset_gain']))
+        aligned=rally.align_visual_contacts(times[run],local_pred['clean_seen'],decoded)
+        local_pose={k:v[run] for k,v in pose.items()}
+        rescued=hit_wrist.rescue_events(times[run],usable_raw[run],view[run],local_pose,aligned,network_hit_scores=local_pred['p_hit'])
+        for name,events in (('decoded',decoded),('aligned',aligned),('rescued',rescued)):
+            stages[name].extend(dict(e,frame=int(e['frame']+run.start),peak_frame=int(e['peak_frame']+run.start)) for e in events)
+    assert stages['rescued']==old['prediction']['events'],(tag,'frozen full events changed')
+    lo,hi=max(0,centre-8),min(len(times),centre+9)
+    traces=[]
+    for i in range(lo,hi):
+        traces.append(dict(frame=i,time_s=float(times[i]),raw_xy=raw[i].tolist(),inference_xy=xy[i].tolist(),
+            candidate=bool(candidates[i]),arm_gate=bool(gate[i]),score=float(scores[i]),
+            **{k:float(preds[k][i]) for k in ('p_hit','p_serve','p_bounce','p_live','offset_s')},
+            clean_seen=bool(preds['clean_seen'][i])))
+    rows.append(dict(id=tag,reference_centre_frame=centre,full_events_exact=True,
+        stages_near_error={k:[e for e in v if lo<=e['frame']<hi or lo<=e['peak_frame']<hi] for k,v in stages.items()},
+        traces=traces))
+def finite(v):
+    if isinstance(v,float) and not np.isfinite(v):return None
+    if isinstance(v,dict):return {k:finite(x) for k,x in v.items()}
+    if isinstance(v,list):return [finite(x) for x in v]
+    return v
+out=dict(scope='Post-opening diagnostic replay of the exact frozen model, not a new independent evaluation; no changed thresholds or references.',
+    first_report_sha256=digest(WORK/'first-report.json'),rows=rows)
+with (WORK/'error-traces.json').open('x',encoding='utf-8',newline='\n') as f:f.write(json.dumps(finite(out),indent=2,allow_nan=False)+'\n')
+for row in rows:print(row['id'],json.dumps(row['stages_near_error']))

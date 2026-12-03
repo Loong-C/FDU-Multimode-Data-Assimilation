@@ -1,9 +1,48 @@
-# Six-clip first frozen evaluation: pre-inference seal
+# 六段新比赛视频的首次冻结评估
 
-This plan is committed before any hit prediction on `unseen-matches-v3.json`. It fixes the portable background model (epoch 33, cutoff 0.65), its base, all source code, pixel extractor weights, device choices, original video hashes, and the existing ±100/±50 ms scoring protocol. The run script refuses to overwrite an earlier attempt.
+本目录保存首次输出，不根据错误修改模型、阈值或参考。冻结提交 `dfb2ca23e531e57a1c6c95461a993c62f76dc422` 先于推理并已推送；`plan.json` SHA-256 `a10a8003de80400aada1f87e84a9329d1dc89f3ee88a0868c338da9f124ed107` 保持原字节。
 
-The six publisher-selected rally excerpts contain 98 confirmed point contacts and one unresolved observation across three matches outside hit-head training/development. TrackNet may have trained on the exact clips. This tests hit-head match transfer, not whole-pipeline unseen-video accuracy or complete-match dead-time false positives. The model uses automatic pixel features only; publisher human ball coordinates were used solely for independent reference review.
+## 首次成绩
 
-After this seal is pushed, restore the two reproduction scripts to `data/work/` and run `python data/work/run_unseen_v3_first.py run`. No model setting may be changed after viewing results while retaining a first-test claim. Extraction uses CUDA TrackNet/person detection and CPU OpenCV pose with two threads; the existing native evaluation CLI uses CPU hit prediction with two Torch threads and the verified fresh pixel caches.
+| 容差 | TP / FP / FN | Precision | Recall | F1 | 时间 MAE | 整段无错 |
+|---|---|---|---|---|---|---|
+| ±100 ms | 97 / 2 / 1 | 97.9798% | 98.9796% | 98.4772% | 11.959 ms | 4/6 |
+| ±50 ms | 96 / 3 / 2 | 96.9697% | 97.9592% | 97.4619% | 11.250 ms | 3/6 |
 
-At seal time there are no test predictions or scores in this directory. Results will be added in a later commit without altering `plan.json`.
+| 场次 | ±100 ms TP / FP / FN | ±50 ms TP / FP / FN |
+|---|---|---|
+| match11 | 30 / 0 / 0 | 30 / 0 / 0 |
+| match18 | 29 / 0 / 0 | 28 / 1 / 1 |
+| match21 | 38 / 2 / 1 | 38 / 2 / 1 |
+
+这里的 FP 是与已确认事件未匹配的预测；参考中有一个未能确定是触球还是落地反弹的观测。冻结规则不给不确定观测正例得分，并单列其中的预测，不能将它直接解释为物理上已确认的误报。
+
+16 个已确认无击球窗口在 ±100/±50 ms 规则下分别有 1/2 个额外预测；不确定窗口内分别有 1/1 个额外预测。完整位置见 `verification.json` 和 `first-report.json`，没有删除失败片段或缩减计分时段。
+
+## 独立性的范围
+
+六段视频包含 98 个已确认点事件，来自三场不在击球头训练/开发中的比赛。参考复核未看击球预测，以原视频像素和发布者人工球心帮助判断；人工坐标与任何击球/回合标签都未输入检测器。上游 TrackNet 可能训练过这六段原片，因此本次是击球头的比赛迁移评估，不能称整条流水线在完全未见视频上的盲测。视频是发布者挑选的回合片段，不能建立完整广播死球时段的误报率。
+
+本次结果打开后，这六段已经成为已知评估证据。若据此改模型，后续独立验证必须另用封存数据，不能把同片重跑称为新盲测。
+
+## 开盲后的错误追踪
+
+用完全相同的冻结权重复算三个出错片段，完整事件对象精确复现；`error-traces.json` 单独保存各阶段和逐帧分数。这是开盲后的诊断，不是另一次独立测试。
+
+`match18/2_02_02` 的首拍参考第 24 帧，峰值与解码均在第 23 帧，统一视觉校时提前到第 22 帧，误差从 −40 ms 变成 −80 ms。`match21/1_16_17` 的首拍参考第 14 帧，峰值与解码均在第 12 帧，同一步骤提前到第 11 帧，误差从 −80 ms 变成 −120 ms。两段均为 25 fps；该步骤扩大了已有的发球提前偏差。诊断没有改动该规则、分数或参考，也没有据此选择新阈值。
+
+另一处额外预测为 `match21/1_02_01` 第 325 帧，落在原先封存的不确定区间 [324,327]。保守评分计为额外预测，不能宣称它是已经由像素确认的反弹误报。后续应在训练/开发数据上验证发球定位与统一视觉帧偏移的关系，并继续处理其他开发错误。
+
+## 实现与核验
+
+使用已有便携背景约束模型 epoch 33、阈值 0.65、强度 1，基座和所有解码规则由方案固定。新的像素缓存从六段 MP4 自动产生：CUDA TrackNet/人检测，CPU OpenCV 姿态；击球头由真实原生评估 CLI 在 CPU、两条 Torch 线程下运行。原始帧和 PTS 保留。所有模型、源文件、视频、参考及生成缓存哈希在运行前后核对一致。
+
+特征提取原生退出码 0，耗时 246.243 秒；评估原生退出码 0，耗时 12.798 秒。冻结前 232 项回归已通过，详见 `../native-fusion-evaluator-v1/verification.json`。本次独立 Hungarian 复算核对全部 12 个片段/容差组合的最大命中数和最小总时间偏差，并核对汇总、逐场、原始时钟及窗口结果。
+
+## 复现与证据
+
+`first-report.json` 保存完整事件、分数、参考和计分；`start.json`、`completion.json`、进程记录和原始 stdout/stderr 保存先后顺序；每片 `*-extraction.json` 记录新生成缓存的设备、来源、时钟与散列。大型像素缓存留在方案指定的本地 `data/work/hit_unseen_v3_first/cache`，未把它们作为人工真值。
+
+`reproduction/` 保存冻结、执行、独立核验及归档脚本，恢复到 `data/work/` 后使用。首次执行器拒绝覆盖已有工作目录；保留现有首次报告，任何复跑另行注明复跑身份。`integrity.json` 覆盖本目录除自身外的所有文件。方案、原参考和模型没有根据本次结果修改。
+
+尚不能宣布总体 100%：须结合现有开发、严格 ±50 ms、裁切窗口和本次首次评估的实际错误继续工作。

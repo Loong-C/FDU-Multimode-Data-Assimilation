@@ -1,0 +1,90 @@
+"""Independently audit the immutable first report; never tune model or references."""
+from pathlib import Path
+import hashlib,json,subprocess,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT))
+import numpy as np
+from scipy.optimize import linear_sum_assignment
+from scripts.stage7_fetch_tracknet import digest
+from scripts.evaluate_hit_native import code_provenance
+from badminton.video_rally import read_shuttle
+WORK=ROOT/'data/work/hit_unseen_v3_first'
+ARCHIVE=ROOT/'results/hit_detection/unseen-matches-v3-first'
+read=lambda p:json.loads(Path(p).read_bytes())
+plan=read(ARCHIVE/'plan.json');report=read(WORK/'first-report.json');checks=[]
+assert code_provenance()==plan['code']
+assert report['freeze']['code_sha256']==plan['code']['code_sha256']
+assert report['freeze']['torch_num_threads']==2
+assert report['freeze']['fusion_model_sha256']==plan['input_sha256'][plan['fusion_model']]
+assert report['freeze']['model_sha256']==plan['input_sha256'][plan['base_model']]
+for relative,expected in plan['input_sha256'].items():assert digest(ROOT/relative)==expected,relative
+manifest=read(ROOT/plan['manifest'])
+totals={str(ms):dict(tp=0,fp=0,fn=0,errors=[],exact_clips=0) for ms in (100,50)}
+groups={};window_rows=[]
+for reference in manifest['clips']:
+    tag=reference['id'];clip=report['clips'][tag];prediction=clip['prediction']
+    assert clip['reference']==reference
+    assert not reference.get('interval_only_contacts')
+    cache=ROOT/plan['cache_root']/reference['video_sha256']
+    extraction=read(WORK/(tag+'-extraction.json'))
+    assert extraction['shuttle']['device']=='cuda' and extraction['person_device']=='cuda'
+    assert extraction['torch_num_threads']==extraction['opencv_num_threads']==2
+    assert extraction['shuttle']['frames']==reference['decoded_frames']
+    for name,expected in extraction['file_sha256'].items():assert digest(cache/name)==expected
+    times,_,_=read_shuttle(cache/'shuttle.csv')
+    assert hashlib.sha256(times.astype('<f8').tobytes()).hexdigest()==clip['native_clock']['little_endian_float64_seconds_sha256']
+    assert len(times)==reference['decoded_frames'] and times[0]==0 and np.all(np.diff(times)>0)
+    frames=np.array([e['frame'] for e in prediction['events']],dtype=int)
+    predicted=np.array([e['time_s'] for e in prediction['events']])
+    assert np.array_equal(times[frames],predicted)
+    refs=np.array([r['frame'] for r in reference['contacts']],dtype=int)
+    group=reference['video'].split('/')[4]
+    by_group=groups.setdefault(group,{str(ms):dict(tp=0,fp=0,fn=0,exact_clips=0,total_clips=0) for ms in (100,50)})
+    for ms in (100,50):
+        key=str(ms);tol=ms/1000
+        distances=np.abs(times[refs,None]-predicted[None,:])
+        dummy=1+(len(refs)+1)*tol
+        costs=np.column_stack((np.where(distances<=tol+1e-12,distances,2*dummy),np.full((len(refs),len(refs)),dummy)))
+        ri,ci=linear_sum_assignment(costs)
+        selected=ci<len(frames);ri,ci=ri[selected],ci[selected]
+        assert np.all(distances[ri,ci]<=tol+1e-12)
+        tp=len(ri);fp=len(frames)-tp;fn=len(refs)-tp
+        scored=clip['scores'][key+'ms'];counts=scored['all_confirmed']
+        assert (counts['tp'],counts['fp'],counts['fn'])==(tp,fp,fn),(tag,ms)
+        published_errors=np.array([p['error_ms'] for p in scored['point_matches']])
+        assert np.isclose(np.abs(published_errors).sum(),distances[ri,ci].sum()*1000,atol=1e-6)
+        if tp:
+            assert np.isclose(np.abs(published_errors).mean(),scored['mae_ms'])
+            assert np.isclose(published_errors.mean(),scored['bias_ms'])
+        for name,value in dict(tp=tp,fp=fp,fn=fn).items():
+            totals[key][name]+=value;by_group[key][name]+=value
+        totals[key]['errors'].extend(published_errors.tolist())
+        totals[key]['exact_clips']+=int(fp==fn==0)
+        by_group[key]['exact_clips']+=int(fp==fn==0);by_group[key]['total_clips']+=1
+        checks.append(dict(id=tag,tolerance_ms=ms,tp=tp,fp=fp,fn=fn,
+            independent_hungarian_counts_and_minimum_cost_agree=True))
+    for field in ('confirmed_no_contact_windows','uncertain_contacts','uncertain_windows','uncertain'):
+        for row in clip.get('reviewed_windows',{}).get(field,[]):
+            window_rows.append(dict(id=tag,kind=field,**row))
+for key,row in totals.items():
+    summary=report['summary'][key+'ms'];confirmed=summary['all_confirmed']
+    for name in ('tp','fp','fn'):assert row[name]==confirmed[name]
+    assert row['exact_clips']==summary['exact_clips']
+    errors=np.array(row.pop('errors'))
+    row.update(precision=row['tp']/(row['tp']+row['fp']),recall=row['tp']/(row['tp']+row['fn']),
+        f1=2*row['tp']/(2*row['tp']+row['fp']+row['fn']),mae_ms=float(np.abs(errors).mean()),bias_ms=float(errors.mean()))
+    for k in ('precision','recall','f1'):assert np.isclose(row[k],confirmed[k])
+for group in groups.values():
+    for row in group.values():
+        row.update(precision=row['tp']/(row['tp']+row['fp']),recall=row['tp']/(row['tp']+row['fn']))
+start=read(WORK/'start.json');completed=read(WORK/'completion.json')
+assert completed['first_report_sha256']==digest(WORK/'first-report.json')
+assert completed['plan_sha256']==start['plan_sha256']==digest(ARCHIVE/'plan.json')
+assert subprocess.check_output(['git','show',start['git_head']+':results/hit_detection/unseen-matches-v3-first/plan.json'],cwd=ROOT)==(ARCHIVE/'plan.json').read_bytes()
+for stage in ('extract','evaluate'):assert read(WORK/(stage+'-process.json'))['native_returncode']==0
+out=dict(plan_sha256=digest(ARCHIVE/'plan.json'),first_report_sha256=digest(WORK/'first-report.json'),
+    freeze_commit=start['git_head'],independent_assignment_checks=checks,summary=totals,by_match=groups,
+    reviewed_windows=window_rows,all_frozen_inputs_unchanged=True,all_pixel_caches_unchanged=True,
+    no_model_or_reference_edits=True,scope=plan['purpose'],limitations=plan['independence'])
+with (WORK/'verification.json').open('x',encoding='utf-8',newline='\n') as f:f.write(json.dumps(out,indent=2,allow_nan=False)+'\n')
+print(json.dumps(dict(summary=totals,by_match=groups,windows=len(window_rows)),indent=2))

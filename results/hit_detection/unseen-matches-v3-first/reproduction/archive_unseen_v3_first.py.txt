@@ -1,0 +1,79 @@
+"""Publish the first report and its immutable seal; retain all errors."""
+from pathlib import Path
+import hashlib,json,shutil,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT))
+from scripts.stage7_fetch_tracknet import digest
+WORK=ROOT/'data/work/hit_unseen_v3_first'
+ARCHIVE=ROOT/'results/hit_detection/unseen-matches-v3-first'
+read=lambda p:json.loads(Path(p).read_bytes())
+verification=read(WORK/'verification.json');plan=read(ARCHIVE/'plan.json')
+assert digest(ARCHIVE/'plan.json')==verification['plan_sha256']
+for p in WORK.iterdir():
+    if p.is_file():
+        dest=ARCHIVE/p.name
+        assert not dest.exists(),dest
+        shutil.copyfile(p,dest);assert digest(dest)==digest(p)
+for relative in ('data/work/verify_unseen_v3_first.py','data/work/diagnose_unseen_v3_first.py','data/work/archive_unseen_v3_first.py'):
+    shutil.copyfile(ROOT/relative,ARCHIVE/'reproduction'/(Path(relative).name+'.txt'))
+table=['| 容差 | TP / FP / FN | Precision | Recall | F1 | 时间 MAE | 整段无错 |',
+       '|---|---|---|---|---|---|---|']
+for ms in ('100','50'):
+    s=verification['summary'][ms]
+    table.append(f"| ±{ms} ms | {s['tp']} / {s['fp']} / {s['fn']} | {s['precision']:.4%} | {s['recall']:.4%} | {s['f1']:.4%} | {s['mae_ms']:.3f} ms | {s['exact_clips']}/6 |")
+matches=['| 场次 | ±100 ms TP / FP / FN | ±50 ms TP / FP / FN |','|---|---|---|']
+for name,rows in verification['by_match'].items():
+    values=[' / '.join(str(rows[ms][k]) for k in ('tp','fp','fn')) for ms in ('100','50')]
+    matches.append('| '+name+' | '+' | '.join(values)+' |')
+windows=verification['reviewed_windows']
+negative=[r for r in windows if r['kind']=='confirmed_no_contact_windows']
+uncertain=[r for r in windows if r['kind']!='confirmed_no_contact_windows']
+extra={ms:sum(len(r['false_positive_frames'][ms+'ms']) for r in negative) for ms in ('100','50')}
+unknown={ms:sum(len(r['false_positive_frames'][ms+'ms']) for r in uncertain) for ms in ('100','50')}
+extract=read(WORK/'extract-process.json');evaluate=read(WORK/'evaluate-process.json')
+text=f'''# 六段新比赛视频的首次冻结评估
+
+本目录保存首次输出，不根据错误修改模型、阈值或参考。冻结提交 `{verification['freeze_commit']}` 先于推理并已推送；`plan.json` SHA-256 `{verification['plan_sha256']}` 保持原字节。
+
+## 首次成绩
+
+{chr(10).join(table)}
+
+{chr(10).join(matches)}
+
+这里的 FP 是与已确认事件未匹配的预测；参考中有一个未能确定是触球还是落地反弹的观测。冻结规则不给不确定观测正例得分，并单列其中的预测，不能将它直接解释为物理上已确认的误报。
+
+16 个已确认无击球窗口在 ±100/±50 ms 规则下分别有 {extra['100']}/{extra['50']} 个额外预测；不确定窗口内分别有 {unknown['100']}/{unknown['50']} 个额外预测。完整位置见 `verification.json` 和 `first-report.json`，没有删除失败片段或缩减计分时段。
+
+## 独立性的范围
+
+六段视频包含 98 个已确认点事件，来自三场不在击球头训练/开发中的比赛。参考复核未看击球预测，以原视频像素和发布者人工球心帮助判断；人工坐标与任何击球/回合标签都未输入检测器。上游 TrackNet 可能训练过这六段原片，因此本次是击球头的比赛迁移评估，不能称整条流水线在完全未见视频上的盲测。视频是发布者挑选的回合片段，不能建立完整广播死球时段的误报率。
+
+本次结果打开后，这六段已经成为已知评估证据。若据此改模型，后续独立验证必须另用封存数据，不能把同片重跑称为新盲测。
+
+## 开盲后的错误追踪
+
+用完全相同的冻结权重复算三个出错片段，完整事件对象精确复现；`error-traces.json` 单独保存各阶段和逐帧分数。这是开盲后的诊断，不是另一次独立测试。
+
+`match18/2_02_02` 的首拍参考第 24 帧，峰值与解码均在第 23 帧，统一视觉校时提前到第 22 帧，误差从 −40 ms 变成 −80 ms。`match21/1_16_17` 的首拍参考第 14 帧，峰值与解码均在第 12 帧，同一步骤提前到第 11 帧，误差从 −80 ms 变成 −120 ms。两段均为 25 fps；该步骤扩大了已有的发球提前偏差。诊断没有改动该规则、分数或参考，也没有据此选择新阈值。
+
+另一处额外预测为 `match21/1_02_01` 第 325 帧，落在原先封存的不确定区间 [324,327]。保守评分计为额外预测，不能宣称它是已经由像素确认的反弹误报。后续应在训练/开发数据上验证发球定位与统一视觉帧偏移的关系，并继续处理其他开发错误。
+
+## 实现与核验
+
+使用已有便携背景约束模型 epoch 33、阈值 0.65、强度 1，基座和所有解码规则由方案固定。新的像素缓存从六段 MP4 自动产生：CUDA TrackNet/人检测，CPU OpenCV 姿态；击球头由真实原生评估 CLI 在 CPU、两条 Torch 线程下运行。原始帧和 PTS 保留。所有模型、源文件、视频、参考及生成缓存哈希在运行前后核对一致。
+
+特征提取原生退出码 {extract['native_returncode']}，耗时 {extract['elapsed_seconds']:.3f} 秒；评估原生退出码 {evaluate['native_returncode']}，耗时 {evaluate['elapsed_seconds']:.3f} 秒。冻结前 232 项回归已通过，详见 `../native-fusion-evaluator-v1/verification.json`。本次独立 Hungarian 复算核对全部 12 个片段/容差组合的最大命中数和最小总时间偏差，并核对汇总、逐场、原始时钟及窗口结果。
+
+## 复现与证据
+
+`first-report.json` 保存完整事件、分数、参考和计分；`start.json`、`completion.json`、进程记录和原始 stdout/stderr 保存先后顺序；每片 `*-extraction.json` 记录新生成缓存的设备、来源、时钟与散列。大型像素缓存留在方案指定的本地 `data/work/hit_unseen_v3_first/cache`，未把它们作为人工真值。
+
+`reproduction/` 保存冻结、执行、独立核验及归档脚本，恢复到 `data/work/` 后使用。首次执行器拒绝覆盖已有工作目录；保留现有首次报告，任何复跑另行注明复跑身份。`integrity.json` 覆盖本目录除自身外的所有文件。方案、原参考和模型没有根据本次结果修改。
+
+尚不能宣布总体 100%：须结合现有开发、严格 ±50 ms、裁切窗口和本次首次评估的实际错误继续工作。
+'''
+(ARCHIVE/'README.md').write_text(text,encoding='utf-8',newline='\n')
+files={p.relative_to(ARCHIVE).as_posix():digest(p) for p in sorted(ARCHIVE.rglob('*')) if p.is_file() and p.name!='integrity.json'}
+(ARCHIVE/'integrity.json').write_text(json.dumps(dict(files_sha256=files),indent=2)+'\n',encoding='utf-8',newline='\n')
+print('Archived',len(files),'files; plan unchanged',digest(ARCHIVE/'plan.json'))

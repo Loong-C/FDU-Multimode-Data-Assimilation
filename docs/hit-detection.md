@@ -88,7 +88,9 @@
 python -m badminton.hit_video "比赛片段.mp4" --device cpu --model results/hit_detection/native-backend-boundary-development/boundary/rally_hit_native_boundary.npz --mode pose --arm-model results/hit_detection/arm-motion-video-v1/static_geometry.npz --output hits-arm.json
 ```
 
-新的轨迹与手臂联合校准可通过 `--fusion-model` 使用。两个便携包固定各自选定的阈值，检查基座与特征版本，并在输出 JSON 中记录来源。219 项回归、45 组真实视频 API 事件列表和两组实际 CLI 完整报告通过核对；复用已验证的自动像素观测缓存。两个模型在 15 段训练视频上均为 ±100 ms 的 214/0/0，±50 ms 仍为 200/14/14；BFMD 开发比赛仍有误漏报，新独立测试尚未打开。不能将训练片成绩视为总体 100%。[便携包、完整结果与使用限制](../results/hit_detection/trajectory-fusion-video-v1/README.md)
+新的轨迹与手臂联合校准可通过 `--fusion-model` 使用。两个便携包固定各自选定的阈值，检查基座与特征版本，并在输出 JSON 中记录来源。219 项接入回归、45 组真实视频 API 事件列表和两组实际 CLI 完整报告通过核对；复用已验证的自动像素观测缓存。两个模型在 15 段训练视频上均为 ±100 ms 的 214/0/0，±50 ms 仍为 200/14/14；BFMD 开发比赛仍有误漏报。不能将训练片成绩视为总体 100%。[便携包、完整结果与使用限制](../results/hit_detection/trajectory-fusion-video-v1/README.md)
+
+背景约束模型已完成另三场比赛六段原片的首次冻结评估：±100 ms 为 97/2/1（precision 97.98%、recall 98.98%），±50 ms 为 96/3/2。方案在推理前提交并推送，全部特征从 MP4 自动提取，评分经独立匹配复算；冻结前最新 232 项回归通过。两次发球偏早，另一额外预测位于未能确认是否击球的既有区间。上游 TrackNet 可能见过原片，结果只支持击球头的比赛迁移范围，目标仍未达到。[首次报告、范围和错误追踪](../results/hit_detection/unseen-matches-v3-first/README.md)
 
 ```powershell
 python -m badminton.hit_video "比赛片段.mp4" --device cpu --model results/hit_detection/native-backend-boundary-development/boundary/rally_hit_native_boundary.npz --mode pose --fusion-model results/hit_detection/trajectory-fusion-video-v1/background.npz --output hits-fusion.json

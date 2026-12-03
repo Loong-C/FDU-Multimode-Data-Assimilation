@@ -1,0 +1,91 @@
+{
+  "id": "professional_match11_1_07_06",
+  "started_utc": "2026-12-03T16:25:22.267334+00:00",
+  "completed_utc": "2026-12-03T16:25:57.961409+00:00",
+  "elapsed_seconds": 35.69389959995169,
+  "shuttle": {
+    "frames": 382,
+    "detected": 317,
+    "fps": 30.0,
+    "width": 1280,
+    "height": 720,
+    "time_source": "decoded PTS relative to first frame",
+    "median_sample_frames": [
+      0,
+      13,
+      25,
+      38,
+      51,
+      64,
+      76,
+      89,
+      102,
+      114,
+      127,
+      140,
+      152,
+      165,
+      178,
+      190,
+      203,
+      216,
+      229,
+      241,
+      254,
+      267,
+      279,
+      292,
+      305,
+      318,
+      330,
+      343,
+      356,
+      368,
+      381
+    ],
+    "cache_key": {
+      "video_sha256": "c212424612de366c8176dca45e13889050b341646bdd4f76c45be6b895f2502f",
+      "settings": {
+        "version": 1,
+        "sequence_length": 8,
+        "background": "clip median of up to 31 equally spaced source frames",
+        "network_size": [
+          512,
+          288
+        ],
+        "input": "RGB median followed by eight RGB frames, float32 / 255",
+        "inference": "nonoverlapping sequences, final context padded with last image",
+        "threshold": 0.5,
+        "detection": "largest bounding rectangle of external thresholded contour",
+        "confidence": "peak sigmoid in selected rectangle; global peak on a missing frame",
+        "heatmaps": "unmodified sigmoid float32 (chunked N x 288 x 512 .npy members, keys mark first source frame)",
+        "upstream_model_commit": "6eda442ada1740573f200f836d93edc9a541ee86",
+        "weight_sha256": "df867641a02712b021f04548ff4b1208ddfdb47f629ab2094ceb978667e83b1a"
+      }
+    },
+    "source": "automatic_raw_TrackNetV3",
+    "official_readme": "https://github.com/qaz812345/TrackNetV3/tree/6eda442ada1740573f200f836d93edc9a541ee86",
+    "license": "MIT",
+    "video_name": "1_07_06.mp4",
+    "device": "cuda",
+    "torch_version": "2.11.0+cu128",
+    "batch_size": 2,
+    "elapsed_seconds": 13.62596430000849,
+    "output_sha256": {
+      "shuttle.csv": "039ef7f090ba0c6add395168ed5c5416ed678fc7959a54bd7fd32f38ad6264ca",
+      "shuttle-heatmaps.npz": "dbdb5270a8e6ef004e7cb3fec057016229cb0f6415853df88a7c2f95e334e022"
+    }
+  },
+  "person_device": "cuda",
+  "pose_device": "OpenCV DNN CPU",
+  "torch_num_threads": 2,
+  "opencv_num_threads": 2,
+  "file_sha256": {
+    "player_swing_cues.json": "f41eb30dd37a390911c350b9a320842aab7e7df9d62657b3e011446a8d1cb05a",
+    "player_swing_cues.npz": "99e9a906f0a06e0fe2b7bf8bbe4e3a2586a3e02eb912de833b5285eb5d1c0d08",
+    "shuttle-heatmaps.npz": "dbdb5270a8e6ef004e7cb3fec057016229cb0f6415853df88a7c2f95e334e022",
+    "shuttle.csv": "039ef7f090ba0c6add395168ed5c5416ed678fc7959a54bd7fd32f38ad6264ca",
+    "shuttle.json": "8630a5e4f014a70bbbbdaa5c5dcb8e95986d60afb847a292aad0c7edafacbf4f",
+    "wrist_pose.npz": "ed6e91884bc991e46a9d237fe6893d826c36aa4b44c0223991ffc26501b25489"
+  }
+}
