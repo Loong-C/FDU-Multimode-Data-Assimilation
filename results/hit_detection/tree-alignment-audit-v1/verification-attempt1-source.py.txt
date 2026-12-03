@@ -1,0 +1,111 @@
+"""Check both exact factorial diagonals and all source-time matching/targets."""
+from pathlib import Path
+import collections,gzip,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from tree_event_common import read,write,digest,load_forest
+from badminton.hit_tree_residual import predict_correction
+from badminton.event_scores import event_metrics
+from badminton.video_rally import read_shuttle
+from audit_background_candidate_stages import minimum_cost_pairs,checked_counts
+from scipy.optimize import linear_sum_assignment
+WORK=ROOT/'data/work/hit_tree_alignment_audit_v1';plan=read(WORK/'plan.json')
+assert not (WORK/'verification.json').exists()
+unpack=lambda p:__import__('json').loads(gzip.decompress(p.read_bytes())) if p.suffix=='.gz' else read(p)
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+for label in ('full','windows','supervision'):assert read(WORK/(label+'-process.json'))['native_returncode']==0
+evaluation=read(WORK/'evaluation.json');windows=read(ROOT/'data/work/hit_tree_alignment_windows_v1/results.json')
+parent=unpack(ROOT/'results/hit_detection/tree-event-continuation-v1/evaluation.json.gz')['models']['depth4']
+crop=unpack(ROOT/'results/hit_detection/tree-crop-development-v1/evaluation.json.gz')['models']['crop_quarter']
+for key,expected in (('parent_c070',parent),('crop_c075',crop)):
+    actual=evaluation['models'][key]
+    for field in ('bfmd_global','bfmd_events','independent_matcher_checks','raw_clips','raw_summaries'):assert actual[field]==expected[field],(key,field)
+oldw=unpack(ROOT/'results/hit_detection/tree-crop-development-v1/camera-windows/results.json.gz')['models']
+assert windows['models']['fixed_alignment/parent_c070']==oldw['parent_285']
+assert windows['models']['fixed_alignment/crop_c075']==oldw['tree_crop/crop_quarter']
+assert windows['sources']==unpack(ROOT/'results/hit_detection/tree-crop-development-v1/camera-windows/results.json.gz')['sources']
+
+def match(cost,tol):
+    if not cost.shape[0] or not cost.shape[1]:return []
+    dummy=1+(cost.shape[0]+1)*tol
+    ri,di=linear_sum_assignment(np.column_stack((np.where(cost<=tol+1e-12,cost,2*dummy),np.full((cost.shape[0],cost.shape[0]),dummy))))
+    return [(int(i),int(j)) for i,j in zip(ri,di) if j<cost.shape[1]]
+
+data=read(WORK/'data.json');clocks={};checks=0
+for row in data['validation']+data['raw_evaluation']:
+    with np.load(ROOT/row['path'],allow_pickle=False) as z:clocks[row['id']]=z['times']
+for name,model in evaluation['models'].items():
+    for row in data['validation']:
+        t=clocks[row['id']];ref=t[row['references']];events=model['bfmd_events'][row['id']];det=np.array([e['time_s'] for e in events])
+        assert all(t[e['frame']]==e['time_s'] for e in events)
+        for ms in (50,100):
+            pairs=minimum_cost_pairs(ref,det,ms/1000);official=next(r for r in model['independent_matcher_checks'] if r['id']==row['id'] and r['tolerance_ms']==ms)
+            assert len(pairs)==official['tp']==checked_counts(ref,det,ms/1000)['tp']
+            assert np.isclose(sum(abs(ref[i]-det[j]) for i,j in pairs),sum(abs(v) for v in official['signed_error_s']),atol=1e-9,rtol=0);checks+=1
+    for tag,clip in model['raw_clips'].items():
+        t=clocks[tag];reference=clip['reference'];ref=t[[c['frame'] for c in reference['contacts']]];events=clip['events'];det=np.array([e['time_s'] for e in events])
+        assert all(t[e['frame']]==e['time_s'] for e in events)
+        for ms in (50,100):
+            pairs=minimum_cost_pairs(ref,det,ms/1000);out=clip['scores'][str(ms)+'ms'];assert len(pairs)==out['tp']
+            assert np.isclose(sum(abs(ref[i]-det[j]) for i,j in pairs)*1000,sum(abs(r['error_ms']) for r in out['point_matches']),atol=1e-8,rtol=0)
+            remaining=[i for i in range(len(det)) if i not in {j for _,j in pairs}];intervals=reference.get('interval_only_contacts',[])
+            if intervals:
+                bounds=np.array([t[r['range_inclusive']] for r in intervals]);cost=np.maximum(0,np.maximum(bounds[:,0,None]-det[remaining],det[remaining]-bounds[:,1,None]))
+                extra=len(match(cost,ms/1000))
+            else:extra=0
+            tp=len(pairs)+extra;assert (tp,len(det)-tp,len(ref)+len(intervals)-tp)==tuple(out['all_confirmed'][k] for k in ('tp','fp','fn'));checks+=1
+assert checks==136
+window_checks=0;window_clocks={}
+for name,variants in windows['models'].items():
+    for variant,item in variants.items():
+        totals={ms:{k:0 for k in values} for ms,values in item['totals'].items()}
+        for row in item['rows']:
+            tag=row['clip']
+            if tag not in window_clocks:window_clocks[tag]=read_shuttle(ROOT/'data/work/hit_cut_validation'/tag/'shuttle.csv')[0]
+            t=window_clocks[tag];a,b=row['window'];ref=t[row['references']];events=row['events'];det=np.array([e['time_s'] for e in events])
+            assert all(a<=e['frame']<b and t[e['frame']]==e['time_s'] for e in events)
+            for ms in (50,100):
+                key=str(ms);pairs=minimum_cost_pairs(ref,det,ms/1000);dp=event_metrics(ref,det,ms/1000)
+                counts=checked_counts(ref,det,ms/1000);assert all(row['scores'][key][k]==counts[k] for k in counts)
+                assert len(pairs)==dp['tp'] and np.isclose(sum(abs(ref[i]-det[j]) for i,j in pairs),sum(abs(v) for v in dp['signed_error_s']),atol=1e-9,rtol=0)
+                md={j for _,j in dp['matches']}
+                for label,inside in (('left',{j for j,e in enumerate(events) if e['time_s']-t[a]<=.100000001}),('right',{j for j,e in enumerate(events) if t[b-1]-e['time_s']<=.100000001})):
+                    assert row['scores'][key][label+'_tp']==len(inside&md) and row['scores'][key][label+'_fp']==len(inside-md)
+                for k,v in row['scores'][key].items():totals[key][k]+=v
+                window_checks+=1
+        assert totals==item['totals']
+assert window_checks==2856
+
+audit=read(WORK/'supervision.json');dataset=read(WORK/'dataset.json')
+with np.load(ROOT/'data/work/hit_tree_event_v1/training.npz',allow_pickle=False) as z:x=z['features'];base=z['base_logits']
+logits={name:base+predict_correction(x,load_forest(ROOT/spec['path'])) for name,spec in plan['models'].items()}
+maxima_checks=0;removed=0;affected=0
+for row,index in zip(data['training'],dataset['records']):
+    with np.load(ROOT/row['path'],allow_pickle=False) as z:times=z['times'];frames=np.flatnonzero(z['candidates']&z['loss_mask'])
+    mapping={int(f):index['original_start']+j for j,f in enumerate(frames)}
+    mapping.update({f:index['extra_start']+j for j,f in enumerate(index['extra_source_frames'])})
+    with np.load(ROOT/row['projection']['path'],allow_pickle=False) as z:projected=z['frames']
+    raw_map={a-row['source_start_frame']:b-row['source_start_frame'] for c in row.get('conversions',[]) for a,b in zip(c['source_departure'],c['source_visual'])}
+    for source,item in zip(row['revised_supervision']['positive_groups'],audit['records'][row['id']]['groups']):
+        assert source['frames']==item['frames']
+        if 'output_interval_s' in source:bounds=source['output_interval_s']
+        else:
+            f=source['reference_frame'] if row['kind']=='bfmd' else raw_map[source['reference_frame']];bounds=[times[f]]*2
+        distances=[]
+        for f in source['frames']:
+            dest=int(projected[f]);distances.append(None if dest<0 else 1000*max(0,bounds[0]-times[dest],times[dest]-bounds[1]))
+        assert distances==item['distances_ms'] and projected[source['frames']].tolist()==item['projected_frames']
+        bad=sum(v is None or v>50.000001 for v in distances);removed+=bad;affected+=int(bad>0)
+        assert any(v is not None and v<=50.000001 for v in distances)
+        for name,margin in logits.items():
+            values=margin[[mapping[f] for f in source['frames']]];top=max(values)
+            winner=[f for f,v in zip(source['frames'],values) if v==top]
+            assert float(top)==item['models'][name]['maximum_logit'] and winner==item['models'][name]['winner_frames'];maxima_checks+=1
+assert maxima_checks==11442 and removed==245 and affected==233
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+write(WORK/'verification.json',dict(all_checks_passed=True,script_sha256=digest(Path(__file__)),plan_sha256=digest(WORK/'plan.json'),
+    all_diagonal_complete_source_and_window_outputs_exact=True,independent_complete_source_assignments=checks,independent_window_assignments=window_checks,
+    independent_maximum_positive_witness_checks=maxima_checks,misaligned_members=removed,affected_groups=affected,all_positive_groups_retain_50ms_support=True,
+    source_files_unchanged=True,no_model_selection_or_reference_change=True))
+print('Verified136 full-source matches,2856 window matches and11442 positive maxima',flush=True)

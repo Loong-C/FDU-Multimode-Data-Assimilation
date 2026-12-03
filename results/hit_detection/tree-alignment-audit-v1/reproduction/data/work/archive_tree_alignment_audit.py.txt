@@ -1,0 +1,38 @@
+from pathlib import Path
+import sys,gzip,shutil
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from tree_event_common import read,write,digest
+WORK=ROOT/'data/work/hit_tree_alignment_audit_v1';ARCHIVE=ROOT/'results/hit_detection/tree-alignment-audit-v1'
+assert not ARCHIVE.exists()
+v=read(WORK/'verification.json');assert v['all_checks_passed'] and read(WORK/'verify-process.json')['native_returncode']==0
+assert v['script_sha256']==digest(ROOT/'data/work/verify_tree_alignment_audit.py')
+plan=read(WORK/'plan.json')
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+ARCHIVE.mkdir();compression={}
+def copy(p,name):
+ t=ARCHIVE/name;t.parent.mkdir(parents=True,exist_ok=True);raw=p.read_bytes()
+ if p.suffix=='.json' and len(raw)>300000:
+  t=t.with_suffix(t.suffix+'.gz');t.write_bytes(gzip.compress(raw,compresslevel=9,mtime=0));assert gzip.decompress(t.read_bytes())==raw
+  compression[t.relative_to(ARCHIVE).as_posix()]=dict(uncompressed_name=name,uncompressed_sha256=digest(p),uncompressed_bytes=len(raw))
+ else:shutil.copyfile(p,t);assert digest(t)==digest(p)
+for p in WORK.iterdir():
+ if p.is_file():copy(p,p.name)
+for p in (ROOT/'data/work/hit_tree_alignment_windows_v1').iterdir():
+ if p.is_file():copy(p,'camera-windows/'+p.name)
+sources={ROOT/p for p in plan['source_files_sha256'] if p.endswith('.py')}
+sources.update([Path(__file__),ROOT/'data/work/verify_tree_alignment_audit.py'])
+for p in sorted(sources):copy(p,'reproduction/'+p.relative_to(ROOT).as_posix()+'.txt')
+write(ARCHIVE/'compression.json',compression)
+counts=lambda s:'/'.join(str(s[k]) for k in ('tp','fp','fn'))
+e=read(WORK/'evaluation.json');w=read(ROOT/'data/work/hit_tree_alignment_windows_v1/results.json')
+lines=['# 权重、阈值与正组时刻审计','', '本轮仅诊断既有父森林第 285 轮与裁切森林第 361 轮，交叉固定阈值 0.70、0.75；没有训练或新选模。以下均为命中 / 多报 / 漏检，全部是已使用的开发资料。', '', '| 权重与阈值 | BFMD ±100 ms | BFMD ±50 ms | 原片 ±100 ms | 原片 ±50 ms |','|---|---|---|---|---|']
+for name,r in e['models'].items():
+ raw={ms:{k:sum(c['scores'][ms]['all_confirmed'][k] for c in r['raw_clips'].values()) for k in ('tp','fp','fn')} for ms in ('100ms','50ms')}
+ lines.append('| '+name+' | '+' | '.join(counts(x) for x in (r['bfmd_global']['100ms'],r['bfmd_global']['50ms'],raw['100ms'],raw['50ms']))+' |')
+lines+=['','| 固定 102 窗口 | 原轨迹 ±100 ms | 原轨迹 ±50 ms | 增强轨迹 ±100 ms | 增强轨迹 ±50 ms |','|---|---|---|---|---|']
+for name in e['models']:
+ r=w['models']['fixed_alignment/'+name];lines.append('| '+name+' | '+' | '.join(counts(r[v]['totals'][ms]) for v in ('raw','enhanced') for ms in ('100','50'))+' |')
+lines+=['', '裁切模型在同为 0.70 时保持 BFMD 命中数，额外预测增加 2；升至 0.75 才减少 3 个命中。不能把已选定配置之间全部差别归因于训练权重。裁切窗口的退化并不全由阈值解释：原轨迹在固定 0.70 下仍多漏 2 次。完整原片 ±50 ms 的 2 次恢复在两阈值下均保留。', '', '进一步检查全部 39 个训练记录、5721 正组及 17169 个成员。按现有参考点或确认区间，经冻结孤立输出投影后，245 个成员超出 50 ms，涉及 233 组（BFMD 206 个成员 / 203 组，原片 39 / 30）；没有成员超出 100 ms，每组都有至少一个满足 50 ms 的现有成员。父模型最强正组候选中有 165 个 BFMD、24 个原片候选超出 50 ms；裁切模型分别为 165、22。该投影只衡量孤立候选的时刻支持，不能代替真实多事件解码或像素真值。此审计不改标签、分母或训练组。', '', '独立核验通过：136 组完整来源匹配、2856 组窗口匹配及左右边缘计数、11442 个正组最大值与候选身份。两条原选定配置的完整输出和窗口对象与已提交归档逐值一致。首次验证器在数值断言后写 JSON 时留下截断文件；原源代码及部分字节保存在 verification-attempt1-*，原退出码未可靠保留，不补造。仅将报告计数转为原生 int 后重跑，verify-process.json 记录原生退出 0。三个诊断进程也均退出 0。', '', '执行前还修复过另一处集合中 NumPy 整数序列化风险；原方案和代码保存在 pre-execution-*，修订发生在诊断启动前，没有失败运行。最终方案 SHA-256：`'+digest(WORK/'plan.json')+'`。原始冻结方案 SHA-256：`'+digest(WORK/'pre-execution-plan.json')+'`。', '', '恢复 reproduction 对应路径及父实验依赖后，运行 prepare_tree_alignment_audit.py，然后 run_tree_alignment_audit.py 的 full、windows、supervision，再运行 verify_tree_alignment_audit.py。方案绑定输入、模型和代码散列。大型原训练矩阵沿用父实验，不重复分发。selection.json 仅为通用评估器的四个固定配置描述，不是本轮搜索结果。', '', '无新原片像素、独立测试或默认模型变更。原首次六片结果仍为 ±100 ms 97/2/1、±50 ms 96/3/2；本轮没有重新推理该已暴露测试组，100% 目标尚未达到。']
+(ARCHIVE/'README.md').write_text('\n'.join(lines)+'\n',encoding='utf-8',newline='\n')
+write(ARCHIVE/'integrity.json',dict(files_sha256={p.relative_to(ARCHIVE).as_posix():digest(p) for p in sorted(ARCHIVE.rglob('*')) if p.is_file()}))
+print('Archived alignment audit',len(read(ARCHIVE/'integrity.json')['files_sha256']))

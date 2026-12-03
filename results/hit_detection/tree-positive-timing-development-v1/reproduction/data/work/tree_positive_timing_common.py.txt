@@ -1,0 +1,29 @@
+"""Same frozen rows and prior, with filtered positives and optional timing rank."""
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from tree_event_common import *
+from scripts.hit_event_tree_training import event_objective,pack_groups
+from scripts.hit_positive_timing import positive_timing_objective
+PARENT=ROOT/'data/work/hit_tree_event_v1'
+CONTINUATION=ROOT/'data/work/hit_tree_extension_v1'
+WORK=ROOT/'data/work/hit_tree_positive_timing_v1'
+PARENT_FOREST=ROOT/'results/hit_detection/tree-event-continuation-v1/models/depth4-iteration-285.npz'
+CONTROL=ROOT/'results/hit_detection/tree-crop-development-v1'
+
+def training_inputs(mode):
+    plan=read(WORK/'plan.json');dataset=read(WORK/'dataset.json')
+    assert digest(PARENT/'training.npz')==dataset['training_sha256']
+    with np.load(PARENT/'training.npz',allow_pickle=False) as z:x=z['features'];base=z['base_logits'];prior=z['regularizer']
+    groups=read(PARENT/'groups.json') if mode=='control' else read(WORK/'groups.json')
+    positive,negative=[pack_groups(groups[k],len(x)) for k in ('positive','negative')]
+    coefficient=plan['rank_coefficients'][mode]
+    if coefficient:aligned,misaligned=[pack_groups(groups[k],len(x)) for k in ('timing_aligned','timing_misaligned')]
+    def objective(delta):
+        loss,g,h,parts=event_objective(delta,base,positive,negative,prior)
+        if not coefficient:return loss,g,h,parts
+        rank,rg,rh=positive_timing_objective(delta,base,aligned,misaligned,coefficient=coefficient)
+        return loss+rank,g+rg,h+rh,dict(parts,timing_rank=rank)
+    return x,objective,len(x)

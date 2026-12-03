@@ -104,6 +104,10 @@ python -m badminton.hit_video "比赛片段.mp4" --device cpu --model results/hi
 
 当前树随后增加了只来自原九段训练片的随机裁切监督：432 份原始／增强轨迹输入，位置不读标签并排除原诊断窗口，裁切后重新计算全部时间特征。配对两组各续训 80 次，原样对照精确重放已有的 35 次更新；完整回归 297 项通过。裁切组选中第 361 轮、阈值 0.75，两场开发 ±100 ms 为 1302/57/96，减少误报但增加漏检。15 段完整训练原片仍为 214/0/0，±50 ms 从 201/13/13 改善为 203/11/11；原增强轨迹诊断窗口从 201/10/12 变为 201/6/12，但原轨迹窗口新增两次漏检。该改动保留为实验，默认包及首次独立测试未改。[裁切监督、配对训练与完整核验](../results/hit_detection/tree-crop-development-v1/README.md)
 
+后续固定权重 × 阈值对照确认，上轮选定配置新增的 3 次 BFMD 漏检由提高阈值引入；同为 0.70 时裁切权重命中数不变、误报多 2，不能将配置差别全归因于训练权重。正组时刻审计又发现 245 个已有候选的孤立输出超出当前参考 50 ms，涉及 233 组，每组均有其他对时成员。136 组完整来源匹配、2856 组窗口匹配和 11442 个正组最大值独立核验通过。[固定阈值与监督时刻审计](../results/hit_detection/tree-alignment-audit-v1/README.md)
+
+据此只过滤原正组的错时成员，保持全部 5721 个触拍组、189013 行输入、负组及先验不变，并比较可选的组内时刻排序损失。两组各训练 80 次，305 项回归通过，162 个新检查点和全部提议完整重放。过滤组选定 325 / 0.80，两场开发 ±100 ms 为 1298/49/100、±50 ms 为 1208/139/190；15 段训练原片为 214/0/0 与 203/11/11。排序组选回起点 285，未改善选模指标；过滤方案在固定原轨迹窗口又少命中，尚无全面收益。默认模型及原首次六片报告保持不变，100% 目标仍未达到。[正组时刻配对训练与独立核验](../results/hit_detection/tree-positive-timing-development-v1/README.md)
+
 ```powershell
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_v2.npz --mode multimodal --output hits-v2.json
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_raw.npz --mode pose --output hits-pose.json

@@ -1,0 +1,44 @@
+{
+  "protocol": "Reuse the exact nine-source 60-frame grid 15+40*k and original window references. No fixed wrist rescue, for comparability with the original temporal-only diagnostic. This is cached-input development analysis, not a fresh pixel extraction or independent test.",
+  "base_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+  "models": {
+    "tree_positive_timing/filtered": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_tree_positive_timing_v1\\models\\filtered-iteration-325.npz",
+      "sha256": "eb343c7d2019c7130968477c9bc3b932ed9e1c53fd53404e0866209df6ccfb96",
+      "strength": 1.0,
+      "mode": "filtered",
+      "score_cutoff": 0.8
+    },
+    "tree_positive_timing/filtered_rank": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_tree_positive_timing_v1\\models\\filtered_rank-iteration-285.npz",
+      "sha256": "6a0d3b1ab9fd49e5443bd4998a7dab71b20d0124c6bce767a84a57b96bcfcc9b",
+      "strength": 1.0,
+      "mode": "filtered_rank",
+      "score_cutoff": 0.7
+    },
+    "frozen_background": {
+      "path": "F:\\Personal\\Code\\badminton\\results\\hit_detection\\guarded-event-development-v1\\models\\background-epoch-33.npz",
+      "sha256": "977fbde75059a1259478793761daa9ed912d0d4929074fb8dd51239afd35e368",
+      "strength": 1.0,
+      "mode": "background",
+      "score_cutoff": 0.65
+    },
+    "parent_285": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_tree_extension_v1\\models\\depth4-iteration-285.npz",
+      "sha256": "8b9f4d398da912b2c4570b9a37b5d73623dad73ba79a7a97fa78f7622178902c",
+      "strength": 1.0,
+      "mode": "depth4",
+      "score_cutoff": 0.7
+    }
+  },
+  "source_sha256": {
+    "data\\work\\check_tree_positive_timing_windows.py": "87526646cd0d419dd1cc15c4cbdc41f7fd13280dfc01ddd46f346170ad670228",
+    "scripts\\probe_hit_camera_windows.py": "bd310b44c6f850874424d5983ce22ace656b3a63e63e7a11838427217fcdd2af",
+    "badminton\\hit_trajectory_fusion.py": "b2b182bc717abfeb9c731f864c746dd5c48096c86baaef9d59e57120bc1fcab2",
+    "badminton\\hit_temporal_calibration.py": "1b97edf3b9f52bfcd149a685ecbabc42dd99512c3d6c6242312f4ff6497e9c02",
+    "badminton\\hit_arm_motion.py": "09a3f7f4e5114af5887186f8911f35581278f181f9a6224022fe47156b48d028",
+    "badminton\\hit_tree_residual.py": "3882cdf4e8aae19be3837b332afce6c7f155a33ce313b377e0e9af654b70afd9",
+    "data\\work\\tree_event_common.py": "9745cb6d130994a9e463755431bc1f1e3326205762bcdaa54ea55419581b88f2"
+  },
+  "corrections_sha256": "bec39a265262321c8b9b183ee77eac0daf74549cf36589985810e6795a6c7faa"
+}

@@ -1,0 +1,68 @@
+"""Inspect the current forest's actual max-positive witnesses on source clocks."""
+from pathlib import Path
+import collections,sys,time
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np,torch
+from tree_event_common import START,read,write,digest,cached,load_networks,load_forest,frozen_blob
+from badminton.hit_tree_residual import predict_correction
+from scripts.hit_event_projection import isolated_contact_frames
+WORK=ROOT/'data/work/hit_tree_alignment_audit_v1';plan=read(WORK/'plan.json')
+assert not (WORK/'supervision.json').exists()
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+torch.set_num_threads(2);started=time.perf_counter();data=read(WORK/'data.json');nets=load_networks(START)
+forests={name:load_forest(ROOT/spec['path']) for name,spec in plan['models'].items()}
+report=dict(plan_sha256=digest(WORK/'plan.json'),script_sha256=digest(Path(__file__)),models={},records={})
+for name in forests:report['models'][name]={kind:collections.Counter() for kind in ('bfmd','raw')}
+groups_checked=0;bfmd_refs=0;raw_refs=0
+for row in data['training']:
+    z=cached(row);t=z['times'];kwargs={} if row['kind']=='bfmd' else dict(main_view=z['main_view'],clean_seen=z['clean_seen'])
+    projected=isolated_contact_frames(t,z['candidates'],z['offset_s'],offset_gain=.7,**kwargs)
+    with np.load(ROOT/row['projection']['path'],allow_pickle=False) as old:np.testing.assert_array_equal(projected,old['frames'])
+    blob=frozen_blob(z,nets);ids=blob['candidate_frames'];inverse=np.full(len(t),-1,np.int64);inverse[ids]=np.arange(len(ids))
+    logits={name:blob['base_logits']+predict_correction(blob['features'],forest) for name,forest in forests.items()}
+    start=row['source_start_frame'];mapping={}
+    for run in row.get('conversions',[]):
+        for a,b in zip(run['source_departure'],run['source_visual']):mapping[a-start]=b-start
+    record=dict(kind=row['kind'],groups=[],references_not_represented_in_original_groups=[],models={})
+    negative={f for bag in row['revised_supervision']['negative_groups'] for f in bag}
+    for index,bag in enumerate(row['revised_supervision']['positive_groups']):
+        if 'output_interval_s' in bag:bounds=np.array(bag['output_interval_s'],float);anchor=dict(revision_id=bag['revision_id'],output_interval_s=bounds.tolist())
+        else:
+            f=bag['reference_frame'] if row['kind']=='bfmd' else mapping[bag['reference_frame']]
+            bounds=np.array([t[f],t[f]]);anchor=dict(reference_frame=int(f),original_bag_anchor=bag['reference_frame'])
+        members=np.array(bag['frames'],int);assert (inverse[members]>=0).all()
+        distance=np.full(len(members),np.inf);valid=projected[members]>=0
+        distance[valid]=np.maximum(0,np.maximum(bounds[0]-t[projected[members[valid]]],t[projected[members[valid]]]-bounds[1]))
+        available_mask=z['loss_mask'].copy();available_mask[row['revised_supervision']['added_supervised_candidate_frames']]=True
+        possible=np.flatnonzero(z['candidates']&available_mask&(projected>=0))
+        pdistance=np.maximum(0,np.maximum(bounds[0]-t[projected[possible]],t[projected[possible]]-bounds[1]))
+        alternative=possible[pdistance<=.050000001]
+        item=dict(index=index,anchor=anchor,frames=members.tolist(),projected_frames=projected[members].tolist(),
+            distances_ms=[float(v*1000) if np.isfinite(v) else None for v in distance],
+            possible_output_aligned_positive_frames=alternative.tolist(),alternative_overlaps_legacy_negative=sorted(set(alternative.tolist())&negative),models={})
+        for name,margin in logits.items():
+            values=margin[inverse[members]];best=values.max();winner=values==best;top=distance[winner]
+            item['models'][name]=dict(maximum_logit=float(best),winner_frames=members[winner].tolist(),winner_projected_frames=projected[members[winner]].tolist(),
+                winner_distance_ms=[float(v*1000) if np.isfinite(v) else None for v in top],
+                all_maxima_outside_50ms=bool((top>.050000001).all()),all_maxima_outside_100ms=bool((top>.100000001).all()))
+            count=report['models'][name][row['kind']];count['groups']+=1;count['members']+=len(members)
+            count['members_outside_50ms']+=int((distance>.050000001).sum());count['members_outside_100ms']+=int((distance>.100000001).sum())
+            count['groups_without_50ms_member']+=int(not (distance<=.050000001).any())
+            count['groups_without_100ms_member']+=int(not (distance<=.100000001).any())
+            count['all_maxima_outside_50ms']+=int((top>.050000001).all());count['all_maxima_outside_100ms']+=int((top>.100000001).all())
+            count['wrong_50ms_winner_with_available_alternative']+=int((top>.050000001).all() and len(alternative)>0)
+            count['available_aligned_members']+=len(alternative);count['aligned_members_in_legacy_negatives']+=len(set(alternative)&negative)
+        record['groups'].append(item);groups_checked+=1
+    if row['kind']=='bfmd':
+        used={b['reference_frame'] for b in row['revised_supervision']['positive_groups']}
+        record['references_not_represented_in_original_groups']=[f for f in row['references'] if f not in used];bfmd_refs+=len(row['references'])
+    else:raw_refs+=len(record['groups'])
+    report['records'][row['id']]=record
+    print('Audited',row['id'],len(record['groups']),'positive groups',flush=True)
+assert groups_checked==5721 and bfmd_refs==5294
+report['verification']=dict(all_checks_passed=True,groups_checked=groups_checked,records=39,all_original_projection_arrays_exact=True,
+    all_reference_bounds_from_existing_maps_or_explicit_amendments=True,source_files_unchanged=True,elapsed_seconds=time.perf_counter()-started)
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+write(WORK/'supervision.json',report)
+print(report['models'],flush=True)

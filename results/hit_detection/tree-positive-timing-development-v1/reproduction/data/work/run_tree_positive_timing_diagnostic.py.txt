@@ -1,0 +1,15 @@
+from pathlib import Path
+import datetime,json,os,subprocess,sys,time
+ROOT=Path(__file__).resolve().parents[2];WORK=ROOT/'data/work/hit_tree_positive_timing_v1'
+label=sys.argv[1]
+commands={'trace_filtered':['data/work/verify_tree_positive_timing_trace.py','filtered'],'trace_filtered_rank':['data/work/verify_tree_positive_timing_trace.py','filtered_rank'],
+    'evaluate':['data/work/evaluate_tree_positive_timing.py'],'windows':['data/work/check_tree_positive_timing_windows.py'],
+    'fit':['data/work/check_tree_positive_timing_fit.py'],'intervals':['data/work/check_tree_positive_timing_intervals.py']}
+command=[sys.executable,*commands[label]];started=datetime.datetime.now(datetime.timezone.utc).isoformat();start=time.perf_counter()
+with (WORK/(label+'.stdout.bin')).open('xb') as out,(WORK/(label+'.stderr.bin')).open('xb') as err:
+    result=subprocess.run(command,cwd=ROOT,env=dict(os.environ,OMP_NUM_THREADS='2',MKL_NUM_THREADS='2'),stdout=out,stderr=err)
+with (WORK/(label+'-process.json')).open('x',encoding='utf-8') as f:
+    json.dump(dict(command=command,native_returncode=result.returncode,started_utc=started,completed_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        elapsed_seconds=time.perf_counter()-start,environment_overrides=dict(OMP_NUM_THREADS='2',MKL_NUM_THREADS='2')),f,indent=2)
+assert result.returncode==0,(label,result.returncode)
+print(label,'complete',flush=True)

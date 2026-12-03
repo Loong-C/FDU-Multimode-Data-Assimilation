@@ -1,0 +1,41 @@
+"""Tree correction adapter to the unchanged complete-source evaluation protocol."""
+from pathlib import Path
+from hashlib import sha256
+import json,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import torch
+import evaluate_guarded_events as original
+from badminton.hit_tree_residual import empty_forest
+from tree_event_common import WORK,START,read,write,load_networks,load_forest,cached,frozen_inputs,read_cache,policy,scores_from_cache,decode_scores
+
+def baseline():
+    assert not (WORK/'baseline-verification.json').exists();torch.set_num_threads(2)
+    data=read(WORK/'data.json');dataset=read(WORK/'dataset.json');p=dict(policy(),score_cutoff=.65);checks=[]
+    expected=read(ROOT/'results/hit_detection/guarded-event-development-v1/evaluation.json')['models']['background']
+    for group,raw in (('validation',False),('raw_evaluation',True)):
+        for row in data[group]:
+            z=cached(row);blob=read_cache(dataset['evaluation'][row['id']]);scores=scores_from_cache(blob,len(z['times']),empty_forest())
+            events=decode_scores(z,scores,p,raw=raw);old=expected['raw_clips'][row['id']]['events'] if raw else expected['bfmd_events'][row['id']]
+            assert events==old,row['id'];checks.append(dict(id=row['id'],kind=group,complete_events_exact=True))
+    nets=load_networks(START);fit=read(ROOT/'data/work/hit_hard_event_training_v1/training-fit/results.json')['models']['frozen_background']
+    for row in data['training']:
+        if row['kind']!='bfmd':continue
+        z,blob=frozen_inputs(row,nets);events=decode_scores(z,scores_from_cache(blob,len(z['times']),empty_forest()),p)
+        canonical=json.dumps(events,sort_keys=True,separators=(',',':'),allow_nan=False).encode()
+        assert sha256(canonical).hexdigest()==fit['matches'][row['id']]['events_sha256']
+        checks.append(dict(id=row['id'],kind='training',complete_event_hash_exact=True))
+    write(WORK/'baseline-verification.json',dict(all_checks_passed=True,checks=checks))
+    print('Exactly reproduced22 complete source outputs',flush=True)
+
+def evaluate():
+    dataset=read(WORK/'dataset.json')
+    def with_tree_cache(row):
+        z=cached(row);z['_tree_blob']=read_cache(dataset['evaluation'][row['id']]);return z
+    def tree_decode(z,p,forest,strength,raw=False):
+        assert strength==1.
+        return decode_scores(z,scores_from_cache(z['_tree_blob'],len(z['times']),forest),p,raw=raw)
+    original.WORK=WORK;original.cached=with_tree_cache;original.load_networks=load_forest;original.decode=tree_decode
+    original.evaluate()
+
+if __name__=='__main__':{'baseline':baseline,'evaluate':evaluate}[sys.argv[1]]()

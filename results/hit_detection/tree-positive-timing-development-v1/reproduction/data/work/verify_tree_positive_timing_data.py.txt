@@ -1,0 +1,108 @@
+"""Independently verify each retained member, rank gradient and reused control."""
+from pathlib import Path
+from hashlib import sha256
+import gzip,json,subprocess,sys,time
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np,torch,sklearn
+from sklearn.tree import DecisionTreeRegressor
+from tree_positive_timing_common import *
+from scripts.hit_event_tree_training import export_tree
+from badminton.hit_tree_residual import predict_correction
+
+plan=read(WORK/'plan.json');dataset=read(WORK/'dataset.json');assert not (WORK/'data-verification.json').exists()
+assert read(WORK/'build-process.json')['native_returncode']==0
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+started=time.perf_counter();torch.set_num_threads(2)
+assert sklearn.__version__==plan['sklearn_version']
+assert digest(WORK/'data.json')==digest(PARENT/'data.json')==dataset['data_sha256']
+assert digest(PARENT/'training.npz')==dataset['training_sha256'] and digest(PARENT/'groups.json')==dataset['groups_sha256']
+groups=read(WORK/'groups.json');old_groups=read(PARENT/'groups.json');records=read(WORK/'membership-changes.json')['records']
+data=read(WORK/'data.json');positive=[];aligned=[];misaligned=[];removed=0;old_cursor=0;all_removed_rows=[]
+for row,index,change in zip(data['training'],dataset['records'],records):
+    assert row['id']==index['id']==change['id'];z=cached(row);t=z['times']
+    with np.load(ROOT/row['projection']['path'],allow_pickle=False) as p:projection=p['frames']
+    frames=np.flatnonzero(z['candidates']&z['loss_mask']);mapping={int(f):index['original_start']+j for j,f in enumerate(frames)}
+    mapping.update({f:index['extra_start']+j for j,f in enumerate(index['extra_source_frames'])})
+    conversions={a-row['source_start_frame']:b-row['source_start_frame'] for r in row.get('conversions',[]) for a,b in zip(r['source_departure'],r['source_visual'])}
+    rebuilt=[];pairs=[]
+    for i,(bag,bounds) in enumerate(zip(row['revised_supervision']['positive_groups'],change['bounds_s'])):
+        if 'output_interval_s' in bag:assert bounds==bag['output_interval_s']
+        else:
+            reference=bag['reference_frame'] if row['kind']=='bfmd' else conversions[bag['reference_frame']]
+            assert bounds==[t[reference],t[reference]]
+        good=[];bad=[]
+        for f in bag['frames']:
+            valid=projection[f]>=0 and bounds[0]-.050000001<=t[projection[f]]<=bounds[1]+.050000001
+            (good if valid else bad).append(f)
+        assert good
+        updated=dict(bag,frames=good);rebuilt.append(updated)
+        original=dict(rows=[mapping[f] for f in bag['frames']],weight=row['weight'])
+        assert original==old_groups['positive'][old_cursor];old_cursor+=1
+        positive.append(dict(rows=[mapping[f] for f in good],weight=row['weight']))
+        if bad:
+            pairs.append(dict(group_index=i,aligned_frames=good,misaligned_frames=bad,output_interval_s=bounds))
+            aligned.append(dict(rows=[mapping[f] for f in good],weight=row['weight']))
+            misaligned.append(dict(rows=[mapping[f] for f in bad],weight=row['weight']))
+            all_removed_rows.extend(mapping[f] for f in bad)
+        removed+=len(bad)
+    assert rebuilt==change['positive_groups'] and pairs==change['timing_pairs']
+assert positive==groups['positive'] and aligned==groups['timing_aligned'] and misaligned==groups['timing_misaligned']
+assert groups['negative']==old_groups['negative'] and len(positive)==old_cursor==5721 and len(aligned)==233 and removed==245
+assert len(set(all_removed_rows))==245
+assert set(all_removed_rows).isdisjoint(f for bag in groups['negative'] for f in bag['rows'])
+assert sum(len(g['rows']) for g in positive)==16924
+
+# The historical control is genuine earlier execution, not synthesized here.
+control_path=CONTROL/'control-selection.json.gz'
+raw=subprocess.check_output(['git','show',plan['git_head']+':'+control_path.relative_to(ROOT).as_posix()])
+assert raw==control_path.read_bytes();control=json.loads(gzip.decompress(raw))
+control_plan=read(CONTROL/'plan.json')
+for k in ('sklearn_version','learning_rate','backtracking','seed','min_samples_leaf','max_features','response_limit','leaf_limit','hessian_floor','cutoffs','start_iteration','iterations'):
+    assert plan[k]==control_plan[k],k
+assert control_plan['parent_model_sha256']==plan['parent_model_sha256']
+ledger=read(CONTROL/'all-checkpoint-hashes.json');control_models={}
+for epoch in control['epochs']:
+    rel=f"models/control-iteration-{epoch['iteration']:03d}.npz";p=ROOT/'data/work/hit_tree_crop_v1'/rel
+    assert digest(p)==ledger[rel];control_models[rel]=ledger[rel]
+x,objective,n=training_inputs('control');forest=load_forest(PARENT_FOREST);delta=predict_correction(x,forest)
+value,g,h,parts=objective(delta);initial=control['epochs'][0];first=control['epochs'][1]
+assert value==initial['objective'] and parts==initial['components'] and sha256(delta.tobytes()).hexdigest()==initial['training_correction_sha256']
+floor=np.maximum(h,plan['hessian_floor']);response=np.clip(-g/floor,-plan['response_limit'],plan['response_limit']);weights=floor/floor.mean()
+assert sha256(response.tobytes()).hexdigest()==first['response_sha256'] and sha256(weights.tobytes()).hexdigest()==first['fitting_weight_sha256']
+estimator=DecisionTreeRegressor(max_depth=4,min_samples_leaf=plan['min_samples_leaf'],max_features=plan['max_features'],criterion='squared_error',random_state=plan['seed']+286)
+estimator.fit(x,response,sample_weight=weights);proposal=export_tree(estimator,leaf_limit=plan['leaf_limit'])
+assert tree_json(proposal)==first['proposal'];del estimator
+
+gradients={}
+with np.load(PARENT/'training.npz',allow_pickle=False) as z:base=z['base_logits'];prior=z['regularizer']
+for mode in plan['modes']:
+    same_x,objective,n=training_inputs(mode);np.testing.assert_array_equal(x,same_x)
+    d0=delta+.013*np.sin(np.arange(n)*.73);loss,gradient,curvature,parts=objective(d0)
+    d=torch.tensor(d0,dtype=torch.float64,requires_grad=True);logits=d+torch.tensor(base)
+    terms=[]
+    for label,key in ((1,'positive'),(0,'negative')):
+        packed=pack_groups(groups[key],n);ids=torch.tensor(packed['indices']);valid=torch.tensor(packed['valid']);w=torch.tensor(packed['weights'])
+        peak=torch.where(valid,logits[ids],torch.tensor(-torch.inf)).amax(dim=1)
+        terms.append(.5*torch.dot(w,torch.nn.functional.softplus(-peak if label else peak))/w.sum())
+    expected=sum(terms)+torch.dot(torch.tensor(prior),d*d)
+    coefficient=plan['rank_coefficients'][mode]
+    if coefficient:
+        peaks=[]
+        for key in ('timing_aligned','timing_misaligned'):
+            packed=pack_groups(groups[key],n);ids=torch.tensor(packed['indices']);valid=torch.tensor(packed['valid']);w=torch.tensor(packed['weights'])
+            peaks.append(torch.where(valid,logits[ids],torch.tensor(-torch.inf)).amax(dim=1))
+        expected+=coefficient*torch.dot(w,torch.nn.functional.softplus(peaks[1]-peaks[0]))/w.sum()
+    expected.backward();error=float(np.max(abs(gradient-d.grad.numpy())))
+    assert np.isclose(loss,expected.item(),atol=1e-12,rtol=0) and error<1e-12
+    assert np.isfinite(curvature).all() and (curvature>=0).all()
+    gradients[mode]=dict(objective=loss,independent_gradient_max_error=error)
+for p,hsh in plan['source_files_sha256'].items():assert digest(ROOT/p)==hsh,p
+write(WORK/'data-verification.json',dict(all_checks_passed=True,script_sha256=digest(Path(__file__)),plan_sha256=digest(WORK/'plan.json'),
+    dataset_sha256=digest(WORK/'dataset.json'),positive_groups_kept=5721,removed_positive_members=245,timing_pairs=233,
+    filtered_positive_members=16924,original_negative_groups_and_all_training_rows_unchanged=True,
+    all_members_independently_reconstructed=True,all_group_reference_bounds_from_current_existing_labels=True,
+    reused_control_committed_history_exact=True,reused_control_checkpoint_hashes=control_models,
+    reused_control_initial_objective_derivatives_and_actual_first_tree_exact=True,first_control_proposal=tree_json(proposal),
+    independent_full_training_gradients=gradients,all_source_files_unchanged=True,elapsed_seconds=time.perf_counter()-started))
+print('Verified5721events,245filtered members,233comparisons; exact prior control and full gradients',gradients,flush=True)

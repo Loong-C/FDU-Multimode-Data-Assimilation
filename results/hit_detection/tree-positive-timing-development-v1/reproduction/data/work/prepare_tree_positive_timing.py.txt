@@ -1,0 +1,76 @@
+"""Filter existing positive members by their final visual/BFMD output times."""
+from pathlib import Path
+import datetime,gzip,shutil,subprocess,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from tree_positive_timing_common import *
+from scripts.hit_positive_timing import filter_positive_timing
+
+def freeze():
+    assert not WORK.exists();WORK.mkdir()
+    old=read(CONTINUATION/'plan.json')
+    numeric=('sklearn_version','learning_rate','backtracking','seed','min_samples_leaf','max_features','response_limit','leaf_limit','hessian_floor','cutoffs','threads')
+    paths=set(old['source_files_sha256'])
+    paths.update(('scripts/hit_positive_timing.py','scripts/validate_hit_positive_timing.py','data/work/tree_positive_timing_common.py',
+        'data/work/prepare_tree_positive_timing.py','data/work/train_tree_positive_timing.py','data/work/verify_tree_positive_timing_data.py',
+        'data/work/run_tree_positive_timing.py','data/work/hit_tree_event_v1/training.npz','data/work/hit_tree_event_v1/groups.json',
+        'data/work/hit_tree_event_v1/dataset.json','data/work/hit_tree_alignment_audit_v1/plan.json','data/work/hit_tree_alignment_audit_v1/supervision.json',
+        'results/hit_detection/tree-crop-development-v1/control-selection.json.gz','results/hit_detection/tree-crop-development-v1/control-trace-verification.json',
+        'results/hit_detection/tree-crop-development-v1/plan.json',PARENT_FOREST.relative_to(ROOT).as_posix()))
+    plan=dict(experiment='tree-positive-output-timing-v1',frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        git_head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),**{k:old[k] for k in numeric},
+        modes={'filtered':4,'filtered_rank':4},rank_coefficients={'control':0.,'filtered':0.,'filtered_rank':.05},
+        start_iteration=285,iterations=365,parent_model_sha256=digest(PARENT_FOREST),positive_radius_s=.05,
+        data='Exactly the original189013 rows,269features,frozen neural baseline and priors; no new rows, labels, crops, source masks or negative memberships. Current5721positive groups all retained. Remove only existing members whose isolated output is farther than50ms from the groups existing visual/BFMD point or explicit confirmed interval. Every group must remain nonempty. This filters245members from233groups rather than expanding to all possible projected candidates.',
+        objectives='filtered changes only positive membership in the original full max-BCE. filtered_rank adds.05 weighted mean softplus(max misaligned - max aligned) within the233affected original positive groups; same source weights4/raw and1/BFMD. Misaligned alternatives are not physical negative labels. No fixed logit margin. Original correction priors remain relative to frozen background, not iteration285.',
+        derivatives='Same original max-BCE/priors; timing rank shares derivatives uniformly among tied maxima. Its diagonal curvature is a fitting surrogate and omits cross terms; retain full combined training-objective backtracking.',
+        acceptance='Same depth4,leaf128,absolute seed8649+iteration and.1*[1,.5,.25,.125,.0625] first objective decrease. Run all80updates per mode; no development-driven line search or early stopping.',
+        control='Reuse the committed original-objective control285..365 from tree-crop-development-v1. Verify byte-exact history against Git and all parameter/data/seed conventions; independently reproduce its initial objective/derivatives and first actual tree proposal. Do not claim the reused control was newly trained.',
+        selection='Two repeatedly used BFMD development matches only; same13cutoffs,F1@100,F1@50,closest.65,earlier absolute iteration,smaller cutoff.81checkpoints1053entries per new mode.2106newentries; reusedcontrol1053entries separately. Raw15/windows/intervals are diagnostics and cannot select checkpoints.',
+        inference='Unchanged269feature forest and frozen full-source decoder/offset/visual alignment/wrist rescue. Isolated training projections can differ under interacting events; score full inference independently.',
+        limitations='Targets remain the existing current point/interval convention, including their known pixel uncertainty. No new independent inference, reference repair or default model change. Main zero-error goal remains100ms;50ms timing is separately measured.',
+        source_files_sha256={p:digest(ROOT/p) for p in sorted(paths)})
+    write(WORK/'plan.json',plan);print('Frozen positive timing',digest(WORK/'plan.json'),flush=True)
+
+def build():
+    plan=read(WORK/'plan.json');assert not (WORK/'dataset.json').exists()
+    for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+    data=read(PARENT/'data.json');dataset=read(PARENT/'dataset.json');old=read(PARENT/'groups.json')
+    audited=read(ROOT/'data/work/hit_tree_alignment_audit_v1/supervision.json');groups=dict(positive=[],negative=old['negative'],timing_aligned=[],timing_misaligned=[])
+    reconstructed=[];records=[];removed=0
+    for row,index in zip(data['training'],dataset['records']):
+        assert row['id']==index['id'];z=cached(row);t=z['times']
+        with np.load(ROOT/row['projection']['path'],allow_pickle=False) as src:projection=src['frames']
+        mapping={a-row['source_start_frame']:b-row['source_start_frame'] for run in row.get('conversions',[]) for a,b in zip(run['source_departure'],run['source_visual'])}
+        bounds=[]
+        for bag in row['revised_supervision']['positive_groups']:
+            if 'output_interval_s' in bag:bound=bag['output_interval_s']
+            else:
+                f=bag['reference_frame'] if row['kind']=='bfmd' else mapping[bag['reference_frame']];bound=[float(t[f])]*2
+            bounds.append(bound)
+        revised=filter_positive_timing(t,projection,row['revised_supervision']['positive_groups'],bounds)
+        inverse=np.full(len(t),-1,np.int64);old_frames=np.flatnonzero(z['loss_mask']&z['candidates'])
+        assert len(old_frames)==index['original_count'];inverse[old_frames]=index['original_start']+np.arange(len(old_frames))
+        extra=index['extra_source_frames'];inverse[extra]=index['extra_start']+np.arange(len(extra))
+        for bag in row['revised_supervision']['positive_groups']:reconstructed.append(dict(rows=inverse[bag['frames']].tolist(),weight=row['weight']))
+        for bag in revised['positive_groups']:
+            assert (inverse[bag['frames']]>=0).all();groups['positive'].append(dict(rows=inverse[bag['frames']].tolist(),weight=row['weight']))
+        for pair in revised['timing_pairs']:
+            groups['timing_aligned'].append(dict(rows=inverse[pair['aligned_frames']].tolist(),weight=row['weight']))
+            groups['timing_misaligned'].append(dict(rows=inverse[pair['misaligned_frames']].tolist(),weight=row['weight']))
+        for item,bag in zip(audited['records'][row['id']]['groups'],revised['positive_groups']):
+            assert bag['frames']==[f for f,d in zip(item['frames'],item['distances_ms']) if d is not None and d<=50.000001]
+        records.append(dict(id=row['id'],bounds_s=bounds,**revised));removed+=revised['removed_members']
+    assert reconstructed==old['positive'] and groups['negative']==old['negative']
+    assert len(groups['positive'])==5721 and len(groups['negative'])==21486 and len(groups['timing_aligned'])==len(groups['timing_misaligned'])==233 and removed==245
+    assert sum(len(g['rows']) for g in groups['positive'])==16924
+    write(WORK/'groups.json',groups);write(WORK/'membership-changes.json',dict(records=records,removed_members=removed,timing_pairs=233))
+    shutil.copyfile(PARENT/'data.json',WORK/'data.json')
+    write(WORK/'dataset.json',dict(dataset,plan_sha256=digest(WORK/'plan.json'),original_dataset_sha256=digest(PARENT/'dataset.json'),
+        filtered_groups_sha256=digest(WORK/'groups.json'),membership_changes_sha256=digest(WORK/'membership-changes.json'),
+        removed_positive_members=245,filtered_positive_members=16924,timing_pairs=233))
+    for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+    print('Kept5721groups; filtered245members;233timing comparisons; same189013rows',flush=True)
+
+if __name__=='__main__':{'freeze':freeze,'build':build}[sys.argv[1]]()

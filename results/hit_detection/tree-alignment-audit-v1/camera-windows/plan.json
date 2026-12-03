@@ -1,0 +1,58 @@
+{
+  "protocol": "Reuse the exact nine-source 60-frame grid 15+40*k and original window references. No fixed wrist rescue, for comparability with the original temporal-only diagnostic. This is cached-input development analysis, not a fresh pixel extraction or independent test.",
+  "base_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+  "models": {
+    "fixed_alignment/parent_c070": {
+      "path": "F:\\Personal\\Code\\badminton\\results\\hit_detection\\tree-event-continuation-v1\\models\\depth4-iteration-285.npz",
+      "sha256": "8b9f4d398da912b2c4570b9a37b5d73623dad73ba79a7a97fa78f7622178902c",
+      "strength": 1.0,
+      "mode": "parent_c070",
+      "score_cutoff": 0.7
+    },
+    "fixed_alignment/parent_c075": {
+      "path": "F:\\Personal\\Code\\badminton\\results\\hit_detection\\tree-event-continuation-v1\\models\\depth4-iteration-285.npz",
+      "sha256": "8b9f4d398da912b2c4570b9a37b5d73623dad73ba79a7a97fa78f7622178902c",
+      "strength": 1.0,
+      "mode": "parent_c075",
+      "score_cutoff": 0.75
+    },
+    "fixed_alignment/crop_c070": {
+      "path": "F:\\Personal\\Code\\badminton\\results\\hit_detection\\tree-crop-development-v1\\models\\crop_quarter-iteration-361.npz",
+      "sha256": "5bb7ee489b29514aaea5b52c792871b3177b0b5ee72966e215cd250ad86ca882",
+      "strength": 1.0,
+      "mode": "crop_c070",
+      "score_cutoff": 0.7
+    },
+    "fixed_alignment/crop_c075": {
+      "path": "F:\\Personal\\Code\\badminton\\results\\hit_detection\\tree-crop-development-v1\\models\\crop_quarter-iteration-361.npz",
+      "sha256": "5bb7ee489b29514aaea5b52c792871b3177b0b5ee72966e215cd250ad86ca882",
+      "strength": 1.0,
+      "mode": "crop_c075",
+      "score_cutoff": 0.75
+    },
+    "frozen_background": {
+      "path": "F:\\Personal\\Code\\badminton\\results\\hit_detection\\guarded-event-development-v1\\models\\background-epoch-33.npz",
+      "sha256": "977fbde75059a1259478793761daa9ed912d0d4929074fb8dd51239afd35e368",
+      "strength": 1.0,
+      "mode": "background",
+      "score_cutoff": 0.65
+    },
+    "parent_285": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_tree_extension_v1\\models\\depth4-iteration-285.npz",
+      "sha256": "8b9f4d398da912b2c4570b9a37b5d73623dad73ba79a7a97fa78f7622178902c",
+      "strength": 1.0,
+      "mode": "depth4",
+      "score_cutoff": 0.7
+    }
+  },
+  "source_sha256": {
+    "data\\work\\check_tree_alignment_windows.py": "151595a4188a839c6d3fb6c76c26afb88ad414ca1d7ab8658262ee7d4959ccc3",
+    "scripts\\probe_hit_camera_windows.py": "bd310b44c6f850874424d5983ce22ace656b3a63e63e7a11838427217fcdd2af",
+    "badminton\\hit_trajectory_fusion.py": "b2b182bc717abfeb9c731f864c746dd5c48096c86baaef9d59e57120bc1fcab2",
+    "badminton\\hit_temporal_calibration.py": "1b97edf3b9f52bfcd149a685ecbabc42dd99512c3d6c6242312f4ff6497e9c02",
+    "badminton\\hit_arm_motion.py": "09a3f7f4e5114af5887186f8911f35581278f181f9a6224022fe47156b48d028",
+    "badminton\\hit_tree_residual.py": "3882cdf4e8aae19be3837b332afce6c7f155a33ce313b377e0e9af654b70afd9",
+    "data\\work\\tree_event_common.py": "9745cb6d130994a9e463755431bc1f1e3326205762bcdaa54ea55419581b88f2"
+  },
+  "corrections_sha256": "bec39a265262321c8b9b183ee77eac0daf74549cf36589985810e6795a6c7faa"
+}

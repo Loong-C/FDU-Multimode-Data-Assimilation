@@ -1,0 +1,47 @@
+"""Freeze a weight/threshold factorial and current positive-group timing audit."""
+from pathlib import Path
+import datetime,gzip,shutil,subprocess,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+from tree_event_common import read,write,digest
+WORK=ROOT/'data/work/hit_tree_alignment_audit_v1'
+PARENT=ROOT/'results/hit_detection/tree-event-continuation-v1'
+CROP=ROOT/'results/hit_detection/tree-crop-development-v1'
+
+def freeze():
+    assert not WORK.exists();WORK.mkdir()
+    models=dict(parent=PARENT/'models/depth4-iteration-285.npz',crop=CROP/'models/crop_quarter-iteration-361.npz')
+    sources=[Path(__file__),ROOT/'data/work/run_tree_alignment_audit.py',ROOT/'data/work/audit_tree_event_alignment.py',
+        ROOT/'data/work/evaluate_tree_alignment_audit.py',ROOT/'data/work/check_tree_alignment_windows.py',
+        ROOT/'data/work/tree_event_common.py',ROOT/'data/work/evaluate_tree_event.py',ROOT/'data/work/evaluate_guarded_events.py',
+        ROOT/'scripts/hit_event_projection.py',ROOT/'scripts/hit_event_training.py',ROOT/'scripts/hit_supervision_revision.py',
+        ROOT/'scripts/probe_hit_camera_windows.py',ROOT/'scripts/evaluate_hit_native.py',ROOT/'badminton/event_scores.py',
+        ROOT/'badminton/hit_tree_residual.py',ROOT/'badminton/hit_trajectory_fusion.py',ROOT/'badminton/hit_rally_model.py',
+        ROOT/'data/work/hit_tree_event_v1/data.json',ROOT/'data/work/hit_tree_event_v1/dataset.json',
+        ROOT/'data/work/hit_tree_event_v1/groups.json',ROOT/'data/work/hit_tree_event_v1/training.npz',
+        ROOT/'results/hit_detection/guarded-event-development-v1/models/background-epoch-33.npz',
+        ROOT/'results/hit_detection/native-backend-boundary-development/boundary/rally_hit_native_boundary.npz',
+        PARENT/'evaluation.json.gz',CROP/'evaluation.json.gz',CROP/'camera-windows/results.json.gz',PARENT/'camera-windows/results.json.gz',
+        ROOT/'configs/hit-events/development-reference-corrections.json',ROOT/'configs/hit-events/bfmd.json',
+        ROOT/'results/hit_detection/unseen-matches-v3-first/first-report.json',*models.values()]
+    data=read(ROOT/'data/work/hit_tree_event_v1/data.json')
+    sources.extend(ROOT/r['path'] for r in data['training']+data['validation']+data['raw_evaluation'])
+    sources.extend(ROOT/r['projection']['path'] for r in data['training'])
+    plan=dict(frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),git_head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+        scope='Read-only diagnosis after cropped-tree training. No model search, training, changed references, new pixels or independent test.',
+        factorial='Parent285 and crop361 crossed with fixed thresholds.70/.75 only. Recompute complete BFMD development,15 raw training clips,102 diagnostic windows. Reproduce both original diagonal outputs exactly. All other decoding unchanged.',
+        supervision='On39 existing records inspect every revised positive group against the frozen isolated output projection. Map old raw departure anchors to existing visual anchors, retain explicit revised point/interval bounds. Count all/any50ms supported member and maximum-logit witness; retain every current group, no relabeling. Both fixed forests, frozen neural background. This is a surrogate diagnostic, not actual attainable accuracy.',
+        models={name:dict(path=p.relative_to(ROOT).as_posix(),sha256=digest(p)) for name,p in models.items()},cutoffs=[.70,.75],
+        source_files_sha256={p.relative_to(ROOT).as_posix():digest(p) for p in sorted(set(sources))})
+    write(WORK/'plan.json',plan)
+    shutil.copyfile(ROOT/'data/work/hit_tree_event_v1/data.json',WORK/'data.json')
+    shutil.copyfile(ROOT/'data/work/hit_tree_event_v1/dataset.json',WORK/'dataset.json')
+    selection={}
+    for name,spec in plan['models'].items():
+        for cutoff in plan['cutoffs']:
+            key=f'{name}_c{round(cutoff*100):03d}'
+            selection[key]=dict(path=str(ROOT/spec['path']),sha256=spec['sha256'],score_cutoff=cutoff,strength=1.,iteration=285 if name=='parent' else 361)
+    write(WORK/'selection.json',dict(scope='Compatibility descriptors for four predeclared counterfactuals; no selection was performed.',selected=selection))
+    print('Frozen factorial and supervision audit',digest(WORK/'plan.json'),flush=True)
+
+if __name__=='__main__':freeze()
