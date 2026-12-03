@@ -1,0 +1,139 @@
+"""Development-only full-clock evaluation, preserving the fixed base decoder."""
+from pathlib import Path
+import json,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+import torch
+from scipy.optimize import linear_sum_assignment
+from badminton import hit_arm_motion as arm, hit_rally_model as rhm, hit_multimodal as visual, hit_wrist
+from scripts import evaluate_hit_native as scoring
+from badminton.event_scores import event_metrics
+from prepare_arm_raw_crops import WORK,BASE,BASE_SHA,CASEFILE,read,write,digest
+
+PRED_KEYS=('p_hit','p_serve','p_bounce','p_live','offset_s','eligible','clean_seen')
+POLICY_KEYS=('score_cutoff','separation_s','bounce_weight','live_weight','serve_boost','offset_gain')
+
+def policy():
+    assert digest(BASE)==BASE_SHA
+    with np.load(BASE,allow_pickle=False) as z:return {key:float(z[key]) for key in POLICY_KEYS}
+
+def cached(row):
+    path=WORK/row['path'];assert digest(path)==row['sha256']
+    with np.load(path,allow_pickle=False) as data:return {key:data[key] for key in data.files}
+
+def load_networks(path):
+    with np.load(path,allow_pickle=False) as data:
+        assert str(data['base_sha256'])==BASE_SHA
+        assert str(data['motion_version'])==arm.VERSION
+        mode=str(data['mode']);nets=[]
+        for i in range(int(data['ensemble_size'])):
+            net=arm.MotionResidual(mode)
+            net.load_state_dict({key:torch.from_numpy(data[f'm{i}_'+key]) for key in net.state_dict()},strict=True)
+            nets.append(net.eval())
+    return nets
+
+def decode(data,p,networks=None,strength=0.,*,raw=False):
+    preds={key:data[key] for key in PRED_KEYS}
+    boost=None if networks is None else arm.residual_boost(preds,data['geometry'],data['motion'],data['gate'],data['anchors'],networks,strength=strength)
+    scores=rhm.composite_scores(preds,**{k:p[k] for k in ('bounce_weight','live_weight','serve_boost')},extra_boost=boost)
+    clock=data['times']
+    runs=visual.main_view_runs(data['main_view']) if raw else [slice(0,len(clock))]
+    events=[]
+    for run in runs:
+        if run.stop-run.start<3:continue
+        local_pred={key:values[run] for key,values in preds.items()}
+        local=rhm.decode_events(clock[run],scores[run],local_pred,
+                                **{k:p[k] for k in ('score_cutoff','separation_s','offset_gain')})
+        if raw:
+            local=rhm.align_visual_contacts(clock[run],local_pred['clean_seen'],local)
+            pose=dict(times=clock[run],xy=data['pose_xy'][run],quality=data['pose_quality'][run],height=data['pose_height'][run])
+            local=hit_wrist.rescue_events(clock[run],data['raw_xy'][run],data['main_view'][run],pose,local,
+                                         network_hit_scores=local_pred['p_hit'])
+        events.extend(dict(e,frame=int(e['frame']+run.start),peak_frame=int(e['peak_frame']+run.start)) for e in local)
+    assert all(clock[e['frame']]==e['time_s'] and clock[e['peak_frame']]==e['peak_time_s'] for e in events)
+    return events
+
+def fast_counts(ref,det,tol):
+    # Earliest feasible pairing maximizes cardinality on ordered 1-D intervals.
+    # This checkpoint selector does not claim minimum-cost timing assignments.
+    i=j=tp=0
+    while i<len(ref) and j<len(det):
+        if det[j]<ref[i]-tol-1e-12:j+=1
+        elif ref[i]<det[j]-tol-1e-12:i+=1
+        else:tp+=1;i+=1;j+=1
+    return dict(tp=tp,fp=len(det)-tp,fn=len(ref)-tp)
+
+def summarize_counts(rows):
+    out={key:sum(row[key] for row in rows) for key in ('tp','fp','fn')}
+    tp,fp,fn=(out[key] for key in ('tp','fp','fn'))
+    out.update(precision=tp/(tp+fp) if tp+fp else 0,recall=tp/(tp+fn) if tp+fn else 0,
+               f1=2*tp/(2*tp+fp+fn) if 2*tp+fp+fn else 0)
+    return out
+
+def validation(rows,p,networks=None,strength=0.):
+    counts={50:[],100:[]};events_by_id={}
+    for row,data in rows:
+        events=decode(data,p,networks,strength);events_by_id[row['id']]=events
+        ref=data['times'][row['references']];det=np.array([e['time_s'] for e in events])
+        for ms in counts:counts[ms].append(fast_counts(ref,det,ms/1000))
+    return {str(ms)+'ms':summarize_counts(v) for ms,v in counts.items()},events_by_id
+
+def baseline():
+    torch.set_num_threads(2)
+    report=read(WORK/'data.json');p=policy()
+    rows=[(row,cached(row)) for row in report['validation']]
+    totals,_=validation(rows,p)
+    expected=read(BASE.parent/'full-clock-validation.json')['global_with_outside']
+    assert all(totals[ms][key]==expected[ms][key] for ms in totals for key in ('tp','fp','fn'))
+    control=read(BASE.parent/'development.json')['clips'];checked=[]
+    for row in report['raw_evaluation']:
+        data=cached(row);events=decode(data,p,raw=True)
+        frames=[e['frame'] for e in events]
+        assert frames==control[row['id']]['frames'],(row['id'],frames,control[row['id']]['frames'])
+        checked.append(dict(id=row['id'],events=len(events),frames=frames))
+    write(WORK/'baseline-verification.json',dict(base_sha256=BASE_SHA,bfmd_global=totals,
+        all_15_raw_frames_exact=True,raw_clips=checked,plan_sha256=digest(WORK/'plan.json')))
+    print('Frozen base exactly reproduced:',totals,flush=True)
+
+def evaluate():
+    torch.set_num_threads(2)
+    assert not (WORK/'evaluation.json').exists()
+    sources=read(WORK/'data.json');selection=read(WORK/'selection.json');p=policy()
+    report=dict(scope='Development only. BFMD validation selected checkpoints; all 15 raw videos are training sources. No independent test.',
+        base_sha256=BASE_SHA,plan_sha256=digest(WORK/'plan.json'),models={})
+    for mode,chosen in selection['selected'].items():
+        path=WORK/chosen['path'];assert digest(path)==chosen['sha256']
+        nets=load_networks(path);strength=chosen['strength']
+        rows=[(row,cached(row)) for row in sources['validation']]
+        totals,events=validation(rows,p,nets,strength)
+        verified=[]
+        for row,data in rows:
+            ref=data['times'][row['references']];det=np.array([e['time_s'] for e in events[row['id']]])
+            for ms in (50,100):
+                official=event_metrics(ref,det,ms/1000)
+                cost=np.abs(ref[:,None]-det[None,:]);allowed=cost<=ms/1000+1e-12
+                ri,di=linear_sum_assignment(np.where(allowed,cost,1e6))
+                count=int(allowed[ri,di].sum())
+                assert count==official['tp']==fast_counts(ref,det,ms/1000)['tp']
+                verified.append(dict(id=row['id'],tolerance_ms=ms,**official))
+        groups={};clips={}
+        for row in sources['raw_evaluation']:
+            data=cached(row);detected=decode(data,p,nets,strength,raw=True)
+            case=next(c for c in read(CASEFILE)['rows'] if c['tag']==row['id'])
+            meta=read(ROOT/case['cache']/'shuttle.json')
+            assert meta['cache_key']['video_sha256']==row['reference']['video_sha256']
+            scored=scoring.score_clip(row['reference'],dict(events=detected, source_frames=len(data['times']), frame_index_origin=0, fps=meta['fps']),data['times'])
+            cohort='six_promoted_training' if row['cohort']=='six_exposed_development' else row['cohort']
+            groups.setdefault(cohort,[]).append(scored)
+            clips[row['id']]=dict(events=detected,scores=scored['scores'],reference=row['reference'],cohort=cohort,
+                                 gated_frames=int(data['gate'].sum()),source_frames=len(data['times']))
+        report['models'][mode]=dict(selected=chosen,bfmd_global=totals,bfmd_events=events,
+                    independent_matcher_checks=verified,raw_clips=clips,
+                    raw_summaries={key:scoring.aggregate(value) for key,value in groups.items()})
+        print(mode,totals,flush=True)
+        print({group:{tol:score['all_confirmed'] for tol,score in scores.items()}
+               for group,scores in report['models'][mode]['raw_summaries'].items()},flush=True)
+    write(WORK/'evaluation.json',report)
+
+if __name__=='__main__':{'baseline':baseline,'evaluate':evaluate}[sys.argv[1]]()

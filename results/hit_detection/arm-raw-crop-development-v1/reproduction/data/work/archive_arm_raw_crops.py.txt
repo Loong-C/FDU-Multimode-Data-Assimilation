@@ -1,0 +1,74 @@
+"""Seal the crop recipe, all results, and separate structural-coverage diagnostic."""
+from pathlib import Path
+import sys,json,subprocess,shutil
+from hashlib import sha256
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+from prepare_arm_raw_crops import WORK,read,digest,write
+DEST=ROOT/'results/hit_detection/arm-raw-crop-development-v1'
+assert not DEST.exists()
+plan=read(WORK/'plan.json');data=read(WORK/'data.json');sel=read(WORK/'selection.json')
+for path,expected in plan['source_files_sha256'].items():assert digest(ROOT/path)==expected,path
+for stage in ('build','baseline','train','evaluate','windows','regression'):
+    assert read(WORK/(stage+'-process.json'))['native_returncode']==0,stage
+assert sel['training_rows']==105181 and sel['positive_rows']==8891
+assert {r['path']:r['sha256'] for r in data['training']}==sel['optimizer_input_sha256']
+for row in data['training']+data['validation']+data['raw_evaluation']:
+    assert digest(WORK/row['path'])==row['sha256'],row['path']
+assert not set(r['path'] for r in data['validation']) & set(sel['optimizer_input_sha256'])
+refs={}
+for rel in ('configs/hit-events/bfmd.json','configs/hit-events/unseen-matches-v3.json',
+            'configs/hit-events/blind-raw-v2.json','results/hit_detection/rally-v2-bfmd-test-first.json'):
+    current=(ROOT/rel).read_bytes().replace(b'\r\n',b'\n')
+    assert current==subprocess.check_output(['git','show','HEAD:'+rel],cwd=ROOT).replace(b'\r\n',b'\n')
+    refs[rel]=sha256(current).hexdigest()
+results=read(WORK/'evaluation.json')
+for mode,row in results['models'].items():
+    selected=sel['selected'][mode]
+    assert digest(WORK/selected['path'])==selected['sha256']
+    assert row['selected']==selected
+    assert 0 in row['raw_clips']['professional_match4_1_15_10']['scores']['100ms']['extra_detected_frames']
+window=ROOT/'data/work/hit_arm_raw_crop_windows'
+assert read(window/'results.json')['base_exactly_reproduces_original_windows']
+write(WORK/'verification.json',dict(all_source_and_cache_hashes_match=True,
+    all_native_stages_exit_zero=True,optimizer_rows=105181,original_optimizer_prefix='See data-verification.json',
+    only_training_rows_in_optimizer=True,validation_only_for_selection=True,
+    all_three_candidates_retain_false_frame_zero=True,fixed_window_baseline_exact=True,
+    independent_matcher_checks='DP and Hungarian agree with selector at both tolerances; see evaluation.json.',
+    reference_lf_sha256=refs))
+weights={p.relative_to(WORK).as_posix():digest(p) for p in sorted((WORK/'models').glob('*.npz'))}
+assert len(weights)==183
+write(WORK/'all-checkpoint-hashes.json',weights)
+DEST.mkdir(parents=True)
+def copy(source,relative):
+    dest=DEST/relative;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source,dest)
+for p in sorted(WORK.iterdir()):
+    if p.is_file() and p.suffix in ('.json','.md','.bin'):copy(p,p.name)
+for row in sel['selected'].values():copy(WORK/row['path'],row['path'])
+for p in sorted(window.glob('*.json')):copy(p,Path('camera-windows')/p.name)
+for name in ('prepare_arm_raw_crops.py','train_arm_raw_crops.py','evaluate_arm_raw_crops.py',
+             'run_arm_raw_crop_stage.py','verify_arm_raw_crop_data.py','archive_arm_raw_crops.py',
+             'check_arm_raw_crop_windows.py','run_arm_raw_crop_windows.py'):
+    copy(ROOT/'data/work'/name,Path('reproduction/data/work')/(name+'.txt'))
+for name in ('hit_arm_crop_training.py','validate_hit_arm_crop_training.py'):
+    copy(ROOT/'scripts'/name,Path('reproduction/scripts')/(name+'.txt'))
+write(DEST/'integrity.json',dict(files_sha256={p.relative_to(DEST).as_posix():digest(p) for p in sorted(DEST.rglob('*')) if p.is_file()},
+    scope='Random raw camera crop development experiment; no independent test.'))
+print('Archived crop experiment',flush=True)
+
+DEST=ROOT/'results/hit_detection/arm-residual-reachability'
+assert not DEST.exists();DEST.mkdir(parents=True)
+source=ROOT/'data/work/hit_arm_reachability'
+bound=read(source/'report.json')
+for path,expected in bound['source_sha256'].items():assert digest(ROOT/path)==expected
+coverage=read(source/'candidate-coverage.json')
+assert coverage['previous_report_sha256']==digest(source/'report.json')
+assert coverage['script_sha256']==digest(ROOT/'data/work/audit_arm_candidate_coverage.py')
+for p in source.glob('*.json'):copy(p,p.name)
+for name in ('audit_arm_reachability.py','audit_arm_candidate_coverage.py'):
+    copy(ROOT/'data/work'/name,Path('reproduction/data/work')/(name+'.txt'))
+for name in ('hit_rally_model.py','hit_arm_motion.py'):
+    copy(ROOT/'badminton'/name,Path('reproduction/badminton')/(name+'.txt'))
+write(DEST/'integrity.json',dict(files_sha256={p.relative_to(DEST).as_posix():digest(p) for p in sorted(DEST.rglob('*')) if p.is_file()},
+    scope='Conservative necessary-condition bound for the frozen residual family; not a bound on other algorithms or label truth.'))
+print('Archived structural bound and coverage',flush=True)

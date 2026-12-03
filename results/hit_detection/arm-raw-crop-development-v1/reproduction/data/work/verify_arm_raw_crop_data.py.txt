@@ -1,0 +1,103 @@
+"""Independently audit crop labels, clocks, masks, draws and exact optimizer prefix."""
+from pathlib import Path
+import sys,subprocess,json
+from hashlib import sha256
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from badminton import hit_arm_motion as arm
+from scripts.train_hit_raw_adaptation import load_raw_training
+from scripts.hit_exposed_training import load_exposed_raw_training
+from scripts.hit_arm_crop_training import sample_windows
+from prepare_arm_raw_crops import WORK,OLD,read,write,digest
+
+assert not (WORK/'data-verification.json').exists()
+plan=read(WORK/'plan.json');data=read(WORK/'data.json');old=read(OLD/'data.json');draws=read(WORK/'crop-draws.json')
+for path,expected in plan['source_files_sha256'].items():assert digest(ROOT/path)==expected,path
+assert digest(WORK/'crop-draws.json')==data['crop_draws_sha256']
+native,_=load_raw_training();exposed,_=load_exposed_raw_training()
+records={r['id']:r for r in native+exposed}
+parent={r['id']:r for r in old['training'] if r['kind']=='raw'}
+poses={}
+for r in old['raw_evaluation']:
+    with np.load(OLD/r['path'],allow_pickle=False) as z:poses[r['id']]=dict(view=z['main_view'],times=z['times'])
+prefix=len(old['training']);assert prefix==data['original_prefix_records']==39
+def optimizer_digest(rows,root):
+    h=sha256();count=0
+    for row in rows:
+        path=root/row['path'];assert digest(path)==row['sha256']
+        with np.load(path,allow_pickle=False) as z:
+            keep=z['loss_mask'] & z['gate'] & z['eligible']
+            x=arm.encode_inputs(z,z['geometry'],z['motion'],z['anchors'])[keep]
+            probability=np.clip(z['p_hit'][keep],1e-6,1-1e-6)
+            values=(x,z['targets'][keep],np.full(keep.sum(),float(z['weight']),dtype=np.float32),
+                    np.log(probability/(1-probability)).astype(np.float32))
+            for value in values:h.update(np.ascontiguousarray(value).tobytes())
+            count+=int(keep.sum())
+    return h.hexdigest(),count
+old_hash,old_count=optimizer_digest(old['training'],OLD)
+new_hash,new_count=optimizer_digest(data['training'][:prefix],WORK)
+assert old_hash==new_hash and old_count==new_count==97701
+for key in ('validation','raw_evaluation'):
+    for a,b in zip(old[key],data[key]):
+        assert a['id']==b['id'] and a['sha256']==b['sha256']==digest(WORK/b['path'])
+rng=np.random.default_rng(plan['crop']['seed'])
+for key,draw in draws['groups'].items():
+    record=next(r for name,r in records.items() if name.rsplit('/',1)[0]==key)
+    start=record.get('source_start_frame',0);stop=start+len(record['times_s'])
+    before=sha256(json.dumps(rng.bit_generator.state,sort_keys=True).encode()).hexdigest()
+    windows,audit=sample_windows(record['times_s'],poses[record['match']]['view'][start:stop],rng)
+    assert [list(w) for w in windows]==draw['windows'] and audit==draw['camera_runs']
+    assert before==draw['rng_before_sha256']
+    assert sha256(json.dumps(rng.bit_generator.state,sort_keys=True).encode()).hexdigest()==draw['rng_after_sha256']
+fresh_head_records=0;outside_tail_removed=0;first_frame_tail_removed=0;supervised=0;positive=0
+pair_ranges={}
+for row in data['training'][prefix:]:
+    record=records[row['parent_id']];start,stop=row['local_range'];offset=record.get('source_start_frame',0)
+    assert [start,stop]==draws['groups'][row['group']]['windows'][row['draw_index']]
+    pair_ranges.setdefault((row['group'],row['draw_index']),[]).append(row['parent_id'].split('/')[-1])
+    path=WORK/row['path'];assert digest(path)==row['sha256']
+    with np.load(path,allow_pickle=False) as z,np.load(OLD/parent[row['parent_id']]['path'],allow_pickle=False) as p:
+        clock=record['times_s'][start:stop]
+        np.testing.assert_array_equal(z['times'],clock)
+        np.testing.assert_array_equal(z['loss_mask'],record['loss_mask'][start:stop])
+        assert poses[record['match']]['view'][offset+start:offset+stop].all()
+        refs=record['visual_frames'];inside=refs[(refs>=start)&(refs<stop)]
+        info=row['conversion'];assert inside.tolist()==info['source_visual_frames']
+        assert refs[(refs<start)|(refs>=stop)].tolist()==info['discarded_outside_reference_frames']
+        departure=[];noninvertible=[]
+        for f in inside:
+            local=int(f-start);following=min(local+1,len(clock)-1)
+            chosen=following if z['clean_seen'][following] or z['clean_seen'][local] else local
+            departure.append(chosen+start)
+            aligned=max(0,chosen-1) if z['clean_seen'][chosen] else chosen
+            if aligned!=local:noninvertible.append(int(f))
+        assert departure==info['source_departure_frames'] and noninvertible==info['noninvertible_visual_frames']
+        if departure:
+            distances=np.abs(clock[:,None]-record['times_s'][departure][None,:]).min(axis=1)
+            expected=np.exp(-.5*(distances/.028)**2).astype(np.float32)
+        else:expected=np.zeros(len(clock),dtype=np.float32)
+        np.testing.assert_array_equal(z['targets'],expected)
+        assert float(z['weight'])==4
+        keep=z['loss_mask'] & z['gate'] & z['eligible']
+        supervised+=int(keep.sum());positive+=int((keep&(z['targets']>.25)).sum())
+        difference=np.abs(z['p_hit']-p['p_hit'][start:stop])>1e-7
+        fresh_head_records+=int(difference.any())
+        removed=(p['targets'][start:stop]>.01)&(z['targets']<1e-6)
+        outside_tail_removed+=int(removed.sum());first_frame_tail_removed+=int(removed[0])
+assert all(sorted(v)==['enhanced','track'] for v in pair_ranges.values())
+assert len(data['training'][prefix:])==544 and supervised==7480 and positive==749
+command=[sys.executable,'-m','unittest','discover','-s','scripts','-p','validate_hit_*.py']
+process=subprocess.run(command,cwd=ROOT,capture_output=True)
+(WORK/'regression.stdout.bin').write_bytes(process.stdout);(WORK/'regression.stderr.bin').write_bytes(process.stderr)
+write(WORK/'regression-process.json',dict(command=command,native_returncode=process.returncode))
+assert process.returncode==0
+write(WORK/'data-verification.json',dict(original_optimizer_prefix_sha256=old_hash,original_optimizer_rows=old_count,
+    original_training_inputs_targets_base_logits_weights_exact=True,validation_and_raw_eval_caches_unchanged=True,
+    raw_enhanced_crop_decisions_shared=True,all_draws_reproduced=True,all_clocks_and_source_masks_exact=True,
+    all_targets_rebuilt_from_inside_visual_contacts=True,cropped_records=544,added_supervised_rows=supervised,
+    added_positive_rows=positive,records_with_heads_changed_from_full_context=fresh_head_records,
+    frames_with_removed_full_source_target_tail=outside_tail_removed,first_frames_with_removed_full_source_target_tail=first_frame_tail_removed,
+    note='Tail counts include any target-conversion differences; each target was independently verified from the in-crop source references. Noninvertible cases follow and record the existing raw conversion policy.',
+    regression_native_returncode=process.returncode,regression_tests=137))
+print('Verified optimizer prefix and 544 crop targets; regression exit 0',flush=True)

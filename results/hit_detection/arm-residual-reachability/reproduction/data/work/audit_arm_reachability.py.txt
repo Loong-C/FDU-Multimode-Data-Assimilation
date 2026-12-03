@@ -1,0 +1,70 @@
+"""Conservative recall ceiling of the fixed-base, fixed-gate bounded residual family."""
+from pathlib import Path
+from hashlib import sha256
+import sys,json,inspect
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from scipy.ndimage import maximum_filter1d
+from badminton import hit_rally_model as rally
+from prepare_arm_motion_v1 import WORK as DATA,BASE,BASE_SHA,read,digest
+
+WORK=ROOT/'data/work/hit_arm_reachability';WORK.mkdir(exist_ok=True)
+assert not (WORK/'report.json').exists()
+assert digest(BASE)==BASE_SHA
+source=inspect.getsource(rally.decode_events)
+assert 'peak_idx - 2' in source and 'peak_idx + 2' in source
+with np.load(BASE,allow_pickle=False) as a:
+    policy={key:float(a[key]) for key in ('score_cutoff','separation_s','offset_gain','bounce_weight','live_weight','serve_boost')}
+rows=read(DATA/'data.json')['validation']
+report=dict(scope='Necessary threshold reachability conditions on the two repeatedly used BFMD validation matches. No new detector inference, training, raw-video extrapolation, or independent test.',
+    base_sha256=BASE_SHA,policy=policy,maximum_absolute_peak_to_output_frames=2,
+    model_family='Current ArmMotionResidual forward gate, fixed base heads/offset/eligibility/decoder, residual strength in [0,1], network correction in [-2,2]. BFMD departure timing without wrist rescue or visual alignment.',
+    proof='Any decoded event must originate at an eligible peak whose composite score reaches the fixed cutoff, and its output lies within two frames of that peak. Enumerate a superset of such peaks for each reference tolerance. Give every gated peak its maximum +2 logit correction simultaneously; also consider unlimited positive correction on the same gate. If even the maximum possible score is below cutoff for every allowed peak, that reference cannot be detected by any weights in this family. Ignore local-maximum, separation, offset-direction and assignment constraints; these relaxations make the ceiling conservative.',
+    limitations='A bound on this frozen residual family and these published references, not on all algorithms or physical label correctness. Threshold-reachable contacts need not all be attainable; matching and NMS can lower recall further. No claim about precision.',
+    source_sha256={p:digest(ROOT/p) for p in ('badminton/hit_rally_model.py','badminton/hit_arm_motion.py','data/work/audit_arm_reachability.py')},
+    matches={},summaries={})
+for row in rows:
+    path=DATA/row['path'];assert digest(path)==row['sha256']
+    with np.load(path,allow_pickle=False) as archive:z={k:archive[k] for k in archive.files}
+    times=z['times'];fps=row['fps'];assert fps==30
+    np.testing.assert_allclose(times,np.arange(len(times))/fps,atol=1e-10,rtol=0)
+    gate=z['gate'] & z['eligible']
+    kwargs={k:policy[k] for k in ('bounce_weight','live_weight','serve_boost')}
+    baseline=rally.composite_scores(z,**kwargs)
+    bounded=rally.composite_scores(z,extra_boost=2.*gate,**kwargs)
+    unlimited=np.where(gate,1.,baseline)
+    scenarios={'base_threshold_only':baseline,'maximum_bounded_residual':bounded,'unlimited_residual_same_gate':unlimited}
+    match=dict(cache_sha256=row['sha256'],references=len(row['references']),tolerances={})
+    for ms in (50,100):
+        records=[];unreachable={name:0 for name in scenarios}
+        expanded={name:maximum_filter1d((scores>=policy['score_cutoff']).astype(np.int8),size=5,mode='constant',cval=0)
+                  for name,scores in scenarios.items()}
+        for ref in row['references']:
+            span=int(np.ceil(ms/1000*fps))+1
+            outputs=np.arange(max(0,ref-span),min(len(times),ref+span+1))
+            outputs=outputs[abs(times[outputs]-times[ref])<=ms/1000+1e-12]
+            peaks=np.unique((outputs[:,None]+np.arange(-2,3)[None,:]).clip(0,len(times)-1))
+            maxima={name:float(scores[peaks].max()) for name,scores in scenarios.items()}
+            possible={name:value>=policy['score_cutoff'] for name,value in maxima.items()}
+            for name in scenarios:
+                assert possible[name]==bool(expanded[name][outputs].any())
+                unreachable[name]+=int(not possible[name])
+            if not possible['maximum_bounded_residual']:
+                if not z['eligible'][peaks].any():reason='no_base_eligible_peak'
+                elif not gate[peaks].any():reason='no_gated_peak_and_base_below_cutoff'
+                else:reason='two_logit_bound_insufficient'
+                records.append(dict(reference_frame=ref,time_s=float(times[ref]),reason=reason,
+                    allowed_output_frames=outputs.tolist(),allowed_peak_frames=peaks.tolist(),maximum_scores=maxima,
+                    eligible_peaks=int(z['eligible'][peaks].sum()),gated_peaks=int(gate[peaks].sum())))
+        match['tolerances'][str(ms)+'ms']=dict(unreachable_counts=unreachable,bounded_unreachable=records)
+    report['matches'][row['id']]=match
+total=sum(m['references'] for m in report['matches'].values());assert total==1398
+for ms in (50,100):
+    key=str(ms)+'ms';totals={name:sum(m['tolerances'][key]['unreachable_counts'][name] for m in report['matches'].values()) for name in scenarios}
+    reasons={reason:sum(r['reason']==reason for m in report['matches'].values() for r in m['tolerances'][key]['bounded_unreachable'])
+             for reason in ('no_base_eligible_peak','no_gated_peak_and_base_below_cutoff','two_logit_bound_insufficient')}
+    report['summaries'][key]=dict(references=total,unreachable_counts=totals,bounded_unreachable_reasons=reasons,
+        conservative_recall_ceiling={name:(total-count)/total for name,count in totals.items()})
+    print(key,report['summaries'][key],flush=True)
+(WORK/'report.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n',encoding='utf-8')

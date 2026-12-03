@@ -1,0 +1,3277 @@
+{
+  "scope": "Necessary threshold reachability conditions on the two repeatedly used BFMD validation matches. No new detector inference, training, raw-video extrapolation, or independent test.",
+  "base_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+  "policy": {
+    "score_cutoff": 0.45,
+    "separation_s": 0.22,
+    "offset_gain": 0.7,
+    "bounce_weight": 0.4,
+    "live_weight": 0.35,
+    "serve_boost": 0.25
+  },
+  "maximum_absolute_peak_to_output_frames": 2,
+  "model_family": "Current ArmMotionResidual forward gate, fixed base heads/offset/eligibility/decoder, residual strength in [0,1], network correction in [-2,2]. BFMD departure timing without wrist rescue or visual alignment.",
+  "proof": "Any decoded event must originate at an eligible peak whose composite score reaches the fixed cutoff, and its output lies within two frames of that peak. Enumerate a superset of such peaks for each reference tolerance. Give every gated peak its maximum +2 logit correction simultaneously; also consider unlimited positive correction on the same gate. If even the maximum possible score is below cutoff for every allowed peak, that reference cannot be detected by any weights in this family. Ignore local-maximum, separation, offset-direction and assignment constraints; these relaxations make the ceiling conservative.",
+  "limitations": "A bound on this frozen residual family and these published references, not on all algorithms or physical label correctness. Threshold-reachable contacts need not all be attainable; matching and NMS can lower recall further. No claim about precision.",
+  "source_sha256": {
+    "badminton/hit_rally_model.py": "fa8013d859adf9278a80cde2de65c0cf039415438deefea71cbcdfc2e20ea954",
+    "badminton/hit_arm_motion.py": "09a3f7f4e5114af5887186f8911f35581278f181f9a6224022fe47156b48d028",
+    "data/work/audit_arm_reachability.py": "f7e7b15c666fbe9fc140b22b710473ea2041ad877ac4f969b95fa5d87baac4ea"
+  },
+  "matches": {
+    "malaysia_shi_antonsen": {
+      "cache_sha256": "e5e4289ce4f2d3caaa4a48878325dbd667184eed414f27aaa6d4e22b6a66cd79",
+      "references": 718,
+      "tolerances": {
+        "50ms": {
+          "unreachable_counts": {
+            "base_threshold_only": 28,
+            "maximum_bounded_residual": 16,
+            "unlimited_residual_same_gate": 11
+          },
+          "bounded_unreachable": [
+            {
+              "reference_frame": 19554,
+              "time_s": 651.8,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                19553,
+                19554,
+                19555
+              ],
+              "allowed_peak_frames": [
+                19551,
+                19552,
+                19553,
+                19554,
+                19555,
+                19556,
+                19557
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.1492013399311942,
+                "maximum_bounded_residual": 0.1492013399311942,
+                "unlimited_residual_same_gate": 0.1492013399311942
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 21742,
+              "time_s": 724.7333333333333,
+              "reason": "no_base_eligible_peak",
+              "allowed_output_frames": [
+                21741,
+                21742,
+                21743
+              ],
+              "allowed_peak_frames": [
+                21739,
+                21740,
+                21741,
+                21742,
+                21743,
+                21744,
+                21745
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.0,
+                "maximum_bounded_residual": 0.0,
+                "unlimited_residual_same_gate": 0.0
+              },
+              "eligible_peaks": 0,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 25307,
+              "time_s": 843.5666666666667,
+              "reason": "two_logit_bound_insufficient",
+              "allowed_output_frames": [
+                25306,
+                25307,
+                25308
+              ],
+              "allowed_peak_frames": [
+                25304,
+                25305,
+                25306,
+                25307,
+                25308,
+                25309,
+                25310
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.27207430089628204,
+                "maximum_bounded_residual": 0.27207430089628204,
+                "unlimited_residual_same_gate": 1.0
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 3
+            },
+            {
+              "reference_frame": 41250,
+              "time_s": 1375.0,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                41249,
+                41250,
+                41251
+              ],
+              "allowed_peak_frames": [
+                41247,
+                41248,
+                41249,
+                41250,
+                41251,
+                41252,
+                41253
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.008926679057182736,
+                "maximum_bounded_residual": 0.008926679057182736,
+                "unlimited_residual_same_gate": 0.008926679057182736
+              },
+              "eligible_peaks": 5,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 46252,
+              "time_s": 1541.7333333333333,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                46251,
+                46252,
+                46253
+              ],
+              "allowed_peak_frames": [
+                46249,
+                46250,
+                46251,
+                46252,
+                46253,
+                46254,
+                46255
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.4268063910973353,
+                "maximum_bounded_residual": 0.4268063910973353,
+                "unlimited_residual_same_gate": 0.4268063910973353
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 47183,
+              "time_s": 1572.7666666666667,
+              "reason": "two_logit_bound_insufficient",
+              "allowed_output_frames": [
+                47182,
+                47183,
+                47184
+              ],
+              "allowed_peak_frames": [
+                47180,
+                47181,
+                47182,
+                47183,
+                47184,
+                47185,
+                47186
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.26016563156438405,
+                "maximum_bounded_residual": 0.42196826386655284,
+                "unlimited_residual_same_gate": 1.0
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 1
+            },
+            {
+              "reference_frame": 51720,
+              "time_s": 1724.0,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                51719,
+                51720,
+                51721
+              ],
+              "allowed_peak_frames": [
+                51717,
+                51718,
+                51719,
+                51720,
+                51721,
+                51722,
+                51723
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.44557748792149754,
+                "maximum_bounded_residual": 0.44557748792149754,
+                "unlimited_residual_same_gate": 0.44557748792149754
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 53805,
+              "time_s": 1793.5,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                53804,
+                53805,
+                53806
+              ],
+              "allowed_peak_frames": [
+                53802,
+                53803,
+                53804,
+                53805,
+                53806,
+                53807,
+                53808
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.1673352618686946,
+                "maximum_bounded_residual": 0.1673352618686946,
+                "unlimited_residual_same_gate": 0.1673352618686946
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 54183,
+              "time_s": 1806.1,
+              "reason": "two_logit_bound_insufficient",
+              "allowed_output_frames": [
+                54182,
+                54183,
+                54184
+              ],
+              "allowed_peak_frames": [
+                54180,
+                54181,
+                54182,
+                54183,
+                54184,
+                54185,
+                54186
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.07953372716263525,
+                "maximum_bounded_residual": 0.38967009041887657,
+                "unlimited_residual_same_gate": 1.0
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 7
+            },
+            {
+              "reference_frame": 58231,
+              "time_s": 1941.0333333333333,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                58230,
+                58231,
+                58232
+              ],
+              "allowed_peak_frames": [
+                58228,
+                58229,
+                58230,
+                58231,
+                58232,
+                58233,
+                58234
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.19019362742008492,
+                "maximum_bounded_residual": 0.19019362742008492,
+                "unlimited_residual_same_gate": 0.19019362742008492
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 59969,
+              "time_s": 1998.9666666666667,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                59968,
+                59969,
+                59970
+              ],
+              "allowed_peak_frames": [
+                59966,
+                59967,
+                59968,
+                59969,
+                59970,
+                59971,
+                59972
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.04103262374557676,
+                "maximum_bounded_residual": 0.04103262374557676,
+                "unlimited_residual_same_gate": 0.04103262374557676
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 60698,
+              "time_s": 2023.2666666666667,
+              "reason": "two_logit_bound_insufficient",
+              "allowed_output_frames": [
+                60697,
+                60698,
+                60699
+              ],
+              "allowed_peak_frames": [
+                60695,
+                60696,
+                60697,
+                60698,
+                60699,
+                60700,
+                60701
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.06090473696340121,
+                "maximum_bounded_residual": 0.323965743168471,
+                "unlimited_residual_same_gate": 1.0
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 6
+            },
+            {
+              "reference_frame": 66547,
+              "time_s": 2218.233333333333,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                66546,
+                66547,
+                66548
+              ],
+              "allowed_peak_frames": [
+                66544,
+                66545,
+                66546,
+                66547,
+                66548,
+                66549,
+                66550
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.43822056343901394,
+                "maximum_bounded_residual": 0.43822056343901394,
+                "unlimited_residual_same_gate": 0.43822056343901394
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 68335,
+              "time_s": 2277.8333333333335,
+              "reason": "two_logit_bound_insufficient",
+              "allowed_output_frames": [
+                68334,
+                68335,
+                68336
+              ],
+              "allowed_peak_frames": [
+                68332,
+                68333,
+                68334,
+                68335,
+                68336,
+                68337,
+                68338
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.09541059851252487,
+                "maximum_bounded_residual": 0.437997899450269,
+                "unlimited_residual_same_gate": 1.0
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 6
+            },
+            {
+              "reference_frame": 76435,
+              "time_s": 2547.8333333333335,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                76434,
+                76435,
+                76436
+              ],
+              "allowed_peak_frames": [
+                76432,
+                76433,
+                76434,
+                76435,
+                76436,
+                76437,
+                76438
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.0054325335928459085,
+                "maximum_bounded_residual": 0.0054325335928459085,
+                "unlimited_residual_same_gate": 0.0054325335928459085
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 78317,
+              "time_s": 2610.5666666666666,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                78316,
+                78317,
+                78318
+              ],
+              "allowed_peak_frames": [
+                78314,
+                78315,
+                78316,
+                78317,
+                78318,
+                78319,
+                78320
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.38548228040903804,
+                "maximum_bounded_residual": 0.38548228040903804,
+                "unlimited_residual_same_gate": 0.38548228040903804
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            }
+          ]
+        },
+        "100ms": {
+          "unreachable_counts": {
+            "base_threshold_only": 26,
+            "maximum_bounded_residual": 13,
+            "unlimited_residual_same_gate": 8
+          },
+          "bounded_unreachable": [
+            {
+              "reference_frame": 19554,
+              "time_s": 651.8,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                19551,
+                19552,
+                19553,
+                19554,
+                19555,
+                19556,
+                19557
+              ],
+              "allowed_peak_frames": [
+                19549,
+                19550,
+                19551,
+                19552,
+                19553,
+                19554,
+                19555,
+                19556,
+                19557,
+                19558,
+                19559
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.1492013399311942,
+                "maximum_bounded_residual": 0.1492013399311942,
+                "unlimited_residual_same_gate": 0.1492013399311942
+              },
+              "eligible_peaks": 10,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 21742,
+              "time_s": 724.7333333333333,
+              "reason": "no_base_eligible_peak",
+              "allowed_output_frames": [
+                21739,
+                21740,
+                21741,
+                21742,
+                21743,
+                21744,
+                21745
+              ],
+              "allowed_peak_frames": [
+                21737,
+                21738,
+                21739,
+                21740,
+                21741,
+                21742,
+                21743,
+                21744,
+                21745,
+                21746,
+                21747
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.0,
+                "maximum_bounded_residual": 0.0,
+                "unlimited_residual_same_gate": 0.0
+              },
+              "eligible_peaks": 0,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 41250,
+              "time_s": 1375.0,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                41247,
+                41248,
+                41249,
+                41250,
+                41251,
+                41252,
+                41253
+              ],
+              "allowed_peak_frames": [
+                41245,
+                41246,
+                41247,
+                41248,
+                41249,
+                41250,
+                41251,
+                41252,
+                41253,
+                41254,
+                41255
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.010828888665495766,
+                "maximum_bounded_residual": 0.010828888665495766,
+                "unlimited_residual_same_gate": 0.010828888665495766
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 46252,
+              "time_s": 1541.7333333333333,
+              "reason": "two_logit_bound_insufficient",
+              "allowed_output_frames": [
+                46249,
+                46250,
+                46251,
+                46252,
+                46253,
+                46254,
+                46255
+              ],
+              "allowed_peak_frames": [
+                46247,
+                46248,
+                46249,
+                46250,
+                46251,
+                46252,
+                46253,
+                46254,
+                46255,
+                46256,
+                46257
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.4268063910973353,
+                "maximum_bounded_residual": 0.4268063910973353,
+                "unlimited_residual_same_gate": 1.0
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 1
+            },
+            {
+              "reference_frame": 47183,
+              "time_s": 1572.7666666666667,
+              "reason": "two_logit_bound_insufficient",
+              "allowed_output_frames": [
+                47180,
+                47181,
+                47182,
+                47183,
+                47184,
+                47185,
+                47186
+              ],
+              "allowed_peak_frames": [
+                47178,
+                47179,
+                47180,
+                47181,
+                47182,
+                47183,
+                47184,
+                47185,
+                47186,
+                47187,
+                47188
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.26016563156438405,
+                "maximum_bounded_residual": 0.4406177181009724,
+                "unlimited_residual_same_gate": 1.0
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 2
+            },
+            {
+              "reference_frame": 51720,
+              "time_s": 1724.0,
+              "reason": "two_logit_bound_insufficient",
+              "allowed_output_frames": [
+                51717,
+                51718,
+                51719,
+                51720,
+                51721,
+                51722,
+                51723
+              ],
+              "allowed_peak_frames": [
+                51715,
+                51716,
+                51717,
+                51718,
+                51719,
+                51720,
+                51721,
+                51722,
+                51723,
+                51724,
+                51725
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.44557748792149754,
+                "maximum_bounded_residual": 0.44557748792149754,
+                "unlimited_residual_same_gate": 1.0
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 1
+            },
+            {
+              "reference_frame": 53805,
+              "time_s": 1793.5,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                53802,
+                53803,
+                53804,
+                53805,
+                53806,
+                53807,
+                53808
+              ],
+              "allowed_peak_frames": [
+                53800,
+                53801,
+                53802,
+                53803,
+                53804,
+                53805,
+                53806,
+                53807,
+                53808,
+                53809,
+                53810
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.20057296536840954,
+                "maximum_bounded_residual": 0.20057296536840954,
+                "unlimited_residual_same_gate": 0.20057296536840954
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 58231,
+              "time_s": 1941.0333333333333,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                58228,
+                58229,
+                58230,
+                58231,
+                58232,
+                58233,
+                58234
+              ],
+              "allowed_peak_frames": [
+                58226,
+                58227,
+                58228,
+                58229,
+                58230,
+                58231,
+                58232,
+                58233,
+                58234,
+                58235,
+                58236
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.19019362742008492,
+                "maximum_bounded_residual": 0.19019362742008492,
+                "unlimited_residual_same_gate": 0.19019362742008492
+              },
+              "eligible_peaks": 10,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 59969,
+              "time_s": 1998.9666666666667,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                59966,
+                59967,
+                59968,
+                59969,
+                59970,
+                59971,
+                59972
+              ],
+              "allowed_peak_frames": [
+                59964,
+                59965,
+                59966,
+                59967,
+                59968,
+                59969,
+                59970,
+                59971,
+                59972,
+                59973,
+                59974
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.051009309425012424,
+                "maximum_bounded_residual": 0.051009309425012424,
+                "unlimited_residual_same_gate": 0.051009309425012424
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 60698,
+              "time_s": 2023.2666666666667,
+              "reason": "two_logit_bound_insufficient",
+              "allowed_output_frames": [
+                60695,
+                60696,
+                60697,
+                60698,
+                60699,
+                60700,
+                60701
+              ],
+              "allowed_peak_frames": [
+                60693,
+                60694,
+                60695,
+                60696,
+                60697,
+                60698,
+                60699,
+                60700,
+                60701,
+                60702,
+                60703
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.06090473696340121,
+                "maximum_bounded_residual": 0.323965743168471,
+                "unlimited_residual_same_gate": 1.0
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 9
+            },
+            {
+              "reference_frame": 66547,
+              "time_s": 2218.233333333333,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                66544,
+                66545,
+                66546,
+                66547,
+                66548,
+                66549,
+                66550
+              ],
+              "allowed_peak_frames": [
+                66542,
+                66543,
+                66544,
+                66545,
+                66546,
+                66547,
+                66548,
+                66549,
+                66550,
+                66551,
+                66552
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.43822056343901394,
+                "maximum_bounded_residual": 0.43822056343901394,
+                "unlimited_residual_same_gate": 0.43822056343901394
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 76435,
+              "time_s": 2547.8333333333335,
+              "reason": "two_logit_bound_insufficient",
+              "allowed_output_frames": [
+                76432,
+                76433,
+                76434,
+                76435,
+                76436,
+                76437,
+                76438
+              ],
+              "allowed_peak_frames": [
+                76430,
+                76431,
+                76432,
+                76433,
+                76434,
+                76435,
+                76436,
+                76437,
+                76438,
+                76439,
+                76440
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.006034313182886349,
+                "maximum_bounded_residual": 0.04293267108259635,
+                "unlimited_residual_same_gate": 1.0
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 1
+            },
+            {
+              "reference_frame": 78317,
+              "time_s": 2610.5666666666666,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                78314,
+                78315,
+                78316,
+                78317,
+                78318,
+                78319,
+                78320
+              ],
+              "allowed_peak_frames": [
+                78312,
+                78313,
+                78314,
+                78315,
+                78316,
+                78317,
+                78318,
+                78319,
+                78320,
+                78321,
+                78322
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.38548228040903804,
+                "maximum_bounded_residual": 0.38548228040903804,
+                "unlimited_residual_same_gate": 0.38548228040903804
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 0
+            }
+          ]
+        }
+      }
+    },
+    "china_wang_antonsen": {
+      "cache_sha256": "38ca522add450ed65feba4a6ffab39b4586c27867a1183dc889d7d3a6a52cbed",
+      "references": 680,
+      "tolerances": {
+        "50ms": {
+          "unreachable_counts": {
+            "base_threshold_only": 84,
+            "maximum_bounded_residual": 47,
+            "unlimited_residual_same_gate": 40
+          },
+          "bounded_unreachable": [
+            {
+              "reference_frame": 18215,
+              "time_s": 607.1666666666666,
+              "reason": "two_logit_bound_insufficient",
+              "allowed_output_frames": [
+                18214,
+                18215,
+                18216
+              ],
+              "allowed_peak_frames": [
+                18212,
+                18213,
+                18214,
+                18215,
+                18216,
+                18217,
+                18218
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.43523816229158463,
+                "maximum_bounded_residual": 0.43523816229158463,
+                "unlimited_residual_same_gate": 1.0
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 1
+            },
+            {
+              "reference_frame": 18448,
+              "time_s": 614.9333333333333,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                18447,
+                18448,
+                18449
+              ],
+              "allowed_peak_frames": [
+                18445,
+                18446,
+                18447,
+                18448,
+                18449,
+                18450,
+                18451
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.2188208934644059,
+                "maximum_bounded_residual": 0.2188208934644059,
+                "unlimited_residual_same_gate": 0.2188208934644059
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 19500,
+              "time_s": 650.0,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                19499,
+                19500,
+                19501
+              ],
+              "allowed_peak_frames": [
+                19497,
+                19498,
+                19499,
+                19500,
+                19501,
+                19502,
+                19503
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.3908854298563448,
+                "maximum_bounded_residual": 0.3908854298563448,
+                "unlimited_residual_same_gate": 0.3908854298563448
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 21612,
+              "time_s": 720.4,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                21611,
+                21612,
+                21613
+              ],
+              "allowed_peak_frames": [
+                21609,
+                21610,
+                21611,
+                21612,
+                21613,
+                21614,
+                21615
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.4081471366664411,
+                "maximum_bounded_residual": 0.4081471366664411,
+                "unlimited_residual_same_gate": 0.4081471366664411
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 26909,
+              "time_s": 896.9666666666667,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                26908,
+                26909,
+                26910
+              ],
+              "allowed_peak_frames": [
+                26906,
+                26907,
+                26908,
+                26909,
+                26910,
+                26911,
+                26912
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.3847893304912615,
+                "maximum_bounded_residual": 0.3847893304912615,
+                "unlimited_residual_same_gate": 0.3847893304912615
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 27828,
+              "time_s": 927.6,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                27827,
+                27828,
+                27829
+              ],
+              "allowed_peak_frames": [
+                27825,
+                27826,
+                27827,
+                27828,
+                27829,
+                27830,
+                27831
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.14561632155090842,
+                "maximum_bounded_residual": 0.14561632155090842,
+                "unlimited_residual_same_gate": 0.14561632155090842
+              },
+              "eligible_peaks": 4,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 30107,
+              "time_s": 1003.5666666666667,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                30106,
+                30107,
+                30108
+              ],
+              "allowed_peak_frames": [
+                30104,
+                30105,
+                30106,
+                30107,
+                30108,
+                30109,
+                30110
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.38904585019070825,
+                "maximum_bounded_residual": 0.38904585019070825,
+                "unlimited_residual_same_gate": 0.38904585019070825
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 30198,
+              "time_s": 1006.6,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                30197,
+                30198,
+                30199
+              ],
+              "allowed_peak_frames": [
+                30195,
+                30196,
+                30197,
+                30198,
+                30199,
+                30200,
+                30201
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.314368805483744,
+                "maximum_bounded_residual": 0.314368805483744,
+                "unlimited_residual_same_gate": 0.314368805483744
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 30214,
+              "time_s": 1007.1333333333333,
+              "reason": "two_logit_bound_insufficient",
+              "allowed_output_frames": [
+                30213,
+                30214,
+                30215
+              ],
+              "allowed_peak_frames": [
+                30211,
+                30212,
+                30213,
+                30214,
+                30215,
+                30216,
+                30217
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.0849923495748889,
+                "maximum_bounded_residual": 0.40700242187085806,
+                "unlimited_residual_same_gate": 1.0
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 4
+            },
+            {
+              "reference_frame": 32130,
+              "time_s": 1071.0,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                32129,
+                32130,
+                32131
+              ],
+              "allowed_peak_frames": [
+                32127,
+                32128,
+                32129,
+                32130,
+                32131,
+                32132,
+                32133
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.26269183137339164,
+                "maximum_bounded_residual": 0.26269183137339164,
+                "unlimited_residual_same_gate": 0.26269183137339164
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 35833,
+              "time_s": 1194.4333333333334,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                35832,
+                35833,
+                35834
+              ],
+              "allowed_peak_frames": [
+                35830,
+                35831,
+                35832,
+                35833,
+                35834,
+                35835,
+                35836
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.4489680482722943,
+                "maximum_bounded_residual": 0.4489680482722943,
+                "unlimited_residual_same_gate": 0.4489680482722943
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 43242,
+              "time_s": 1441.4,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                43241,
+                43242,
+                43243
+              ],
+              "allowed_peak_frames": [
+                43239,
+                43240,
+                43241,
+                43242,
+                43243,
+                43244,
+                43245
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.41994130555853076,
+                "maximum_bounded_residual": 0.41994130555853076,
+                "unlimited_residual_same_gate": 0.41994130555853076
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 44732,
+              "time_s": 1491.0666666666666,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                44731,
+                44732,
+                44733
+              ],
+              "allowed_peak_frames": [
+                44729,
+                44730,
+                44731,
+                44732,
+                44733,
+                44734,
+                44735
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.010910274760346561,
+                "maximum_bounded_residual": 0.010910274760346561,
+                "unlimited_residual_same_gate": 0.010910274760346561
+              },
+              "eligible_peaks": 4,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 46625,
+              "time_s": 1554.1666666666667,
+              "reason": "two_logit_bound_insufficient",
+              "allowed_output_frames": [
+                46624,
+                46625,
+                46626
+              ],
+              "allowed_peak_frames": [
+                46622,
+                46623,
+                46624,
+                46625,
+                46626,
+                46627,
+                46628
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.08712462595078095,
+                "maximum_bounded_residual": 0.08712462595078095,
+                "unlimited_residual_same_gate": 1.0
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 1
+            },
+            {
+              "reference_frame": 51610,
+              "time_s": 1720.3333333333333,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                51609,
+                51610,
+                51611
+              ],
+              "allowed_peak_frames": [
+                51607,
+                51608,
+                51609,
+                51610,
+                51611,
+                51612,
+                51613
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.004799687748878116,
+                "maximum_bounded_residual": 0.004799687748878116,
+                "unlimited_residual_same_gate": 0.004799687748878116
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 52587,
+              "time_s": 1752.9,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                52586,
+                52587,
+                52588
+              ],
+              "allowed_peak_frames": [
+                52584,
+                52585,
+                52586,
+                52587,
+                52588,
+                52589,
+                52590
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.1856607542907098,
+                "maximum_bounded_residual": 0.1856607542907098,
+                "unlimited_residual_same_gate": 0.1856607542907098
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 54011,
+              "time_s": 1800.3666666666666,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                54010,
+                54011,
+                54012
+              ],
+              "allowed_peak_frames": [
+                54008,
+                54009,
+                54010,
+                54011,
+                54012,
+                54013,
+                54014
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.2791204204875333,
+                "maximum_bounded_residual": 0.2791204204875333,
+                "unlimited_residual_same_gate": 0.2791204204875333
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 54946,
+              "time_s": 1831.5333333333333,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                54945,
+                54946,
+                54947
+              ],
+              "allowed_peak_frames": [
+                54943,
+                54944,
+                54945,
+                54946,
+                54947,
+                54948,
+                54949
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.0981678110419721,
+                "maximum_bounded_residual": 0.0981678110419721,
+                "unlimited_residual_same_gate": 0.0981678110419721
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 57208,
+              "time_s": 1906.9333333333334,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                57207,
+                57208,
+                57209
+              ],
+              "allowed_peak_frames": [
+                57205,
+                57206,
+                57207,
+                57208,
+                57209,
+                57210,
+                57211
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.36666226005455993,
+                "maximum_bounded_residual": 0.36666226005455993,
+                "unlimited_residual_same_gate": 0.36666226005455993
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 67538,
+              "time_s": 2251.266666666667,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                67537,
+                67538,
+                67539
+              ],
+              "allowed_peak_frames": [
+                67535,
+                67536,
+                67537,
+                67538,
+                67539,
+                67540,
+                67541
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.3643594926535057,
+                "maximum_bounded_residual": 0.3643594926535057,
+                "unlimited_residual_same_gate": 0.3643594926535057
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 73650,
+              "time_s": 2455.0,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                73649,
+                73650,
+                73651
+              ],
+              "allowed_peak_frames": [
+                73647,
+                73648,
+                73649,
+                73650,
+                73651,
+                73652,
+                73653
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.25951334299320067,
+                "maximum_bounded_residual": 0.25951334299320067,
+                "unlimited_residual_same_gate": 0.25951334299320067
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 74064,
+              "time_s": 2468.8,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                74063,
+                74064,
+                74065
+              ],
+              "allowed_peak_frames": [
+                74061,
+                74062,
+                74063,
+                74064,
+                74065,
+                74066,
+                74067
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.10568472358569823,
+                "maximum_bounded_residual": 0.10568472358569823,
+                "unlimited_residual_same_gate": 0.10568472358569823
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 75629,
+              "time_s": 2520.9666666666667,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                75628,
+                75629,
+                75630
+              ],
+              "allowed_peak_frames": [
+                75626,
+                75627,
+                75628,
+                75629,
+                75630,
+                75631,
+                75632
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.3052509273612168,
+                "maximum_bounded_residual": 0.3052509273612168,
+                "unlimited_residual_same_gate": 0.3052509273612168
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 75641,
+              "time_s": 2521.366666666667,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                75640,
+                75641,
+                75642
+              ],
+              "allowed_peak_frames": [
+                75638,
+                75639,
+                75640,
+                75641,
+                75642,
+                75643,
+                75644
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.18863968516915483,
+                "maximum_bounded_residual": 0.18863968516915483,
+                "unlimited_residual_same_gate": 0.18863968516915483
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 77093,
+              "time_s": 2569.766666666667,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                77092,
+                77093,
+                77094
+              ],
+              "allowed_peak_frames": [
+                77090,
+                77091,
+                77092,
+                77093,
+                77094,
+                77095,
+                77096
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.31190845048058746,
+                "maximum_bounded_residual": 0.31190845048058746,
+                "unlimited_residual_same_gate": 0.31190845048058746
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 77871,
+              "time_s": 2595.7,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                77870,
+                77871,
+                77872
+              ],
+              "allowed_peak_frames": [
+                77868,
+                77869,
+                77870,
+                77871,
+                77872,
+                77873,
+                77874
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.44064127240437084,
+                "maximum_bounded_residual": 0.44064127240437084,
+                "unlimited_residual_same_gate": 0.44064127240437084
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 78471,
+              "time_s": 2615.7,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                78470,
+                78471,
+                78472
+              ],
+              "allowed_peak_frames": [
+                78468,
+                78469,
+                78470,
+                78471,
+                78472,
+                78473,
+                78474
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.012709358062054267,
+                "maximum_bounded_residual": 0.012709358062054267,
+                "unlimited_residual_same_gate": 0.012709358062054267
+              },
+              "eligible_peaks": 4,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 78486,
+              "time_s": 2616.2,
+              "reason": "two_logit_bound_insufficient",
+              "allowed_output_frames": [
+                78485,
+                78486,
+                78487
+              ],
+              "allowed_peak_frames": [
+                78483,
+                78484,
+                78485,
+                78486,
+                78487,
+                78488,
+                78489
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.08067085231158508,
+                "maximum_bounded_residual": 0.37268353615483796,
+                "unlimited_residual_same_gate": 1.0
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 4
+            },
+            {
+              "reference_frame": 80052,
+              "time_s": 2668.4,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                80051,
+                80052,
+                80053
+              ],
+              "allowed_peak_frames": [
+                80049,
+                80050,
+                80051,
+                80052,
+                80053,
+                80054,
+                80055
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.3871209653081352,
+                "maximum_bounded_residual": 0.3871209653081352,
+                "unlimited_residual_same_gate": 0.3871209653081352
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 80542,
+              "time_s": 2684.733333333333,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                80541,
+                80542,
+                80543
+              ],
+              "allowed_peak_frames": [
+                80539,
+                80540,
+                80541,
+                80542,
+                80543,
+                80544,
+                80545
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.35576647131335026,
+                "maximum_bounded_residual": 0.35576647131335026,
+                "unlimited_residual_same_gate": 0.35576647131335026
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 81881,
+              "time_s": 2729.366666666667,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                81880,
+                81881,
+                81882
+              ],
+              "allowed_peak_frames": [
+                81878,
+                81879,
+                81880,
+                81881,
+                81882,
+                81883,
+                81884
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.13474949571190048,
+                "maximum_bounded_residual": 0.13474949571190048,
+                "unlimited_residual_same_gate": 0.13474949571190048
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 85551,
+              "time_s": 2851.7,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                85550,
+                85551,
+                85552
+              ],
+              "allowed_peak_frames": [
+                85548,
+                85549,
+                85550,
+                85551,
+                85552,
+                85553,
+                85554
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.3646615464075419,
+                "maximum_bounded_residual": 0.3646615464075419,
+                "unlimited_residual_same_gate": 0.3646615464075419
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 88061,
+              "time_s": 2935.366666666667,
+              "reason": "two_logit_bound_insufficient",
+              "allowed_output_frames": [
+                88060,
+                88061,
+                88062
+              ],
+              "allowed_peak_frames": [
+                88058,
+                88059,
+                88060,
+                88061,
+                88062,
+                88063,
+                88064
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.3101574214657149,
+                "maximum_bounded_residual": 0.3101574214657149,
+                "unlimited_residual_same_gate": 1.0
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 3
+            },
+            {
+              "reference_frame": 89295,
+              "time_s": 2976.5,
+              "reason": "two_logit_bound_insufficient",
+              "allowed_output_frames": [
+                89294,
+                89295,
+                89296
+              ],
+              "allowed_peak_frames": [
+                89292,
+                89293,
+                89294,
+                89295,
+                89296,
+                89297,
+                89298
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.019174838314104044,
+                "maximum_bounded_residual": 0.12622076182693626,
+                "unlimited_residual_same_gate": 1.0
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 7
+            },
+            {
+              "reference_frame": 91869,
+              "time_s": 3062.3,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                91868,
+                91869,
+                91870
+              ],
+              "allowed_peak_frames": [
+                91866,
+                91867,
+                91868,
+                91869,
+                91870,
+                91871,
+                91872
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.01753254512004175,
+                "maximum_bounded_residual": 0.01753254512004175,
+                "unlimited_residual_same_gate": 0.01753254512004175
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 91889,
+              "time_s": 3062.9666666666667,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                91888,
+                91889,
+                91890
+              ],
+              "allowed_peak_frames": [
+                91886,
+                91887,
+                91888,
+                91889,
+                91890,
+                91891,
+                91892
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.41347170062886424,
+                "maximum_bounded_residual": 0.41347170062886424,
+                "unlimited_residual_same_gate": 0.41347170062886424
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 92008,
+              "time_s": 3066.9333333333334,
+              "reason": "two_logit_bound_insufficient",
+              "allowed_output_frames": [
+                92007,
+                92008,
+                92009
+              ],
+              "allowed_peak_frames": [
+                92005,
+                92006,
+                92007,
+                92008,
+                92009,
+                92010,
+                92011
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.4094769158935684,
+                "maximum_bounded_residual": 0.4458054756790545,
+                "unlimited_residual_same_gate": 1.0
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 2
+            },
+            {
+              "reference_frame": 96899,
+              "time_s": 3229.9666666666667,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                96898,
+                96899,
+                96900
+              ],
+              "allowed_peak_frames": [
+                96896,
+                96897,
+                96898,
+                96899,
+                96900,
+                96901,
+                96902
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.42798672918213504,
+                "maximum_bounded_residual": 0.42798672918213504,
+                "unlimited_residual_same_gate": 0.42798672918213504
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 97424,
+              "time_s": 3247.4666666666667,
+              "reason": "no_base_eligible_peak",
+              "allowed_output_frames": [
+                97423,
+                97424,
+                97425
+              ],
+              "allowed_peak_frames": [
+                97421,
+                97422,
+                97423,
+                97424,
+                97425,
+                97426,
+                97427
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.0,
+                "maximum_bounded_residual": 0.0,
+                "unlimited_residual_same_gate": 0.0
+              },
+              "eligible_peaks": 0,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 99410,
+              "time_s": 3313.6666666666665,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                99409,
+                99410,
+                99411
+              ],
+              "allowed_peak_frames": [
+                99407,
+                99408,
+                99409,
+                99410,
+                99411,
+                99412,
+                99413
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.3036490054183698,
+                "maximum_bounded_residual": 0.3036490054183698,
+                "unlimited_residual_same_gate": 0.3036490054183698
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 100036,
+              "time_s": 3334.5333333333333,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                100035,
+                100036,
+                100037
+              ],
+              "allowed_peak_frames": [
+                100033,
+                100034,
+                100035,
+                100036,
+                100037,
+                100038,
+                100039
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.4158245803954488,
+                "maximum_bounded_residual": 0.4158245803954488,
+                "unlimited_residual_same_gate": 0.4158245803954488
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 100051,
+              "time_s": 3335.0333333333333,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                100050,
+                100051,
+                100052
+              ],
+              "allowed_peak_frames": [
+                100048,
+                100049,
+                100050,
+                100051,
+                100052,
+                100053,
+                100054
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.3375693429019452,
+                "maximum_bounded_residual": 0.3375693429019452,
+                "unlimited_residual_same_gate": 0.3375693429019452
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 100075,
+              "time_s": 3335.8333333333335,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                100074,
+                100075,
+                100076
+              ],
+              "allowed_peak_frames": [
+                100072,
+                100073,
+                100074,
+                100075,
+                100076,
+                100077,
+                100078
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.26986959957818263,
+                "maximum_bounded_residual": 0.26986959957818263,
+                "unlimited_residual_same_gate": 0.26986959957818263
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 100192,
+              "time_s": 3339.733333333333,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                100191,
+                100192,
+                100193
+              ],
+              "allowed_peak_frames": [
+                100189,
+                100190,
+                100191,
+                100192,
+                100193,
+                100194,
+                100195
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.32115462274943735,
+                "maximum_bounded_residual": 0.32115462274943735,
+                "unlimited_residual_same_gate": 0.32115462274943735
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 100206,
+              "time_s": 3340.2,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                100205,
+                100206,
+                100207
+              ],
+              "allowed_peak_frames": [
+                100203,
+                100204,
+                100205,
+                100206,
+                100207,
+                100208,
+                100209
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.3067612415268746,
+                "maximum_bounded_residual": 0.3067612415268746,
+                "unlimited_residual_same_gate": 0.3067612415268746
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 102744,
+              "time_s": 3424.8,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                102743,
+                102744,
+                102745
+              ],
+              "allowed_peak_frames": [
+                102741,
+                102742,
+                102743,
+                102744,
+                102745,
+                102746,
+                102747
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.30785342206450667,
+                "maximum_bounded_residual": 0.30785342206450667,
+                "unlimited_residual_same_gate": 0.30785342206450667
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 102943,
+              "time_s": 3431.4333333333334,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                102942,
+                102943,
+                102944
+              ],
+              "allowed_peak_frames": [
+                102940,
+                102941,
+                102942,
+                102943,
+                102944,
+                102945,
+                102946
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.26412025405933215,
+                "maximum_bounded_residual": 0.26412025405933215,
+                "unlimited_residual_same_gate": 0.26412025405933215
+              },
+              "eligible_peaks": 7,
+              "gated_peaks": 0
+            }
+          ]
+        },
+        "100ms": {
+          "unreachable_counts": {
+            "base_threshold_only": 70,
+            "maximum_bounded_residual": 32,
+            "unlimited_residual_same_gate": 22
+          },
+          "bounded_unreachable": [
+            {
+              "reference_frame": 18215,
+              "time_s": 607.1666666666666,
+              "reason": "two_logit_bound_insufficient",
+              "allowed_output_frames": [
+                18212,
+                18213,
+                18214,
+                18215,
+                18216,
+                18217,
+                18218
+              ],
+              "allowed_peak_frames": [
+                18210,
+                18211,
+                18212,
+                18213,
+                18214,
+                18215,
+                18216,
+                18217,
+                18218,
+                18219,
+                18220
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.43523816229158463,
+                "maximum_bounded_residual": 0.44958457469277124,
+                "unlimited_residual_same_gate": 1.0
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 3
+            },
+            {
+              "reference_frame": 18448,
+              "time_s": 614.9333333333333,
+              "reason": "two_logit_bound_insufficient",
+              "allowed_output_frames": [
+                18445,
+                18446,
+                18447,
+                18448,
+                18449,
+                18450,
+                18451
+              ],
+              "allowed_peak_frames": [
+                18443,
+                18444,
+                18445,
+                18446,
+                18447,
+                18448,
+                18449,
+                18450,
+                18451,
+                18452,
+                18453
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.2188208934644059,
+                "maximum_bounded_residual": 0.2188208934644059,
+                "unlimited_residual_same_gate": 1.0
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 2
+            },
+            {
+              "reference_frame": 26909,
+              "time_s": 896.9666666666667,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                26906,
+                26907,
+                26908,
+                26909,
+                26910,
+                26911,
+                26912
+              ],
+              "allowed_peak_frames": [
+                26904,
+                26905,
+                26906,
+                26907,
+                26908,
+                26909,
+                26910,
+                26911,
+                26912,
+                26913,
+                26914
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.3847893304912615,
+                "maximum_bounded_residual": 0.3847893304912615,
+                "unlimited_residual_same_gate": 0.3847893304912615
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 27828,
+              "time_s": 927.6,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                27825,
+                27826,
+                27827,
+                27828,
+                27829,
+                27830,
+                27831
+              ],
+              "allowed_peak_frames": [
+                27823,
+                27824,
+                27825,
+                27826,
+                27827,
+                27828,
+                27829,
+                27830,
+                27831,
+                27832,
+                27833
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.209022310022804,
+                "maximum_bounded_residual": 0.209022310022804,
+                "unlimited_residual_same_gate": 0.209022310022804
+              },
+              "eligible_peaks": 6,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 30107,
+              "time_s": 1003.5666666666667,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                30104,
+                30105,
+                30106,
+                30107,
+                30108,
+                30109,
+                30110
+              ],
+              "allowed_peak_frames": [
+                30102,
+                30103,
+                30104,
+                30105,
+                30106,
+                30107,
+                30108,
+                30109,
+                30110,
+                30111,
+                30112
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.38904585019070825,
+                "maximum_bounded_residual": 0.38904585019070825,
+                "unlimited_residual_same_gate": 0.38904585019070825
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 32130,
+              "time_s": 1071.0,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                32127,
+                32128,
+                32129,
+                32130,
+                32131,
+                32132,
+                32133
+              ],
+              "allowed_peak_frames": [
+                32125,
+                32126,
+                32127,
+                32128,
+                32129,
+                32130,
+                32131,
+                32132,
+                32133,
+                32134,
+                32135
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.26405763425443324,
+                "maximum_bounded_residual": 0.26405763425443324,
+                "unlimited_residual_same_gate": 0.26405763425443324
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 35833,
+              "time_s": 1194.4333333333334,
+              "reason": "two_logit_bound_insufficient",
+              "allowed_output_frames": [
+                35830,
+                35831,
+                35832,
+                35833,
+                35834,
+                35835,
+                35836
+              ],
+              "allowed_peak_frames": [
+                35828,
+                35829,
+                35830,
+                35831,
+                35832,
+                35833,
+                35834,
+                35835,
+                35836,
+                35837,
+                35838
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.4489680482722943,
+                "maximum_bounded_residual": 0.4489680482722943,
+                "unlimited_residual_same_gate": 1.0
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 1
+            },
+            {
+              "reference_frame": 44732,
+              "time_s": 1491.0666666666666,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                44729,
+                44730,
+                44731,
+                44732,
+                44733,
+                44734,
+                44735
+              ],
+              "allowed_peak_frames": [
+                44727,
+                44728,
+                44729,
+                44730,
+                44731,
+                44732,
+                44733,
+                44734,
+                44735,
+                44736,
+                44737
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.010910274760346561,
+                "maximum_bounded_residual": 0.010910274760346561,
+                "unlimited_residual_same_gate": 0.010910274760346561
+              },
+              "eligible_peaks": 6,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 46625,
+              "time_s": 1554.1666666666667,
+              "reason": "two_logit_bound_insufficient",
+              "allowed_output_frames": [
+                46622,
+                46623,
+                46624,
+                46625,
+                46626,
+                46627,
+                46628
+              ],
+              "allowed_peak_frames": [
+                46620,
+                46621,
+                46622,
+                46623,
+                46624,
+                46625,
+                46626,
+                46627,
+                46628,
+                46629,
+                46630
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.13557206091193183,
+                "maximum_bounded_residual": 0.13557206091193183,
+                "unlimited_residual_same_gate": 1.0
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 3
+            },
+            {
+              "reference_frame": 51610,
+              "time_s": 1720.3333333333333,
+              "reason": "two_logit_bound_insufficient",
+              "allowed_output_frames": [
+                51607,
+                51608,
+                51609,
+                51610,
+                51611,
+                51612,
+                51613
+              ],
+              "allowed_peak_frames": [
+                51605,
+                51606,
+                51607,
+                51608,
+                51609,
+                51610,
+                51611,
+                51612,
+                51613,
+                51614,
+                51615
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.006700519669751666,
+                "maximum_bounded_residual": 0.04747798344736829,
+                "unlimited_residual_same_gate": 1.0
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 1
+            },
+            {
+              "reference_frame": 54011,
+              "time_s": 1800.3666666666666,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                54008,
+                54009,
+                54010,
+                54011,
+                54012,
+                54013,
+                54014
+              ],
+              "allowed_peak_frames": [
+                54006,
+                54007,
+                54008,
+                54009,
+                54010,
+                54011,
+                54012,
+                54013,
+                54014,
+                54015,
+                54016
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.2791204204875333,
+                "maximum_bounded_residual": 0.2791204204875333,
+                "unlimited_residual_same_gate": 0.2791204204875333
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 54946,
+              "time_s": 1831.5333333333333,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                54943,
+                54944,
+                54945,
+                54946,
+                54947,
+                54948,
+                54949
+              ],
+              "allowed_peak_frames": [
+                54941,
+                54942,
+                54943,
+                54944,
+                54945,
+                54946,
+                54947,
+                54948,
+                54949,
+                54950,
+                54951
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.2250764990225233,
+                "maximum_bounded_residual": 0.2250764990225233,
+                "unlimited_residual_same_gate": 0.2250764990225233
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 73650,
+              "time_s": 2455.0,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                73647,
+                73648,
+                73649,
+                73650,
+                73651,
+                73652,
+                73653
+              ],
+              "allowed_peak_frames": [
+                73645,
+                73646,
+                73647,
+                73648,
+                73649,
+                73650,
+                73651,
+                73652,
+                73653,
+                73654,
+                73655
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.3945075802919849,
+                "maximum_bounded_residual": 0.3945075802919849,
+                "unlimited_residual_same_gate": 0.3945075802919849
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 75629,
+              "time_s": 2520.9666666666667,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                75626,
+                75627,
+                75628,
+                75629,
+                75630,
+                75631,
+                75632
+              ],
+              "allowed_peak_frames": [
+                75624,
+                75625,
+                75626,
+                75627,
+                75628,
+                75629,
+                75630,
+                75631,
+                75632,
+                75633,
+                75634
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.4131721615877215,
+                "maximum_bounded_residual": 0.4131721615877215,
+                "unlimited_residual_same_gate": 0.4131721615877215
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 77093,
+              "time_s": 2569.766666666667,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                77090,
+                77091,
+                77092,
+                77093,
+                77094,
+                77095,
+                77096
+              ],
+              "allowed_peak_frames": [
+                77088,
+                77089,
+                77090,
+                77091,
+                77092,
+                77093,
+                77094,
+                77095,
+                77096,
+                77097,
+                77098
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.31190845048058746,
+                "maximum_bounded_residual": 0.31190845048058746,
+                "unlimited_residual_same_gate": 0.31190845048058746
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 78471,
+              "time_s": 2615.7,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                78468,
+                78469,
+                78470,
+                78471,
+                78472,
+                78473,
+                78474
+              ],
+              "allowed_peak_frames": [
+                78466,
+                78467,
+                78468,
+                78469,
+                78470,
+                78471,
+                78472,
+                78473,
+                78474,
+                78475,
+                78476
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.01886709108734765,
+                "maximum_bounded_residual": 0.01886709108734765,
+                "unlimited_residual_same_gate": 0.01886709108734765
+              },
+              "eligible_peaks": 6,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 78486,
+              "time_s": 2616.2,
+              "reason": "two_logit_bound_insufficient",
+              "allowed_output_frames": [
+                78483,
+                78484,
+                78485,
+                78486,
+                78487,
+                78488,
+                78489
+              ],
+              "allowed_peak_frames": [
+                78481,
+                78482,
+                78483,
+                78484,
+                78485,
+                78486,
+                78487,
+                78488,
+                78489,
+                78490,
+                78491
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.13671939211490494,
+                "maximum_bounded_residual": 0.37268353615483796,
+                "unlimited_residual_same_gate": 1.0
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 6
+            },
+            {
+              "reference_frame": 80052,
+              "time_s": 2668.4,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                80049,
+                80050,
+                80051,
+                80052,
+                80053,
+                80054,
+                80055
+              ],
+              "allowed_peak_frames": [
+                80047,
+                80048,
+                80049,
+                80050,
+                80051,
+                80052,
+                80053,
+                80054,
+                80055,
+                80056,
+                80057
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.3871209653081352,
+                "maximum_bounded_residual": 0.3871209653081352,
+                "unlimited_residual_same_gate": 0.3871209653081352
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 80542,
+              "time_s": 2684.733333333333,
+              "reason": "two_logit_bound_insufficient",
+              "allowed_output_frames": [
+                80539,
+                80540,
+                80541,
+                80542,
+                80543,
+                80544,
+                80545
+              ],
+              "allowed_peak_frames": [
+                80537,
+                80538,
+                80539,
+                80540,
+                80541,
+                80542,
+                80543,
+                80544,
+                80545,
+                80546,
+                80547
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.35576647131335026,
+                "maximum_bounded_residual": 0.40009005006106646,
+                "unlimited_residual_same_gate": 1.0
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 1
+            },
+            {
+              "reference_frame": 81881,
+              "time_s": 2729.366666666667,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                81878,
+                81879,
+                81880,
+                81881,
+                81882,
+                81883,
+                81884
+              ],
+              "allowed_peak_frames": [
+                81876,
+                81877,
+                81878,
+                81879,
+                81880,
+                81881,
+                81882,
+                81883,
+                81884,
+                81885,
+                81886
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.37058252787772683,
+                "maximum_bounded_residual": 0.37058252787772683,
+                "unlimited_residual_same_gate": 0.37058252787772683
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 85551,
+              "time_s": 2851.7,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                85548,
+                85549,
+                85550,
+                85551,
+                85552,
+                85553,
+                85554
+              ],
+              "allowed_peak_frames": [
+                85546,
+                85547,
+                85548,
+                85549,
+                85550,
+                85551,
+                85552,
+                85553,
+                85554,
+                85555,
+                85556
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.4028596852228383,
+                "maximum_bounded_residual": 0.4028596852228383,
+                "unlimited_residual_same_gate": 0.4028596852228383
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 88061,
+              "time_s": 2935.366666666667,
+              "reason": "two_logit_bound_insufficient",
+              "allowed_output_frames": [
+                88058,
+                88059,
+                88060,
+                88061,
+                88062,
+                88063,
+                88064
+              ],
+              "allowed_peak_frames": [
+                88056,
+                88057,
+                88058,
+                88059,
+                88060,
+                88061,
+                88062,
+                88063,
+                88064,
+                88065,
+                88066
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.37996640721225255,
+                "maximum_bounded_residual": 0.37996640721225255,
+                "unlimited_residual_same_gate": 1.0
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 4
+            },
+            {
+              "reference_frame": 89295,
+              "time_s": 2976.5,
+              "reason": "two_logit_bound_insufficient",
+              "allowed_output_frames": [
+                89292,
+                89293,
+                89294,
+                89295,
+                89296,
+                89297,
+                89298
+              ],
+              "allowed_peak_frames": [
+                89290,
+                89291,
+                89292,
+                89293,
+                89294,
+                89295,
+                89296,
+                89297,
+                89298,
+                89299,
+                89300
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.023704456620460234,
+                "maximum_bounded_residual": 0.1521157637668752,
+                "unlimited_residual_same_gate": 1.0
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 11
+            },
+            {
+              "reference_frame": 91869,
+              "time_s": 3062.3,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                91866,
+                91867,
+                91868,
+                91869,
+                91870,
+                91871,
+                91872
+              ],
+              "allowed_peak_frames": [
+                91864,
+                91865,
+                91866,
+                91867,
+                91868,
+                91869,
+                91870,
+                91871,
+                91872,
+                91873,
+                91874
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.07093738121903759,
+                "maximum_bounded_residual": 0.07093738121903759,
+                "unlimited_residual_same_gate": 0.07093738121903759
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 96899,
+              "time_s": 3229.9666666666667,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                96896,
+                96897,
+                96898,
+                96899,
+                96900,
+                96901,
+                96902
+              ],
+              "allowed_peak_frames": [
+                96894,
+                96895,
+                96896,
+                96897,
+                96898,
+                96899,
+                96900,
+                96901,
+                96902,
+                96903,
+                96904
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.42798672918213504,
+                "maximum_bounded_residual": 0.42798672918213504,
+                "unlimited_residual_same_gate": 0.42798672918213504
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 97424,
+              "time_s": 3247.4666666666667,
+              "reason": "no_base_eligible_peak",
+              "allowed_output_frames": [
+                97421,
+                97422,
+                97423,
+                97424,
+                97425,
+                97426,
+                97427
+              ],
+              "allowed_peak_frames": [
+                97419,
+                97420,
+                97421,
+                97422,
+                97423,
+                97424,
+                97425,
+                97426,
+                97427,
+                97428,
+                97429
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.0,
+                "maximum_bounded_residual": 0.0,
+                "unlimited_residual_same_gate": 0.0
+              },
+              "eligible_peaks": 0,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 99410,
+              "time_s": 3313.6666666666665,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                99407,
+                99408,
+                99409,
+                99410,
+                99411,
+                99412,
+                99413
+              ],
+              "allowed_peak_frames": [
+                99405,
+                99406,
+                99407,
+                99408,
+                99409,
+                99410,
+                99411,
+                99412,
+                99413,
+                99414,
+                99415
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.3036490054183698,
+                "maximum_bounded_residual": 0.3036490054183698,
+                "unlimited_residual_same_gate": 0.3036490054183698
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 100036,
+              "time_s": 3334.5333333333333,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                100033,
+                100034,
+                100035,
+                100036,
+                100037,
+                100038,
+                100039
+              ],
+              "allowed_peak_frames": [
+                100031,
+                100032,
+                100033,
+                100034,
+                100035,
+                100036,
+                100037,
+                100038,
+                100039,
+                100040,
+                100041
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.4158245803954488,
+                "maximum_bounded_residual": 0.4158245803954488,
+                "unlimited_residual_same_gate": 0.4158245803954488
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 100051,
+              "time_s": 3335.0333333333333,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                100048,
+                100049,
+                100050,
+                100051,
+                100052,
+                100053,
+                100054
+              ],
+              "allowed_peak_frames": [
+                100046,
+                100047,
+                100048,
+                100049,
+                100050,
+                100051,
+                100052,
+                100053,
+                100054,
+                100055,
+                100056
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.3375693429019452,
+                "maximum_bounded_residual": 0.3375693429019452,
+                "unlimited_residual_same_gate": 0.3375693429019452
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 100192,
+              "time_s": 3339.733333333333,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                100189,
+                100190,
+                100191,
+                100192,
+                100193,
+                100194,
+                100195
+              ],
+              "allowed_peak_frames": [
+                100187,
+                100188,
+                100189,
+                100190,
+                100191,
+                100192,
+                100193,
+                100194,
+                100195,
+                100196,
+                100197
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.3306130550177947,
+                "maximum_bounded_residual": 0.3306130550177947,
+                "unlimited_residual_same_gate": 0.3306130550177947
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 100206,
+              "time_s": 3340.2,
+              "reason": "no_gated_peak_and_base_below_cutoff",
+              "allowed_output_frames": [
+                100203,
+                100204,
+                100205,
+                100206,
+                100207,
+                100208,
+                100209
+              ],
+              "allowed_peak_frames": [
+                100201,
+                100202,
+                100203,
+                100204,
+                100205,
+                100206,
+                100207,
+                100208,
+                100209,
+                100210,
+                100211
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.3067612415268746,
+                "maximum_bounded_residual": 0.3067612415268746,
+                "unlimited_residual_same_gate": 0.3067612415268746
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 0
+            },
+            {
+              "reference_frame": 102943,
+              "time_s": 3431.4333333333334,
+              "reason": "two_logit_bound_insufficient",
+              "allowed_output_frames": [
+                102940,
+                102941,
+                102942,
+                102943,
+                102944,
+                102945,
+                102946
+              ],
+              "allowed_peak_frames": [
+                102938,
+                102939,
+                102940,
+                102941,
+                102942,
+                102943,
+                102944,
+                102945,
+                102946,
+                102947,
+                102948
+              ],
+              "maximum_scores": {
+                "base_threshold_only": 0.41360916392299063,
+                "maximum_bounded_residual": 0.41360916392299063,
+                "unlimited_residual_same_gate": 1.0
+              },
+              "eligible_peaks": 11,
+              "gated_peaks": 2
+            }
+          ]
+        }
+      }
+    }
+  },
+  "summaries": {
+    "50ms": {
+      "references": 1398,
+      "unreachable_counts": {
+        "base_threshold_only": 112,
+        "maximum_bounded_residual": 63,
+        "unlimited_residual_same_gate": 51
+      },
+      "bounded_unreachable_reasons": {
+        "no_base_eligible_peak": 2,
+        "no_gated_peak_and_base_below_cutoff": 49,
+        "two_logit_bound_insufficient": 12
+      },
+      "conservative_recall_ceiling": {
+        "base_threshold_only": 0.9198855507868383,
+        "maximum_bounded_residual": 0.9549356223175965,
+        "unlimited_residual_same_gate": 0.9635193133047211
+      }
+    },
+    "100ms": {
+      "references": 1398,
+      "unreachable_counts": {
+        "base_threshold_only": 96,
+        "maximum_bounded_residual": 45,
+        "unlimited_residual_same_gate": 30
+      },
+      "bounded_unreachable_reasons": {
+        "no_base_eligible_peak": 2,
+        "no_gated_peak_and_base_below_cutoff": 28,
+        "two_logit_bound_insufficient": 15
+      },
+      "conservative_recall_ceiling": {
+        "base_threshold_only": 0.9313304721030042,
+        "maximum_bounded_residual": 0.9678111587982833,
+        "unlimited_residual_same_gate": 0.9785407725321889
+      }
+    }
+  }
+}

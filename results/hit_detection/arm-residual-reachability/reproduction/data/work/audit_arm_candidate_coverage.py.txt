@@ -1,0 +1,63 @@
+"""Read-only evidence coverage for a future independent arm candidate branch."""
+from pathlib import Path
+import sys,json
+from hashlib import sha256
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from scripts.hit_training_data import iter_matches
+from prepare_arm_fusion_v1 import bfmd_pose,read,digest
+from prepare_arm_motion_v1 import WORK as DATA
+
+WORK=ROOT/'data/work/hit_arm_reachability'
+assert not (WORK/'candidate-coverage.json').exists()
+previous=read(WORK/'report.json');data=read(DATA/'data.json')
+report=dict(scope='Read-only coverage on already exposed validation. No trained detector, scored predictions, or independent test.',
+    limitation='Any-arm evidence is a necessary observation check, not proof of a contact or correct player association. Existing BFMD cache only retained exactly two detected people and is limited to publisher rally intervals.',
+    previous_report_sha256=digest(WORK/'report.json'),script_sha256=digest(Path(__file__)),matches={},summaries={})
+for match in iter_matches('validation'):
+    tag=match['match'];row=next(r for r in data['validation'] if r['id']==tag)
+    assert digest(DATA/row['path'])==row['sha256']
+    with np.load(DATA/row['path'],allow_pickle=False) as a:z={k:a[k] for k in a.files}
+    pose,source=bfmd_pose(match);t=z['times'];n=len(t)
+    points=pose['xy'];quality=pose['quality'];height=pose['height']
+    arms=np.stack([points[:,:,[h,h+2,h+4]] for h in (0,1)],axis=2).reshape(n,4,3,2)
+    q=np.stack([quality[:,:,[h,h+2,h+4]] for h in (0,1)],axis=2).reshape(n,4,3)
+    scales=np.repeat(height,2,axis=1)
+    good=(np.isfinite(arms).all(axis=(2,3)) & np.isfinite(q).all(axis=2) & (q>=.5).all(axis=2)
+          & np.isfinite(scales) & (scales>0))
+    prefix=np.vstack((np.zeros((1,4),dtype=int),np.cumsum(~good,axis=0)))
+    forward=np.searchsorted(t,t+.08-1e-9).clip(0,n-1)
+    backward=(np.searchsorted(t,t-.08+1e-9,side='right')-1).clip(0,n-1)
+    fspan=t[forward]-t;bspan=t-t[backward]
+    fg=((prefix[forward+1]-prefix[np.arange(n)])==0) & ((fspan>=.08-1e-9)&(fspan<=.12+1e-9))[:,None]
+    bg=((prefix[np.arange(n)+1]-prefix[backward])==0) & ((bspan>=.08-1e-9)&(bspan<=.12+1e-9))[:,None]
+    gates=dict(current_gate=z['gate'] & z['eligible'], any_arm_current=good.any(axis=1),
+               any_arm_forward=fg.any(axis=1),any_arm_backward=bg.any(axis=1),
+               any_arm_either_direction=(fg|bg).any(axis=1))
+    ball=np.isfinite(match['xy_px']).all(axis=1)
+    details=dict(source=source,base_cache_sha256=row['sha256'],total_frames=n,
+        evidence_frames={k:int(v.sum()) for k,v in gates.items()},tolerances={})
+    for tolerance in ('50ms','100ms'):
+        old=previous['matches'][tag]['tolerances'][tolerance]['bounded_unreachable']
+        rows=[]
+        for r in old:
+            peaks=np.array(r['allowed_peak_frames']);outputs=np.array(r['allowed_output_frames']);ref=r['reference_frame']
+            valid=np.flatnonzero(gates['any_arm_current'])
+            nearest=None if not len(valid) else int(valid[np.argmin(abs(t[valid]-t[ref]))])
+            rows.append(dict(reference_frame=ref,old_reason=r['reason'],
+                peak_window_coverage={k:bool(v[peaks].any()) for k,v in gates.items()},
+                output_window_coverage={k:bool(v[outputs].any()) for k,v in gates.items()},
+                observed_ball_in_peak_window=bool(ball[peaks].any()),
+                nearest_reliable_arm_frame=nearest,nearest_reliable_arm_distance_ms=None if nearest is None else float(abs(t[nearest]-t[ref])*1000)))
+        details['tolerances'][tolerance]=rows
+    report['matches'][tag]=details
+for tol in ('50ms','100ms'):
+    rows=[r for m in report['matches'].values() for r in m['tolerances'][tol]]
+    report['summaries'][tol]=dict(original_bounded_unreachable=len(rows),
+        covered_in_peak_window={k:sum(r['peak_window_coverage'][k] for r in rows) for k in gates},
+        covered_in_output_window={k:sum(r['output_window_coverage'][k] for r in rows) for k in gates},
+        no_reliable_arm=[dict(match=tag,reference_frame=r['reference_frame'],nearest_arm_ms=r['nearest_reliable_arm_distance_ms'])
+                         for tag,m in report['matches'].items() for r in m['tolerances'][tol] if not r['peak_window_coverage']['any_arm_current']])
+(WORK/'candidate-coverage.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+print(json.dumps(report['summaries']),flush=True)

@@ -1,0 +1,30 @@
+{
+  "protocol": "Reuse the exact nine-source 60-frame grid 15+40*k and original window references. No fixed wrist rescue, for comparability with the original temporal-only diagnostic. This is cached-input development analysis, not a fresh pixel extraction or independent test.",
+  "base_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+  "models": {
+    "crop/motion_geometry": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_arm_raw_crops_v1\\models\\motion_geometry-epoch-03.npz",
+      "sha256": "8492b8133db37ddf9b46a33c8380677ecb5d6a04bd04060e2f905588c4702af7",
+      "strength": 1.0,
+      "mode": "motion_geometry"
+    },
+    "crop/static_geometry": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_arm_raw_crops_v1\\models\\static_geometry-epoch-16.npz",
+      "sha256": "09caf0760f09a08c0dff209dfe344511fdb090fce74c678f412dbb6278861cf6",
+      "strength": 1.0,
+      "mode": "static_geometry"
+    },
+    "crop/head_context_control": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_arm_raw_crops_v1\\models\\head_context_control-epoch-29.npz",
+      "sha256": "77563887096caa16870a7090b3fa165633e9a87d47c3b5250122774022a48730",
+      "strength": 0.25,
+      "mode": "head_context_control"
+    }
+  },
+  "source_sha256": {
+    "data\\work\\check_arm_raw_crop_windows.py": "3b92afb21b32a8b364a7fafae47c2ff85b38d3925afa81a94a7bb6950659d358",
+    "scripts\\probe_hit_camera_windows.py": "bd310b44c6f850874424d5983ce22ace656b3a63e63e7a11838427217fcdd2af",
+    "badminton\\hit_arm_motion.py": "09a3f7f4e5114af5887186f8911f35581278f181f9a6224022fe47156b48d028"
+  },
+  "corrections_sha256": "bec39a265262321c8b9b183ee77eac0daf74549cf36589985810e6795a6c7faa"
+}

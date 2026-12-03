@@ -1,0 +1,127 @@
+"""Append native-clock raw camera crops to the frozen arm-residual training prefix."""
+from pathlib import Path
+import sys,json,subprocess
+from hashlib import sha256
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+import torch
+from badminton import hit_arm_motion as arm,hit_rally_model as rally
+from scripts import hit_arm_crop_training as crop
+from scripts.train_hit_raw_adaptation import load_raw_training
+from scripts.hit_exposed_training import load_exposed_raw_training
+from prepare_arm_motion_v1 import BASE,BASE_SHA,CASEFILE
+
+WORK=ROOT/'data/work/hit_arm_raw_crops_v1'
+OLD=ROOT/'data/work/hit_arm_motion_v1'
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+def write(p,value):Path(p).write_text(json.dumps(value,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+
+def freeze():
+    WORK.mkdir(exist_ok=True);assert not (WORK/'plan.json').exists()
+    assert digest(BASE)==BASE_SHA
+    plan=dict(read(OLD/'plan.json'),git_head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+        control_archive='results/hit_detection/arm-motion-development-v1',control_plan_sha256=digest(OLD/'plan.json'),
+        control_data_sha256=digest(OLD/'data.json'),
+        crop=dict(policy=crop.CROP_POLICY,seed=crop.CROP_SEED,count_per_camera_run=16,minimum_s=.8,maximum_s=2.4,
+            decisions='Labels and model scores are not inputs to sampling. One draw table per logical source record, shared by raw/enhanced siblings. Retain duplicates; no redraw after observation or supervision failure.',
+            targets='Use only visual contacts whose source frames are inside the crop. Recompute existing visual-to-departure conversion from freshly scored cropped clean_seen; record noninvertible cases. Slice original loss masks exactly. Never copy old Gaussian tails across crop edges.',
+            inputs='Slice verified whole-source pose/track observations, preserving original timestamps; rerun frozen base temporal model on each crop. No pixel tracker rerun, no resampling.'),
+        training_variants='The original 39 training records and their 97,701 optimizer rows remain an exact prefix. Append random raw camera crops with original raw weight 4. No hard-negative multiplier. Epoch budget remains 60, so added rows increase updates; this is a recipe comparison, not a matched-update causal ablation.',
+        source_files_sha256={str(p.relative_to(ROOT)).replace('\\','/'):digest(p) for p in [
+            ROOT/'badminton/hit_arm_motion.py',ROOT/'badminton/hit_arm_fusion.py',ROOT/'badminton/hit_rally_model.py',
+            ROOT/'scripts/hit_arm_crop_training.py',ROOT/'scripts/validate_hit_arm_crop_training.py',Path(__file__),
+            ROOT/'data/work/train_arm_raw_crops.py',ROOT/'data/work/evaluate_arm_raw_crops.py',
+            OLD/'data.json',OLD/'verification.json',CASEFILE]})
+    write(WORK/'plan.json',plan);print('Frozen',digest(WORK/'plan.json'),flush=True)
+
+def build():
+    plan=read(WORK/'plan.json');previous=read(OLD/'data.json')
+    assert digest(OLD/'data.json')==plan['control_data_sha256']
+    for p,expected in plan['source_files_sha256'].items():assert digest(ROOT/p)==expected,p
+    assert not (WORK/'data.json').exists();(WORK/'cache').mkdir(exist_ok=True)
+    report=dict(previous,plan_sha256=digest(WORK/'plan.json'))
+    for category in ('training','validation','raw_evaluation'):
+        report[category]=[]
+        for row in previous[category]:
+            assert digest(OLD/row['path'])==row['sha256']
+            report[category].append(dict(row,path='../hit_arm_motion_v1/'+row['path']))
+    poses={};clocks={};views={}
+    for row in previous['raw_evaluation']:
+        with np.load(OLD/row['path'],allow_pickle=False) as z:
+            poses[row['id']]={key:z['pose_'+key] for key in ('xy','quality','height')}
+            clocks[row['id']]=z['times'];views[row['id']]=z['main_view']
+    native,_=load_raw_training();exposed,_=load_exposed_raw_training();records=native+exposed
+    old_raw=[r for r in previous['training'] if r['kind']=='raw']
+    assert len(records)==len(old_raw)==34
+    grouped={}
+    parents=[]
+    for record,old in zip(records,old_raw):
+        assert record['id']==old['id']
+        offset=record.get('source_start_frame',0);stop=offset+len(record['times_s'])
+        np.testing.assert_array_equal(record['times_s'],clocks[record['match']][offset:stop])
+        with np.load(OLD/old['path'],allow_pickle=False) as z:
+            np.testing.assert_array_equal(record['loss_mask'],z['loss_mask'])
+        key=record['id'].rsplit('/',1)[0]
+        grouped.setdefault(key,[]).append(record)
+        parents.append(dict(id=record['id'],match=record['match'],source_offset=offset,
+            times_sha256=sha256(record['times_s'].astype('<f8').tobytes()).hexdigest(),
+            visual_frames=record['visual_frames'].tolist(),source_cache_sha256=old['sha256']))
+    rng=np.random.default_rng(plan['crop']['seed']);draws={}
+    for key,siblings in sorted(grouped.items()):
+        assert len(siblings)==2 and {r['id'].split('/')[-1] for r in siblings}=={'track','enhanced'}
+        a,b=siblings;np.testing.assert_array_equal(a['times_s'],b['times_s'])
+        np.testing.assert_array_equal(a['visual_frames'],b['visual_frames'])
+        np.testing.assert_array_equal(a['loss_mask'],b['loss_mask'])
+        offset=a.get('source_start_frame',0);sl=slice(offset,offset+len(a['times_s']))
+        before=json.dumps(rng.bit_generator.state,sort_keys=True)
+        windows,audit=crop.sample_windows(a['times_s'],views[a['match']][sl],rng,
+            count=plan['crop']['count_per_camera_run'],minimum_s=plan['crop']['minimum_s'],maximum_s=plan['crop']['maximum_s'])
+        draws[key]=dict(match=a['match'],source_offset=offset,windows=[list(w) for w in windows],camera_runs=audit,
+                       rng_before_sha256=sha256(before.encode()).hexdigest(),
+                       rng_after_sha256=sha256(json.dumps(rng.bit_generator.state,sort_keys=True).encode()).hexdigest())
+    # Freeze every crop before requesting any newly cropped detector output.
+    write(WORK/'crop-draws.json',dict(policy=crop.CROP_POLICY,seed=crop.CROP_SEED,groups=draws,parents=parents))
+    draw_sha=digest(WORK/'crop-draws.json')
+    torch.set_num_threads(2);model=rally.load_model(BASE,device='cpu')
+    appended=[]
+    for key,siblings in sorted(grouped.items()):
+        for number,(start,stop) in enumerate(draws[key]['windows']):
+            for record in siblings:
+                offset=record.get('source_start_frame',0)
+                clock=record['times_s'][start:stop];xy=record['xy_px'][start:stop]
+                sl=slice(offset+start,offset+stop)
+                pose={k:v[sl] for k,v in poses[record['match']].items()}
+                preds=rally.score_track(clock,xy,record['image_size'],model)
+                geo,motion,gate,anchors=arm.forward_motion(clock,xy,pose,views[record['match']][sl])
+                target,conversion=crop.crop_targets(record['times_s'],record['visual_frames'],preds['clean_seen'],start,stop)
+                mask=record['loss_mask'][start:stop].astype(bool)
+                path=WORK/'cache'/('crop-'+str(len(appended)).zfill(4)+'.npz');assert not path.exists()
+                np.savez_compressed(path,times=clock,geometry=geo,motion=motion,gate=gate,anchors=anchors,
+                    targets=target,loss_mask=mask,weight=np.asarray(plan['raw_training_weight']),**preds)
+                supervised=mask & gate & preds['eligible']
+                info=dict(id=record['id']+'/camera-'+str(number),parent_id=record['id'],group=key,draw_index=number,
+                    split='train',kind='raw_crop',path=path.relative_to(WORK).as_posix(),sha256=digest(path),
+                    local_range=[start,stop],source_range=[offset+start,offset+stop],
+                    frames=len(clock),gated_frames=int(gate.sum()),eligible_gated_frames=int((gate&preds['eligible']).sum()),
+                    supervised_frames=int(supervised.sum()),positive_frames=int((supervised&(target>.25)).sum()),
+                    weight=plan['raw_training_weight'],conversion=conversion,
+                    source_visual_frames=[f+offset for f in conversion['source_visual_frames']],
+                    source_departure_frames=[f+offset for f in conversion['source_departure_frames']])
+                appended.append(info)
+        print(key,'draws',len(draws[key]['windows']),'total appended',len(appended),flush=True)
+    report['training'].extend(appended)
+    report['crop_draws_sha256']=draw_sha;report['original_prefix_records']=len(previous['training'])
+    report['training_supervised_rows']=sum(r['supervised_frames'] for r in report['training'])
+    report['training_positive_rows']=sum(r['positive_frames'] for r in report['training'])
+    report['augmentation_summary']=dict(records=len(appended),supervised_rows=sum(r['supervised_frames'] for r in appended),
+        positive_rows=sum(r['positive_frames'] for r in appended),zero_supervision_records=sum(not r['supervised_frames'] for r in appended),
+        noninvertible_visual_targets=sum(len(r['conversion']['noninvertible_visual_frames']) for r in appended),
+        optimizer_updates_per_epoch=int(np.ceil(report['training_supervised_rows']/plan['batch_size'])),
+        control_updates_per_epoch=int(np.ceil(previous['training_supervised_rows']/plan['batch_size'])))
+    assert digest(WORK/'crop-draws.json')==draw_sha and digest(BASE)==BASE_SHA
+    write(WORK/'data.json',report)
+    print('Prepared',report['augmentation_summary'],flush=True)
+
+if __name__=='__main__':{'freeze':freeze,'build':build}[sys.argv[1]]()
