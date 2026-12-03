@@ -1,0 +1,31 @@
+"""Post-hoc diagnosis of the fixed pair's target differences, not new training."""
+from pathlib import Path
+import sys,datetime
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from context_distillation_common import *
+import numpy as np
+import torch
+from scripts.hit_context_distillation import distillation_loss
+plan=checked_plan();files=['data/work/audit_context_teacher_signal.py','scripts/hit_context_distillation.py',
+    'data/work/hit_context_distillation_v1/training.npz','data/work/hit_context_distillation_v1/selection.json','data/work/hit_context_distillation_v1/score-drift.json']
+write(WORK/'teacher-signal-plan.json',dict(frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+    scope='Explicitly post-hoc, after development and window results: quantify four fixed teacher probability differences and the exact four-head KL logit-gradient difference, pooled over all common valid crop rows. This is not an accumulated parameter-gradient attribution or new model selection.',
+    files_sha256={p:digest(ROOT/p) for p in files}))
+with np.load(WORK/'training.npz',allow_pickle=False) as src:
+    mask=src['teacher_mask'].astype(bool);local=src['local_teacher'][mask].astype(float);full=src['full_teacher'][mask].astype(float)
+assert len(local)==read(WORK/'dataset.json')['teacher_frames']
+torch.set_num_threads(2);z=torch.zeros(local.shape,dtype=torch.float64,requires_grad=True);m=torch.ones(len(local),dtype=torch.float64)
+before=plan['coefficient']*distillation_loss(z,torch.from_numpy(local),m)
+after=plan['coefficient']*distillation_loss(z,torch.from_numpy(full),m)
+delta=torch.autograd.grad(after-before,z)[0].numpy()
+expected=plan['coefficient']*(local-full)/(4*len(local))
+np.testing.assert_allclose(delta,expected,atol=2e-22,rtol=1e-12)
+absolute=abs(local-full);means=absolute.mean(axis=0);rows={}
+for j,key in enumerate(('p_hit','p_serve','p_bounce','p_live')):
+    rows[key]=dict(mean_absolute_probability_change=float(means[j]),p95_absolute_change=float(np.quantile(absolute[:,j],.95)),
+        share_of_absolute_pooled_logit_gradient_change=float(means[j]/means.sum()),absolute_pooled_logit_gradient_change=float(abs(delta[:,j]).sum()))
+write(WORK/'teacher-signal.json',dict(post_hoc=True,teacher_frames=len(local),heads=rows,
+    exact_loss_gradient_difference_checked=True,maximum_gradient_error=float(abs(delta-expected).max()),
+    limitation='Frame-pooled four-head loss derivative only. Training normalizes each mixed batch separately, and shared-network Jacobians differ by head/frame; these shares are not parameter-gradient shares or causal importance.',
+    plan_sha256=digest(WORK/'teacher-signal-plan.json')))
+print(rows,flush=True)

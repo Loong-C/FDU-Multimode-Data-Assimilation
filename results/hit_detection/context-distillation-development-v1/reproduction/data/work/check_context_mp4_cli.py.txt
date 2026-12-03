@@ -1,0 +1,27 @@
+"""Exercise the public MP4 CLI for each selected distinct base model."""
+from pathlib import Path
+import sys,subprocess,os,time
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from context_distillation_common import *
+from evaluate_context_outputs import selected_models
+checked_plan();models,aliases=selected_models();cases=read(ROOT/'data/work/hit_camera_adaptation/evaluate_15/cases.json');case=cases['rows'][0]
+report={};environment=dict(os.environ,OMP_NUM_THREADS='2',MKL_NUM_THREADS='2')
+for name,item in models.items():
+    path=WORK/'cli'/name;path.mkdir(parents=True)
+    command=[sys.executable,'-u','-m','badminton.hit_video',str(ROOT/case['ref']['video']),
+        '--output',str(path/'prediction.json'),'--cache-dir',str(ROOT/case['cache']),
+        '--checkpoint-dir',cases['checkpoint_dir'],'--model',str(ROOT/item['path']),'--device','cpu','--mode','pose']
+    started=time.perf_counter()
+    with (path/'stdout.bin').open('xb') as out,(path/'stderr.bin').open('xb') as err:
+        result=subprocess.run(command,cwd=ROOT,stdout=out,stderr=err,env=environment,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+    process=dict(command=command,native_returncode=result.returncode,elapsed_s=time.perf_counter()-started,
+        stdout_sha256=digest(path/'stdout.bin'),stderr_sha256=digest(path/'stderr.bin'))
+    write(path/'process.json',process);assert result.returncode==0
+    actual=read(path/'prediction.json');expected=read(WORK/'predictions'/name/(case['tag']+'.json'))
+    assert actual['events']==expected['events']
+    assert actual['temporal_model_sha256']==item['sha256'] and actual['video_sha256']==case['ref']['video_sha256']
+    assert digest(ROOT/item['path'])==item['sha256']
+    report[name]=dict(model=item,clip=case['tag'],events=len(actual['events']),native_returncode=0,
+        exact_api_events=True,prediction_sha256=digest(path/'prediction.json'))
+    print('MP4 CLI exact',name,case['tag'],len(actual['events']),flush=True)
+checked_plan();write(WORK/'mp4-cli-verification.json',dict(models=report,aliases=aliases,script_sha256=digest(Path(__file__))))

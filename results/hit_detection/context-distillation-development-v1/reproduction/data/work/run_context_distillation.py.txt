@@ -1,0 +1,24 @@
+"""Capture terminal native status and byte streams; never overwrite an attempt."""
+from pathlib import Path
+import sys,subprocess,datetime,time,os
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from context_distillation_common import *
+label=sys.argv[1];checked_plan()
+commands={'build':['data/work/prepare_context_distillation.py','build'],
+    'local_teacher':['data/work/train_context_distillation.py','local_teacher'],
+    'full_teacher':['data/work/train_context_distillation.py','full_teacher'],
+    'select':['data/work/evaluate_context_distillation.py'],
+    'regression':['-m','unittest','discover','-s','scripts','-p','validate_hit*.py']}
+command=[sys.executable,'-u',*commands[label]]
+started=time.perf_counter();when=datetime.datetime.now(datetime.timezone.utc).isoformat()
+env=dict(os.environ,OMP_NUM_THREADS='2',MKL_NUM_THREADS='2',CUBLAS_WORKSPACE_CONFIG=':4096:8')
+with (WORK/(label+'.stdout.bin')).open('xb') as log,(WORK/(label+'.stderr.bin')).open('xb') as err:
+    child=subprocess.Popen(command,cwd=ROOT,stdout=subprocess.PIPE,stderr=err,env=env,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+    for line in iter(child.stdout.readline,b''):
+        log.write(line);log.flush();print(line.decode('utf-8',errors='replace').rstrip(),flush=True)
+    code=child.wait()
+write(WORK/(label+'-process.json'),dict(command=command,started_utc=when,elapsed_s=time.perf_counter()-started,
+    native_returncode=code,plan_sha256=digest(WORK/'plan.json'),stdout_sha256=digest(WORK/(label+'.stdout.bin')),stderr_sha256=digest(WORK/(label+'.stderr.bin'))))
+print('Native process',label,code,flush=True)
+if code:
+    print((WORK/(label+'.stderr.bin')).read_bytes().decode(errors='replace'));raise SystemExit(code)

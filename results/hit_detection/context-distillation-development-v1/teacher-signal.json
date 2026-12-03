@@ -1,0 +1,34 @@
+{
+  "post_hoc": true,
+  "teacher_frames": 36968,
+  "heads": {
+    "p_hit": {
+      "mean_absolute_probability_change": 0.014932443374353531,
+      "p95_absolute_change": 0.06437366353347898,
+      "share_of_absolute_pooled_logit_gradient_change": 0.21049338187484862,
+      "absolute_pooled_logit_gradient_change": 0.0009332777108970957
+    },
+    "p_serve": {
+      "mean_absolute_probability_change": 0.004924900473693128,
+      "p95_absolute_change": 0.003663572029472576,
+      "share_of_absolute_pooled_logit_gradient_change": 0.06942326383672562,
+      "absolute_pooled_logit_gradient_change": 0.00030780627960582047
+    },
+    "p_bounce": {
+      "mean_absolute_probability_change": 0.006356225083042398,
+      "p95_absolute_change": 0.018846793522425305,
+      "share_of_absolute_pooled_logit_gradient_change": 0.08959975806673756,
+      "absolute_pooled_logit_gradient_change": 0.0003972640676901501
+    },
+    "p_live": {
+      "mean_absolute_probability_change": 0.04472663470548796,
+      "p95_absolute_change": 0.2956083595752719,
+      "share_of_absolute_pooled_logit_gradient_change": 0.6304835962216881,
+      "absolute_pooled_logit_gradient_change": 0.0027954146690929976
+    }
+  },
+  "exact_loss_gradient_difference_checked": true,
+  "maximum_gradient_error": 2.117582368135751e-22,
+  "limitation": "Frame-pooled four-head loss derivative only. Training normalizes each mixed batch separately, and shared-network Jacobians differ by head/frame; these shares are not parameter-gradient shares or causal importance.",
+  "plan_sha256": "1e3f8259ced306786783d49d1c14615e417b7af5a69be71c9d69aaa38f098626"
+}

@@ -1,0 +1,25 @@
+"""Preserve failed tuple/list provenance comparison; fix only JSON normalization."""
+from pathlib import Path
+import sys,datetime,subprocess,time
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from context_distillation_common import *
+checked_plan();old=read(WORK/'data-verification-plan.json')
+assert read(WORK/'verify_data-process.json')['native_returncode']==1
+for path,expected in old['files_sha256'].items():assert digest(ROOT/path)==expected,path
+files=set(old['files_sha256'])
+files.update(('data/work/verify_context_distillation_data_v2.py','data/work/run_context_data_verification_v2.py'))
+files.update('data/work/hit_context_distillation_v1/'+name for name in ('data-verification-plan.json','verify_data-process.json','verify_data.stdout.bin','verify_data.stderr.bin'))
+write(WORK/'data-verification-v2-plan.json',dict(frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+    scope='Repair only metadata comparison: two original disputed-window tuples are serialized as JSON lists. Independent comparison confirmed identical content after JSON normalization. Preserve first verifier, plan and native1 bytes. All tensor, crop, clock and probability checks unchanged; main training plan and dataset unchanged, neither training run started.',
+    files_sha256={p:digest(ROOT/p) for p in sorted(files)}))
+started=time.perf_counter();command=[sys.executable,'-u','data/work/verify_context_distillation_data_v2.py']
+with (WORK/'verify_data_v2.stdout.bin').open('xb') as out,(WORK/'verify_data_v2.stderr.bin').open('xb') as err:
+    child=subprocess.Popen(command,cwd=ROOT,stdout=subprocess.PIPE,stderr=err,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+    for line in iter(child.stdout.readline,b''):
+        out.write(line);out.flush();print(line.decode(errors='replace').rstrip(),flush=True)
+    code=child.wait()
+write(WORK/'verify_data_v2-process.json',dict(command=command,native_returncode=code,elapsed_s=time.perf_counter()-started,
+    plan_sha256=digest(WORK/'data-verification-v2-plan.json'),stdout_sha256=digest(WORK/'verify_data_v2.stdout.bin'),stderr_sha256=digest(WORK/'verify_data_v2.stderr.bin')))
+print('Data verification v2 native return',code,flush=True)
+if code:
+    print((WORK/'verify_data_v2.stderr.bin').read_bytes().decode(errors='replace'));raise SystemExit(code)

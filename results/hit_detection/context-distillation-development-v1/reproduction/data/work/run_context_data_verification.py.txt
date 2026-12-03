@@ -1,0 +1,20 @@
+from pathlib import Path
+import sys,datetime,subprocess,time
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from context_distillation_common import *
+checked_plan();files=['data/work/verify_context_distillation_data.py','data/work/run_context_data_verification.py',
+    'data/work/hit_context_distillation_v1/dataset.json','data/work/hit_context_distillation_v1/training.npz']
+write(WORK/'data-verification-plan.json',dict(frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+    scope='Before either training run: rebuild every original supervised tensor, independently map every crop row and both teachers; no selection or parameter changes.',
+    files_sha256={p:digest(ROOT/p) for p in files}))
+started=time.perf_counter();command=[sys.executable,'-u','data/work/verify_context_distillation_data.py']
+with (WORK/'verify_data.stdout.bin').open('xb') as out,(WORK/'verify_data.stderr.bin').open('xb') as err:
+    child=subprocess.Popen(command,cwd=ROOT,stdout=subprocess.PIPE,stderr=err,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+    for line in iter(child.stdout.readline,b''):
+        out.write(line);out.flush();print(line.decode(errors='replace').rstrip(),flush=True)
+    code=child.wait()
+write(WORK/'verify_data-process.json',dict(command=command,native_returncode=code,elapsed_s=time.perf_counter()-started,
+    plan_sha256=digest(WORK/'data-verification-plan.json'),stdout_sha256=digest(WORK/'verify_data.stdout.bin'),stderr_sha256=digest(WORK/'verify_data.stderr.bin')))
+print('Data verification native return',code,flush=True)
+if code:
+    print((WORK/'verify_data.stderr.bin').read_bytes().decode(errors='replace'));raise SystemExit(code)

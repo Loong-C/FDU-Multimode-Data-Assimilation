@@ -1,0 +1,42 @@
+{
+  "models": {
+    "parent": {
+      "model": {
+        "path": "results/hit_detection/native-backend-boundary-development/boundary/rally_hit_native_boundary.npz",
+        "sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0"
+      },
+      "clip": "1_03_02",
+      "events": 16,
+      "native_returncode": 0,
+      "exact_api_events": true,
+      "prediction_sha256": "4df53d1f6021ef52479c146aee2ffed10ebaefda4446b25bd670d217426a9819"
+    },
+    "local_teacher": {
+      "model": {
+        "path": "data/work/hit_context_distillation_v1/local_teacher/ensemble-epoch-3.npz",
+        "sha256": "3679a98a51c263728c45273fe7117c4e2b89e03be6702db956b69d934cc9a563"
+      },
+      "clip": "1_03_02",
+      "events": 16,
+      "native_returncode": 0,
+      "exact_api_events": true,
+      "prediction_sha256": "055ac25eeb01a11ae400156bd39de48bf96ce64046b650805bf08e5574886788"
+    },
+    "full_teacher": {
+      "model": {
+        "path": "data/work/hit_context_distillation_v1/full_teacher/ensemble-epoch-2.npz",
+        "sha256": "80af768f29414700624089c8f891983850e67a175574b7bb442a2fe827711d7c"
+      },
+      "clip": "1_03_02",
+      "events": 16,
+      "native_returncode": 0,
+      "exact_api_events": true,
+      "prediction_sha256": "2fac1df61f7c4e4f27b09abf1d560c9d4362980305fd0e351b6c9891bcbddb76"
+    }
+  },
+  "aliases": {
+    "local_teacher": "local_teacher",
+    "full_teacher": "full_teacher"
+  },
+  "script_sha256": "e77af179056c73c90a4aedd074f7da2646afaee55e368f963a68a3c32ffdec1c"
+}

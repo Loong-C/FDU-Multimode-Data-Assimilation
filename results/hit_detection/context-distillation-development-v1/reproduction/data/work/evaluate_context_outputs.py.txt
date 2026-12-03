@@ -1,0 +1,48 @@
+"""Selected base models on complete training videos and fixed crop diagnostics."""
+from pathlib import Path
+import sys,time
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from context_distillation_common import *
+import numpy as np
+import torch
+from badminton.hit_video import predict_video
+from badminton.video_rally import read_shuttle
+from scripts import evaluate_hit_native as scoring
+from scripts.probe_hit_camera_windows import run as run_windows
+
+def selected_models():
+    selected=read(WORK/'selection.json')['selected'];models={'parent':dict(path=BASE.relative_to(ROOT).as_posix(),sha256=BASE_SHA)}
+    aliases={}
+    for mode,item in selected.items():
+        key='parent' if item['epoch']==0 else mode
+        aliases[mode]=key
+        if key!='parent':models[key]=dict(path=item['path'],sha256=item['sha256'])
+    return models,aliases
+
+def run(action):
+    plan=checked_plan();extra=read(WORK/'outputs-plan.json')
+    for p,h in extra['files_sha256'].items():assert digest(ROOT/p)==h,p
+    models,aliases=selected_models();assert models==extra['models'] and aliases==extra['aliases']
+    torch.set_num_threads(plan['threads'])
+    if action=='windows':
+        run_windows([ROOT/v['path'] for v in models.values()],ROOT/'data/work/hit_cut_validation',WORK/'windows.json',2)
+        return
+    assert action=='clips';reports={};cases=read(ROOT/'data/work/hit_camera_adaptation/evaluate_15/cases.json')
+    for name,item in models.items():
+        model_path=ROOT/item['path'];assert digest(model_path)==item['sha256'];all_scores=[];rows=[];started=time.perf_counter()
+        for case in cases['rows']:
+            tag=case['tag'];ref=case['ref'];cache=ROOT/case['cache']
+            prediction=predict_video(ROOT/ref['video'],WORK/'predictions'/name/(tag+'.json'),cache_dir=cache,
+                model_path=model_path,checkpoint_dir=Path(cases['checkpoint_dir']),device='cpu',mode='pose',timing='visual')
+            clock=read_shuttle(cache/'shuttle.csv')[0]
+            assert prediction['video_sha256']==ref['video_sha256'] and prediction['temporal_model_sha256']==item['sha256']
+            assert all(clock[e['frame']]==e['time_s'] and clock[e['peak_frame']]==e['peak_time_s'] for e in prediction['events'])
+            score=scoring.score_clip(ref,prediction,clock);all_scores.append(score)
+            rows.append(dict(clip=tag,reference=ref,events=prediction['events'],scores=score,
+                prediction_path=(Path('predictions')/name/(tag+'.json')).as_posix(),prediction_sha256=digest(WORK/'predictions'/name/(tag+'.json'))))
+            print(name,tag,{k:v['all_confirmed'] for k,v in score['scores'].items()},flush=True)
+        reports[name]=dict(model=item,rows=rows,totals=scoring.aggregate(all_scores),elapsed_s=time.perf_counter()-started)
+        assert digest(model_path)==item['sha256']
+    checked_plan();write(WORK/'clips.json',dict(plan_sha256=digest(WORK/'plan.json'),models=reports,aliases=aliases))
+
+if __name__=='__main__':run(sys.argv[1])

@@ -1,0 +1,76 @@
+"""Rebuild every supervised tensor; independently map all crop teacher rows."""
+from pathlib import Path
+import sys,time
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from context_distillation_common import *
+import numpy as np
+import torch
+from badminton import hit_rally_model as rally,hit_multimodal as visual
+from scripts import train_hit_raw_adaptation as adaptation,train_hit_rally as training
+from scripts.hit_exposed_training import load_exposed_raw_training
+from scripts.probe_hit_camera_windows import collect
+
+plan=checked_plan();audit=read(WORK/'data-verification-v2-plan.json')
+for path,expected in audit['files_sha256'].items():assert digest(ROOT/path)==expected,path
+started=time.perf_counter();torch.set_num_threads(plan['threads']);model=rally.load_model(BASE,device='cpu')
+info=read(WORK/'dataset.json');assert digest(WORK/'training.npz')==info['training_sha256']
+with np.load(WORK/'training.npz',allow_pickle=False) as src:z={k:src[k].copy() for k in src.files}
+for key,value in z.items():
+    assert info['arrays'][key]['shape']==list(value.shape)
+    assert info['arrays'][key]['dtype']==str(value.dtype)
+    assert info['arrays'][key]['sha256']==sha256(value.tobytes()).hexdigest()
+bounds=z['bounds'];assert bounds[0]==0 and bounds[-1]==len(z['inputs']) and np.all(np.diff(bounds)>0)
+assert len(bounds)==info['total_sequences']+1
+raw,provenance=adaptation.load_raw_training();promoted,promoted_provenance=load_exposed_raw_training()
+bfmd=[training.pad_missing_context(r,before_s=float(model['pre_serve_window_s'])+.25) for r in training.iter_rich_rallies('train')]
+boundary=[];old,counts,conversions=adaptation.build_dataset(bfmd,raw+promoted,model,4,camera_views=1,
+    camera_target_policy='visible-events-v2',boundary_negative_views=1,boundary_audit=boundary)
+assert counts==info['counts'] and conversions==info['raw_timing_conversion'] and boundary==info['boundary_audit']
+assert json.loads(json.dumps(provenance))==info['raw_provenance'] and json.loads(json.dumps(promoted_provenance))==info['promoted_provenance']
+assert len(old)==info['original_sequences']==4408
+for i,(x,y) in enumerate(old):
+    a,b=bounds[i:i+2];np.testing.assert_array_equal(z['inputs'][a:b],x.numpy());np.testing.assert_array_equal(z['labels'][a:b],y.numpy())
+original_frames=int(bounds[len(old)]);assert original_frames==info['original_frames']
+assert not z['teacher_mask'][:original_frames].any() and not z['labels'][original_frames:].any()
+assert not z['local_teacher'][:original_frames].any() and not z['full_teacher'][:original_frames].any()
+print('Verified complete supervised prefix',len(old),'sequences',flush=True)
+del old
+keys=('p_hit','p_serve','p_bounce','p_live');case_by_tag={c['tag']:c for c in collect(ROOT/'data/work/hit_cut_validation')}
+source_crops=read(CROPS)['crop_sources'];positions={}
+for row in info['crop_rows']:positions.setdefault((row['clip'],row['variant'],tuple(row['window'])),[]).append(row)
+seen=[];checks=0;mean_changes=[]
+for tag,case in case_by_tag.items():
+    assert case['source']==info['crop_sources'][tag]
+    cues,_=visual.read_player_cue_cache(ROOT/'data/work/hit_cut_validation'/tag,case['source']['video_sha256'])
+    for variant in ('raw','enhanced'):
+        t=case['times'];heads=np.zeros((len(t),4),np.float32);eligible=np.zeros(len(t),bool)
+        for run in visual.main_view_runs(cues['main_view']):
+            if run.stop-run.start<3:continue
+            p=rally.score_track(t[run],case[variant][run],case['size'],model)
+            heads[run]=np.column_stack([p[k] for k in keys]);eligible[run]=p['eligible']
+        for start,stop in source_crops[tag]['windows']:
+            assert cues['main_view'][start:stop].all()
+            assert (start,stop) not in case['windows']
+            local_t=t[start:stop];xy=case[variant][start:stop]
+            p=rally.score_track(local_t,xy,case['size'],model);local_heads=np.column_stack([p[k] for k in keys]).astype(np.float32)
+            macro=list(rally.macro_runs(local_t,xy,case['size'],pre_serve_window_s=float(model['pre_serve_window_s'])))
+            rows=positions.get((tag,variant,(start,stop)),[]);assert len(rows)==len(macro)
+            for row,(indices,clock,features,clean) in zip(rows,macro):
+                index=row['sequence'];a,b=bounds[index:index+2];source=indices+start
+                assert row['source_frames']==source.tolist() and row['times']==clock.tolist()
+                np.testing.assert_array_equal(clock,t[source])
+                np.testing.assert_array_equal(z['inputs'][a:b],rally.encode_inputs(clock,features,model))
+                np.testing.assert_array_equal(z['full_teacher'][a:b],heads[source])
+                np.testing.assert_array_equal(z['local_teacher'][a:b],local_heads[indices])
+                np.testing.assert_array_equal(z['teacher_mask'][a:b],eligible[source].astype(np.float32))
+                assert p['eligible'][indices].all();seen.append(index);checks+=len(indices)
+    print('Verified independent target mapping',tag,flush=True)
+assert sorted(seen)==list(range(info['original_sequences'],info['total_sequences']))
+assert checks==info['crop_frames'] and int(z['teacher_mask'].sum())==info['teacher_frames']
+assert read(WORK/'regression-process.json')['native_returncode']==0
+for path,expected in audit['files_sha256'].items():assert digest(ROOT/path)==expected,path
+checked_plan()
+write(WORK/'data-verification.json',dict(all_checks_passed=True,plan_sha256=digest(WORK/'plan.json'),
+    verifier_sha256=digest(Path(__file__)),dataset_sha256=digest(WORK/'dataset.json'),supervised_sequences=4408,
+    crop_sequences=len(seen),crop_rows=checks,teacher_rows=info['teacher_frames'],elapsed_s=time.perf_counter()-started))
+print('All dataset checks passed',flush=True)

@@ -1,0 +1,32 @@
+"""Frozen non-blind pixel-interval sensitivity; no event or label mutation."""
+from pathlib import Path
+import sys,importlib.util
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from context_distillation_common import *
+import numpy as np
+checked_plan()
+helper=ROOT/'results/hit_detection/fuzhou-reference-sensitivity/score_model_sensitivity.py'
+spec=importlib.util.spec_from_file_location('frozen_context_intervals',helper);scoring=importlib.util.module_from_spec(spec);spec.loader.exec_module(scoring)
+proposal_path=ROOT/'results/hit_detection/fuzhou-reference-review/proposal.json';assert digest(proposal_path)==scoring.FROZEN_PROPOSAL_SHA
+proposal=read(proposal_path);source_path=ROOT/'results/hit_detection/fuzhou-reference-review/sources.json'
+sources={r['tag']:r for r in read(source_path)['clips']};clips=read(WORK/'clips.json');models={};checks=0
+for name,values in clips['models'].items():
+    rows={r['clip']:r for r in values['rows']};summary={};details={}
+    for clip in proposal['clips']:
+        tag=clip['tag'];row=rows[tag];t=np.asarray(sources[tag]['source_timestamps_s']);contacts=clip['contacts'];events=row['events']
+        assert row['reference']['video_sha256']==clip['video_sha256'] and all(t[e['frame']]==e['time_s'] for e in events)
+        bounds=[tuple(t[c['minimum_reliable_contact_interval_inclusive']]) for c in contacts]
+        points=[(t[c['frame']],)*2 for c in row['reference']['contacts']];assert len(points)==len(contacts)
+        scores={}
+        for ms in (100,50):
+            key=str(ms)+'ms';scores[key]={}
+            for label,intervals,mode in (('current_point',points,'nearest'),('nearest_interval',bounds,'nearest'),('worst_interval',bounds,'worst')):
+                result=scoring.score(contacts,intervals,events,mode,ms/1000);scores[key][label]=result;checks+=1
+                total=summary.setdefault(key,{}).setdefault(label,dict(tp=0,fp=0,fn=0))
+                for k in total:total[k]+=result[k]
+            assert all(scores[key]['current_point'][k]==row['scores']['scores'][key]['all_confirmed'][k] for k in ('tp','fp','fn'))
+        details[tag]=dict(events=events,scores=scores)
+    models[name]=dict(model=values['model'],summaries=summary,clips=details)
+    print(name,summary,flush=True)
+write(WORK/'intervals.json',dict(scope='Existing58contact non-blind pixel review of3training clips. Optimistic/most-conservative localization sensitivity only; no new inference, selection, labels or independent test.',
+    models=models,assignment_checks=checks,proposal_sha256=digest(proposal_path),source_sha256=digest(source_path),helper_sha256=digest(helper),script_sha256=digest(Path(__file__))))

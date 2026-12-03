@@ -1,0 +1,66 @@
+"""Paired continuation; only local/full teacher probability arrays differ."""
+from pathlib import Path
+import sys,os,copy,time
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+os.environ.setdefault('CUBLAS_WORKSPACE_CONFIG',':4096:8')
+from context_distillation_common import *
+import numpy as np
+import torch
+from torch.nn.utils.rnn import pad_sequence
+from badminton import hit_rally_model as rally
+from scripts.train_hit_rally import compute_loss
+from scripts.hit_context_distillation import distillation_loss
+
+def run(mode):
+    plan=checked_plan();assert mode in plan['modes'];target=WORK/mode;assert not target.exists();target.mkdir()
+    info=read(WORK/'dataset.json');assert digest(WORK/'training.npz')==info['training_sha256']
+    with np.load(WORK/'training.npz',allow_pickle=False) as z:
+        x=torch.from_numpy(z['inputs']);y=torch.from_numpy(z['labels']);q=torch.from_numpy(z[mode]);m=torch.from_numpy(z['teacher_mask']);bounds=z['bounds']
+    dataset=[(x[a:b],y[a:b],q[a:b],m[a:b]) for a,b in zip(bounds[:-1],bounds[1:])]
+    torch.set_num_threads(plan['threads']);assert torch.cuda.is_available()
+    parent=rally.load_model(BASE,device=plan['device']);assert len(parent['networks'])==len(plan['seeds'])
+    histories=[];states={epoch:[] for epoch in range(1,plan['epochs']+1)};started=time.perf_counter()
+    for member,(source,seed) in enumerate(zip(parent['networks'],plan['seeds'])):
+        torch.manual_seed(seed);rng=np.random.default_rng(seed);net=copy.deepcopy(source)
+        net.set_gru_training_backend('auto');backend=net.gru_backend_info(plan['device'],training=True)
+        assert backend['effective']=='native_cuda'
+        optimizer=torch.optim.AdamW(net.parameters(),lr=plan['learning_rate'],weight_decay=plan['weight_decay'])
+        scheduler=torch.optim.lr_scheduler.CosineAnnealingLR(optimizer,T_max=plan['epochs'],eta_min=plan['learning_rate']*.1)
+        history=[]
+        for epoch in range(1,plan['epochs']+1):
+            stamp=time.perf_counter();net.train();order=rng.permutation(len(dataset)).tolist();batches=[]
+            for start in range(0,len(order),256):
+                pool=sorted(order[start:start+256],key=lambda i:len(dataset[i][0]))
+                batches.extend(pool[k:k+32] for k in range(0,len(pool),32))
+            rng.shuffle(batches);trace=[]
+            for batch in batches:
+                bx,by,bq,bm=zip(*(dataset[i] for i in batch));lengths=torch.tensor([len(v) for v in bx],dtype=torch.long)
+                xx=pad_sequence(bx,batch_first=True).to(plan['device']);yy=pad_sequence(by,batch_first=True).to(plan['device'])
+                qq=pad_sequence(bq,batch_first=True).to(plan['device']);mm=pad_sequence(bm,batch_first=True).to(plan['device'])
+                out=net(xx,lengths);supervised=compute_loss(out,yy[:,:,:6],yy[:,:,6]);soft=distillation_loss(out[:,:,:4],qq,mm)
+                loss=supervised+plan['coefficient']*soft
+                optimizer.zero_grad(set_to_none=True);loss.backward();gn=torch.nn.utils.clip_grad_norm_(net.parameters(),4.)
+                assert torch.isfinite(gn) and torch.isfinite(loss)
+                optimizer.step();trace.append([float(supervised.detach()),float(soft.detach()),float(loss.detach()),float(gn)])
+            scheduler.step();net.eval();checkpoint=target/f'member-{member}-epoch-{epoch}.npz'
+            rally.save_model(checkpoint,[net],parent,parent)
+            state={k:v.detach().cpu().clone() for k,v in net.state_dict().items()};states[epoch].append(state)
+            row=dict(epoch=epoch,updates=len(batches),batch_order_sha256=sha256(np.array([i for b in batches for i in b],np.int64).tobytes()).hexdigest(),
+                batches=batches,loss_trace=trace,means=np.mean(trace,axis=0).tolist(),elapsed_s=time.perf_counter()-stamp,
+                model=checkpoint.relative_to(WORK).as_posix(),sha256=digest(checkpoint))
+            history.append(row)
+            write(target/f'member-{member}-epoch-{epoch}.json',row)
+            print(mode,'member',member,'epoch',epoch,'losses',row['means'][:3],'seconds',row['elapsed_s'],flush=True)
+        histories.append(dict(member=member,seed=seed,backend=backend,epochs=history))
+    for epoch,values in states.items():
+        nets=[]
+        for state in values:
+            net=copy.deepcopy(parent['networks'][0]).cpu();net.load_state_dict(state);net.eval();nets.append(net)
+        checkpoint=target/f'ensemble-epoch-{epoch}.npz';rally.save_model(checkpoint,nets,parent,parent)
+    checked_plan()
+    write(target/'training.json',dict(plan_sha256=digest(WORK/'plan.json'),dataset_sha256=digest(WORK/'dataset.json'),mode=mode,
+        histories=histories,elapsed_s=time.perf_counter()-started,
+        models={p.name:digest(p) for p in target.glob('*.npz')},torch_version=torch.__version__,numpy_version=np.__version__))
+    print('Completed',mode,'seconds',time.perf_counter()-started,flush=True)
+
+if __name__=='__main__':run(sys.argv[1])

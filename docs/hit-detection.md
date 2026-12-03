@@ -112,6 +112,8 @@ python -m badminton.hit_video "比赛片段.mp4" --device cpu --model results/hi
 
 固定父树与深树、阈值均为 0.70 后，对原 102 个裁切窗口逐项替换分数组成和输入特征：当前帧的击球与回合分数本身也随裁切变化，不能只归因于前后采样超出窗口。仅替换当前四个分数主要减少多报；仅替换其他时刻反而增加多报，击球分数及联合校准值得优先修正。全部对照使用完整原片信息作解释，不能算作有效裁切成绩或部署改进。408 份真实裁切输出精确复现；主诊断和追加拆分分别通过 15504 与 4896 组独立匹配核验，原训练行的全部树路由也独立重放。本轮仅诊断，默认权重、参考和首次独立测试保持原样；执行前拼写错误及两次原生失败记录一并归档。[裁切分数、特征与边界诊断](../results/hit_detection/tree-feature-audit-v1/README.md)
 
+随后直接微调基础网络，配对比较裁切教师与完整上下文教师；两组输入、批次、步数和解码参数相同，只有新增裁切序列的四头软目标不同。完整教师选中第 2 轮，BFMD 开发 ±100 ms 从父模型 1276/64/122 变为 1282/65/116，±50 ms 却从 1199/141/199 退为 1195/152/203。15 段训练原片为 214/1/0 与 199/16/15，增强裁切窗口为 199/12/14 与 180/31/33。回合分数的裁切漂移减少约 30.6%，击球分数仅减少约 1.3%，对原完整教师的击球分数误差反而略增，下一轮需单独检验击球目标与时刻约束。318 项回归、全部原监督张量重建、24 个权重检查、独立匹配和三次 MP4 CLI 对照通过；一次 JSON 元组／列表比较失败及修正保留。新基础权重保留为实验，不绕过旧融合／树包的模型绑定，首次独立结果未重开。[完整上下文蒸馏、配对结果与限制](../results/hit_detection/context-distillation-development-v1/README.md)
+
 ```powershell
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_v2.npz --mode multimodal --output hits-v2.json
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_raw.npz --mode pose --output hits-pose.json
