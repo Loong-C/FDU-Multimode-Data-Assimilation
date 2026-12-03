@@ -1,0 +1,61 @@
+"""Distinguish candidate coverage from recovery of old structurally missed events."""
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+import torch
+from badminton import hit_arm_association as temporal
+from prepare_arm_association import WORK,read,write,digest
+from evaluate_arm_association import cached,load_networks,policy
+
+assert not (WORK/'structural-recovery.json').exists()
+torch.set_num_threads(2)
+old_path=ROOT/'results/hit_detection/arm-residual-reachability/report.json'
+old=read(old_path);data=read(WORK/'data.json');evaluation=read(WORK/'evaluation.json');p=policy()
+report=dict(scope='Development diagnosis after frozen selection. Match identities use the full-reference one-to-one DP assignments already independently checked by Hungarian, never rematch the difficult subset alone.',
+    previous_bound_sha256=digest(old_path),evaluation_sha256=digest(WORK/'evaluation.json'),
+    models={},limitations='Candidate coverage and threshold reachability are necessary conditions only. Newly matched subset contacts do not imply an overall accuracy gain.')
+for mode,value in evaluation['models'].items():
+    chosen=value['selected'];nets=load_networks(WORK/chosen['path']);model=dict(tolerances={},correction_quantiles={})
+    corrections=[]
+    for row in data['validation']:
+        z=cached(row);scores=temporal.refine_scores(z['frozen_scores'],z['context'],z['association_arm'],z['association_gate'],z['candidates'],nets,strength=chosen['strength'])
+        active=np.flatnonzero(z['candidates'])
+        with torch.inference_mode():
+            delta=chosen['strength']*np.mean([net(torch.from_numpy(z['context'][active]),torch.from_numpy(z['association_arm'][active]),torch.from_numpy(z['association_gate'][active])).numpy() for net in nets],axis=0)
+        corrections.append(delta)
+        for ms in (50,100):
+            key=str(ms)+'ms';metrics=next(m for m in value['independent_matcher_checks'] if m['id']==row['id'] and m['tolerance_ms']==ms)
+            mapping={int(row['references'][i]):int(j) for i,j in metrics['matches']}
+            for ref in old['matches'][row['id']]['tolerances'][key]['bounded_unreachable']:
+                f=ref['reference_frame'];peaks=ref['allowed_peak_frames'];index=mapping.get(f)
+                maxscore=float(scores[peaks].max());matched=index is not None
+                model['tolerances'].setdefault(key,[]).append(dict(match=row['id'],reference_frame=f,
+                    original_reason=ref['reason'],matched_in_full_reference_assignment=matched,
+                    matched_event=None if index is None else value['bfmd_events'][row['id']][index],
+                    maximum_score_in_conservative_peak_window=maxscore,
+                    unresolved_condition=None if matched else 'below_cutoff' if maxscore<p['score_cutoff'] else 'threshold_reachable_but_unmatched'))
+    delta=np.concatenate(corrections)
+    model['correction_quantiles']=dict(zip(('minimum','p01','p50','p99','maximum'),np.quantile(delta,[0,.01,.5,.99,1]).tolist()))
+    model['summary']={key:dict(old_unreachable=len(rows),matched=sum(r['matched_in_full_reference_assignment'] for r in rows),
+        below_cutoff=sum(r['unresolved_condition']=='below_cutoff' for r in rows),
+        threshold_reachable_but_unmatched=sum(r['unresolved_condition']=='threshold_reachable_but_unmatched' for r in rows))
+        for key,rows in model['tolerances'].items()}
+    frozen=read(ROOT/'results/hit_detection/trajectory-fusion-development-v1/evaluation.json')['models']['trajectory_arm']
+    coverage=read(ROOT/'results/hit_detection/event-bag-development-v1/ball-independent-pose-coverage.json')['matches']
+    model['matched_reference_transitions']={}
+    for row in data['validation']:
+        details={}
+        for ms in (50,100):
+            def matched(source):
+                check=next(v for v in source['independent_matcher_checks'] if v['id']==row['id'] and v['tolerance_ms']==ms)
+                return {int(row['references'][i]) for i,j in check['matches']}
+            before,after=matched(frozen),matched(value)
+            details[str(ms)+'ms']=dict(gained=sorted(after-before),lost=sorted(before-after))
+        missed_supported={r['frame'] for r in coverage[row['id']]['references'] if r['missed_100ms'] and r['ball_independent_forward'] and not r['old_forward']}
+        details['newly_supported_old_misses_100ms']=dict(total=len(missed_supported),recovered=sorted(missed_supported & matched(value)))
+        model['matched_reference_transitions'][row['id']]=details
+    report['models'][mode]=model
+    print(mode,model['summary'],model['correction_quantiles'],flush=True)
+write(WORK/'structural-recovery.json',report)

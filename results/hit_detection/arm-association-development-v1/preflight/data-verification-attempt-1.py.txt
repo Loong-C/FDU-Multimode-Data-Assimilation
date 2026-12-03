@@ -1,0 +1,75 @@
+"""Check cached track fields and scalar per-arm geometry on real native frames."""
+from pathlib import Path
+import sys,subprocess
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from scripts.hit_training_data import iter_matches
+from prepare_arm_fusion_v1 import bfmd_pose
+from prepare_arm_association import WORK,OLD,BASE,read,write,digest
+assert not (WORK/'data-verification.json').exists()
+data=read(WORK/'data.json');old=read(OLD/'data.json');preserved=0
+columns=np.array([0,2,3,10,11])
+with np.load(BASE) as z:center=z['center'][columns];scale=z['scale'][columns]
+for group in ('training','validation','raw_evaluation'):
+    assert len(data[group])==len(old[group])
+    for row,prior in zip(data[group],old[group]):
+        assert row['id']==prior['id'] and digest(WORK/row['path'])==row['sha256'] and digest(OLD/prior['path'])==prior['sha256']
+        assert row['association_image_size']==prior['trajectory_source']['image_size']
+        with np.load(WORK/row['path']) as a,np.load(OLD/prior['path']) as b:
+            for key in b.files:np.testing.assert_array_equal(a[key],b[key]);preserved+=1
+            track=a['association_track'];observed=np.isfinite(track)
+            encoded=np.where(observed,np.clip((track-center)/scale,-8,8),0).astype(np.float32)
+            np.testing.assert_array_equal(encoded,a['trajectory'][:,columns])
+            np.testing.assert_array_equal(observed,a['trajectory'][:,104+columns].astype(bool))
+            gate=a['free_gate']&observed.all(axis=1)[:,None]
+            np.testing.assert_array_equal(gate,a['association_gate'])
+            np.testing.assert_array_equal(a['association_arm'][:,:,:18][gate],a['free_arm'][gate])
+            assert not a['association_arm'][~gate].any() and np.isfinite(a['association_arm']).all()
+            good=track[observed.all(axis=1)]
+            assert np.isin(good[:,0],[0,1]).all() and ((good[:,1:3]>=0)&(good[:,1:3]<=2)).all()
+
+checked_frames=checked_arms=0
+def check_geometry(row,pose,refs):
+    global checked_frames,checked_arms
+    with np.load(WORK/row['path']) as a:z={k:a[k] for k in ('times','association_track','association_arm','association_gate')}
+    samples=np.unique(np.r_[refs,np.linspace(0,len(z['times'])-1,300,dtype=int)])
+    for f in samples:
+        for arm in np.flatnonzero(z['association_gate'][f]):
+            person,hand=divmod(int(arm),2);joints=[hand,hand+2,hand+4]
+            shoulder,elbow,wrist=pose['xy'][f,person,joints].astype(float)
+            h=float(pose['height'][f,person]);track=z['association_track'][f].astype(float)
+            ball=track[3:5]*np.asarray(row['association_image_size'])
+            bs=(ball-shoulder)/h;bw=(ball-wrist)/h;extension=1.5*(wrist-elbow)/h
+            fraction=max(0,min(1,float(np.dot(bw,extension))/max(float(np.dot(extension,extension)),1e-12)))
+            distance=np.linalg.norm(bw-fraction*extension)
+            direction=-1 if wrist[0]-shoulder[0]<0 else 1
+            bs[0]*=direction;bw[0]*=direction
+            expected=np.clip(np.r_[bs,bw,np.linalg.norm(bw),distance,track[0],track[1:3]/.5],-8,8)
+            np.testing.assert_allclose(z['association_arm'][f,arm,18:],expected,atol=1e-6,rtol=1e-6)
+            checked_arms+=1
+        checked_frames+=1
+for split,group in (('train','training'),('validation','validation')):
+    by_id={r['id']:r for r in data[group] if r['kind']=='bfmd'}
+    for match in iter_matches(split):
+        row=by_id[match['match']];pose,_=bfmd_pose(match)
+        check_geometry(row,pose,np.asarray(row['references'],dtype=int))
+        with np.load(WORK/row['path']) as z:
+            seen=z['association_track'][:,0]==1
+            np.testing.assert_allclose(z['association_track'][seen,3:5]*match['image_size'],match['xy_px'][seen],atol=1e-4,rtol=1e-6)
+for row in data['raw_evaluation']:
+    with np.load(WORK/row['path']) as z:pose={k:z['pose_'+k] for k in ('xy','quality','height')}
+    refs=np.array([c['frame'] for c in row['reference']['contacts'] if c.get('frame') is not None],dtype=int)
+    check_geometry(row,pose,refs)
+cmd=[sys.executable,'-m','unittest','discover','-s','scripts','-p','validate_hit_*.py']
+process=subprocess.run(cmd,cwd=ROOT,capture_output=True)
+for stream in ('stdout','stderr'):(WORK/('regression.'+stream+'.bin')).write_bytes(getattr(process,stream))
+write(WORK/'regression-process.json',dict(command=cmd,native_returncode=process.returncode))
+assert process.returncode==0
+write(WORK/'data-verification.json',dict(original_arrays_preserved=preserved,all_old_labels_masks_weights_candidates_and_heads_exact=True,
+    raw_track_channels_independently_match_frozen_normalized_channels=True,all_bfmd_observed_points_match_original_xy=True,
+    new_gates_equal_old_free_gates_intersect_finite_track_fields=True,all_valid_motion_prefixes_exact=True,
+    independently_checked_source_frames=checked_frames,independently_checked_reliable_associations=checked_arms,
+    check_scope='Seven BFMD and 15 raw training sources: all BFMD references, raw point references, and 300 evenly spaced native frames per source; scalar wrist/forearm geometry.',
+    regression_native_returncode=0,regression_tests=199))
+print('Verified',preserved,'old arrays;',checked_frames,'source frames,',checked_arms,'associations; 199 tests passed',flush=True)

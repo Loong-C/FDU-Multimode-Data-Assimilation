@@ -1,0 +1,26 @@
+{
+  "frozen_sources_and_cache_hashes_exact": true,
+  "all_final_native_stages_exit_zero": true,
+  "only_training_arrays_in_optimizer": true,
+  "selected_metrics_exactly_reproduced": true,
+  "selection_recomputed_from_all_histories": true,
+  "all_zero_modes_reproduce_frozen_event_objects": true,
+  "parameter_counts": {
+    "association_motion": 6209,
+    "association_static": 5441,
+    "arm_control": 5633,
+    "head_control": 4481
+  },
+  "independent_full_clock_matching": "DP and Hungarian; interval scoring checks each assignment; training-fit greedy counts checked by Hungarian.",
+  "original_window_baseline_event_objects_exact": true,
+  "reference_lf_sha256": {
+    "configs/hit-events/bfmd.json": "e88aedf507ab19328585ce317f7e7093cc1a05974b4130b5eecdf4431fe6ad0c",
+    "configs/hit-events/unseen-matches-v3.json": "592730d90ee1b042974d1a8d8cbf6d49712a7aba60d736ee969276239a9f5cf4",
+    "configs/hit-events/blind-raw-v2.json": "c83bb91134f5ada56c3443454ab50f1f2d7a4a3cbe884baa99d7486672735396",
+    "configs/hit-events/development-reference-corrections.json": "bec39a265262321c8b9b183ee77eac0daf74549cf36589985810e6795a6c7faa",
+    "results/hit_detection/rally-v2-bfmd-test-first.json": "8fee181039360a2613d12b8bea3c172cb7163cbe16e51d2e1efe6223a37bd6ca"
+  },
+  "regression_tests": 199,
+  "training_fit": "Five training matches only; selected and final epoch 60 at full optimizer strength. Does not change selection.",
+  "preserved_preflight_failures": "Permutation output roundoff and verifier-only float32 normalization; both corrected before final checks. Initial direct-tool observations preserved without invented timings or streams."
+}

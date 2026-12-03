@@ -1,0 +1,69 @@
+{
+  "scope": "Post-hoc fit diagnosis on the five BFMD training matches only. No selection or prediction changes; this is not validation or independent testing.",
+  "comparison": "Frozen detector, already-selected checkpoints at their selected strengths, and the prespecified last epoch at full optimizer strength. The latter compares the actual final training model and is not a new selected model.",
+  "metrics": "Full source clocks, same frozen decoder and original reference frames; report both tolerances. Greedy maximum-cardinality count independently checked with Hungarian for every model and match.",
+  "training_rows": {
+    "indonesia_chen_vitidsarn": "6947337cab0f4adee7efcf119f67407cff7c332824e3b82c47202db03c731a6b",
+    "indonesia_shi_antonsen": "a05e2b9819ae9cf5ad83c78d260fd78e48e3b95cd121e5d89e1c6f0d4afde19b",
+    "malaysia": "1e57618e0c6d5029df0f646010f973d0deeaeacd2665e0e464b5d59538c06329",
+    "malaysia_shi_li": "090c0f06418693192c8c07ea47732c96a9d7650f194ce4f8d7d19bd0736b8379",
+    "china_shi_wang": "e0cf853dff6778014439a7c4d6496d8731089b4d34950947a5a0b449425b32d9"
+  },
+  "models": {
+    "frozen_detector": {
+      "path": null,
+      "strength": 0.0
+    },
+    "selected/association_motion": {
+      "path": "models/association_motion-epoch-02.npz",
+      "sha256": "c2b61ddb8c8f2ca5f032a63e80a0cf9d0cf2909e5244783c20dfbcf2efb5bb32",
+      "strength": 0.25,
+      "epoch": 2
+    },
+    "last_full_strength/association_motion": {
+      "path": "models/association_motion-epoch-60.npz",
+      "sha256": "586b6ef54739ac2a04a5aa02c34ae5e08b03820971f1930891f341de8eec5c59",
+      "strength": 1.0,
+      "epoch": 60
+    },
+    "selected/association_static": {
+      "path": "models/association_static-epoch-01.npz",
+      "sha256": "c2d2a76d586a1cdeaa9f713ac99cd3fbbcb78da4cfd62a06b22d9b57caab5913",
+      "strength": 0.5,
+      "epoch": 1
+    },
+    "last_full_strength/association_static": {
+      "path": "models/association_static-epoch-60.npz",
+      "sha256": "5c0873acc91d4c12c323a6e4a875a85bc2a0f916cf68c89f1f8aea87c3086546",
+      "strength": 1.0,
+      "epoch": 60
+    },
+    "selected/arm_control": {
+      "path": "models/arm_control-epoch-01.npz",
+      "sha256": "d359e0bbd445abac11992f5e772b7ae6884da87db317750919ab5ac050630ca3",
+      "strength": 0.5,
+      "epoch": 1
+    },
+    "last_full_strength/arm_control": {
+      "path": "models/arm_control-epoch-60.npz",
+      "sha256": "f64b610f7ea094b3d3ddb4746fedef9f7a0d4d438de69596e4dd62d1459a4a4f",
+      "strength": 1.0,
+      "epoch": 60
+    },
+    "selected/head_control": {
+      "path": "models/head_control-epoch-01.npz",
+      "sha256": "2957a9224dcaa02929d10fa4e0e2099f3182c3ff2db4e7e810808a6592cb5591",
+      "strength": 0.5,
+      "epoch": 1
+    },
+    "last_full_strength/head_control": {
+      "path": "models/head_control-epoch-60.npz",
+      "sha256": "6b08b1a9fc8b17dac3413e0afea1babb51ddaefa411bfc527b5d7c651289ce36",
+      "strength": 1.0,
+      "epoch": 60
+    }
+  },
+  "selection_sha256": "e8ae9b00261ad6bd5969e0e60fd74f084f12318d0af46579812f03444640ad4a",
+  "data_sha256": "3b8b5b98ecba469cfb269c50b8348242a3bcdfd09ee7d044313697db332cf11c",
+  "script_sha256": "6045c039b4c622313bda9fb1112b9578c025f8bc7e7c8c3bb09ffb64395b17a2"
+}

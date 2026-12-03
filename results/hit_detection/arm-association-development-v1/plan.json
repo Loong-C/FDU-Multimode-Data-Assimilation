@@ -1,0 +1,51 @@
+{
+  "version": "completed-track-arm-association-v1",
+  "git_head": "1c41a1c3bda7485819eea536653e13fbe832fc94",
+  "base_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+  "score_model_sha256": "bf3f5abdd4f350f735aea195d5caf2d4c677ef03a26151a7c833e6e697ce31c0",
+  "score_strength": 0.25,
+  "seeds": [
+    8649,
+    18649
+  ],
+  "modes": [
+    "association_motion",
+    "association_static",
+    "arm_control",
+    "head_control"
+  ],
+  "epochs": 60,
+  "batch_size": 2048,
+  "learning_rate": 0.001,
+  "optimizer": "AdamW",
+  "weight_decay": 0.0001,
+  "residual_square_penalty": 0.005,
+  "strengths": [
+    0.0,
+    0.25,
+    0.5,
+    1.0
+  ],
+  "threads": 2,
+  "device": "cpu",
+  "architecture": "Shared 64/32 per-arm MLP, max over reliable arms, zero otherwise. Read 36 old head-context values plus motion+association, static+association, motion-only, or heads only. Linear zero-initialized final layers; two members.",
+  "association": "Existing raw kinematic channels 10/11 are the completed normalized image position (observed, internal interpolation, pre-onset outgoing-line extrapolation). Per-arm features: shoulder/ball and wrist/ball 2-D offsets, wrist distance, distance to 1.5x forearm extension, observed flag, left/right observed-point ages divided by .5s. Normalize geometry by current height, canonicalize arm horizontal direction, clip [-8,8]. No extra trajectory fitting or guessed contact labels.",
+  "uncertainty": "Observed flag and time to observed points are legitimate automatic track evidence; pose quality/identity/availability, absolute image positions, manual rally fields and source indices are not numeric features.",
+  "gate": "Identical for all four modes: previous free-arm 80-120ms reliable forward gate AND finite five required raw trajectory channels. It can correlate with publisher rally-limited availability; head and arm-only controls share it. Keep original two-person pose cache; the later single-person audit is not used.",
+  "controls": "association_static removes motion values; arm_control removes all nine association values; head_control removes all arm values. Hidden sizes are shared, parameter counts differ. No claim of perfectly matched capacity.",
+  "training": "Same 39 training records and 165901 candidate+loss-mask rows, unchanged Gaussian targets/masks/raw weight 4. Freeze existing joint detector scores; train only a new logit residual with original focal BCE plus .005 residual square penalty. No timing refiner or event-bag loss.",
+  "selection": "Repeatedly used BFMD development matches: F1@100ms then F1@50ms, smaller strength, earlier epoch. All 15 raw videos remain training data. Four modes expand development search; no independent test inference.",
+  "limitations": "Completed positions may be inaccurate through occlusion; source trajectory semantics and clipping remain unchanged. Any-arm max can respond to the opponent. Forward context still fails near the right boundary.",
+  "source_files_sha256": {
+    "badminton/hit_arm_association.py": "0c37c9a72134287338c36581741c9411e4e59d9d9443b1a062b0fe45671d86d7",
+    "scripts/validate_hit_arm_association.py": "a3707d8438abdc049fad165d93040b61dc95b2b1fbe38d43830e0d699085f3b2",
+    "badminton/hit_free_arm.py": "963588132caa7fe2327cb7fe8dbd379063d365f63d922e94da7a447085514970",
+    "badminton/hit_trajectory_fusion.py": "b2b182bc717abfeb9c731f864c746dd5c48096c86baaef9d59e57120bc1fcab2",
+    "badminton/hit_kinematics.py": "b9c3c57df09f340e61d2e7738dd103e1d04d1b1e59ecc383cebff87a62b24f29",
+    "data/work/prepare_arm_association.py": "e667c6e1a4ded2997215ea99792ba851168fd1da840d06527ba9531df6b7116f",
+    "data/work/train_arm_association.py": "8840af3399e6b13bf8dbc7a7251dbff5da5ae759c9bb2670eb01f88ca446a5df",
+    "data/work/evaluate_arm_association.py": "2a93f50dd8502286bbe253f6298c24e935e03d5e58639205387ad1a34673dd90",
+    "data/work/hit_free_arm_v1/data.json": "16a1d89f1b504cfecd1d15c11afab28f762b8b22361514f3c8697ae5702e63ec",
+    "results/hit_detection/trajectory-fusion-development-v1/evaluation.json": "a1007d692b5dff32120d700e2e84ab4cf3970a0cc7c398583bb8a9505a2db84d"
+  }
+}
