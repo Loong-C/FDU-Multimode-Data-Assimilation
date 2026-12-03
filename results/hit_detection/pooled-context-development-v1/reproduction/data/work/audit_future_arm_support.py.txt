@@ -1,0 +1,43 @@
+"""Check whether actual later arm observations exist near already-known development misses."""
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from prepare_pooled_context import WORK,OLD,read,write,digest
+SOURCE=ROOT/'data/work/hit_free_arm_v1'
+dest=WORK/'future-arm-support.json';assert not dest.exists()
+data=read(SOURCE/'data.json');errors=read(OLD/'peak-error-audit.json')['models']['background']
+missed={(m['match'],m['reference_frame']) for m in errors['misses']}
+first_missed={(m['match'],m['reference_frame']) for m in errors['misses'] if m['first_hit']}
+references={r['id']:r for r in read(OLD/'data.json')['validation']}
+totals={};rows=[];sources={}
+for row in data['validation']:
+    path=SOURCE/row['path'];assert digest(path)==row['sha256']
+    sources[row['id']]=dict(cache_sha256=digest(path),pose_source=row['pose_source'])
+    with np.load(path,allow_pickle=False) as z:
+        t=z['times'];g=z['free_gate'];old_gate=z['gate']
+    available=g.any(axis=1)
+    first={int(r['hits'][0]) for r in references[row['id']]['rallies'] if r['hits']}
+    for f in references[row['id']]['references']:
+        f=int(f);key=(row['id'],f)
+        group=('missed_first' if f in first else 'missed_other') if key in missed else ('matched_first' if f in first else 'matched_other')
+        counts=totals.setdefault(group,dict(total=0,old_current=0,any_arm_current=0,within_02=0,within_04=0,within_08=0))
+        counts['total']+=1;counts['old_current']+=int(old_gate[f]);counts['any_arm_current']+=int(available[f])
+        end=f
+        while end+1<len(t) and t[end+1]-t[end]<=.050000001 and t[end+1]-t[f]<=.8+1e-9:end+=1
+        good=np.flatnonzero(available[f:end+1])+f
+        delay=float(t[good[0]]-t[f]) if len(good) else None
+        for limit,label in ((.2,'within_02'),(.4,'within_04'),(.8,'within_08')):
+            counts[label]+=int(delay is not None and delay<=limit+1e-9)
+        if key in missed:
+            rows.append(dict(match=row['id'],reference_frame=f,first_hit=key in first_missed,
+                old_current_gate=bool(old_gate[f]),any_arm_current=bool(available[f]),
+                first_reliable_arm_frame=int(good[0]) if len(good) else None,delay_s=delay))
+assert len(rows)==96 and totals['missed_first']['total']==31
+write(dest,dict(scope='Read-only follow-up diagnosis on existing BFMD development. No interpolation, inferred pose, new cache, training or independent test.',
+    method='Reuse hash-verified any-arm features. Gate requires actual shoulder/elbow/wrist quality >=.5 throughout the original future 80-120ms motion window. Search current or later source frames within .2/.4/.8s without crossing a >50ms clock gap. Labels select audit rows only.',
+    limitations='A later reliable arm may belong to the opponent and does not prove a contact or reconstruct the missing pose at contact. Publisher pose is rally-limited, so any future model must compare the same availability gate and validate automatic raw-video observations.',
+    source_data_sha256=digest(SOURCE/'data.json'),sources=sources,previous_errors_sha256=digest(OLD/'peak-error-audit.json'),
+    script_sha256=digest(Path(__file__)),totals=totals,misses=rows))
+print(totals,flush=True)

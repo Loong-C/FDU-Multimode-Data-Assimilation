@@ -1,0 +1,160 @@
+"""Verify the completed paired experiment and retain auditable development evidence."""
+from pathlib import Path
+from hashlib import sha256
+import json,shutil,subprocess,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+from prepare_pooled_context import WORK,OLD,read,write,digest
+DEST=ROOT/'results/hit_detection/pooled-context-development-v1'
+assert not DEST.exists()
+plan=read(WORK/'plan.json');data=read(WORK/'data.json');selection=read(WORK/'selection.json');evaluation=read(WORK/'evaluation.json')
+for rel,h in plan['source_files_sha256'].items():assert digest(ROOT/rel)==h,rel
+for stage in ('freeze','build','verify','baseline','regression','train','evaluate','windows','intervals','fit','errors','future_arm'):
+    assert read(WORK/(stage+'-process.json'))['native_returncode']==0,stage
+assert 'Ran 224 tests' in (WORK/'regression.stderr.bin').read_text()
+assert read(WORK/'data-verification.json')['independently_enumerated_rows']==5578
+assert len(read(WORK/'baseline-verification.json')['checks'])==51
+old=read(OLD/'data.json')
+for group in ('training','validation','raw_evaluation'):
+    for row,prior in zip(data[group],old[group]):
+        assert {k:v for k,v in row.items() if k!='pooled'}==prior
+        assert digest(ROOT/row['path'])==row['sha256']
+        assert digest(ROOT/row['pooled']['path'])==row['pooled']['sha256']
+        if 'background' in row:assert digest(OLD/row['background']['path'])==row['background']['sha256']
+weights={p.relative_to(WORK).as_posix():digest(p) for p in sorted((WORK/'models').glob('*.npz'))}
+assert len(weights)==123
+write(WORK/'all-checkpoint-hashes.json',weights)
+saved=set()
+orders=None
+nonzero={}
+for mode,chosen in selection['selected'].items():
+    history=selection['histories'][mode]
+    entries=[e for h in history['epochs'] for e in h['validation']]
+    assert len(entries)==533
+    best=max(entries,key=lambda e:(e['scores']['100ms']['f1'],e['scores']['50ms']['f1'],-abs(e['score_cutoff']-.65),-e['epoch'],-e['score_cutoff']))
+    assert all(chosen[k]==best[k] for k in ('epoch','score_cutoff','scores'))
+    assert weights[chosen['path']]==chosen['sha256'] and evaluation['models'][mode]['bfmd_global']==chosen['scores']
+    if orders is None:orders=history['row_permutation_sha256']
+    else:assert orders==history['row_permutation_sha256']
+    saved.update((chosen['path'],f'models/{mode}-epoch-00.npz',f'models/{mode}-epoch-40.npz'))
+    trained=max((e for e in entries if e['epoch']>0),key=lambda e:(e['scores']['100ms']['f1'],e['scores']['50ms']['f1'],-abs(e['score_cutoff']-.65),-e['epoch'],-e['score_cutoff']))
+    trained_path=f"models/{mode}-epoch-{trained['epoch']:02d}.npz"
+    nonzero[mode]=dict(trained,path=trained_path,sha256=weights[trained_path])
+    saved.add(trained_path)
+assert selection['training_rows']==165901 and selection['background_rows']==23089
+assert selection['all_mode_row_permutations_exact']
+write(WORK/'best-nonzero-diagnostic.json',dict(scope='Post-hoc development curve diagnosis, excluding zero epoch only for comparison; does not override the original selection.',models=nonzero))
+window=ROOT/'data/work/hit_pooled_context_windows';windows=read(window/'results.json')
+assert windows['base_exactly_reproduces_original_windows']
+fit=read(WORK/'training-fit/plan.json');assert fit['selection_sha256']==digest(WORK/'selection.json')
+refs={}
+for rel in ('configs/hit-events/bfmd.json','configs/hit-events/unseen-matches-v3.json','configs/hit-events/blind-raw-v2.json',
+            'configs/hit-events/development-reference-corrections.json','results/hit_detection/rally-v2-bfmd-test-first.json'):
+    content=(ROOT/rel).read_bytes().replace(b'\r\n',b'\n')
+    assert content==subprocess.check_output(['git','show','HEAD:'+rel],cwd=ROOT).replace(b'\r\n',b'\n')
+    refs[rel]=sha256(content).hexdigest()
+write(WORK/'verification.json',dict(all_frozen_sources_and_cache_hashes_match=True,all_original_inputs_labels_masks_bags_teachers_unchanged=True,
+    all_wrapped_stages_exit_zero=True,all_1599_selection_entries_rechecked=True,all_mode_row_permutations_exact=True,
+    regression_tests=224,independent_real_feature_rows=5578,exact_warm_start_score_and_event_checks=51,
+    reference_lf_sha256=refs,saved_model_paths=sorted(saved),
+    direct_audit='Motivation audit ran directly with observed native exit zero; no invented process timings or byte streams.',
+    scope='Development only. No independent test, no reference edits, no default or CLI replacement.'))
+DEST.mkdir(parents=True)
+def copy(source,relative):
+    path=DEST/relative;path.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source,path)
+for p in sorted(WORK.iterdir()):
+    if p.is_file() and p.suffix in ('.json','.bin') and not p.name.endswith('-progress.json'):copy(p,p.name)
+for rel in sorted(saved):copy(WORK/rel,rel)
+for folder,target in ((WORK/'training-fit','training-fit'),(window,'camera-windows'),
+                      (ROOT/'data/work/hit_pooled_context_intervals','interval-sensitivity')):
+    for p in sorted(folder.iterdir()):
+        if p.is_file():copy(p,Path(target)/p.name)
+for name in ('prepare_pooled_context.py','train_pooled_context.py','evaluate_pooled_context.py','verify_pooled_context.py',
+             'run_pooled_context.py','run_pooled_diagnostic.py','check_pooled_context_windows.py','check_pooled_context_intervals.py',
+             'check_pooled_context_fit.py','audit_pooled_context_errors.py','audit_pooled_context_motivation.py',
+             'audit_future_arm_support.py','archive_pooled_context.py'):
+    copy(ROOT/'data/work'/name,Path('reproduction/data/work')/(name+'.txt'))
+for rel in ('badminton/hit_pooled_context.py','scripts/validate_hit_pooled_context.py'):
+    copy(ROOT/rel,Path('reproduction')/(rel+'.txt'))
+def counts(row):return '/'.join(str(row[k]) for k in ('tp','fp','fn'))
+def raw_total(model,tol):
+    return {k:sum(g[tol]['all_confirmed'][k] for g in model['raw_summaries'].values()) for k in ('tp','fp','fn')}
+table=[];window_table=[]
+nonzero_table=[]
+for mode,model in evaluation['models'].items():
+    s=model['selected']
+    table.append(f"| {mode} | {s['epoch']} / {s['score_cutoff']:.2f} | {counts(model['bfmd_global']['100ms'])} | {counts(model['bfmd_global']['50ms'])} | {counts(raw_total(model,'100ms'))} | {counts(raw_total(model,'50ms'))} |")
+    variants=windows['models']['pooled_context/'+mode]
+    window_table.append('| '+mode+' | '+' | '.join(counts(variants[v]['totals'][t]) for v,t in [('raw','100'),('raw','50'),('enhanced','100'),('enhanced','50')])+' |')
+    nz=nonzero[mode]
+    nonzero_table.append(f"| {mode} | {nz['epoch']} / {nz['score_cutoff']:.2f} | {counts(nz['scores']['100ms'])} | {counts(nz['scores']['50ms'])} |")
+errors=read(WORK/'peak-error-audit.json')['models'];error_lines='\n'.join(f"- `{k}`：{sum(v['categories'].values())} 次漏拍，其中 {v['missed_first_hits']} 次首拍；原因计数 {v['categories']}。" for k,v in errors.items())
+readme='''# 时间窗头信息：采样点、邻近统计与更长范围
+
+三组均选择起始权重，新增时间窗证据未提高开发集成绩。原视频 15 段全部参与过训练，两个 BFMD 验证比赛已反复用于选择，这不是独立测试或总体 100% 验收。新模块仅为实验保留，没有替换默认或上一轮可用的 MP4 模型。
+
+## 事前冻结的对照
+
+起始权重为上一轮 `background` 第 33 轮，原基座与选择阈值 0.65 保留。新增相同大小的 96→64→32→1 SiLU 分支，与原模型相加；最后一层初始为零。原轨迹/手臂模型和新分支共同训练。
+
+| 组 | 新分支的输入 |
+| --- | --- |
+| points | 原 36 个离散上下文值，补零到 96；控制继续训练与额外容量 |
+| near | ±0.8 秒内八个时间窗的最大值和均值，远窗置零 |
+| extended | 全部十二窗，覆盖 ±3.2 秒 |
+
+每窗读取原四个头概率转换的归一化 logit，半开时间边界为 −3.2、−1.6、−0.8、−0.4、−0.2、−0.1、0、0.1、0.2、0.4、0.8、1.6、3.2 秒。空窗为零，自动镜头排除和大于 50 ms 的时钟间隙隔开证据，不跨越。输入不使用人工回合或标签，候选范围不扩大；相同参数量不等于相同有效输入维度。
+
+原 165,901 个监督行、5,715 个源时刻正组、21,486 个旧规则负组及原视频权重 4 不变。原 23,089 个 BFMD 训练候选背景行和原教师修正值也逐字节保留。损失为正负事件组最大 logit BCE 各一半、0.005 总修正平方和 0.05 背景一致性。新的 AdamW 优化器状态，学习率 0.0003、权重衰减 0.0001；两成员种子 8649/18649，新分支初始化为对应种子加 300000。
+
+每组 40 轮，原行批量 2,048、每类事件组 64、背景行 512，CPU 两线程；三组原行排列逐轮一致，采样使用配对随机流。各轮固定检验 0.35–0.95、步长 0.05 的阈值，共 1,599 组。选择依次为开发 F1@100 ms、F1@50 ms、阈值接近 0.65、较早轮次、较小阈值。
+
+## 完整时间轴
+
+数字依次为命中 / 误报 / 漏报。起始模型 BFMD 为 1302/69/96（±100 ms）、1210/161/188（±50 ms）；15 段训练视频为 214/0/0 和 200/14/14。
+
+| 组 | 轮次 / 阈值 | BFMD ±100 ms | BFMD ±50 ms | 视频 ±100 ms | 视频 ±50 ms |
+| --- | --- | --- | --- | --- | --- |
+'''+ '\n'.join(table)+'''
+
+下面另列排除起始轮后的最好开发成绩，仅用于诊断训练曲线，不替换冻结的选模规则。对应权重也保留于归档。
+
+| 组 | 非零轮次 / 阈值 | BFMD ±100 ms | BFMD ±50 ms |
+| --- | --- | --- | --- |
+'''+ '\n'.join(nonzero_table)+'''
+
+## 固定镜头裁切压力测试
+
+沿用九来源、102 个原定 60 帧裁切，分别使用原始/增强轨迹，参考不变。每个裁切重新提取特征，范围外没有完整片段的上下文；保持原诊断协议，不加入固定手腕补充。基座事件列表逐项复现原档案。
+
+| 组 | 原轨迹 ±100 ms | 原轨迹 ±50 ms | 增强轨迹 ±100 ms | 增强轨迹 ±50 ms |
+| --- | --- | --- | --- | --- |
+'''+ '\n'.join(window_table)+'''
+
+## 证据与限制
+
+224 项回归通过；5,578 个真实输入行的十二窗统计用独立枚举精确复算；包含不同裁切和轨迹版本，不是去重后的源帧数。原输入、标签、监督掩码、候选、背景教师及所有记录元数据逐项保持不变。三组起始模型的 51 组完整分数、候选和事件列表与旧模型精确一致。
+
+首拍诊断仅使用已暴露的开发结果：旧模型漏掉的 31 个首拍中，17 个在后续 0.8 秒内有高于 0.5 的头信号但离散采样点未读到，7 个需超过 0.8 秒才能见到该强信号。这个信号也可能属于下一拍，不能直接证明首拍。匹配的 109 个首拍同样有 85 个处于前一种情况，因此它不是独立分类依据。完整证据在 `motivation-audit.json`。
+
+开发漏检归因按完整参考一对一 Hungarian 匹配后计算；孤立候选投影只用于可达性诊断，不当成额外检出：
+
+'''+error_lines+'''
+
+`training-fit/` 报告五场训练比赛的完整时钟成绩，包含选定权重、末轮固定/选定阈值，并用 Hungarian 复核事件计数。`interval-sensitivity/` 另按冻结的 58 拍像素复核区间报告最近/最坏距离；区间兼容不等于确知唯一触拍帧，原历史点与现行两处点修正分列。所有这些都是开发诊断，不能替代新比赛验收。
+
+在相同 0.65 阈值下，训练比赛从起始的 5100/179/194 变为末轮 points 的 5191/240/103、near 的 5189/239/105、extended 的 5191/239/103。训练 F1 略升、漏拍减少且误报增加，开发选择仍退回起始轮；这次实验没有支持将额外头上下文用于发布模型。
+
+为决定下一步，另核对实际后续手臂观测：31 个漏掉首拍中，当前仅 8 个有可靠任一手臂；允许观察其后 0.2/0.4/0.8 秒内的真实帧时，分别有 11/16/25 个。所有 96 次漏拍中，当前有 68 个、后续 0.8 秒内有 86 个。`future-arm-support.json` 保留来源和逐拍结果。这只证明有后续观测，不能把它当成触拍时姿态，也可能是对手；后续建模仍需相同可用性对照和原视频检验。
+
+发布方 BFMD 球心和姿态仍受人工回合范围限制。新增上下文可能读取相邻击球或准备期的关联信号，因此完整原视频与裁切结果须同时审查。原参考、封存测试文件的 LF 哈希保存于 `verification.json`；本轮没有新独立推理或参考修改。
+
+## 复现
+
+`plan.json` 冻结实现及输入哈希；`selection.json` 保存全部 1,599 个成绩和配对排列哈希；`all-checkpoint-hashes.json` 保存 123 个权重包的哈希。归档保留每组起始、选定、末轮权重，`integrity.json` 校验归档字节（不包含自身）。
+
+将 `reproduction/` 中 `.txt` 还原到所记录的仓库相对路径，使用原本地像素缓存、开发数据和背景教师，在新的工作目录依次运行 `run_pooled_context.py` 的 freeze、build、verify、baseline、regression、train、evaluate，以及 `run_pooled_diagnostic.py` 的 windows、intervals、fit、errors、future_arm。脚本拒绝覆盖已保存的进程和产物。每个包装阶段保存原生退出码、时间和字节流；动机诊断为直接工具执行，不补造独立计时记录。
+'''
+(DEST/'README.md').write_text(readme,encoding='utf-8')
+write(DEST/'integrity.json',dict(files_sha256={p.relative_to(DEST).as_posix():digest(p) for p in sorted(DEST.rglob('*')) if p.is_file() and p.name!='integrity.json'}))
+print('Archived',len(read(DEST/'integrity.json')['files_sha256']),'verified files',flush=True)

@@ -1,0 +1,924 @@
+{
+  "scope": "Read-only follow-up diagnosis on existing BFMD development. No interpolation, inferred pose, new cache, training or independent test.",
+  "method": "Reuse hash-verified any-arm features. Gate requires actual shoulder/elbow/wrist quality >=.5 throughout the original future 80-120ms motion window. Search current or later source frames within .2/.4/.8s without crossing a >50ms clock gap. Labels select audit rows only.",
+  "limitations": "A later reliable arm may belong to the opponent and does not prove a contact or reconstruct the missing pose at contact. Publisher pose is rally-limited, so any future model must compare the same availability gate and validate automatic raw-video observations.",
+  "source_data_sha256": "16a1d89f1b504cfecd1d15c11afab28f762b8b22361514f3c8697ae5702e63ec",
+  "sources": {
+    "malaysia_shi_antonsen": {
+      "cache_sha256": "9dc06a9b72aff55623b368e64eeb53630281c043b464bc634b540e32e12e082d",
+      "pose_source": {
+        "cache_sha256": "87fd5bc2131b866b4022a16c2a000be738a7a68dbcd0fc61a4975bc035c800a7",
+        "source_sha256": "39856fe90303551a2e481abd0994afb7526e5b86f6289ec9a0d1d96da9125dca"
+      }
+    },
+    "china_wang_antonsen": {
+      "cache_sha256": "17c4ff56dc7b9bb50ce6a575a0e077af7d8df11abf20111d03bfa3f58748f555",
+      "pose_source": {
+        "cache_sha256": "ed12f16b38e892d6a1204faec894c5a473ceb270969fc0cc3b45ab0630693e7e",
+        "source_sha256": "a171422df3615fa0fe4da2e429097716a04fc5f3e38b6aa6b06ff72044afa0e0"
+      }
+    }
+  },
+  "previous_errors_sha256": "0582bd2d80424e6f4ab9d33287d9e463b6a8ac278f37b1dcfc85113e2b3bd72f",
+  "script_sha256": "b584bd7d6595856e0797492a63a8456a4c7f5577eb5fcf19454a8d849ec50de3",
+  "totals": {
+    "matched_first": {
+      "total": 109,
+      "old_current": 56,
+      "any_arm_current": 98,
+      "within_02": 100,
+      "within_04": 104,
+      "within_08": 107
+    },
+    "matched_other": {
+      "total": 1193,
+      "old_current": 616,
+      "any_arm_current": 1144,
+      "within_02": 1171,
+      "within_04": 1176,
+      "within_08": 1177
+    },
+    "missed_first": {
+      "total": 31,
+      "old_current": 2,
+      "any_arm_current": 8,
+      "within_02": 11,
+      "within_04": 16,
+      "within_08": 25
+    },
+    "missed_other": {
+      "total": 65,
+      "old_current": 32,
+      "any_arm_current": 60,
+      "within_02": 61,
+      "within_04": 61,
+      "within_08": 61
+    }
+  },
+  "misses": [
+    {
+      "match": "malaysia_shi_antonsen",
+      "reference_frame": 19554,
+      "first_hit": true,
+      "old_current_gate": false,
+      "any_arm_current": false,
+      "first_reliable_arm_frame": 19567,
+      "delay_s": 0.43333333333339397
+    },
+    {
+      "match": "malaysia_shi_antonsen",
+      "reference_frame": 21742,
+      "first_hit": true,
+      "old_current_gate": false,
+      "any_arm_current": false,
+      "first_reliable_arm_frame": null,
+      "delay_s": null
+    },
+    {
+      "match": "malaysia_shi_antonsen",
+      "reference_frame": 21828,
+      "first_hit": false,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 21828,
+      "delay_s": 0.0
+    },
+    {
+      "match": "malaysia_shi_antonsen",
+      "reference_frame": 25307,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 25307,
+      "delay_s": 0.0
+    },
+    {
+      "match": "malaysia_shi_antonsen",
+      "reference_frame": 28108,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 28108,
+      "delay_s": 0.0
+    },
+    {
+      "match": "malaysia_shi_antonsen",
+      "reference_frame": 41250,
+      "first_hit": true,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 41250,
+      "delay_s": 0.0
+    },
+    {
+      "match": "malaysia_shi_antonsen",
+      "reference_frame": 41269,
+      "first_hit": false,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 41269,
+      "delay_s": 0.0
+    },
+    {
+      "match": "malaysia_shi_antonsen",
+      "reference_frame": 41732,
+      "first_hit": false,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 41732,
+      "delay_s": 0.0
+    },
+    {
+      "match": "malaysia_shi_antonsen",
+      "reference_frame": 44214,
+      "first_hit": false,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 44214,
+      "delay_s": 0.0
+    },
+    {
+      "match": "malaysia_shi_antonsen",
+      "reference_frame": 46252,
+      "first_hit": true,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 46252,
+      "delay_s": 0.0
+    },
+    {
+      "match": "malaysia_shi_antonsen",
+      "reference_frame": 46547,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 46547,
+      "delay_s": 0.0
+    },
+    {
+      "match": "malaysia_shi_antonsen",
+      "reference_frame": 47183,
+      "first_hit": true,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 47183,
+      "delay_s": 0.0
+    },
+    {
+      "match": "malaysia_shi_antonsen",
+      "reference_frame": 53805,
+      "first_hit": true,
+      "old_current_gate": false,
+      "any_arm_current": false,
+      "first_reliable_arm_frame": 53818,
+      "delay_s": 0.43333333333339397
+    },
+    {
+      "match": "malaysia_shi_antonsen",
+      "reference_frame": 54183,
+      "first_hit": false,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 54183,
+      "delay_s": 0.0
+    },
+    {
+      "match": "malaysia_shi_antonsen",
+      "reference_frame": 58231,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 58231,
+      "delay_s": 0.0
+    },
+    {
+      "match": "malaysia_shi_antonsen",
+      "reference_frame": 59969,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 59969,
+      "delay_s": 0.0
+    },
+    {
+      "match": "malaysia_shi_antonsen",
+      "reference_frame": 60698,
+      "first_hit": false,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 60698,
+      "delay_s": 0.0
+    },
+    {
+      "match": "malaysia_shi_antonsen",
+      "reference_frame": 68335,
+      "first_hit": true,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 68335,
+      "delay_s": 0.0
+    },
+    {
+      "match": "malaysia_shi_antonsen",
+      "reference_frame": 68376,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 68376,
+      "delay_s": 0.0
+    },
+    {
+      "match": "malaysia_shi_antonsen",
+      "reference_frame": 71366,
+      "first_hit": true,
+      "old_current_gate": false,
+      "any_arm_current": false,
+      "first_reliable_arm_frame": 71371,
+      "delay_s": 0.16666666666651508
+    },
+    {
+      "match": "malaysia_shi_antonsen",
+      "reference_frame": 76435,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 76435,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 18178,
+      "first_hit": false,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 18178,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 18448,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 18448,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 18640,
+      "first_hit": false,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 18640,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 19500,
+      "first_hit": true,
+      "old_current_gate": false,
+      "any_arm_current": false,
+      "first_reliable_arm_frame": 19507,
+      "delay_s": 0.2333333333333485
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 20901,
+      "first_hit": false,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 20901,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 21612,
+      "first_hit": true,
+      "old_current_gate": false,
+      "any_arm_current": false,
+      "first_reliable_arm_frame": 21621,
+      "delay_s": 0.3000000000000682
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 21869,
+      "first_hit": false,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 21869,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 22866,
+      "first_hit": false,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 22866,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 27828,
+      "first_hit": true,
+      "old_current_gate": false,
+      "any_arm_current": false,
+      "first_reliable_arm_frame": 27845,
+      "delay_s": 0.566666666666606
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 30107,
+      "first_hit": true,
+      "old_current_gate": false,
+      "any_arm_current": false,
+      "first_reliable_arm_frame": 30126,
+      "delay_s": 0.6333333333333258
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 30214,
+      "first_hit": false,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 30214,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 32130,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": false,
+      "first_reliable_arm_frame": null,
+      "delay_s": null
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 41623,
+      "first_hit": false,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 41623,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 41649,
+      "first_hit": false,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 41649,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 41703,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 41703,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 43242,
+      "first_hit": true,
+      "old_current_gate": false,
+      "any_arm_current": false,
+      "first_reliable_arm_frame": null,
+      "delay_s": null
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 44732,
+      "first_hit": true,
+      "old_current_gate": false,
+      "any_arm_current": false,
+      "first_reliable_arm_frame": null,
+      "delay_s": null
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 49039,
+      "first_hit": true,
+      "old_current_gate": false,
+      "any_arm_current": false,
+      "first_reliable_arm_frame": 49043,
+      "delay_s": 0.13333333333321207
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 51454,
+      "first_hit": false,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 51454,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 51610,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 51610,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 52587,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 52587,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 54011,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 54011,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 54846,
+      "first_hit": true,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 54846,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 54932,
+      "first_hit": false,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 54932,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 54946,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 54946,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 55011,
+      "first_hit": false,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 55011,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 55026,
+      "first_hit": false,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 55026,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 55056,
+      "first_hit": false,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 55056,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 55090,
+      "first_hit": false,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 55090,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 55108,
+      "first_hit": false,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 55108,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 55165,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 55165,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 55205,
+      "first_hit": false,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 55205,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 57208,
+      "first_hit": true,
+      "old_current_gate": false,
+      "any_arm_current": false,
+      "first_reliable_arm_frame": 57221,
+      "delay_s": 0.4333333333331666
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 67538,
+      "first_hit": true,
+      "old_current_gate": false,
+      "any_arm_current": false,
+      "first_reliable_arm_frame": null,
+      "delay_s": null
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 73650,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": false,
+      "first_reliable_arm_frame": null,
+      "delay_s": null
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 74064,
+      "first_hit": true,
+      "old_current_gate": false,
+      "any_arm_current": false,
+      "first_reliable_arm_frame": 74076,
+      "delay_s": 0.3999999999996362
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 74160,
+      "first_hit": false,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 74160,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 75497,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 75497,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 75564,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 75564,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 75592,
+      "first_hit": false,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 75592,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 75629,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": false,
+      "first_reliable_arm_frame": 75630,
+      "delay_s": 0.03333333333330302
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 75641,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 75641,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 75744,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 75744,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 75766,
+      "first_hit": false,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 75766,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 77093,
+      "first_hit": true,
+      "old_current_gate": false,
+      "any_arm_current": false,
+      "first_reliable_arm_frame": null,
+      "delay_s": null
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 77871,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 77871,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 78471,
+      "first_hit": true,
+      "old_current_gate": false,
+      "any_arm_current": false,
+      "first_reliable_arm_frame": 78486,
+      "delay_s": 0.5
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 80509,
+      "first_hit": true,
+      "old_current_gate": false,
+      "any_arm_current": false,
+      "first_reliable_arm_frame": 80516,
+      "delay_s": 0.23333333333357587
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 80542,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 80542,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 81881,
+      "first_hit": true,
+      "old_current_gate": false,
+      "any_arm_current": false,
+      "first_reliable_arm_frame": 81894,
+      "delay_s": 0.43333333333339397
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 85551,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 85551,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 88061,
+      "first_hit": true,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 88061,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 88740,
+      "first_hit": true,
+      "old_current_gate": false,
+      "any_arm_current": false,
+      "first_reliable_arm_frame": 88746,
+      "delay_s": 0.1999999999998181
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 89295,
+      "first_hit": false,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 89295,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 89321,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 89321,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 89390,
+      "first_hit": false,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 89390,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 90225,
+      "first_hit": false,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 90225,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 91869,
+      "first_hit": true,
+      "old_current_gate": false,
+      "any_arm_current": false,
+      "first_reliable_arm_frame": 91881,
+      "delay_s": 0.3999999999996362
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 91988,
+      "first_hit": false,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 91988,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 92079,
+      "first_hit": false,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 92079,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 93056,
+      "first_hit": true,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 93056,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 95327,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 95327,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 96899,
+      "first_hit": true,
+      "old_current_gate": false,
+      "any_arm_current": false,
+      "first_reliable_arm_frame": null,
+      "delay_s": null
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 97424,
+      "first_hit": true,
+      "old_current_gate": false,
+      "any_arm_current": false,
+      "first_reliable_arm_frame": 97441,
+      "delay_s": 0.566666666666606
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 99410,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 99410,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 99467,
+      "first_hit": false,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 99467,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 100036,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 100036,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 100075,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 100075,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 100101,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 100101,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 100192,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": false,
+      "first_reliable_arm_frame": null,
+      "delay_s": null
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 100206,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": false,
+      "first_reliable_arm_frame": null,
+      "delay_s": null
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 101806,
+      "first_hit": true,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 101806,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 102744,
+      "first_hit": true,
+      "old_current_gate": false,
+      "any_arm_current": false,
+      "first_reliable_arm_frame": 102757,
+      "delay_s": 0.4333333333329392
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 102943,
+      "first_hit": false,
+      "old_current_gate": false,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 102943,
+      "delay_s": 0.0
+    },
+    {
+      "match": "china_wang_antonsen",
+      "reference_frame": 103920,
+      "first_hit": false,
+      "old_current_gate": true,
+      "any_arm_current": true,
+      "first_reliable_arm_frame": 103920,
+      "delay_s": 0.0
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+"""Freeze and prepare head-interval evidence without changing supervision or candidates."""
+from pathlib import Path
+from hashlib import sha256
+import json, subprocess, sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+import torch
+from badminton import hit_pooled_context as pooled
+from evaluate_guarded_events import cached as old_cached, load_networks as old_networks
+from prepare_guarded_events import WORK as OLD,BASE,BASE_SHA,CASEFILE
+WORK=ROOT/'data/work/hit_pooled_context_v1'
+SOURCE=ROOT/'results/hit_detection/guarded-event-development-v1'
+START=SOURCE/'models/background-epoch-33.npz'
+START_SHA='977fbde75059a1259478793761daa9ed912d0d4929074fb8dd51239afd35e368'
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+def write(p,v):Path(p).write_text(json.dumps(v,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+
+def start_networks(mode):
+    assert digest(START)==START_SHA
+    originals=old_networks(START);nets=[]
+    for seed,original in zip((8649,18649),originals):
+        torch.manual_seed(seed+300000)
+        net=pooled.PooledContextFusion(mode)
+        net.base.load_state_dict(original.state_dict(),strict=True)
+        nets.append(net.eval())
+    return nets
+
+def freeze():
+    WORK.mkdir(exist_ok=True);assert not (WORK/'plan.json').exists()
+    plan=dict(version=pooled.VERSION,git_head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+        base_sha256=BASE_SHA,start_sha256=START_SHA,start_epoch=33,start_cutoff=.65,modes=list(pooled.MODES),
+        edges_s=list(pooled.EDGES_S),seeds=[8649,18649],epochs=40,batch_size=2048,bags_per_class_per_step=64,
+        background_per_step=512,background_penalty=.05,learning_rate=.0003,weight_decay=.0001,
+        residual_square_penalty=.005,threads=2,device='cpu',cutoffs=[round(float(x),2) for x in np.arange(.35,.951,.05)],
+        motivation='Existing background model misses 96 development references, including 31 first hits. A direct exploratory audit found many have p_hit>=.5 in the next .8 seconds, so compare interval summaries as well as longer range. This is a hypothesis, not evidence of causality or new test data.',
+        inputs='Max and mean of the existing four normalized head logits in 12 half-open relative bins. Zero for empty bins; same automatic camera flags and >50ms clock-gap segmentation. No labels, manual rallies or candidate expansion enter features.',
+        architecture='Trainable selected trajectory_arm model plus additive 96->64->32->1 SiLU branch, final layer zero. All modes have identical parameter count. Points reads original 36 sampled context values padded to 96; near reads only bins inside +/-0.8s; extended reads all bins through +/-3.2s. Paired branch initialization seed+300000.',
+        supervision='Exactly the prior 165901 rows, 5715 source-clock positive bags and 21486 legacy negative bags, raw weight 4; original background teacher and 23089 BFMD training candidate rows outside the loss mask remain unchanged. No new labels or intervals.',
+        optimization='New AdamW state and paired data RNG for all modes. Same event max-BCE, original residual L2 and original background teacher as the selected background experiment. Both the original model and new branch train jointly.',
+        selection='Existing repeatedly used BFMD validation only: F1@100ms, F1@50ms, cutoff closest .65, earlier epoch, smaller cutoff. 3*41*13=1599 entries. Full raw training videos and fixed camera windows are diagnostics, not independent tests.',
+        limits='Points is a matched-capacity continuing-training control, not an exact replay of prior training. Publisher heads depend on rally-limited publisher tracks; raw automatic pixel evidence is required. Longer context may amplify nearby unrelated contacts. No independent test, no default/CLI change.',
+        source_files_sha256={p:digest(ROOT/p) for p in (
+            'badminton/hit_pooled_context.py','scripts/validate_hit_pooled_context.py','badminton/hit_trajectory_fusion.py',
+            'badminton/hit_temporal_calibration.py','badminton/hit_rally_model.py','scripts/hit_event_training.py',
+            'data/work/prepare_pooled_context.py','data/work/train_pooled_context.py','data/work/evaluate_pooled_context.py',
+            'data/work/hit_guarded_events_v1/data.json','data/work/hit_guarded_events_v1/selection.json',
+            'results/hit_detection/guarded-event-development-v1/evaluation.json')})
+    write(WORK/'plan.json',plan);print('Frozen',digest(WORK/'plan.json'),flush=True)
+
+def build():
+    plan=read(WORK/'plan.json');assert not (WORK/'data.json').exists()
+    for rel,h in plan['source_files_sha256'].items():assert digest(ROOT/rel)==h,rel
+    old=read(OLD/'data.json');result={k:v for k,v in old.items() if k not in ('training','validation','raw_evaluation','plan_sha256')}
+    result.update(plan_sha256=digest(WORK/'plan.json'),previous_data_sha256=digest(OLD/'data.json'))
+    (WORK/'pooled').mkdir(exist_ok=True)
+    for group in ('training','validation','raw_evaluation'):
+        result[group]=[]
+        for i,row in enumerate(old[group]):
+            z=old_cached(row);view=z.get('main_view',np.ones(len(z['times']),bool))
+            extra=pooled.pooled_heads(z['times'],z,view)
+            path=WORK/'pooled'/f'{group}-{i:02d}.npz';assert not path.exists()
+            np.savez_compressed(path,pooled=extra)
+            result[group].append(dict(row,pooled=dict(path=path.relative_to(ROOT).as_posix(),sha256=digest(path))))
+            print(group,row['id'],len(extra),flush=True)
+    write(WORK/'data.json',result)
+
+if __name__=='__main__':{'freeze':freeze,'build':build}[sys.argv[1]]()

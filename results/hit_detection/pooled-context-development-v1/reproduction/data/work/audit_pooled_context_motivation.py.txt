@@ -1,0 +1,44 @@
+"""Quantify the already-exposed first-hit evidence behind the pooling hypothesis."""
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from prepare_pooled_context import WORK,OLD,read,write,digest
+from evaluate_pooled_context import cached
+from badminton import hit_temporal_calibration as context
+
+dest=WORK/'motivation-audit.json';assert not dest.exists()
+old_errors=OLD/'peak-error-audit.json';error=read(old_errors)['models']['background']
+missed={(m['match'],m['reference_frame']) for m in error['misses']};data=read(WORK/'data.json')
+rows=[];totals={}
+for row in data['validation']:
+    z=cached(row);t=z['times'];future=np.array(context.OFFSETS_S)>0
+    for rally in row['rallies']:
+        if not rally['hits']:continue
+        f=int(rally['hits'][0]);delta=t-t[f]
+        # These sources have uniform 30 Hz clocks and no excluded camera rows.
+        # Explicitly stop at any gap rather than inferring manual rally limits.
+        stop=f
+        while stop+1<len(t) and t[stop+1]-t[stop]<=.050000001 and t[stop+1]-t[f]<=3.2+1e-9:stop+=1
+        ids=np.arange(f+1,stop+1);near=ids[delta[ids]<=.8+1e-9]
+        context_logits=z['context'][f].reshape(len(context.OFFSETS_S),len(context.HEADS))
+        actual_near=bool(len(near) and (z['p_hit'][near]>=.5).any())
+        sampled_near=bool((context_logits[future,0]>=0).any())
+        actual_far=bool(len(ids) and (z['p_hit'][ids]>=.5).any())
+        item=dict(match=row['id'],reference_frame=f,missed=(row['id'],f) in missed,
+                  future_08_actual_strong=actual_near,future_08_sampled_strong=sampled_near,
+                  near_strong_only_between_samples=actual_near and not sampled_near,
+                  future_32_actual_strong=actual_far,longer_horizon_adds_strong=actual_far and not actual_near)
+        rows.append(item);label='missed_first' if item['missed'] else 'matched_first'
+        total=totals.setdefault(label,dict(count=0,**{k:0 for k in item if k not in ('match','reference_frame','missed')}))
+        total['count']+=1
+        for key in total:
+            if key!='count':total[key]+=int(item[key])
+assert totals['missed_first']['count']==error['missed_first_hits']==31
+report=dict(scope='Post-hoc diagnosis on the two existing development matches; no new test or detector change.',
+    method='For annotated first hits compare existing +.1,+.2,+.4,+.8s head samples to all native frames in (0,.8] and (0,3.2]. p_hit>=.5 is only a diagnostic evidence threshold, not a contact decision. Input sampling may clamp near a segment edge. Labels identify audit rows only.',
+    limitations='A future head peak may represent the opponent or an unrelated contact. Availability alone does not prove the missed first contact or causal benefit of pooling. Publisher tracks are rally-limited.',
+    previous_error_sha256=digest(old_errors),data_sha256=digest(WORK/'data.json'),script_sha256=digest(Path(__file__)),
+    totals=totals,rows=rows)
+write(dest,report);print(totals,flush=True)

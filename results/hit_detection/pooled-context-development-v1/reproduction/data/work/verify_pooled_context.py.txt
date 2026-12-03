@@ -1,0 +1,42 @@
+"""Independently enumerate sampled real-source bins and verify unchanged original inputs."""
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from badminton import hit_pooled_context as pooled,hit_temporal_calibration as context
+from prepare_pooled_context import WORK,OLD,read,write,digest
+from evaluate_pooled_context import cached
+
+assert not (WORK/'data-verification.json').exists()
+data=read(WORK/'data.json');old=read(OLD/'data.json');checks=[];rng=np.random.default_rng(7319)
+for group in ('training','validation','raw_evaluation'):
+    assert len(data[group])==len(old[group])
+    for row,previous in zip(data[group],old[group]):
+        assert {k:v for k,v in row.items() if k!='pooled'}==previous
+        z=cached(row);t=z['times'];view=z.get('main_view',np.ones(len(t),bool));extra=z['pooled']
+        assert extra.shape==(len(t),pooled.WIDTH) and extra.dtype==np.float32 and np.isfinite(extra).all()
+        assert not extra[~view].any()
+        p=np.clip(np.column_stack([z[k] for k in context.HEADS]),1e-6,1-1e-6)
+        h=(np.clip(np.log(p/(1-p)),-8,8)/4).astype(np.float32)
+        frames=rng.choice(len(t),min(100,len(t)),replace=False)
+        for f in frames:
+            expected=np.zeros(pooled.WIDTH,np.float32)
+            if view[f]:
+                lo=hi=int(f)
+                while lo>0 and view[lo-1] and t[lo]-t[lo-1]<=.050000001 and t[f]-t[lo-1]<=3.2+1e-9:lo-=1
+                while hi+1<len(t) and view[hi+1] and t[hi+1]-t[hi]<=.050000001 and t[hi+1]-t[f]<=3.2+1e-9:hi+=1
+                possible=np.arange(lo,hi+1)
+                for b,(left,right) in enumerate(zip(pooled.EDGES_S[:-1],pooled.EDGES_S[1:])):
+                    ids=possible[(t[possible]>=t[f]+left-1e-9)&(t[possible]<t[f]+right-1e-9)]
+                    if len(ids):
+                        expected[b*8:b*8+4]=h[ids].max(axis=0)
+                        expected[b*8+4:b*8+8]=h[ids].mean(axis=0,dtype=float)
+            np.testing.assert_array_equal(extra[f],expected,err_msg=row['id']+'/'+str(f))
+        if 'background' in row:assert digest(OLD/row['background']['path'])==row['background']['sha256']
+        checks.append(dict(group=group,id=row['id'],frames=len(t),independently_enumerated_rows=len(frames)))
+        print('Verified original inputs and pooled bins:',group,row['id'],flush=True)
+assert {r['id'] for r in data['training'] if r['kind']=='bfmd'}.isdisjoint(r['id'] for r in data['validation'])
+write(WORK/'data-verification.json',dict(all_checks_passed=True,all_original_record_metadata_and_source_hashes_unchanged=True,
+    checks=checks,independently_enumerated_rows=sum(r['independently_enumerated_rows'] for r in checks),
+    no_independent_test=True,script_sha256=digest(Path(__file__))))

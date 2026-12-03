@@ -1,0 +1,18 @@
+"""Keep native process status and original streams for each controlled stage."""
+import datetime,json,subprocess,sys,time
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2];WORK=ROOT/'data/work/hit_pooled_context_v1'
+WORK.mkdir(exist_ok=True);stage=sys.argv[1]
+args={'freeze':['prepare_pooled_context.py','freeze'],'build':['prepare_pooled_context.py','build'],
+      'verify':['verify_pooled_context.py'],'baseline':['evaluate_pooled_context.py','baseline'],
+      'train':['train_pooled_context.py'],'evaluate':['evaluate_pooled_context.py','evaluate']}
+command=([sys.executable,'-m','unittest','discover','-s','scripts','-p','validate_hit_*.py'] if stage=='regression'
+         else [sys.executable,str(ROOT/'data/work'/args[stage][0]),*args[stage][1:]])
+dest=WORK/(stage+'-process.json');assert not dest.exists()
+started=datetime.datetime.now(datetime.timezone.utc).isoformat();start=time.perf_counter()
+with (WORK/(stage+'.stdout.bin')).open('xb') as out,(WORK/(stage+'.stderr.bin')).open('xb') as err:
+    process=subprocess.run(command,cwd=ROOT,stdout=out,stderr=err)
+status=dict(command=command,native_returncode=process.returncode,started_utc=started,
+    completed_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),elapsed_seconds=time.perf_counter()-start)
+dest.write_text(json.dumps(status,indent=2)+'\n',encoding='utf-8');print(json.dumps(status),flush=True)
+raise SystemExit(process.returncode)
