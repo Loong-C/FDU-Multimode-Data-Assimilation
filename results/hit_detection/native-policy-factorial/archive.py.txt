@@ -1,0 +1,20 @@
+from hashlib import sha256
+import gzip,json
+from pathlib import Path
+import shutil
+
+ROOT=Path(__file__).resolve().parents[3]
+WORK=Path(__file__).resolve().parent
+DEST=ROOT/'results/hit_detection/native-policy-factorial'
+assert not DEST.exists()
+processes=json.loads((WORK/'process-results.json').read_bytes())
+assert len(processes)==6 and all(p['exit_code']==0 for p in processes)
+DEST.mkdir()
+for source in sorted(WORK.glob('*')):
+    if source.suffix=='.json' and source.stem not in ('plan','process-results','head-diagnosis'):
+        (DEST/(source.name+'.gz')).write_bytes(gzip.compress(source.read_bytes(),mtime=0))
+    elif source.suffix in ('.json','.py'):
+        shutil.copyfile(source,DEST/(source.name+('.txt' if source.suffix=='.py' else '')))
+files={p.name:sha256(p.read_bytes()).hexdigest() for p in sorted(DEST.iterdir()) if p.is_file()}
+(DEST/'integrity.json').write_text(json.dumps(dict(files_sha256=files),indent=2)+'\n',encoding='utf-8')
+print(len(files))

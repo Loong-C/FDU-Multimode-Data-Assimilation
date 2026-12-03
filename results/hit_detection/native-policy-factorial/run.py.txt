@@ -1,0 +1,77 @@
+"""Post-hoc 2x2 weight/policy diagnostic; no search, retraining or held-out data."""
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+import sys
+from datetime import datetime,timezone
+
+ROOT=Path(__file__).resolve().parents[3]
+sys.path.insert(0,str(ROOT))
+import torch
+from badminton import hit_rally_model as rally
+from scripts import probe_hit_mixed_norm as methods
+from scripts.evaluate_hit_native import code_provenance
+
+WORK=Path(__file__).resolve().parent
+ARCHIVE=ROOT/'results/hit_detection/native-backend-boundary-development'
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+write=lambda p,v:Path(p).write_text(json.dumps(v,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+MODELS={'baseline':('rally_hit_native_baseline.npz','e94590bbaa686a47e7d89c46bebba59b54fbd47f0918e34623171adb65ec6500'),
+        'boundary':('rally_hit_native_boundary.npz','0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0')}
+policies={}
+for name,(file,expected) in MODELS.items():
+    path=ARCHIVE/name/file
+    assert digest(path)==expected
+    validation=read(path.with_suffix('.validation.json'))
+    policies[name]={k:validation['selected_policy'][k] for k in methods.KEYS}
+
+if sys.argv[1]=='freeze':
+    assert not (WORK/'plan.json').exists()
+    write(WORK/'plan.json',dict(created_utc=datetime.now(timezone.utc).isoformat(),
+        revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+        models=MODELS,policies=policies,code=code_provenance(),
+        script_lf_sha256=sha256(Path(__file__).read_bytes().replace(b'\r\n',b'\n')).hexdigest(),
+        helper_lf_sha256=sha256(Path(methods.__file__).read_bytes().replace(b'\r\n',b'\n')).hexdigest(),
+        scope='Post-hoc fixed 2x2 crossing of the already selected baseline/boundary policies with their two weight archives. All 15 training clips, fixed 102 windows and 2 BFMD development matches. No policy search, training, v3/test/legacy evaluation or default change. Self-policy cells must reproduce the prior reports exactly.'))
+    print('Frozen',digest(WORK/'plan.json'))
+    raise SystemExit(0)
+
+plan=read(WORK/'plan.json')
+assert plan['policies']==policies and plan['code']==code_provenance()
+assert plan['script_lf_sha256']==sha256(Path(__file__).read_bytes().replace(b'\r\n',b'\n')).hexdigest()
+assert plan['helper_lf_sha256']==sha256(Path(methods.__file__).read_bytes().replace(b'\r\n',b'\n')).hexdigest()
+name=sys.argv[1]; stage=sys.argv[2]
+assert name in MODELS and stage in ('clips','windows','bfmd')
+torch.set_num_threads(2)
+model=rally.load_model(ARCHIVE/name/MODELS[name][0],device='cpu')
+function={'clips':methods.native_clips,'windows':methods.camera_windows,'bfmd':methods.full_clock}[stage]
+result=function(model,policies)
+control=result[name]
+if stage=='clips':
+    old=read(ARCHIVE/name/'development.json')
+    assert control['groups']==old['summaries']
+    assert all(row['frames']==old['clips'][tag]['frames'] for tag,row in control['clips'].items())
+elif stage=='windows':
+    old=read(ARCHIVE/name/'camera-windows.json')['models'][MODELS[name][1]]['variants']
+    for variant in ('raw','enhanced'):
+        assert control[variant]['totals']==old[variant]['totals']
+        for left,right in zip(control[variant]['rows'],old[variant]['rows'],strict=True):
+            assert left['tag']==right['clip'] and left['window']==right['window']
+            assert left['source_frames']==[e['frame'] for e in right['events']]
+            assert left['scores']==right['scores']
+else:
+    old=read(ARCHIVE/name/'full-clock-validation.json')
+    assert control['matches']==old['matches'] and control['global_with_outside']==old['global_with_outside']
+assert plan['code']==code_provenance()
+assert digest(ARCHIVE/name/MODELS[name][0])==MODELS[name][1]
+write(WORK/f'{name}-{stage}.json',dict(plan_sha256=digest(WORK/'plan.json'),model_sha256=MODELS[name][1],
+    self_policy_reproduced_exactly=True,policies=policies,results=result))
+print(name,stage,'self-policy exactly reproduced',flush=True)
+if stage=='clips':
+    print(json.dumps({p:{g:{t:v['all_confirmed'] for t,v in s.items()} for g,s in r['groups'].items()} for p,r in result.items()}))
+elif stage=='windows':
+    print(json.dumps({p:{v:r['totals'] for v,r in rows.items()} for p,rows in result.items()}))
+else:
+    print(json.dumps({p:r['global_with_outside'] for p,r in result.items()}))

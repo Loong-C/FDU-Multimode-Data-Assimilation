@@ -1,0 +1,61 @@
+"""Explain the observed regressions with unchanged model heads, without tuning."""
+from hashlib import sha256
+import json
+from pathlib import Path
+import sys
+
+ROOT=Path(__file__).resolve().parents[3]
+sys.path.insert(0,str(ROOT))
+import numpy as np
+import torch
+from badminton import hit_multimodal as visual,hit_rally_model as rally
+from badminton.video_rally import read_shuttle
+from scripts.probe_hit_weak_visual import load_cases,PRIOR
+
+WORK=Path(__file__).resolve().parent
+ARCHIVE=ROOT/'results/hit_detection/native-backend-boundary-development'
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+plan=read(WORK/'plan.json')
+torch.set_num_threads(2)
+models={name:rally.load_model(ARCHIVE/name/meta[0],device='cpu') for name,meta in plan['models'].items()}
+requests={'professional_match4_1_15_10':(0,None),'bangkok_1_05_02':(53,None),
+          'professional_match4_2_05_07':(126,None),'fuzhou_3_02_00':(57,(55,115))}
+rows=[]
+for case in load_cases(read(PRIOR)):
+    tag=case['tag']
+    if tag not in requests:
+        continue
+    frame,window=requests[tag]
+    cache=ROOT/case['cache']; ref=case['ref']; meta=read(cache/'shuttle.json')
+    assert digest(ROOT/ref['video'])==ref['video_sha256']==meta['cache_key']['video_sha256']
+    assert all(digest(cache/n)==meta['output_sha256'][n] for n in ('shuttle.csv','shuttle-heatmaps.npz'))
+    times,raw,_=read_shuttle(cache/'shuttle.csv')
+    cues,csha=visual.read_player_cue_cache(cache,ref['video_sha256'])
+    enhanced=visual.enhance_shuttle_from_heatmaps(times,raw,cache/'shuttle-heatmaps.npz',
+                                               cues['image_size'],main_view=cues['main_view'])[0]
+    if window:
+        section=slice(*window)
+    else:
+        section=next(s for s in visual.main_view_runs(cues['main_view']) if s.start<=frame<s.stop)
+    t=times[section]
+    selected=np.flatnonzero(abs(t-times[frame])<=.120001)
+    row=dict(clip=tag,target_frame=frame,source_slice=[section.start,section.stop],
+             meaning='Known errors and recovered hit; post-hoc diagnosis only. The sliced Fuzhou reference is frame57, baseline detected55.',
+             video_sha256=ref['video_sha256'],cues_sha256=csha,models={})
+    for name,model in models.items():
+        h=rally.score_track(t,enhanced[section],cues['image_size'],model)
+        scores={p:rally.composite_scores(h,**{k:v[k] for k in ('bounce_weight','live_weight','serve_boost')})
+                for p,v in plan['policies'].items()}
+        values=[dict(frame=int(f+section.start),time_s=float(t[f]),
+                     heads={k:float(h[k][f]) for k in ('p_hit','p_serve','p_bounce','p_live','offset_s')},
+                     eligible=bool(h['eligible'][f]),clean_seen=bool(h['clean_seen'][f]),
+                     composite={p:float(s[f]) for p,s in scores.items()}) for f in selected]
+        row['models'][name]=dict(rows=values,local_maxima={p:values[int(np.argmax(s[selected]))] for p,s in scores.items()})
+    rows.append(row)
+assert len(rows)==4
+assert all(digest(ARCHIVE/name/meta[0])==meta[1] for name,meta in plan['models'].items())
+report=dict(plan_sha256=digest(WORK/'plan.json'),script_lf_sha256=sha256(Path(__file__).read_bytes().replace(b'\r\n',b'\n')).hexdigest(),
+    scope='Post-hoc head diagnosis on four already opened development cases. No threshold/weight/default changes.',rows=rows)
+(WORK/'head-diagnosis.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+print(json.dumps({r['clip']:{n:x['local_maxima'][n] for n,x in r['models'].items()} for r in rows},indent=2))
