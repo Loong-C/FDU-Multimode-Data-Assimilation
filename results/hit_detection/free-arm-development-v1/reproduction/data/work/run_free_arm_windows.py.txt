@@ -1,0 +1,22 @@
+"""Preserve native status and byte-exact streams for each residual experiment stage."""
+import datetime,json,subprocess,sys,time
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]
+WORK=ROOT/'data/work/hit_free_arm_v1'
+action=sys.argv[1]
+args={'build':['prepare_free_arm.py','build'],
+      'baseline':['evaluate_free_arm.py','baseline'],
+      'train':['train_free_arm.py'],
+      'windows':['check_free_arm_windows.py']}[action]
+dest=WORK/(action+'-process.json');assert not dest.exists(),'Preserve completed process record'
+stdout=WORK/(action+'.stdout.bin');stderr=WORK/(action+'.stderr.bin')
+assert not stdout.exists() and not stderr.exists(),'Preserve partial/failed streams'
+command=[sys.executable,str(ROOT/'data/work'/args[0]),*args[1:]]
+start=time.perf_counter();started=datetime.datetime.now(datetime.timezone.utc).isoformat()
+with stdout.open('wb') as out,stderr.open('wb') as err:
+    process=subprocess.run(command,cwd=ROOT,stdout=out,stderr=err)
+report=dict(command=command,native_returncode=process.returncode,started_utc=started,
+            completed_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),elapsed_seconds=time.perf_counter()-start)
+dest.write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
+print(json.dumps(report),flush=True)
+raise SystemExit(process.returncode)

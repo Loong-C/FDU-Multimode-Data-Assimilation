@@ -1,0 +1,10 @@
+{
+  "scope": "Post-hoc source-availability audit, no model fitting or inference. Training and previously used validation matches only.",
+  "rule": "Only source frames with exactly one finite valid person box and 17x3 keypoints. Map COCO 5..10 unchanged. Preserve source-frame keys, scores and box height. Keep other person slot missing.",
+  "continuity": "Single-person runs stay separate from every two-person frame. Block the later frame at any adjacent single-person transition with center displacement >0.5 mean box height or height ratio outside [0.5,2]. Forward 80-120ms gates then cannot cross that transition.",
+  "limitation": "A stable lone detection is not necessarily the striker. No identities or pose availability may become numeric features. Compare a shared-gate control before any accuracy claim.",
+  "old_audit_sha256": "f325895d157b5f610feb9cfdf09559f5944306a3ad002356a82b8392da956ac0",
+  "coverage_sha256": "3b4ee82e2dbc2aefdaba30c446e4837a0fb7442f68ece42f1f891a6536230b0e",
+  "script_sha256": "40383857bd73b633432cc36beca8173f5350d25ef1aa54e7100dc63a87b3a840",
+  "arm_feature_sha256": "963588132caa7fe2327cb7fe8dbd379063d365f63d922e94da7a447085514970"
+}

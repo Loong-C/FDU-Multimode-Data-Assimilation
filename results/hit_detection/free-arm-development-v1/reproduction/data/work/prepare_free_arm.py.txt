@@ -1,0 +1,90 @@
+"""Append ball-independent arms to unchanged native observations and frozen scores."""
+from pathlib import Path
+from hashlib import sha256
+import sys,json,subprocess
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+import torch
+from badminton import hit_free_arm as free,hit_trajectory_fusion as fusion
+from scripts.hit_training_data import iter_matches
+from scripts.train_hit_raw_adaptation import load_raw_training
+from scripts.hit_exposed_training import load_exposed_raw_training
+from prepare_arm_fusion_v1 import BASE,BASE_SHA,CASEFILE,bfmd_pose,raw_case
+from evaluate_trajectory_fusion import load_networks,policy
+OLD=ROOT/'data/work/hit_trajectory_fusion_v1'
+WORK=ROOT/'data/work/hit_free_arm_v1'
+SCORE=ROOT/'results/hit_detection/trajectory-fusion-development-v1/models/trajectory_arm-epoch-58.npz'
+SCORE_SHA='bf3f5abdd4f350f735aea195d5caf2d4c677ef03a26151a7c833e6e697ce31c0'
+SCORE_EVALUATION=ROOT/'results/hit_detection/trajectory-fusion-development-v1/evaluation.json'
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+def write(p,v):Path(p).write_text(json.dumps(v,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+
+def freeze():
+    assert digest(BASE)==BASE_SHA and digest(SCORE)==SCORE_SHA
+    WORK.mkdir(exist_ok=True);assert not (WORK/'plan.json').exists()
+    plan=dict(version=free.VERSION,git_head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+        base_sha256=BASE_SHA,score_model_sha256=SCORE_SHA,score_strength=.25,
+        starting_choice='Same known development/training joint detector used for timing and event-bag controls. Freeze all of its weights, composite scores and candidate support; train only an additional pooled arm branch.',
+        seeds=[8649,18649],modes=list(free.MODES),epochs=60,batch_size=2048,learning_rate=.001,
+        optimizer='AdamW',weight_decay=.0001,residual_square_penalty=.005,strengths=[0.,.25,.5,1.],threads=2,device='cpu',
+        architecture='Shared 64/32 MLP independently scores every reliable arm from 36 base-head context values plus 18 motion/static features, 6 static features, or no pose values. Max over reliable arms; zero if no arm. Linear final output, zero initialized. No fixed striker or player/hand ID input.',
+        features='Shoulder-relative upper/forearm vectors and lengths plus the same 12 normalized forward-motion quantities. Current-frame person height fixed for all derivatives, current horizontal wrist direction canonicalized. No ball coordinates enter the new arm extractor. Exact horizontal-direction ties follow the existing convention.',
+        evidence='Per-arm finite shoulder/elbow/wrist and height >0, qualities >=.5 throughout a future 80-120ms source-clock window. Reject automatic camera cuts or gaps >50ms. One missing arm no longer disables all arms. Same forward gate and max pooling for all controls; quality and availability are not numeric inputs.',
+        training='Original 39 records and all 165901 candidate+loss-mask rows, same Gaussian targets/masks/raw weight 4. Frozen joint logit plus new residual, original focal BCE and .005 new-residual square penalty. No event-bag loss or timing refiner.',
+        selection='Existing BFMD development matches: F1@100ms, then F1@50ms, smaller strength, earlier epoch. All 15 raw videos are training sources. No independent test inference or label edits.',
+        limitations='Any-arm pooling can respond to an opponent. Publisher pose exists only within manually annotated rallies; shared-gate head control remains necessary. Capacities differ by input width. Forward context can fail near right boundaries. Pose coverage is not event accuracy.',
+        source_files_sha256={p:digest(ROOT/p) for p in (
+            'badminton/hit_free_arm.py','scripts/validate_hit_free_arm.py','badminton/hit_trajectory_fusion.py',
+            'data/work/prepare_free_arm.py','data/work/train_free_arm.py','data/work/evaluate_free_arm.py',
+            'data/work/hit_trajectory_fusion_v1/data.json','data/work/hit_modality_research/arm-cache-audit.json',
+            'results/hit_detection/event-bag-development-v1/ball-independent-pose-coverage.json',
+            'results/hit_detection/trajectory-fusion-development-v1/evaluation.json')})
+    write(WORK/'plan.json',plan);print('Frozen free-arm plan',digest(WORK/'plan.json'),flush=True)
+
+def build():
+    plan=read(WORK/'plan.json');old=read(OLD/'data.json')
+    for rel,h in plan['source_files_sha256'].items():assert digest(ROOT/rel)==h,rel
+    assert not (WORK/'data.json').exists();(WORK/'cache').mkdir(exist_ok=True)
+    torch.set_num_threads(2);nets=load_networks(SCORE);p=policy()
+    report=dict(plan_sha256=digest(WORK/'plan.json'),sources=old['sources'],training=[],validation=[],raw_evaluation=[])
+    def transform(row,pose,view,pose_source):
+        path=OLD/row['path'];assert digest(path)==row['sha256']
+        with np.load(path) as a:z={k:a[k] for k in a.files}
+        f,g,anchors=free.arm_features(z['times'],pose,view)
+        x,existing_pose=fusion.combine_inputs(z['context'],z['trajectory'],z['geometry'],z['motion'])
+        scores,preds=fusion.calibrated_scores(z,x,existing_pose,z['gate'],z['candidates'],nets,p,strength=.25)
+        np.testing.assert_array_equal(preds['eligible'],z['candidates'])
+        z.update(free_arm=f,free_gate=g,free_anchors=anchors,frozen_scores=scores)
+        dest=WORK/row['path'];assert not dest.exists();np.savez_compressed(dest,**z)
+        info=dict(row,previous_cache_sha256=row['sha256'],sha256=digest(dest),pose_source=pose_source,
+            free_arm_frames=int(g.any(axis=1).sum()),free_candidate_frames=int((g.any(axis=1)&z['candidates']).sum()))
+        if 'targets' in z:info['free_supervised_rows']=int((g.any(axis=1)&z['candidates']&z['loss_mask']).sum())
+        return info
+    by_id={r['id']:r for r in old['training']+old['validation'] if r['kind']=='bfmd'}
+    for split,group in (('train','training'),('validation','validation')):
+        for match in iter_matches(split):
+            pose,source=bfmd_pose(match);row=by_id[match['match']]
+            report[group].append(transform(row,pose,None,source))
+            print(split,row['id'],report[group][-1]['free_candidate_frames'],flush=True)
+    poses={};views={}
+    for case in read(CASEFILE)['rows']:
+        row=next(r for r in old['raw_evaluation'] if r['id']==case['tag'])
+        clock,raw,enhanced,filtered,cues,pose,source=raw_case(case)
+        assert source==old['sources'][case['tag']]
+        report['raw_evaluation'].append(transform(row,pose,cues['main_view'],source))
+        poses[row['id']]=pose;views[row['id']]=cues['main_view']
+    original,_=load_raw_training();exposed,_=load_exposed_raw_training()
+    for record,row in zip(original+exposed,[r for r in old['training'] if r['kind']=='raw']):
+        assert row['id']==record['id']
+        start=record.get('source_start_frame',0);sl=slice(start,start+len(record['times_s']))
+        pose={k:poses[record['match']][k][sl] for k in ('xy','quality','height')}
+        report['training'].append(transform(row,pose,views[record['match']][sl],old['sources'][record['match']]))
+    for group in ('training','validation','raw_evaluation'):assert [r['id'] for r in report[group]]==[r['id'] for r in old[group]]
+    report['training_supervised_rows']=old['training_supervised_rows']
+    report['training_positive_rows']=old['training_positive_rows']
+    report['free_supervised_rows']=sum(r['free_supervised_rows'] for r in report['training'])
+    write(WORK/'data.json',report);print('Prepared all unchanged training rows;',report['free_supervised_rows'],'have free-arm evidence',flush=True)
+
+if __name__=='__main__':{'freeze':freeze,'build':build}[sys.argv[1]]()

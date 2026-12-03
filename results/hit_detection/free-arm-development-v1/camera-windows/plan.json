@@ -1,0 +1,35 @@
+{
+  "protocol": "Reuse the exact nine-source 60-frame grid 15+40*k and original window references. No fixed wrist rescue, for comparability with the original temporal-only diagnostic. This is cached-input development analysis, not a fresh pixel extraction or independent test.",
+  "base_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+  "score_sha256": "bf3f5abdd4f350f735aea195d5caf2d4c677ef03a26151a7c833e6e697ce31c0",
+  "score_strength": 0.25,
+  "models": {
+    "free_arm/motion": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_free_arm_v1\\models\\motion-epoch-01.npz",
+      "sha256": "25a22ac0eed70eebaebf4cea438dca14c5587a1e659bfb5a4f354cec09e36c90",
+      "strength": 0.5,
+      "mode": "motion"
+    },
+    "free_arm/static": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_free_arm_v1\\models\\static-epoch-00.npz",
+      "sha256": "392414dd2fa2dd19c3131eb6bb572973b1e353e843e27358d3eccc0a172a6368",
+      "strength": 0.0,
+      "mode": "static"
+    },
+    "free_arm/head_control": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_free_arm_v1\\models\\head_control-epoch-01.npz",
+      "sha256": "c0eb7e7cd7779a40932faf7b697b83bf8dd0291c42871c5c366b097fb5c92623",
+      "strength": 0.5,
+      "mode": "head_control"
+    }
+  },
+  "source_sha256": {
+    "data\\work\\check_free_arm_windows.py": "c321cb8ad30a8b4ec2129e0275391d211cff4a3c1f7a49a64b121f6df0c3a479",
+    "scripts\\probe_hit_camera_windows.py": "bd310b44c6f850874424d5983ce22ace656b3a63e63e7a11838427217fcdd2af",
+    "badminton\\hit_free_arm.py": "963588132caa7fe2327cb7fe8dbd379063d365f63d922e94da7a447085514970",
+    "badminton\\hit_trajectory_fusion.py": "b2b182bc717abfeb9c731f864c746dd5c48096c86baaef9d59e57120bc1fcab2",
+    "badminton\\hit_temporal_calibration.py": "1b97edf3b9f52bfcd149a685ecbabc42dd99512c3d6c6242312f4ff6497e9c02",
+    "badminton\\hit_arm_motion.py": "09a3f7f4e5114af5887186f8911f35581278f181f9a6224022fe47156b48d028"
+  },
+  "corrections_sha256": "bec39a265262321c8b9b183ee77eac0daf74549cf36589985810e6795a6c7faa"
+}

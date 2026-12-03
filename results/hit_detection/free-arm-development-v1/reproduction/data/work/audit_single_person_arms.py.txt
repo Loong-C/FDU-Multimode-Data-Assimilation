@@ -1,0 +1,74 @@
+"""Recover single-person source observations for a read-only availability audit."""
+from pathlib import Path
+import sys,json
+from collections import Counter
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from badminton.hit_free_arm import arm_features
+from scripts.hit_training_data import iter_matches
+from prepare_free_arm import WORK as EXPERIMENT,read,write,digest
+WORK=ROOT/'data/work/hit_single_person_pose_audit';WORK.mkdir(exist_ok=True)
+assert not (WORK/'plan.json').exists()
+audit_path=ROOT/'data/work/hit_modality_research/arm-cache-audit.json';old=read(audit_path)
+coverage_path=ROOT/'results/hit_detection/event-bag-development-v1/ball-independent-pose-coverage.json'
+coverage=read(coverage_path)['matches']
+write(WORK/'plan.json',dict(scope='Post-hoc source-availability audit, no model fitting or inference. Training and previously used validation matches only.',
+    rule='Only source frames with exactly one finite valid person box and 17x3 keypoints. Map COCO 5..10 unchanged. Preserve source-frame keys, scores and box height. Keep other person slot missing.',
+    continuity='Single-person runs stay separate from every two-person frame. Block the later frame at any adjacent single-person transition with center displacement >0.5 mean box height or height ratio outside [0.5,2]. Forward 80-120ms gates then cannot cross that transition.',
+    limitation='A stable lone detection is not necessarily the striker. No identities or pose availability may become numeric features. Compare a shared-gate control before any accuracy claim.',
+    old_audit_sha256=digest(audit_path),coverage_sha256=digest(coverage_path),script_sha256=digest(Path(__file__)),
+    arm_feature_sha256=digest(ROOT/'badminton/hit_free_arm.py')))
+(WORK/'cache').mkdir(exist_ok=True)
+report=dict(plan_sha256=digest(WORK/'plan.json'),matches={})
+for split in ('train','validation'):
+    for match in iter_matches(split):
+        tag=match['match'];meta=old['matches'][tag];source=ROOT/meta['source_path']
+        assert digest(source)==meta['source_sha256'];release=read(source)
+        assert release['match_name']==match['match_name']
+        records={};seen=set();rejected=Counter()
+        for entry in release['videos'].values():
+            assert (entry['fps'],entry['width'],entry['height'])==(30,1280,720)
+            for key,people in entry['frames'].items():
+                f=int(key);assert str(f)==key and 0<=f<len(match['xy_px']) and f not in seen;seen.add(f)
+                if len(people)!=1:continue
+                box=np.asarray(people[0]['bbox'],dtype=float);joints=np.asarray(people[0]['keypoints'],dtype=float)
+                if box.shape!=(4,) or joints.shape!=(17,3) or not np.isfinite(box).all() or not np.isfinite(joints).all() or (box[2:]<=box[:2]).any():
+                    rejected['invalid_single_person']+=1;continue
+                j=joints[[5,6,7,8,9,10]]
+                records[f]=(np.asarray(j[:,:2]*[1280,720],dtype=np.float32),j[:,2].astype(np.float32),np.float32(box[3]-box[1]),box)
+        frames=np.array(sorted(records),dtype=np.int64)
+        xy,q,h,boxes=(np.stack([records[int(f)][i] for f in frames]) for i in range(4))
+        center=(boxes[:,:2]+boxes[:,2:])/2
+        adjacent=np.diff(frames)==1
+        distance=np.linalg.norm(np.diff(center,axis=0),axis=1)/((h[:-1]+h[1:])/2)
+        ratio=h[1:]/h[:-1]
+        blocked=np.r_[False,adjacent & ((distance>.5)|(ratio<.5)|(ratio>2))]
+        old_path=ROOT/'data/work/hit_modality_research/arm-cache'/(tag+'.npz')
+        assert digest(old_path)==meta['cache_sha256']
+        with np.load(old_path) as z:assert not np.isin(frames,z['source_frames']).any()
+        cache=WORK/'cache'/(tag+'.npz');assert not cache.exists()
+        np.savez_compressed(cache,source_frames=frames,xy=xy,quality=q,height=h,boxes=boxes,transition_block=blocked,
+            source_sha256=meta['source_sha256'])
+        n=len(match['xy_px']);pose=dict(xy=np.full((n,2,6,2),np.nan,dtype=np.float32),
+            quality=np.zeros((n,2,6),dtype=np.float32),height=np.full((n,2),np.nan,dtype=np.float32))
+        usable=~blocked
+        pose['xy'][frames[usable],0]=xy[usable];pose['quality'][frames[usable],0]=q[usable];pose['height'][frames[usable],0]=h[usable]
+        clock=np.arange(n)/30
+        _,gate,_=arm_features(clock,pose)
+        rows=[]
+        for prior in coverage[tag]['references']:
+            f=prior['frame'];new=bool(gate[f].any())
+            assert not (new and prior['ball_independent_forward'])
+            rows.append(dict(prior,single_person_forward=new,combined_forward=new or prior['ball_independent_forward']))
+        summary={}
+        for name,subset in (('all',rows),('first',[r for r in rows if r['is_first']]),
+                            ('missed',[r for r in rows if r['missed_100ms']]),
+                            ('missed_first',[r for r in rows if r['missed_100ms'] and r['is_first']])):
+            summary[name]=dict(total=len(subset),old_forward=sum(r['ball_independent_forward'] for r in subset),
+                added_single_person_forward=sum(r['single_person_forward'] for r in subset),combined_forward=sum(r['combined_forward'] for r in subset))
+        report['matches'][tag]=dict(split=split,source_sha256=meta['source_sha256'],cache=cache.relative_to(ROOT).as_posix(),cache_sha256=digest(cache),
+            retained_single_person_frames=len(frames),rejected=dict(rejected),continuity_blocked_frames=frames[blocked].tolist(),
+            single_person_forward_frames=int(gate.any(axis=1).sum()),summary=summary,references=rows)
+        print(tag,summary,'blocked transitions',int(blocked.sum()),flush=True)
+write(WORK/'results.json',report)

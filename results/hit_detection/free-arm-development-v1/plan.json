@@ -1,0 +1,49 @@
+{
+  "version": "ball-independent-arm-v1",
+  "git_head": "0f7b43610dffe5a53e51a1efbe31339e48c3659e",
+  "base_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+  "score_model_sha256": "bf3f5abdd4f350f735aea195d5caf2d4c677ef03a26151a7c833e6e697ce31c0",
+  "score_strength": 0.25,
+  "starting_choice": "Same known development/training joint detector used for timing and event-bag controls. Freeze all of its weights, composite scores and candidate support; train only an additional pooled arm branch.",
+  "seeds": [
+    8649,
+    18649
+  ],
+  "modes": [
+    "motion",
+    "static",
+    "head_control"
+  ],
+  "epochs": 60,
+  "batch_size": 2048,
+  "learning_rate": 0.001,
+  "optimizer": "AdamW",
+  "weight_decay": 0.0001,
+  "residual_square_penalty": 0.005,
+  "strengths": [
+    0.0,
+    0.25,
+    0.5,
+    1.0
+  ],
+  "threads": 2,
+  "device": "cpu",
+  "architecture": "Shared 64/32 MLP independently scores every reliable arm from 36 base-head context values plus 18 motion/static features, 6 static features, or no pose values. Max over reliable arms; zero if no arm. Linear final output, zero initialized. No fixed striker or player/hand ID input.",
+  "features": "Shoulder-relative upper/forearm vectors and lengths plus the same 12 normalized forward-motion quantities. Current-frame person height fixed for all derivatives, current horizontal wrist direction canonicalized. No ball coordinates enter the new arm extractor. Exact horizontal-direction ties follow the existing convention.",
+  "evidence": "Per-arm finite shoulder/elbow/wrist and height >0, qualities >=.5 throughout a future 80-120ms source-clock window. Reject automatic camera cuts or gaps >50ms. One missing arm no longer disables all arms. Same forward gate and max pooling for all controls; quality and availability are not numeric inputs.",
+  "training": "Original 39 records and all 165901 candidate+loss-mask rows, same Gaussian targets/masks/raw weight 4. Frozen joint logit plus new residual, original focal BCE and .005 new-residual square penalty. No event-bag loss or timing refiner.",
+  "selection": "Existing BFMD development matches: F1@100ms, then F1@50ms, smaller strength, earlier epoch. All 15 raw videos are training sources. No independent test inference or label edits.",
+  "limitations": "Any-arm pooling can respond to an opponent. Publisher pose exists only within manually annotated rallies; shared-gate head control remains necessary. Capacities differ by input width. Forward context can fail near right boundaries. Pose coverage is not event accuracy.",
+  "source_files_sha256": {
+    "badminton/hit_free_arm.py": "963588132caa7fe2327cb7fe8dbd379063d365f63d922e94da7a447085514970",
+    "scripts/validate_hit_free_arm.py": "2ce53a9ca8c35cb2ee8d3a8778c669cd35d4c7ed7ebc7feef4c0b2fd0546f748",
+    "badminton/hit_trajectory_fusion.py": "b2b182bc717abfeb9c731f864c746dd5c48096c86baaef9d59e57120bc1fcab2",
+    "data/work/prepare_free_arm.py": "fbbf0128020cdb73f45020170e8387400fd4daf4bd33af9f3663d34b134b39a1",
+    "data/work/train_free_arm.py": "dfd621fadb376a8c2839df391375bdd743071158319a0150d2512743cea22ae6",
+    "data/work/evaluate_free_arm.py": "15582d004941b5c30532b5cace294084d2eab04245a06d2f99c9a7ec2ca934cb",
+    "data/work/hit_trajectory_fusion_v1/data.json": "c1eeee45c7de6d03228c4d66cb9956673e8cce217f649b3d60df8519992ea561",
+    "data/work/hit_modality_research/arm-cache-audit.json": "f325895d157b5f610feb9cfdf09559f5944306a3ad002356a82b8392da956ac0",
+    "results/hit_detection/event-bag-development-v1/ball-independent-pose-coverage.json": "3b4ee82e2dbc2aefdaba30c446e4837a0fb7442f68ece42f1f891a6536230b0e",
+    "results/hit_detection/trajectory-fusion-development-v1/evaluation.json": "a1007d692b5dff32120d700e2e84ab4cf3970a0cc7c398583bb8a9505a2db84d"
+  }
+}
