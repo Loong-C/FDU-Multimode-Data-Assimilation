@@ -1,0 +1,130 @@
+"""Preserve paired crop training, exact control replay and all diagnostic evidence."""
+from pathlib import Path
+import gzip,shutil,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+from tree_crop_common import WORK,read,write,digest
+ARCHIVE=ROOT/'results/hit_detection/tree-crop-development-v1'
+assert not ARCHIVE.exists()
+verify=read(WORK/'verification.json');assert verify['all_checks_passed']
+assert read(WORK/'verify-process.json')['native_returncode']==0
+assert verify['script_sha256']==digest(ROOT/'data/work/verify_tree_crop.py')
+window_check=read(WORK/'window-verification.json')
+assert window_check['all_checks_passed'] and window_check['independent_maximum_cardinality_minimum_cost_checks']==2040
+assert window_check['script_sha256']==digest(ROOT/'data/work/verify_tree_crop_windows.py')
+assert window_check['results_sha256']==digest(ROOT/'data/work/hit_tree_crop_windows_v1/results.json')
+for mode in ('control','crop_quarter'):
+    transitions=read(WORK/f'error-transitions-{mode}.json')
+    assert transitions['script_sha256']==digest(ROOT/'data/work/check_tree_crop_changes.py')
+    assert transitions['evaluation_sha256']==digest(WORK/'evaluation.json')
+plan=read(WORK/'plan.json');selection=read(WORK/'selection.json');evaluation=read(WORK/'evaluation.json')
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+ARCHIVE.mkdir();compression={}
+def copy(source,relative):
+    target=ARCHIVE/relative;target.parent.mkdir(parents=True,exist_ok=True)
+    raw=source.read_bytes()
+    if source.suffix=='.json' and len(raw)>300000:
+        target=target.with_suffix(target.suffix+'.gz');target.write_bytes(gzip.compress(raw,compresslevel=9,mtime=0))
+        assert gzip.decompress(target.read_bytes())==raw
+        compression[target.relative_to(ARCHIVE).as_posix()]=dict(uncompressed_name=relative,uncompressed_sha256=digest(source),uncompressed_bytes=len(raw))
+    else:shutil.copyfile(source,target);assert digest(source)==digest(target)
+for p in WORK.iterdir():
+    if p.is_file() and p.suffix!='.npz' and not p.name.endswith('-progress.json'):copy(p,p.name)
+for folder,dest in ((WORK/'training-fit','training-fit'),(ROOT/'data/work/hit_tree_crop_windows_v1','camera-windows'),(ROOT/'data/work/hit_tree_crop_intervals_v1','pixel-intervals')):
+    for p in folder.iterdir():
+        if p.is_file():copy(p,dest+'/'+p.name)
+kept=set();ledger=read(WORK/'all-checkpoint-hashes.json');nonzero=read(WORK/'best-nonzero-diagnostic.json')
+for mode,chosen in selection['selected'].items():
+    kept.update([chosen['path'],f'models/{mode}-iteration-285.npz',f'models/{mode}-iteration-365.npz',f"models/{mode}-iteration-{nonzero[mode]['iteration']:03d}.npz"])
+for name in sorted(kept):assert digest(WORK/name)==ledger[name];copy(WORK/name,name)
+sources={ROOT/p for p in plan['source_files_sha256'] if p.endswith('.py')}
+for file in ('diagnostics-plan.json','supplemental-diagnostics-plan.json'):
+    sources.update(ROOT/p for p in read(WORK/file)['files_sha256'] if p.endswith('.py'))
+sources.add(Path(__file__))
+sources.update(ROOT/'data/work'/name for name in ('verify_tree_crop_windows.py','check_tree_crop_changes.py'))
+for p in sorted(sources):copy(p,'reproduction/'+p.relative_to(ROOT).as_posix()+'.txt')
+write(ARCHIVE/'compression.json',compression)
+c=lambda r:' / '.join(str(r[k]) for k in ('tp','fp','fn'))
+parent=read(ROOT/'data/work/hit_tree_extension_v1/evaluation.json')['models']['depth4']
+table=['| 模型 | 轮次 / 阈值 | BFMD ±100 ms | BFMD ±50 ms | 15 原片 ±100 ms | 15 原片 ±50 ms |','|---|---|---|---|---|---|']
+for name,r in [('起点285',parent),*evaluation['models'].items()]:
+    s=r['selected'];raw={ms:{k:sum(v['scores'][ms]['all_confirmed'][k] for v in r['raw_clips'].values()) for k in ('tp','fp','fn')} for ms in ('100ms','50ms')}
+    table.append('| '+name+f" | {s['iteration']} / {s['score_cutoff']} | "+' | '.join(c(v) for v in (r['bfmd_global']['100ms'],r['bfmd_global']['50ms'],raw['100ms'],raw['50ms']))+' |')
+windows=read(ROOT/'data/work/hit_tree_crop_windows_v1/results.json')
+wt=['| 模型 | 原轨迹 ±100 ms | 原轨迹 ±50 ms | 增强轨迹 ±100 ms | 增强轨迹 ±50 ms |','|---|---|---|---|---|']
+for name in ('parent_285','tree_crop/control','tree_crop/crop_quarter'):
+    r=windows['models'][name];wt.append('| '+name+' | '+' | '.join(c(r[v]['totals'][ms]) for v in ('raw','enhanced') for ms in ('100','50'))+' |')
+aug=read(WORK/'augmented-fit.json');at=['| 新裁切训练拟合 | 原轨迹 ±100 ms | 原轨迹 ±50 ms | 增强轨迹 ±100 ms | 增强轨迹 ±50 ms |','|---|---|---|---|---|']
+for name,r in aug['models'].items():at.append('| '+name+' | '+' | '.join(c(r['variants'][v]['totals'][ms]) for v in ('raw','enhanced') for ms in ('100','50'))+' |')
+fit=read(WORK/'training-fit/results.json');ft=['| 五场 BFMD 训练拟合 | ±100 ms | ±50 ms |','|---|---|---|']
+for name,r in fit['models'].items():ft.append('| '+name+' | '+c(r['scores']['100ms'])+' | '+c(r['scores']['50ms'])+' |')
+intervals=read(ROOT/'data/work/hit_tree_crop_intervals_v1/results.json');it=['| 58 个像素接触 | 最近区间 ±100 / ±50 ms | 最坏端点 ±100 ms | 最坏端点 ±50 ms |','|---|---|---|---|']
+for name,r in intervals['models'].items():
+    s=r['summaries'];it.append('| '+name+' | '+c(s['100ms']['nearest_interval'])+' ; '+c(s['50ms']['nearest_interval'])+' | '+c(s['100ms']['worst_interval'])+' | '+c(s['50ms']['worst_interval'])+' |')
+history=[]
+for name,r in selection['histories'].items():
+    steps={str(step):sum(e.get('accepted_step')==step for e in r['epochs'][1:]) for step in sorted({e['accepted_step'] for e in r['epochs'][1:]})}
+    history.append(f"{name}：完整目标 {r['epochs'][0]['objective']:.10f} → {r['epochs'][-1]['objective']:.10f}，内部耗时 {r['elapsed_seconds']:.3f} 秒，接受步长计数 `{steps}`。")
+decision=(WORK/'decision.md').read_text(encoding='utf-8')
+text=f'''# 固定树模型的裁切监督对照
+
+上一轮诊断确认，裁切后缺少完整原片上下文会导致额外漏检。当前树的原片监督来自完整主视角片段；此前基座的裁切增强并不能替代在当前 269 维残差输入上直接监督裁切。本轮比较相同第 285 轮森林的原样续训与新增裁切损失。表中计数均为命中 / 额外预测 / 漏检。
+
+## 冻结范围与实际样本
+
+方案 `{digest(WORK/'plan.json')}`，父提交 `{plan['git_head']}`。保留原 189013 行、5721 正组、21486 负组、BFMD 五训练两开发比赛及所有原片参考。原神经背景、轨迹基座、特征、时间投影与解码器不改。
+
+只从原九段训练片，以种子 9271 在自动主视角连续时钟上，每片分别均匀无放回抽取 8 个 60、90、120 帧窗口，排除原 102 个诊断窗口。采样不读取触拍标签或预测。216 个窗口同时使用原始和增强轨迹，共 432 个输入记录；裁切后重新计算轨迹基座、上下文和手臂特征，仍使用已校验的完整视频像素观测缓存，不是重启像素跟踪器的新试验。
+
+新增 38040 行候选、1440 个正事件组、5062 个负组。参考严格限制在裁切范围，采用既有当前点时刻，不补造新像素标注。候选经裁切内单事件视觉投影后，距最近参考不超过 50 ms 进入该正组；超过全部窗口内参考 100 ms 才可作负例，并按连续帧和 220 ms 上限分组。窗外触拍不保护窗内随挥候选；这与原窗口评分域一致，点时刻在边缘的不确定性仍然存在。所有窗口内参考都有候选组。重复裁切中的 1440 次正组不是 1440 个独立新触拍。
+
+## 配对目标与控制重放
+
+`control` 完全保持原完整批次损失和训练矩阵，继续 80 次树更新；不向拟合器加入零权重裁切行。`crop_quarter` 在原损失上加 0.25 倍裁切目标：各一半的正、负组最大 logit BCE，以及 0.005 倍相对第 285 轮裁切修正的均方约束。所有裁切组权重为 4、按类别独立归一化。原有完整输入修正约束仍相对于神经背景，二者基准不同，代码与方案明确保留。
+
+两组均从 285 跑到 365，深度 4、最小叶 128、学习率 0.1、训练目标回溯及绝对轮次随机种子不变。对照的 285–320 共 36 个检查点（35 次更新）与此前已提交续训的参数、梯度散列、提议、损失和全部阈值成绩逐项精确相同。模型仍只用原两场反复使用的 BFMD 开发比赛选定，每组 81 个检查点 × 13 阈值，共 2106 项，保持 F1@100、F1@50、阈值接近 0.65、较早轮次的次序。窗口成绩未参与选模。
+
+{chr(10).join(history)}
+
+两组目标不同，不能把目标数值直接横向比较。原方案继承的通用导数描述提到历史常量树对照；本轮 `modes` 明确只有两个深度 4 模式，没有重新运行常量树实验。
+
+## 完整原时钟与裁切结果
+
+{chr(10).join(table)}
+
+{chr(10).join(wt)}
+
+15 段原视频全部来自训练来源。原 102 个窗口虽不与此次训练窗口完全相同，但共享原片和触拍，仍是开发诊断；不能视为独立测试。窗口每次重新计算裁切特征，不使用窗外特征，不启用手腕补拍。基座、神经背景和第 285 轮的完整窗口输出与旧归档精确复现。
+
+{decision}
+
+## 训练拟合与参考敏感性
+
+{chr(10).join(at)}
+
+上表只衡量新增训练裁切的拟合，并事先声明了末轮固定 0.70 对照。没有用末轮窗口结果重新选择权重或阈值。全部 4320 组真实窗口赋值另用 Hungarian 最大匹配和最小总时差核对。
+
+{chr(10).join(ft)}
+
+{chr(10).join(it)}
+
+已有像素区间仍报告最近距离和最坏端点，宽区间相容性不替代精确触拍判断。原有四个区间没有任何原帧能保证最坏 ±50 ms，限制保留。没有改参考、首次报告或默认模型，也没有将原独立片转为本轮训练。原首次六片 ±100 ms 仍为 97/2/1，±50 ms 为 96/3/2；上游 TrackNet 可能见过这些源片。本轮未对该组运行新模型，目标尚未达到 100%。
+
+## 核验与复现
+
+新增 8 项裁切监督测试，完整 297 项回归通过。全部 432 个裁切的各特征和基础分数独立重算，38040 个孤立投影逐一与真实解码器核对，全部正负组由另一实现重构。实际联合目标对全部训练行的梯度与独立 PyTorch 表达式最大差为 4.47e-20。原训练矩阵、记录和评估参考原样保持。
+
+两组的全部 162 份检查点、160 次拟合提议的实际叶成员数和加权均值、训练目标回溯及训练／开发修正散列完整重放。全部 2106 项选择规则重新求最大值；阈值解码只重新计算起点、320、选定和末轮的并集，不声称逐轮重新解码。34 个模型来源组合 × 两档容差共 68 组完整原时钟匹配及最小总时差核验通过，区间只匹配剩余预测。所有专用进程原生退出 0，原字节流一并保留。
+
+另从诊断窗口保存输出独立重算 2040 组最大匹配／最小总时差、原时钟与左右边缘计数，并保存两组选定模型相对第 285 轮的逐参考误差变化；匹配平局可能影响单个参考身份。此三项脚本直接经工具运行，原生退出 0，没有另建专用字节流或补造运行时刻。
+
+`dataset.json.gz` 与 `crop-groups.json`（若体积超过阈值则为 `.gz`）保存采样、候选、监督组和每份缓存散列。大型新矩阵及 432 个输入缓存留在本机，不随归档分发；恢复依赖后可从源码快照重建。父矩阵、基座和神经背景沿用方案散列。
+
+恢复 `reproduction/` 对应路径及父实验缓存后，在新的工作目录运行 `prepare_tree_crop.py freeze`，再 `run_tree_crop.py build/verify_data/regression/train_control/train_crop_quarter`。训练正常结束后执行 `train_tree_crop.py collect`，再执行诊断包装器的 `trace_control/trace_crop_quarter/evaluate/windows/fit/intervals`，补充包装器 `augmented_fit/verify`；区间检查依赖完整评估。诊断脚本由 `make_tree_crop_diagnostics.py` 生成并在训练产物产生前冻结。新冻结时间和提交号会改变方案与权重包元数据散列，已有结果拒绝覆盖。
+
+保留起点、选定、末轮、最佳新增轮次的并集 {len(kept)} 份权重及全部 162 份散列。权重为数值森林训练格式；公开入口继续使用已验证的便携树包格式，本轮没有更换默认包。`compression.json` 与 `integrity.json` 分别核验解压内容与归档字节。
+'''
+(ARCHIVE/'README.md').write_text(text,encoding='utf-8',newline='\n')
+files={p.relative_to(ARCHIVE).as_posix():digest(p) for p in sorted(ARCHIVE.rglob('*')) if p.is_file() and p.name!='integrity.json'}
+write(ARCHIVE/'integrity.json',dict(files_sha256=files))
+print('Archived',len(files),'files,',len(kept),'weights,',len(compression),'compressed reports',flush=True)

@@ -102,6 +102,8 @@ python -m badminton.hit_video "比赛片段.mp4" --device cpu --model results/hi
 
 固定第 285 轮树模型继续分解剩余错误：两场开发比赛 ±100 ms 为 1305/61/93，其中 81 次漏检的局部峰低于阈值；取消阈值会新增大量错误，结果为 1361/3209/37。原 102 个增强轨迹裁切窗口为 201/10/12；只在诊断中使用完整原片上下文、保持窗口计分域不变，结果变为 212/7/1。这说明上下文截断影响了多处漏检，但不能以窗外观测替代真正裁切输入的成绩。408 份旧裁切输出精确重放、1632 组窗口匹配与 252 次阶段匹配独立核对通过；原参考、默认模型及首次独立测试保持不变。[逐事件阶段、上下文对照与限制](../results/hit_detection/tree-candidate-stages-v1/README.md)
 
+当前树随后增加了只来自原九段训练片的随机裁切监督：432 份原始／增强轨迹输入，位置不读标签并排除原诊断窗口，裁切后重新计算全部时间特征。配对两组各续训 80 次，原样对照精确重放已有的 35 次更新；完整回归 297 项通过。裁切组选中第 361 轮、阈值 0.75，两场开发 ±100 ms 为 1302/57/96，减少误报但增加漏检。15 段完整训练原片仍为 214/0/0，±50 ms 从 201/13/13 改善为 203/11/11；原增强轨迹诊断窗口从 201/10/12 变为 201/6/12，但原轨迹窗口新增两次漏检。该改动保留为实验，默认包及首次独立测试未改。[裁切监督、配对训练与完整核验](../results/hit_detection/tree-crop-development-v1/README.md)
+
 ```powershell
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_v2.npz --mode multimodal --output hits-v2.json
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_raw.npz --mode pose --output hits-pose.json

@@ -1,0 +1,88 @@
+"""Frozen neural inputs, numeric forests and unchanged source-clock decoding."""
+from pathlib import Path
+from hashlib import sha256
+import json,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np,torch
+from badminton import hit_tree_residual as tree,hit_trajectory_fusion as fusion,hit_temporal_calibration as context
+from badminton import hit_rally_model as rally,hit_multimodal as visual,hit_wrist
+from evaluate_guarded_events import cached,load_networks,policy,PRED_KEYS,fast_counts,summarize_counts
+from prepare_supervision_revision import BASE,BASE_SHA,CASEFILE,START,START_SHA
+WORK=ROOT/'data/work/hit_tree_event_v1'
+DATA=ROOT/'data/work/hit_supervision_revision_v1/data.json'
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+def write(p,v):
+    with Path(p).open('x',encoding='utf-8',newline='\n') as f:json.dump(v,f,indent=2,allow_nan=False);f.write('\n')
+def frozen_blob(z,nets):
+    p=policy();ids=np.flatnonzero(z['candidates']);base,_=context.base_logits(z,p)
+    with torch.inference_mode():
+        args=[torch.from_numpy(v[ids]) for v in (z['fusion_x'],z['pose_features'],z['gate'])]
+        correction=np.mean([net(*args).numpy() for net in nets],axis=0)
+    margin=base[ids]+correction
+    scores=1/(1+np.exp(-np.clip(margin,-30,30)))
+    original,_=fusion.calibrated_scores(z,z['fusion_x'],z['pose_features'],z['gate'],z['candidates'],nets,p,strength=1.)
+    np.testing.assert_array_equal(scores,original[ids]);assert not original[~z['candidates']].any()
+    features=tree.encode_inputs(z['fusion_x'][ids],z['pose_features'][ids],z['gate'][ids])
+    return dict(candidate_frames=ids,features=features,base_logits=margin,base_scores=scores)
+
+def frozen_inputs(row,nets):
+    z=cached(row)
+    return z,frozen_blob(z,nets)
+
+def read_cache(info):
+    path=WORK/info['cache_path'];assert digest(path)==info['cache_sha256']
+    with np.load(path,allow_pickle=False) as src:return {k:src[k].copy() for k in src.files}
+
+def scores_from_cache(blob,source_frames,forest=None,correction=None):
+    if correction is None:correction=tree.predict_correction(blob['features'],forest)
+    correction=np.asarray(correction,float);assert correction.shape==blob['base_logits'].shape and np.isfinite(correction).all()
+    scores=np.zeros(source_frames,float)
+    scores[blob['candidate_frames']]=1/(1+np.exp(-np.clip(blob['base_logits']+correction,-30,30)))
+    return scores
+
+def decode_scores(z,scores,p,raw=False):
+    preds={k:z[k] for k in PRED_KEYS};preds['eligible']=z['candidates'].copy();clock=z['times'];events=[]
+    runs=visual.main_view_runs(z['main_view']) if raw else [slice(0,len(clock))]
+    for run in runs:
+        if run.stop-run.start<3:continue
+        local_pred={key:value[run] for key,value in preds.items()}
+        local=rally.decode_events(clock[run],scores[run],local_pred,**{k:p[k] for k in ('score_cutoff','separation_s','offset_gain')})
+        if raw:
+            local=rally.align_visual_contacts(clock[run],local_pred['clean_seen'],local)
+            pose=dict(times=clock[run],xy=z['pose_xy'][run],quality=z['pose_quality'][run],height=z['pose_height'][run])
+            local=hit_wrist.rescue_events(clock[run],z['raw_xy'][run],z['main_view'][run],pose,local,network_hit_scores=local_pred['p_hit'])
+        events.extend(dict(e,frame=int(e['frame']+run.start),peak_frame=int(e['peak_frame']+run.start)) for e in local)
+    assert all(clock[e['frame']]==e['time_s'] and clock[e['peak_frame']]==e['peak_time_s'] for e in events)
+    return events
+
+def validation_grid(rows,corrections,cutoffs,iteration):
+    scored=[(row,z,scores_from_cache(blob,len(z['times']),correction=d)) for (row,z,blob),d in zip(rows,corrections)]
+    entries=[];p=policy()
+    for cutoff in cutoffs:
+        totals={50:[],100:[]}
+        for row,z,scores in scored:
+            events=decode_scores(z,scores,dict(p,score_cutoff=cutoff));det=np.array([e['time_s'] for e in events]);ref=z['times'][row['references']]
+            for ms in totals:totals[ms].append(fast_counts(ref,det,ms/1000))
+        entries.append(dict(iteration=iteration,score_cutoff=cutoff,strength=1.,scores={str(ms)+'ms':summarize_counts(values) for ms,values in totals.items()}))
+    return entries
+
+def save_forest(path,forest,mode,iteration,plan_sha):
+    tree.validate_forest(forest);assert not path.exists()
+    np.savez_compressed(path,version=tree.VERSION,feature_count=tree.FEATURE_COUNT,base_sha256=BASE_SHA,
+        fusion_sha256=START_SHA,plan_sha256=plan_sha,mode=mode,iteration=iteration,**forest)
+
+def load_forest(path):
+    with np.load(path,allow_pickle=False) as src:
+        assert str(src['version'])==tree.VERSION and int(src['feature_count'])==tree.FEATURE_COUNT
+        assert str(src['base_sha256'])==BASE_SHA and str(src['fusion_sha256'])==START_SHA
+        forest={k:src[k].copy() for k in ('roots',*tree.NODE_KEYS)};forest['depth']=int(src['depth'])
+    tree.validate_forest(forest);return forest
+
+def tree_json(forest):
+    return {k:int(v) if k=='depth' else np.asarray(v).tolist() for k,v in forest.items()}
+
+def json_tree(value):
+    forest={k:np.array(value[k],dtype=np.int64 if k in ('roots','left','right','feature') else np.float64) for k in ('roots',*tree.NODE_KEYS)}
+    forest['depth']=int(value['depth']);tree.validate_forest(forest);return forest

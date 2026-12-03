@@ -1,0 +1,119 @@
+"""Recompute crop features and independently reconstruct every supervision group."""
+from pathlib import Path
+from hashlib import sha256
+import sys,time
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np,torch
+from tree_crop_common import *
+from badminton import hit_rally_model as rally,hit_trajectory_fusion as fusion,hit_temporal_calibration as context,hit_arm_motion as arm
+from badminton import hit_multimodal as visual,hit_wrist
+from badminton.hit_tree_residual import predict_correction
+from scripts.probe_hit_camera_windows import collect
+from scripts.probe_hit_multimodal import clips
+from scripts.hit_event_projection import isolated_contact_frames
+
+plan=read(WORK/'plan.json');dataset=read(WORK/'dataset.json');assert not (WORK/'data-verification.json').exists()
+assert read(WORK/'build-process.json')['native_returncode']==0
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+torch.set_num_threads(2);started=time.perf_counter();base=rally.load_model(BASE,device='cpu');nets=load_networks(START)
+forest=load_forest(PARENT_FOREST);cases=collect(ROOT/'data/work/hit_cut_validation');videos={tag:v for _,tag,v,_,_ in clips()}
+rng=np.random.default_rng(plan['crop_seed']);records=dataset['crop_records'];groups=read(WORK/'crop-groups.json')
+with np.load(WORK/'crop-training.npz',allow_pickle=False) as z:arrays={k:z[k] for k in z.files}
+rebuilt={'positive':[],'negative':[]};n=0;exact_features=0;projections=0;unsupported=[];count=0
+for case in cases:
+    tag=case['tag'];cache=ROOT/'data/work/hit_cut_validation'/tag
+    cues,cue_sha=visual.read_player_cue_cache(cache,case['source']['video_sha256'])
+    pose=hit_wrist.extract_wrist_pose(videos[tag],cues,cache_dir=cache,player_cues_sha256=cue_sha,expected_video_sha256=case['source']['video_sha256'])
+    # Independently enumerate all windows and consume the frozen RNG draws.
+    windows=[]
+    for length in plan['crop_lengths']:
+        possible=[]
+        for a in range(len(case['times'])-length+1):
+            b=a+length
+            if all(cues['main_view'][a:b]) and np.max(np.diff(case['times'][a:b]))<=.050000001 and (a,b) not in case['windows']:
+                possible.append(a)
+        starts=sorted(rng.choice(np.array(possible,np.int64),min(8,len(possible)),replace=False).tolist())
+        windows.extend([[a,a+length] for a in starts])
+    assert windows==dataset['crop_sources'][tag]['windows'] and len(windows)==24
+    for a,b in windows:
+        clock=case['times'][a:b];refs=case['refs'][(case['refs']>=a)&(case['refs']<b)]-a
+        for variant in ('raw','enhanced'):
+            row=records[count];count+=1
+            assert row['clip']==tag and row['window']==[a,b] and row['variant']==variant and row['references']==refs.tolist()
+            assert row['start']==n and digest(WORK/row['path'])==row['sha256']
+            with np.load(WORK/row['path'],allow_pickle=False) as z:saved={k:z[k] for k in z.files}
+            xy=case[variant][a:b]
+            pred=rally.score_track(clock,xy,case['size'],base);head,candidate,_=context.head_context(clock,pred)
+            track,_=fusion.trajectory_features(clock,xy,case['size'],base)
+            geometry,movement,gate,_=arm.forward_motion(clock,xy,{k:pose[k][a:b] for k in ('xy','quality','height')})
+            x,pf=fusion.combine_inputs(head,track,geometry,movement)
+            blob=frozen_blob(dict(pred,fusion_x=x,pose_features=pf,gate=gate,candidates=candidate),nets)
+            for k,v in {**pred,**blob,'times':clock,'candidates':candidate}.items():np.testing.assert_array_equal(v,saved[k])
+            exact_features+=1
+            ids=blob['candidate_frames'];projection=saved['projected_frames']
+            # Verify each supported isolated projection using real decoder output,
+            # with its visual advance, rather than only reusing its vectorization.
+            for i in ids:
+                scores=np.zeros(len(clock));scores[i]=1.
+                events=rally.decode_events(clock,scores,dict(pred,eligible=candidate),score_cutoff=.5,separation_s=.22,offset_gain=float(base['offset_gain']))
+                events=rally.align_visual_contacts(clock,pred['clean_seen'],events)
+                assert len(events)==int(projection[i]>=0)
+                if events:assert events[0]['frame']==projection[i]
+                projections+=1
+            keep=ids[projection[ids]>=0]
+            positive=[];missing=[]
+            owners={}
+            for i in keep:
+                distances=[abs(clock[projection[i]]-clock[f]) for f in refs]
+                if distances:
+                    smallest=min(distances);owner=next(j for j,d in enumerate(distances) if d<=smallest+1e-9)
+                    owners[int(i)]=(owner,distances[owner])
+                else:owners[int(i)]=(-1,np.inf)
+            for j,f in enumerate(refs):
+                members=[int(i) for i in keep if owners[int(i)][0]==j and owners[int(i)][1]<=.050000001]
+                if members:positive.append(dict(reference_frame=int(f),frames=members))
+                else:missing.append(int(f));unsupported.append(dict(clip=tag,window=[a,b],variant=variant,source_frame=int(f+a)))
+            neg=[int(i) for i in keep if owners[int(i)][1]>.100000001];negative=[]
+            while neg:
+                bag=[neg.pop(0)]
+                while neg and neg[0]==bag[-1]+1 and clock[neg[0]]-clock[bag[-1]]<=.050000001 and clock[neg[0]]-clock[bag[0]]<=.220000001:
+                    bag.append(neg.pop(0))
+                negative.append(bag)
+            assert row['groups']==dict(positive=positive,negative=negative,unrepresented_references=missing)
+            inverse={int(f):n+j for j,f in enumerate(ids)}
+            for bag in positive:rebuilt['positive'].append(dict(rows=[inverse[f] for f in bag['frames']],weight=4.))
+            for bag in negative:rebuilt['negative'].append(dict(rows=[inverse[f] for f in bag],weight=4.))
+            for k in ('features','base_logits'):np.testing.assert_array_equal(arrays[k][n:n+len(ids)],blob[k])
+            anchor=predict_correction(blob['features'],forest);np.testing.assert_array_equal(arrays['parent_correction'][n:n+len(ids)],anchor)
+            n+=len(ids)
+    print('Verified crop features and every projected target',tag,n,flush=True)
+assert rebuilt==groups and n==dataset['crop_rows'] and count==432 and exact_features==432
+assert digest(WORK/'data.json')==digest(PARENT/'data.json')
+old=read(PARENT/'dataset.json')
+for k in ('training_sha256','groups_sha256','records','evaluation'):assert dataset[k]==old[k]
+
+# Check the combined crop gradient with an independent torch expression on all
+# actual rows, at a nonzero deterministic correction away from the parent.
+x,objective,original_count=training_inputs('crop_quarter');delta=predict_correction(x,forest)
+delta+=.013*np.sin(np.arange(len(delta))*.73)
+loss,g,h,parts=objective(delta)
+with np.load(PARENT/'training.npz',allow_pickle=False) as z:base_logits=np.r_[z['base_logits'],arrays['base_logits']];prior=z['regularizer']
+d=torch.tensor(delta,dtype=torch.float64,requires_grad=True);logits=d+torch.tensor(base_logits)
+terms=[]
+for label,pack,weight,shift in ((1,read(PARENT/'groups.json')['positive'],.5,0),(0,read(PARENT/'groups.json')['negative'],.5,0),
+    (1,groups['positive'],.125,original_count),(0,groups['negative'],.125,original_count)):
+    packed=pack_groups(pack,len(delta));indices=torch.tensor(packed['indices']+shift);valid=torch.tensor(packed['valid']);w=torch.tensor(packed['weights'])
+    peak=torch.where(valid,logits[indices],torch.tensor(-torch.inf)).amax(dim=1)
+    terms.append(weight*torch.dot(w,torch.nn.functional.softplus(-peak if label else peak))/w.sum())
+expected=sum(terms)+torch.dot(torch.tensor(prior),d[:original_count]**2)
+expected+=.25*plan['crop_correction_penalty']*((d[original_count:]-torch.tensor(arrays['parent_correction']))**2).mean()
+expected.backward();error=float(np.max(abs(g-d.grad.numpy())))
+assert np.isclose(loss,expected.item(),rtol=0,atol=1e-12);assert error<1e-12 and np.isfinite(h).all() and (h>=0).all()
+for p,hsh in plan['source_files_sha256'].items():assert digest(ROOT/p)==hsh,p
+write(WORK/'data-verification.json',dict(all_checks_passed=True,script_sha256=digest(Path(__file__)),plan_sha256=digest(WORK/'plan.json'),
+    dataset_sha256=digest(WORK/'dataset.json'),crop_features_exact=exact_features,candidate_real_decoder_projection_checks=projections,
+    all_crop_groups_independently_reconstructed=True,original_training_matrices_and_evaluation_unchanged=True,
+    unrepresented_references=unsupported,combined_objective_gradient_max_error=error,combined_objective_value=loss,
+    all_source_files_unchanged=True,elapsed_seconds=time.perf_counter()-started))
+print('Verified',exact_features,'crops;',projections,'real isolated decodes; gradient error',error,flush=True)

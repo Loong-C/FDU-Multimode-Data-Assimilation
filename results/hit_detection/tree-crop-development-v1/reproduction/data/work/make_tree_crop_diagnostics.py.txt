@@ -1,0 +1,37 @@
+"""Adapt unchanged complete-source, window, fit and interval scoring to two modes."""
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+from tree_crop_common import WORK,read,write,digest
+def save(name,text):
+    p=ROOT/'data/work'/name;assert not p.exists();p.write_text(text,encoding='utf-8',newline='\n')
+def replace(text,a,b):
+    assert a in text,a
+    return text.replace(a,b)
+
+save('evaluate_tree_crop.py',"from pathlib import Path\nimport sys\nROOT=Path(__file__).resolve().parents[2]\nsys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))\nimport evaluate_tree_event as old\nold.WORK=ROOT/'data/work/hit_tree_crop_v1'\nold.evaluate()\n")
+s=(ROOT/'data/work/check_tree_extension_windows.py').read_text(encoding='utf-8')
+s=replace(s,"CALIBRATION=ROOT/'data/work/hit_tree_extension_v1'","CALIBRATION=ROOT/'data/work/hit_tree_crop_v1'")
+s=replace(s,"WORK=ROOT/'data/work/hit_tree_extension_windows'","WORK=ROOT/'data/work/hit_tree_crop_windows_v1'")
+s=replace(s,"('tree_extension',CALIBRATION)","('tree_crop',CALIBRATION)")
+s=replace(s,"parent_path=ROOT/'data/work/hit_tree_event_v1/models/depth4-iteration-080.npz'","parent_path=ROOT/'data/work/hit_tree_extension_v1/models/depth4-iteration-285.npz'")
+s=replace(s,"'parent_depth4'","'parent_285'")
+s=replace(s,"read(ROOT/'data/work/hit_tree_event_windows/results.json')['models']['tree_event/depth4']","read(ROOT/'data/work/hit_tree_extension_windows/results.json')['models']['tree_extension/depth4']")
+save('check_tree_crop_windows.py',s)
+s=(ROOT/'data/work/check_tree_extension_fit.py').read_text(encoding='utf-8')
+s=replace(s,"PARENT=WORK;WORK=ROOT/'data/work/hit_tree_extension_v1'","PARENT=ROOT/'data/work/hit_tree_extension_v1';WORK=ROOT/'data/work/hit_tree_crop_v1'")
+s=replace(s,"models/depth4-iteration-080.npz","models/depth4-iteration-285.npz")
+s=replace(s,"iteration=80,score_cutoff=.70","iteration=285,score_cutoff=.70")
+s=replace(s,"'parent_depth4'","'parent_285'")
+save('check_tree_crop_fit.py',s)
+s=(ROOT/'data/work/check_tree_extension_intervals.py').read_text(encoding='utf-8')
+s=replace(s,"WORK=ROOT/'data/work/hit_tree_extension_intervals'","WORK=ROOT/'data/work/hit_tree_crop_intervals_v1'")
+s=replace(s,"('parent_depth4',ROOT/'data/work/hit_tree_event_v1/evaluation.json',('depth4',))","('parent_285',ROOT/'data/work/hit_tree_extension_v1/evaluation.json',('depth4',))")
+s=replace(s,"('tree_extension',ROOT/'data/work/hit_tree_extension_v1/evaluation.json',('depth4',))","('tree_crop',ROOT/'data/work/hit_tree_crop_v1/evaluation.json',('control','crop_quarter'))")
+save('check_tree_crop_intervals.py',s)
+paths=[Path(__file__),*(ROOT/'data/work'/n for n in ('evaluate_tree_crop.py','check_tree_crop_windows.py','check_tree_crop_fit.py','check_tree_crop_intervals.py',
+    'verify_tree_crop_trace.py','run_tree_crop_diagnostic.py','evaluate_tree_event.py','evaluate_guarded_events.py','check_tree_extension_windows.py','check_tree_extension_fit.py','check_tree_extension_intervals.py'))]
+write(WORK/'diagnostics-plan.json',dict(scope='Fixed diagnostics prepared before training outputs; no change to the frozen training/selection plan.',
+    training_plan_sha256=digest(WORK/'plan.json'),files_sha256={p.relative_to(ROOT).as_posix():digest(p) for p in paths}))
+print('Prepared and froze crop evaluation diagnostics',flush=True)

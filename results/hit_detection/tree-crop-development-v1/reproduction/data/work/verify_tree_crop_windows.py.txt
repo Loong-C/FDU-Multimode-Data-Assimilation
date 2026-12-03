@@ -1,0 +1,38 @@
+"""Independently match all selected diagnostic-window events and edge counts."""
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from tree_crop_common import WORK,read,write,digest
+from badminton.video_rally import read_shuttle
+from badminton.event_scores import event_metrics
+from audit_background_candidate_stages import minimum_cost_pairs,checked_counts
+path=ROOT/'data/work/hit_tree_crop_windows_v1/results.json';report=read(path)
+assert not (WORK/'window-verification.json').exists()
+clocks={};checks=0;totals={}
+for name,variants in report['models'].items():
+    totals[name]={}
+    for variant,item in variants.items():
+        sums={ms:{k:0 for k in v} for ms,v in item['totals'].items()}
+        for row in item['rows']:
+            tag=row['clip']
+            if tag not in clocks:clocks[tag]=read_shuttle(ROOT/'data/work/hit_cut_validation'/tag/'shuttle.csv')[0]
+            t=clocks[tag];a,b=row['window'];refs=t[row['references']];det=np.array([e['time_s'] for e in row['events']])
+            assert all(a<=e['frame']<b and t[e['frame']]==e['time_s'] for e in row['events'])
+            for ms in (100,50):
+                key=str(ms);p=minimum_cost_pairs(refs,det,ms/1000);dp=event_metrics(refs,det,ms/1000)
+                counts=checked_counts(refs,det,ms/1000);assert all(counts[k]==row['scores'][key][k] for k in counts)
+                assert len(p)==dp['tp'] and np.isclose(sum(abs(det[j]-refs[i]) for i,j in p),sum(abs(v) for v in dp['signed_error_s']),atol=1e-9,rtol=0)
+                paired={j for i,j in dp['matches']}
+                left={j for j,e in enumerate(row['events']) if e['time_s']-t[a]<=.100000001}
+                right={j for j,e in enumerate(row['events']) if t[b-1]-e['time_s']<=.100000001}
+                edge=dict(left_tp=len(left&paired),left_fp=len(left-paired),right_tp=len(right&paired),right_fp=len(right-paired))
+                assert all(row['scores'][key][k]==v for k,v in edge.items())
+                for k,v in row['scores'][key].items():sums[key][k]+=v
+                checks+=1
+        assert sums==item['totals'];totals[name][variant]=sums
+assert checks==2040 and len(clocks)==9
+write(WORK/'window-verification.json',dict(all_checks_passed=True,script_sha256=digest(Path(__file__)),results_sha256=digest(path),
+    independent_maximum_cardinality_minimum_cost_checks=checks,all_edge_counts_and_source_clocks_exact=True,totals=totals))
+print('Verified2040 independent diagnostic-window assignments and all edge counts',flush=True)

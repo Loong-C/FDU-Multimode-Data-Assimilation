@@ -1,0 +1,41 @@
+"""Create isolated continuation/adapters without changing the frozen originals."""
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2];W=ROOT/'data/work'
+source=(W/'train_tree_event.py').read_text(encoding='utf-8')
+source=source.replace('"""Independent full-batch boosting modes with training-only backtracking."""','"""Continue the committed depth4 sequence using the exact original update body."""')
+source=source.replace('def run(mode):','PARENT=WORK;WORK=ROOT/\'data/work/hit_tree_extension_v1\'\n\ndef run(mode):')
+source=source.replace("assert all(read(WORK/(name+'-verification.json'))['all_checks_passed'] for name in ('data','baseline','preflight'))","assert read(WORK/'resume-verification.json')['all_checks_passed']")
+source=source.replace("digest(WORK/'training.npz')","digest(PARENT/'training.npz')").replace("np.load(WORK/'training.npz'","np.load(PARENT/'training.npz'")
+source=source.replace("read(WORK/'groups.json')","read(PARENT/'groups.json')")
+old="""    delta=np.zeros(len(x),float);vd=[np.zeros(len(blob['features']),float) for row,z,blob in validation]
+    forest=empty_forest();history=[];best=None;(WORK/'models').mkdir(exist_ok=True)
+    current_loss,gradient,hessian,components=event_objective(delta,base,positive,negative,prior)
+    for iteration in range(plan['iterations']+1):"""
+new="""    old=read(PARENT/'depth4-selection.json');history=old['epochs'].copy()
+    forest=load_forest(WORK/'models/depth4-iteration-080.npz')
+    delta=predict_correction(x,forest);vd=[predict_correction(blob['features'],forest) for row,z,blob in validation]
+    assert sha256(delta.tobytes()).hexdigest()==history[-1]['training_correction_sha256']
+    assert [sha256(v.tobytes()).hexdigest() for v in vd]==history[-1]['validation_correction_sha256']
+    chosen=old['selected'];s=chosen['scores'];cutoff=chosen['score_cutoff']
+    best=((s['100ms']['f1'],s['50ms']['f1'],-abs(cutoff-.65),-chosen['iteration'],-cutoff),chosen.copy())
+    current_loss,gradient,hessian,components=event_objective(delta,base,positive,negative,prior)
+    assert current_loss==history[-1]['objective'] and components==history[-1]['components']
+    resume=read(WORK/'resume-verification.json');fit_h=np.maximum(hessian,plan['hessian_floor'])
+    assert sha256(np.clip(-gradient/fit_h,-plan['response_limit'],plan['response_limit']).tobytes()).hexdigest()==resume['initial_response_sha256']
+    assert sha256((fit_h/fit_h.mean()).tobytes()).hexdigest()==resume['initial_weight_sha256']
+    for iteration in range(81,plan['iterations']+1):"""
+assert source.count(old)==1;source=source.replace(old,new)
+source=source[:source.index('\ndef collect():')]+"\n\nif __name__=='__main__':\n    run('depth4')\n    result=read(WORK/'depth4-selection.json')\n    write(WORK/'selection.json',dict(plan_sha256=digest(WORK/'plan.json'),selected={'depth4':result['selected']},histories={'depth4':result}))\n"
+with (W/'train_tree_extension.py').open('x',encoding='utf-8',newline='\n') as f:f.write(source)
+source=(W/'verify_tree_event_trace.py').read_text(encoding='utf-8')
+source=source.replace("mode=sys.argv[1];plan=", "PARENT=WORK;WORK=ROOT/'data/work/hit_tree_extension_v1'\nmode=sys.argv[1];plan=")
+source=source.replace("WORK/('train_'+mode+'-process.json')","WORK/'train-process.json'")
+source=source.replace("np.load(WORK/'training.npz'","np.load(PARENT/'training.npz'").replace("read(WORK/'groups.json')","read(PARENT/'groups.json')")
+source=source.replace("len(result['epochs'])==81","len(result['epochs'])==321")
+source=source.replace("str(metadata['plan_sha256'])==digest(WORK/'plan.json')","str(metadata['plan_sha256'])==(plan['parent_plan_sha256'] if iteration<=80 else digest(WORK/'plan.json'))")
+source=source.replace("(0,result['selected']['iteration'],plan['iterations'])","(0,80,result['selected']['iteration'],plan['iterations'])")
+source=source.replace('len(entries)==1053 and proposals==80','len(entries)==4173 and proposals==320')
+source=source.replace('checkpoints=81','checkpoints=321').replace('selection_entries=1053','selection_entries=4173')
+source=source.replace("mode,81,'checkpoints,80 proposals,'","mode,321,'checkpoints,320 proposals,'")
+with (W/'verify_tree_extension_trace.py').open('x',encoding='utf-8',newline='\n') as f:f.write(source)
+print('Created continuation trainer and complete-trace verifier',flush=True)

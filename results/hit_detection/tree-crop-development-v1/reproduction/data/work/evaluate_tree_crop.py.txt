@@ -1,0 +1,7 @@
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import evaluate_tree_event as old
+old.WORK=ROOT/'data/work/hit_tree_crop_v1'
+old.evaluate()

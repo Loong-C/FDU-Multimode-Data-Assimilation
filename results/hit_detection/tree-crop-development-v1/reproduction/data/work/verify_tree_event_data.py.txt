@@ -1,0 +1,48 @@
+"""Independent feature assembly and membership checks for every training row."""
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np,torch
+from badminton import hit_trajectory_fusion as fusion
+from tree_event_common import WORK,DATA,START,read,write,digest,load_networks,cached,policy,read_cache
+
+plan=read(WORK/'plan.json');dataset=read(WORK/'dataset.json');data=read(DATA);assert not (WORK/'data-verification.json').exists()
+assert (WORK/'data.json').read_bytes()==DATA.read_bytes();assert digest(DATA)==dataset['data_sha256']
+assert digest(WORK/'training.npz')==dataset['training_sha256'] and digest(WORK/'groups.json')==dataset['groups_sha256']
+torch.set_num_threads(2);nets=load_networks(START)
+with np.load(WORK/'training.npz',allow_pickle=False) as src:x=src['features'];base=src['base_logits'];prior=src['regularizer']
+assert x.shape==(189013,269) and base.shape==prior.shape==(189013,)
+groups={'positive':[],'negative':[]};weight_parts=[];checks=[]
+for row,record in zip(data['training'],dataset['records']):
+    assert record['id']==row['id'] and record['source_sha256']==row['sha256']
+    z=cached(row);pose=np.column_stack((z['geometry'],z['motion']))
+    features=np.column_stack((z['context'],z['trajectory'],np.where(z['gate'][:,None],pose,0),z['gate'])).astype(np.float32)
+    scores,_=fusion.calibrated_scores(z,z['fusion_x'],z['pose_features'],z['gate'],z['candidates'],nets,policy(),strength=1.)
+    old=np.flatnonzero(z['candidates']&z['loss_mask']);extra=np.array(row['revised_supervision']['added_supervised_candidate_frames'],int)
+    bg=np.flatnonzero(z['candidates']&~z['loss_mask']) if row['kind']=='bfmd' else np.empty(0,int)
+    assert record['original_count']==len(old) and record['extra_source_frames']==extra.tolist() and record['background_count']==len(bg)
+    inverse=np.full(len(z['times']),-1,int)
+    for start,ids in ((record['original_start'],old),(record['extra_start'],extra),(record['background_start'],bg)):
+        target=np.arange(len(ids))+start
+        np.testing.assert_array_equal(x[target],features[ids]);np.testing.assert_array_equal(1/(1+np.exp(-np.clip(base[target],-30,30))),scores[ids])
+        inverse[ids]=target
+    for bag in row['revised_supervision']['positive_groups']:groups['positive'].append(dict(rows=inverse[bag['frames']].tolist(),weight=row['weight']))
+    for bag in row['revised_supervision']['negative_groups']:groups['negative'].append(dict(rows=inverse[bag].tolist(),weight=row['weight']))
+    weight_parts.append(np.full(len(old),row['weight'],float));checks.append(dict(id=row['id'],rows=len(old)+len(extra)+len(bg),features_and_base_scores_exact=True))
+assert groups==read(WORK/'groups.json')
+weights=np.concatenate(weight_parts);expected_prior=np.zeros(len(x));expected_prior[:165901]=.005*weights/weights.sum();expected_prior[165924:]=.05/23089
+np.testing.assert_array_equal(prior,expected_prior)
+assert sum(r['rows'] for r in checks)==len(x)
+for group in ('validation','raw_evaluation'):
+    for row in data[group]:
+        z=cached(row);blob=read_cache(dataset['evaluation'][row['id']]);ids=np.flatnonzero(z['candidates'])
+        np.testing.assert_array_equal(ids,blob['candidate_frames'])
+        features=np.column_stack((z['context'],z['trajectory'],np.where(z['gate'][:,None],np.column_stack((z['geometry'],z['motion'])),0),z['gate'])).astype(np.float32)
+        np.testing.assert_array_equal(features[ids],blob['features'])
+        scores,_=fusion.calibrated_scores(z,z['fusion_x'],z['pose_features'],z['gate'],z['candidates'],nets,policy(),strength=1.)
+        np.testing.assert_array_equal(scores[ids],blob['base_scores']);np.testing.assert_array_equal(scores[ids],1/(1+np.exp(-np.clip(blob['base_logits'],-30,30))))
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+write(WORK/'data-verification.json',dict(all_checks_passed=True,independent_feature_assembly=True,all189013_training_rows_verified=True,
+    all17_evaluation_caches_verified=True,group_memberships_exact=True,checks=checks,original_data_unchanged=True))
+print('Verified all training rows, memberships, priors and17 full-source evaluation caches',flush=True)

@@ -1,0 +1,90 @@
+"""Freeze and build new crop features only from the nine existing training clips."""
+from pathlib import Path
+import datetime,shutil,subprocess,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np,torch
+from tree_crop_common import *
+from badminton import hit_trajectory_package as package,hit_rally_model as rally,hit_multimodal as visual,hit_wrist
+from badminton.hit_tree_residual import predict_correction
+from scripts.probe_hit_camera_windows import collect
+from scripts.probe_hit_multimodal import clips
+from scripts.hit_event_projection import isolated_contact_frames
+from scripts.hit_crop_event_training import sample_crop_windows,crop_event_groups
+
+def freeze():
+    assert not WORK.exists();WORK.mkdir()
+    old=read(CONTINUATION/'plan.json')
+    paths=set(old['source_files_sha256'])
+    paths.update(('data/work/tree_crop_common.py','data/work/prepare_tree_crop.py','data/work/train_tree_crop.py',
+        'data/work/run_tree_crop.py','data/work/verify_tree_crop_data.py','scripts/hit_crop_event_training.py','scripts/validate_hit_crop_training.py',
+        'badminton/hit_trajectory_package.py','badminton/hit_tree_package.py','scripts/probe_hit_camera_windows.py','scripts/probe_hit_multimodal.py',
+        'data/work/hit_tree_event_v1/training.npz','data/work/hit_tree_event_v1/groups.json','data/work/hit_tree_event_v1/dataset.json',
+        'data/work/hit_tree_extension_v1/depth4-selection.json',PARENT_FOREST.relative_to(ROOT).as_posix()))
+    for _,tag,video,_,_ in clips():
+        paths.add(video.relative_to(ROOT).as_posix())
+        for name in ('shuttle.json','shuttle.csv','shuttle-heatmaps.npz','player_swing_cues.json','player_swing_cues.npz','wrist_pose.npz'):
+            paths.add((Path('data/work/hit_cut_validation')/tag/name).as_posix())
+    plan=dict(old,experiment='tree-crop-supervision-v1',frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        git_head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+        modes={'control':4,'crop_quarter':4},crop_coefficients={'control':0.,'crop_quarter':.25},
+        parent_model=PARENT_FOREST.relative_to(ROOT).as_posix(),parent_model_sha256=digest(PARENT_FOREST),
+        start_iteration=285,iterations=365,crop_seed=9271,crop_lengths=[60,90,120],crop_samples_per_length=8,
+        crop_correction_penalty=.005,
+        crop_sampling='Nine existing raw-training videos only. Per video choose8 uniform distinct starts for each60/90/120frame length, requiring automatic main-view and <=50ms clock gaps. Exclude the existing102 diagnostic windows. No event labels or detector scores used in sampling; both raw/enhanced observations use identical windows.',
+        crop_targets='Current existing point references strictly inside each crop. Recompute frozen base, trajectory, arm and visual isolated projection after cropping. Positive max-logit group within50ms of nearest projected reference (earlier on1ns tie), negatives farther than100ms from every in-crop reference, contiguous <=220ms chunks. Outside references get no credit and do not protect follow-through negatives. Unrepresented references retained in audit/scoring; no manual labels changed or unknown background outside these already annotated clips labeled.',
+        objective='Original full objective including its total correction priors unchanged. crop_quarter adds.25*(half positive max-BCE+half negative max-BCE+.005 mean squared incremental crop correction relative to iteration285). Equal source group weights4. Control uses exactly original rows and fits, avoiding even zero-weight augmented fitting rows. Both start from285, seed8649+absolute iteration,80newattempts. All inference features and decoder policies unchanged.',
+        acceptance='Same fixed learning_rate/backtracking, training-only acceptance; run all80attempts for each mode.',
+        control_replay='Require control285..320 to reproduce the previously committed continuation in arrays, derivatives, proposals, objective, and cutoff entries. Iterations321..365 are new.',
+        selection='Two reused BFMD development matches only; same13cutoffs and F1@100,F1@50,nearest.65,earlier absolute iteration,smaller cutoff. Each mode81checkpoints1053entries;2106total. Window and complete raw-source diagnostics cannot select the checkpoint.',
+        limitations='All crop source clips already trained. New crop draws do not create new independent events. Known point-time ambiguity near cuts persists. This tests added cropped supervision, not new pixel evidence or an unseen-data accuracy claim.',
+        source_files_sha256={p:digest(ROOT/p) for p in sorted(paths)})
+    # Stale strict-continuation bookkeeping is not a claim about this new branch.
+    for key in ('parent_plan_sha256','parent_selection_sha256','parent_checkpoint_hashes','parent_iterations','resume_from','resume_iteration'):
+        plan.pop(key,None)
+    write(WORK/'plan.json',plan);print('Frozen',digest(WORK/'plan.json'),len(paths),'inputs',flush=True)
+
+def build():
+    plan=read(WORK/'plan.json');assert not (WORK/'dataset.json').exists()
+    for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+    torch.set_num_threads(2);base=rally.load_model(BASE,device='cpu');nets=load_networks(START);forest=load_forest(PARENT_FOREST)
+    cases=collect(ROOT/'data/work/hit_cut_validation');videos={tag:video for _,tag,video,_,_ in clips()}
+    rng=np.random.default_rng(plan['crop_seed']);records=[];sources={};blocks=[];groups={'positive':[],'negative':[]};offset=0
+    (WORK/'crops').mkdir()
+    for case in cases:
+        tag=case['tag'];cache=ROOT/'data/work/hit_cut_validation'/tag
+        cues,cue_sha=visual.read_player_cue_cache(cache,case['source']['video_sha256'])
+        pose=hit_wrist.extract_wrist_pose(videos[tag],cues,cache_dir=cache,player_cues_sha256=cue_sha,expected_video_sha256=case['source']['video_sha256'])
+        np.testing.assert_allclose(pose['times'],case['times'],atol=.001,rtol=0)
+        windows=sample_crop_windows(case['times'],cues['main_view'].astype(bool),plan['crop_lengths'],plan['crop_samples_per_length'],rng,excluded=case['windows'])
+        assert len(windows)==24 and not set(windows)&set(case['windows'])
+        sources[tag]=dict(case['source'],windows=[list(w) for w in windows],references=case['refs'].tolist())
+        for a,b in windows:
+            times=case['times'][a:b];refs=case['refs'][(case['refs']>=a)&(case['refs']<b)]-a
+            for variant in ('raw','enhanced'):
+                pred,x,pf,gate,candidate=package.video_features(times,case[variant][a:b],case['size'],np.ones(b-a,bool),
+                    {k:pose[k][a:b] for k in ('times','xy','quality','height')},base)
+                projection=isolated_contact_frames(times,candidate,pred['offset_s'],offset_gain=float(base['offset_gain']),clean_seen=pred['clean_seen'])
+                bags=crop_event_groups(times,candidate,projection,refs)
+                blob=frozen_blob(dict(pred,fusion_x=x,pose_features=pf,gate=gate,candidates=candidate),nets)
+                ids=blob['candidate_frames'];inverse=np.full(b-a,-1,np.int64);inverse[ids]=np.arange(len(ids))+offset
+                for bag in bags['positive']:groups['positive'].append(dict(rows=inverse[bag['frames']].tolist(),weight=4.))
+                for bag in bags['negative']:groups['negative'].append(dict(rows=inverse[bag].tolist(),weight=4.))
+                anchor=predict_correction(blob['features'],forest);blocks.append(dict(features=blob['features'],base_logits=blob['base_logits'],parent_correction=anchor))
+                path=WORK/'crops'/f'{len(records):04d}.npz';np.savez_compressed(path,**blob,**pred,times=times,candidates=candidate,projected_frames=projection,parent_correction=anchor)
+                records.append(dict(clip=tag,window=[a,b],variant=variant,references=refs.tolist(),groups=bags,
+                    start=offset,count=len(ids),path=path.relative_to(WORK).as_posix(),sha256=digest(path)))
+                offset+=len(ids)
+        print('Built24windows x2',tag,offset,'rows cumulative',flush=True)
+    assert len(records)==432
+    arrays={k:np.concatenate([b[k] for b in blocks]) for k in blocks[0]};np.savez_compressed(WORK/'crop-training.npz',**arrays)
+    write(WORK/'crop-groups.json',groups)
+    old=read(PARENT/'dataset.json');shutil.copyfile(PARENT/'data.json',WORK/'data.json')
+    write(WORK/'dataset.json',dict(old,plan_sha256=digest(WORK/'plan.json'),original_dataset_sha256=digest(PARENT/'dataset.json'),
+        crop_training_sha256=digest(WORK/'crop-training.npz'),crop_groups_sha256=digest(WORK/'crop-groups.json'),
+        crop_records=records,crop_sources=sources,crop_rows=offset,crop_positive_groups=len(groups['positive']),crop_negative_groups=len(groups['negative']),
+        crop_unrepresented_references=sum(len(r['groups']['unrepresented_references']) for r in records)))
+    for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+    print('Built',len(records),'crops,',offset,'rows;',len(groups['positive']),'positive;',len(groups['negative']),'negative',flush=True)
+
+if __name__=='__main__':{'freeze':freeze,'build':build}[sys.argv[1]]()

@@ -1,0 +1,37 @@
+"""Original objective plus a separately normalized cropped-context objective."""
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from tree_event_common import *
+from scripts.hit_event_tree_training import event_objective,pack_groups
+PARENT=ROOT/'data/work/hit_tree_event_v1'
+CONTINUATION=ROOT/'data/work/hit_tree_extension_v1'
+WORK=ROOT/'data/work/hit_tree_crop_v1'
+PARENT_FOREST=ROOT/'results/hit_detection/tree-event-continuation-v1/models/depth4-iteration-285.npz'
+
+def training_inputs(mode):
+    plan=read(WORK/'plan.json');dataset=read(WORK/'dataset.json');coefficient=plan['crop_coefficients'][mode]
+    assert digest(PARENT/'training.npz')==dataset['training_sha256']
+    with np.load(PARENT/'training.npz',allow_pickle=False) as z:x=z['features'];base=z['base_logits'];prior=z['regularizer']
+    original_count=len(x);groups=read(PARENT/'groups.json')
+    positive,negative=[pack_groups(groups[k],original_count) for k in ('positive','negative')]
+    if coefficient:
+        assert digest(WORK/'crop-training.npz')==dataset['crop_training_sha256']
+        assert digest(WORK/'crop-groups.json')==dataset['crop_groups_sha256']
+        with np.load(WORK/'crop-training.npz',allow_pickle=False) as z:
+            crop_x=z['features'];crop_base=z['base_logits'];anchor=z['parent_correction']
+        crop_groups=read(WORK/'crop-groups.json')
+        cp,cn=[pack_groups(crop_groups[k],len(crop_x)) for k in ('positive','negative')]
+        x=np.concatenate([x,crop_x]);base=np.concatenate([base,crop_base])
+    def objective(delta):
+        loss,g,h,parts=event_objective(delta[:original_count],base[:original_count],positive,negative,prior)
+        if not coefficient:return loss,g,h,parts
+        d=delta[original_count:];new=d-anchor
+        crop_loss,cg,ch,cparts=event_objective(d,crop_base,cp,cn,np.zeros(len(d)))
+        lam=plan['crop_correction_penalty']/len(d);penalty=float(lam*np.dot(new,new))
+        cg+=2*lam*new;ch+=2*lam
+        values={**{('original_'+k):v for k,v in parts.items()},**{('crop_'+k):coefficient*v for k,v in cparts.items()},'crop_anchor_prior':coefficient*penalty}
+        return loss+coefficient*(crop_loss+penalty),np.r_[g,coefficient*cg],np.r_[h,coefficient*ch],values
+    return x,objective,original_count
