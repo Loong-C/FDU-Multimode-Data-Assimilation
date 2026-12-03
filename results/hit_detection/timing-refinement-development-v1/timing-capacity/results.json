@@ -1,0 +1,609 @@
+{
+  "scope": "Read-only oracle upper bounds for timing refinement of fixed BFMD development event peaks; no new predictions, parameter selection or independent test.",
+  "method": "For each fixed predicted peak, allow any source frame within k frames, without enforcing decoder run bounds, ordering or next-peak constraints. Compute minimum source-clock error to each reference, maximize one-to-one assignments, and independently verify cardinality by interval greedy matching. These relaxed bounds are not achievable detector results.",
+  "limitation": "k=2 relaxes the current decoder bounds; k=4 requires changing decoder support. An oracle reads reference locations and must never be used as inference. Event counts stay fixed, so timing alone cannot solve missing event counts.",
+  "data_sha256": "c1eeee45c7de6d03228c4d66cb9956673e8cce217f649b3d60df8519992ea561",
+  "script_sha256": "484c704b0f18d4d8db7a03bf3d8cd119ec04e80de8ab4bfff06bc8fbbad95ba3",
+  "models": {
+    "old_arm/static_geometry": {
+      "source": "results/hit_detection/arm-motion-development-v1/evaluation.json",
+      "source_sha256": "523b6b89240e756d1dd7b72d033df96f10f9c741501037ac471a00b7cc686064",
+      "actual": {
+        "50ms": {
+          "tp": 1198,
+          "fp": 146,
+          "fn": 200,
+          "precision": 0.8913690476190477,
+          "recall": 0.8569384835479256,
+          "f1": 0.8738147337709701
+        },
+        "100ms": {
+          "tp": 1281,
+          "fp": 63,
+          "fn": 117,
+          "precision": 0.953125,
+          "recall": 0.9163090128755365,
+          "f1": 0.9343544857768052
+        }
+      },
+      "oracle_bounds": {
+        "peak_radius_0/50ms": {
+          "tp": 1195,
+          "fp": 149,
+          "fn": 203
+        },
+        "peak_radius_0/100ms": {
+          "tp": 1279,
+          "fp": 65,
+          "fn": 119
+        },
+        "peak_radius_2/50ms": {
+          "tp": 1279,
+          "fp": 65,
+          "fn": 119
+        },
+        "peak_radius_2/100ms": {
+          "tp": 1303,
+          "fp": 41,
+          "fn": 95
+        },
+        "peak_radius_4/50ms": {
+          "tp": 1303,
+          "fp": 41,
+          "fn": 95
+        },
+        "peak_radius_4/100ms": {
+          "tp": 1311,
+          "fp": 33,
+          "fn": 87
+        }
+      },
+      "matches": {
+        "malaysia_shi_antonsen": {
+          "peak_radius_0/50ms": {
+            "tp": 656,
+            "fp": 49,
+            "fn": 62
+          },
+          "peak_radius_0/100ms": {
+            "tp": 690,
+            "fp": 15,
+            "fn": 28
+          },
+          "peak_radius_2/50ms": {
+            "tp": 690,
+            "fp": 15,
+            "fn": 28
+          },
+          "peak_radius_2/100ms": {
+            "tp": 694,
+            "fp": 11,
+            "fn": 24
+          },
+          "peak_radius_4/50ms": {
+            "tp": 694,
+            "fp": 11,
+            "fn": 24
+          },
+          "peak_radius_4/100ms": {
+            "tp": 695,
+            "fp": 10,
+            "fn": 23
+          }
+        },
+        "china_wang_antonsen": {
+          "peak_radius_0/50ms": {
+            "tp": 539,
+            "fp": 100,
+            "fn": 141
+          },
+          "peak_radius_0/100ms": {
+            "tp": 589,
+            "fp": 50,
+            "fn": 91
+          },
+          "peak_radius_2/50ms": {
+            "tp": 589,
+            "fp": 50,
+            "fn": 91
+          },
+          "peak_radius_2/100ms": {
+            "tp": 609,
+            "fp": 30,
+            "fn": 71
+          },
+          "peak_radius_4/50ms": {
+            "tp": 609,
+            "fp": 30,
+            "fn": 71
+          },
+          "peak_radius_4/100ms": {
+            "tp": 616,
+            "fp": 23,
+            "fn": 64
+          }
+        }
+      }
+    },
+    "old_arm/motion_geometry": {
+      "source": "results/hit_detection/arm-motion-development-v1/evaluation.json",
+      "source_sha256": "523b6b89240e756d1dd7b72d033df96f10f9c741501037ac471a00b7cc686064",
+      "actual": {
+        "50ms": {
+          "tp": 1201,
+          "fp": 140,
+          "fn": 197,
+          "precision": 0.8956002982848621,
+          "recall": 0.8590844062947067,
+          "f1": 0.8769623950346842
+        },
+        "100ms": {
+          "tp": 1279,
+          "fp": 62,
+          "fn": 119,
+          "precision": 0.9537658463832961,
+          "recall": 0.9148783977110158,
+          "f1": 0.9339174881343556
+        }
+      },
+      "oracle_bounds": {
+        "peak_radius_0/50ms": {
+          "tp": 1201,
+          "fp": 140,
+          "fn": 197
+        },
+        "peak_radius_0/100ms": {
+          "tp": 1277,
+          "fp": 64,
+          "fn": 121
+        },
+        "peak_radius_2/50ms": {
+          "tp": 1277,
+          "fp": 64,
+          "fn": 121
+        },
+        "peak_radius_2/100ms": {
+          "tp": 1300,
+          "fp": 41,
+          "fn": 98
+        },
+        "peak_radius_4/50ms": {
+          "tp": 1300,
+          "fp": 41,
+          "fn": 98
+        },
+        "peak_radius_4/100ms": {
+          "tp": 1308,
+          "fp": 33,
+          "fn": 90
+        }
+      },
+      "matches": {
+        "malaysia_shi_antonsen": {
+          "peak_radius_0/50ms": {
+            "tp": 657,
+            "fp": 45,
+            "fn": 61
+          },
+          "peak_radius_0/100ms": {
+            "tp": 688,
+            "fp": 14,
+            "fn": 30
+          },
+          "peak_radius_2/50ms": {
+            "tp": 688,
+            "fp": 14,
+            "fn": 30
+          },
+          "peak_radius_2/100ms": {
+            "tp": 691,
+            "fp": 11,
+            "fn": 27
+          },
+          "peak_radius_4/50ms": {
+            "tp": 691,
+            "fp": 11,
+            "fn": 27
+          },
+          "peak_radius_4/100ms": {
+            "tp": 692,
+            "fp": 10,
+            "fn": 26
+          }
+        },
+        "china_wang_antonsen": {
+          "peak_radius_0/50ms": {
+            "tp": 544,
+            "fp": 95,
+            "fn": 136
+          },
+          "peak_radius_0/100ms": {
+            "tp": 589,
+            "fp": 50,
+            "fn": 91
+          },
+          "peak_radius_2/50ms": {
+            "tp": 589,
+            "fp": 50,
+            "fn": 91
+          },
+          "peak_radius_2/100ms": {
+            "tp": 609,
+            "fp": 30,
+            "fn": 71
+          },
+          "peak_radius_4/50ms": {
+            "tp": 609,
+            "fp": 30,
+            "fn": 71
+          },
+          "peak_radius_4/100ms": {
+            "tp": 616,
+            "fp": 23,
+            "fn": 64
+          }
+        }
+      }
+    },
+    "fusion/trajectory": {
+      "source": "results/hit_detection/trajectory-fusion-development-v1/evaluation.json",
+      "source_sha256": "a1007d692b5dff32120d700e2e84ab4cf3970a0cc7c398583bb8a9505a2db84d",
+      "actual": {
+        "50ms": {
+          "tp": 1202,
+          "fp": 147,
+          "fn": 196,
+          "precision": 0.8910303928836175,
+          "recall": 0.8597997138769671,
+          "f1": 0.8751365125591555
+        },
+        "100ms": {
+          "tp": 1283,
+          "fp": 66,
+          "fn": 115,
+          "precision": 0.9510748702742773,
+          "recall": 0.9177396280400573,
+          "f1": 0.9341099381143065
+        }
+      },
+      "oracle_bounds": {
+        "peak_radius_0/50ms": {
+          "tp": 1202,
+          "fp": 147,
+          "fn": 196
+        },
+        "peak_radius_0/100ms": {
+          "tp": 1281,
+          "fp": 68,
+          "fn": 117
+        },
+        "peak_radius_2/50ms": {
+          "tp": 1281,
+          "fp": 68,
+          "fn": 117
+        },
+        "peak_radius_2/100ms": {
+          "tp": 1305,
+          "fp": 44,
+          "fn": 93
+        },
+        "peak_radius_4/50ms": {
+          "tp": 1305,
+          "fp": 44,
+          "fn": 93
+        },
+        "peak_radius_4/100ms": {
+          "tp": 1313,
+          "fp": 36,
+          "fn": 85
+        }
+      },
+      "matches": {
+        "malaysia_shi_antonsen": {
+          "peak_radius_0/50ms": {
+            "tp": 659,
+            "fp": 46,
+            "fn": 59
+          },
+          "peak_radius_0/100ms": {
+            "tp": 690,
+            "fp": 15,
+            "fn": 28
+          },
+          "peak_radius_2/50ms": {
+            "tp": 690,
+            "fp": 15,
+            "fn": 28
+          },
+          "peak_radius_2/100ms": {
+            "tp": 694,
+            "fp": 11,
+            "fn": 24
+          },
+          "peak_radius_4/50ms": {
+            "tp": 694,
+            "fp": 11,
+            "fn": 24
+          },
+          "peak_radius_4/100ms": {
+            "tp": 695,
+            "fp": 10,
+            "fn": 23
+          }
+        },
+        "china_wang_antonsen": {
+          "peak_radius_0/50ms": {
+            "tp": 543,
+            "fp": 101,
+            "fn": 137
+          },
+          "peak_radius_0/100ms": {
+            "tp": 591,
+            "fp": 53,
+            "fn": 89
+          },
+          "peak_radius_2/50ms": {
+            "tp": 591,
+            "fp": 53,
+            "fn": 89
+          },
+          "peak_radius_2/100ms": {
+            "tp": 611,
+            "fp": 33,
+            "fn": 69
+          },
+          "peak_radius_4/50ms": {
+            "tp": 611,
+            "fp": 33,
+            "fn": 69
+          },
+          "peak_radius_4/100ms": {
+            "tp": 618,
+            "fp": 26,
+            "fn": 62
+          }
+        }
+      }
+    },
+    "fusion/trajectory_arm": {
+      "source": "results/hit_detection/trajectory-fusion-development-v1/evaluation.json",
+      "source_sha256": "a1007d692b5dff32120d700e2e84ab4cf3970a0cc7c398583bb8a9505a2db84d",
+      "actual": {
+        "50ms": {
+          "tp": 1204,
+          "fp": 145,
+          "fn": 194,
+          "precision": 0.8925129725722758,
+          "recall": 0.8612303290414879,
+          "f1": 0.8765926465234801
+        },
+        "100ms": {
+          "tp": 1285,
+          "fp": 64,
+          "fn": 113,
+          "precision": 0.9525574499629355,
+          "recall": 0.919170243204578,
+          "f1": 0.9355660720786312
+        }
+      },
+      "oracle_bounds": {
+        "peak_radius_0/50ms": {
+          "tp": 1204,
+          "fp": 145,
+          "fn": 194
+        },
+        "peak_radius_0/100ms": {
+          "tp": 1284,
+          "fp": 65,
+          "fn": 114
+        },
+        "peak_radius_2/50ms": {
+          "tp": 1284,
+          "fp": 65,
+          "fn": 114
+        },
+        "peak_radius_2/100ms": {
+          "tp": 1307,
+          "fp": 42,
+          "fn": 91
+        },
+        "peak_radius_4/50ms": {
+          "tp": 1307,
+          "fp": 42,
+          "fn": 91
+        },
+        "peak_radius_4/100ms": {
+          "tp": 1314,
+          "fp": 35,
+          "fn": 84
+        }
+      },
+      "matches": {
+        "malaysia_shi_antonsen": {
+          "peak_radius_0/50ms": {
+            "tp": 661,
+            "fp": 46,
+            "fn": 57
+          },
+          "peak_radius_0/100ms": {
+            "tp": 691,
+            "fp": 16,
+            "fn": 27
+          },
+          "peak_radius_2/50ms": {
+            "tp": 691,
+            "fp": 16,
+            "fn": 27
+          },
+          "peak_radius_2/100ms": {
+            "tp": 695,
+            "fp": 12,
+            "fn": 23
+          },
+          "peak_radius_4/50ms": {
+            "tp": 695,
+            "fp": 12,
+            "fn": 23
+          },
+          "peak_radius_4/100ms": {
+            "tp": 696,
+            "fp": 11,
+            "fn": 22
+          }
+        },
+        "china_wang_antonsen": {
+          "peak_radius_0/50ms": {
+            "tp": 543,
+            "fp": 99,
+            "fn": 137
+          },
+          "peak_radius_0/100ms": {
+            "tp": 593,
+            "fp": 49,
+            "fn": 87
+          },
+          "peak_radius_2/50ms": {
+            "tp": 593,
+            "fp": 49,
+            "fn": 87
+          },
+          "peak_radius_2/100ms": {
+            "tp": 612,
+            "fp": 30,
+            "fn": 68
+          },
+          "peak_radius_4/50ms": {
+            "tp": 612,
+            "fp": 30,
+            "fn": 68
+          },
+          "peak_radius_4/100ms": {
+            "tp": 618,
+            "fp": 24,
+            "fn": 62
+          }
+        }
+      }
+    },
+    "fusion/trajectory_gate_control": {
+      "source": "results/hit_detection/trajectory-fusion-development-v1/evaluation.json",
+      "source_sha256": "a1007d692b5dff32120d700e2e84ab4cf3970a0cc7c398583bb8a9505a2db84d",
+      "actual": {
+        "50ms": {
+          "tp": 1205,
+          "fp": 146,
+          "fn": 193,
+          "precision": 0.8919319022945966,
+          "recall": 0.8619456366237482,
+          "f1": 0.8766824299745362
+        },
+        "100ms": {
+          "tp": 1286,
+          "fp": 65,
+          "fn": 112,
+          "precision": 0.9518874907475944,
+          "recall": 0.9198855507868383,
+          "f1": 0.9356129501636959
+        }
+      },
+      "oracle_bounds": {
+        "peak_radius_0/50ms": {
+          "tp": 1208,
+          "fp": 143,
+          "fn": 190
+        },
+        "peak_radius_0/100ms": {
+          "tp": 1286,
+          "fp": 65,
+          "fn": 112
+        },
+        "peak_radius_2/50ms": {
+          "tp": 1286,
+          "fp": 65,
+          "fn": 112
+        },
+        "peak_radius_2/100ms": {
+          "tp": 1307,
+          "fp": 44,
+          "fn": 91
+        },
+        "peak_radius_4/50ms": {
+          "tp": 1307,
+          "fp": 44,
+          "fn": 91
+        },
+        "peak_radius_4/100ms": {
+          "tp": 1316,
+          "fp": 35,
+          "fn": 82
+        }
+      },
+      "matches": {
+        "malaysia_shi_antonsen": {
+          "peak_radius_0/50ms": {
+            "tp": 663,
+            "fp": 45,
+            "fn": 55
+          },
+          "peak_radius_0/100ms": {
+            "tp": 693,
+            "fp": 15,
+            "fn": 25
+          },
+          "peak_radius_2/50ms": {
+            "tp": 693,
+            "fp": 15,
+            "fn": 25
+          },
+          "peak_radius_2/100ms": {
+            "tp": 696,
+            "fp": 12,
+            "fn": 22
+          },
+          "peak_radius_4/50ms": {
+            "tp": 696,
+            "fp": 12,
+            "fn": 22
+          },
+          "peak_radius_4/100ms": {
+            "tp": 697,
+            "fp": 11,
+            "fn": 21
+          }
+        },
+        "china_wang_antonsen": {
+          "peak_radius_0/50ms": {
+            "tp": 545,
+            "fp": 98,
+            "fn": 135
+          },
+          "peak_radius_0/100ms": {
+            "tp": 593,
+            "fp": 50,
+            "fn": 87
+          },
+          "peak_radius_2/50ms": {
+            "tp": 593,
+            "fp": 50,
+            "fn": 87
+          },
+          "peak_radius_2/100ms": {
+            "tp": 611,
+            "fp": 32,
+            "fn": 69
+          },
+          "peak_radius_4/50ms": {
+            "tp": 611,
+            "fp": 32,
+            "fn": 69
+          },
+          "peak_radius_4/100ms": {
+            "tp": 619,
+            "fp": 24,
+            "fn": 61
+          }
+        }
+      }
+    }
+  }
+}

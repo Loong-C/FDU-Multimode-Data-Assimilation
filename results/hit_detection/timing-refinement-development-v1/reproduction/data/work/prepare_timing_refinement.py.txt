@@ -1,0 +1,90 @@
+"""Freeze contact scores and derive training-only timing targets on native clocks."""
+from pathlib import Path
+import sys,json,subprocess
+from hashlib import sha256
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+import torch
+from badminton import hit_trajectory_fusion as fusion,hit_timing_refinement as timing
+from scripts.hit_timing_training import timing_targets
+from scripts.train_hit_raw_adaptation import load_raw_training
+from scripts.hit_exposed_training import load_exposed_raw_training
+from prepare_trajectory_fusion import WORK as OLD,BASE,BASE_SHA,CASEFILE
+from evaluate_trajectory_fusion import load_networks,policy
+
+WORK=ROOT/'data/work/hit_timing_refinement_v1'
+SCORE_ARCHIVE=ROOT/'results/hit_detection/trajectory-fusion-development-v1'
+SCORE_EVALUATION=SCORE_ARCHIVE/'evaluation.json'
+SCORE=SCORE_ARCHIVE/'models/trajectory_arm-epoch-58.npz'
+SCORE_SHA='bf3f5abdd4f350f735aea195d5caf2d4c677ef03a26151a7c833e6e697ce31c0'
+SCORE_STRENGTH=.25
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+def write(p,value):Path(p).write_text(json.dumps(value,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+
+def freeze():
+    assert digest(BASE)==BASE_SHA and digest(SCORE)==SCORE_SHA
+    WORK.mkdir(exist_ok=True);assert not (WORK/'plan.json').exists()
+    plan=dict(version=timing.VERSION,base_sha256=BASE_SHA,score_model_sha256=SCORE_SHA,
+        score_model=SCORE.relative_to(ROOT).as_posix(),score_strength=SCORE_STRENGTH,
+        score_choice='Freeze the prior trajectory_arm checkpoint, which retained raw frame 126 unlike the shared-gate control. This choice uses known development/training results; it is not a new independent comparison.',
+        git_head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+        seeds=[8649,18649],modes=list(timing.MODES),epochs=60,batch_size=2048,
+        optimizer='AdamW',learning_rate=.001,weight_decay=.0001,correction_square_penalty=.001,
+        loss='Smooth-L1 on effective offset seconds / .08 with beta=.25, plus .001*(correction/.08)^2. Raw source weight 4 retained; multiply by exp(-.5*(reference_distance/.08)^2).',
+        strengths=[0.,.25,.5,1.],threads=2,device='cpu',
+        architecture='96/48 timing MLP on head context or full trajectory inputs plus effective base offset. Optional 64/32 arm/shared-gate branch. Final summed output .16*tanh in seconds, final layers zero initialized.',
+        supervision='Only five training matches and 15 already-training raw clips. Existing Gaussian centers are verified against BFMD references or saved visual-to-departure conversions. Nearest in-run reference within .16s; clamp target to existing +/-2 source-frame decoder support. Original sparse/uncertain masks retained. Reference locations never enter inference features.',
+        fixed_classification='Frozen composite scores and candidates, same decoder threshold/NMS/source-frame bounds. Only offset_s is changed. No new wrist rescues after timing: preserve first-pass wrist additions; crossing/collision falls back to all original clip events. Event identities/counts/scores must remain fixed.',
+        selection='Two existing BFMD development matches: maximize F1@100ms then F1@50ms, smaller strength, earlier epoch. Four timing modes increase selection search. All raw videos remain training data.',
+        limitations='Timing alone cannot reach 100% because frozen event counts differ from reference counts. Pixel interval uncertainty remains; the old point/conversion targets are not revised. Timing target clipping ignores next-peak ordering bounds, which the decoder still enforces.',
+        independent_test='No BFMD test/legacy or sealed v3 inference; no reference edits.',
+        source_files_sha256={p:digest(ROOT/p) for p in (
+            'badminton/hit_timing_refinement.py','scripts/hit_timing_training.py','scripts/validate_hit_timing_refinement.py',
+            'badminton/hit_trajectory_fusion.py','badminton/hit_rally_model.py',
+            'data/work/prepare_timing_refinement.py','data/work/train_timing_refinement.py',
+            'data/work/evaluate_timing_refinement.py','data/work/hit_trajectory_fusion_v1/data.json',
+            'results/hit_detection/trajectory-fusion-development-v1/evaluation.json',
+            'data/work/hit_timing_capacity/results.json')})
+    write(WORK/'plan.json',plan);print('Frozen',digest(WORK/'plan.json'),flush=True)
+
+def build():
+    plan=read(WORK/'plan.json');old=read(OLD/'data.json')
+    for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+    assert not (WORK/'data.json').exists();(WORK/'cache').mkdir(exist_ok=True)
+    torch.set_num_threads(2);nets=load_networks(SCORE);p=policy()
+    original,_=load_raw_training();exposed,_=load_exposed_raw_training()
+    records={r['id']:r for r in original+exposed}
+    frozen=read(SCORE_EVALUATION)['models']['trajectory_arm']
+    report=dict(plan_sha256=digest(WORK/'plan.json'),previous_data_sha256=digest(OLD/'data.json'),
+                sources=old['sources'],training=[],validation=[],raw_evaluation=[])
+    for group in ('training','validation','raw_evaluation'):
+        for row in old[group]:
+            assert digest(OLD/row['path'])==row['sha256']
+            with np.load(OLD/row['path'],allow_pickle=False) as a:z={k:a[k] for k in a.files}
+            x,pose=fusion.combine_inputs(z['context'],z['trajectory'],z['geometry'],z['motion'])
+            scores,preds=fusion.calibrated_scores(z,x,pose,z['gate'],z['candidates'],nets,p,strength=SCORE_STRENGTH)
+            z.update(frozen_scores=scores,timing_candidates=preds['eligible'])
+            np.testing.assert_array_equal(z['timing_candidates'],z['candidates'])
+            info=dict(row,previous_cache_sha256=row['sha256'])
+            if group=='training':
+                if row['kind']=='bfmd':refs=np.asarray(row['references'],dtype=int)
+                else:
+                    start=records[row['id']].get('source_start_frame',0)
+                    refs=np.asarray([f-start for run in row['conversions'] for f in run['source_departure']],dtype=int)
+                np.testing.assert_array_equal(np.unique(refs),np.flatnonzero(z['targets']==1.))
+                targets=timing_targets(z['times'],refs,z['timing_candidates'],z['loss_mask'])
+                z.update(targets)
+                info.update(timing_reference_frames=refs.tolist(),timing_supervised_rows=int(targets['timing_mask'].sum()),
+                    target_reference_frames_outside_candidates=refs[~z['timing_candidates'][refs]].tolist(),
+                    timing_weight_sum=float(targets['timing_weight'].sum()))
+            if group=='raw_evaluation':info['frozen_events']=frozen['raw_clips'][row['id']]['events']
+            path=WORK/row['path'];assert not path.exists();np.savez_compressed(path,**z)
+            info['sha256']=digest(path);report[group].append(info)
+        print(group,len(report[group]),'prepared',flush=True)
+    report['training_supervised_rows']=sum(r['timing_supervised_rows'] for r in report['training'])
+    write(WORK/'data.json',report)
+    print('Timing supervision rows',report['training_supervised_rows'],flush=True)
+
+if __name__=='__main__':{'freeze':freeze,'build':build}[sys.argv[1]]()

@@ -1,0 +1,52 @@
+"""Conservative timing-only oracle bounds on fixed development event peaks."""
+from pathlib import Path
+from hashlib import sha256
+import json,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT))
+import numpy as np
+from scipy.optimize import linear_sum_assignment
+WORK=ROOT/'data/work/hit_timing_capacity';WORK.mkdir(exist_ok=True)
+assert not (WORK/'results.json').exists()
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+data_path=ROOT/'data/work/hit_trajectory_fusion_v1/data.json';data=read(data_path)
+report=dict(scope='Read-only oracle upper bounds for timing refinement of fixed BFMD development event peaks; no new predictions, parameter selection or independent test.',
+    method='For each fixed predicted peak, allow any source frame within k frames, without enforcing decoder run bounds, ordering or next-peak constraints. Compute minimum source-clock error to each reference, maximize one-to-one assignments, and independently verify cardinality by interval greedy matching. These relaxed bounds are not achievable detector results.',
+    limitation='k=2 relaxes the current decoder bounds; k=4 requires changing decoder support. An oracle reads reference locations and must never be used as inference. Event counts stay fixed, so timing alone cannot solve missing event counts.',
+    data_sha256=digest(data_path),script_sha256=digest(Path(__file__)),models={})
+for label,path,modes in (
+    ('old_arm',ROOT/'results/hit_detection/arm-motion-development-v1/evaluation.json',('static_geometry','motion_geometry')),
+    ('fusion',ROOT/'results/hit_detection/trajectory-fusion-development-v1/evaluation.json',('trajectory','trajectory_arm','trajectory_gate_control'))):
+    result=read(path)
+    for mode in modes:
+        model=result['models'][mode];summary={};details={}
+        for row in data['validation']:
+            cache=ROOT/'data/work/hit_trajectory_fusion_v1'/row['path'];assert digest(cache)==row['sha256']
+            with np.load(cache) as z:t=z['times']
+            refs=np.asarray(row['references'],dtype=int);events=model['bfmd_events'][row['id']]
+            peaks=np.array([e['peak_frame'] for e in events]);assert np.all(np.diff(peaks)>0)
+            detail={}
+            for k in (0,2,4):
+                low=(peaks-k).clip(0,len(t)-1);high=(peaks+k).clip(0,len(t)-1)
+                nearest=np.minimum(np.maximum(refs[:,None],low[None,:]),high[None,:])
+                cost=abs(t[refs,None]-t[nearest])
+                for ms in (50,100):
+                    tol=ms/1000;allowed=cost<=tol+1e-12
+                    ri,di=linear_sum_assignment(np.where(allowed,cost,1e6));tp=int(allowed[ri,di].sum())
+                    i=j=greedy=0
+                    while i<len(refs) and j<len(peaks):
+                        if t[high[j]]<t[refs[i]]-tol-1e-12:j+=1
+                        elif t[refs[i]]+tol<t[low[j]]-1e-12:i+=1
+                        else:greedy+=1;i+=1;j+=1
+                    assert tp==greedy
+                    key=f'peak_radius_{k}/{ms}ms'
+                    detail[key]=dict(tp=tp,fp=len(peaks)-tp,fn=len(refs)-tp)
+                    total=summary.setdefault(key,dict(tp=0,fp=0,fn=0))
+                    for field in total:total[field]+=detail[key][field]
+            details[row['id']]=detail
+        for ms in (50,100):assert summary[f'peak_radius_2/{ms}ms']['tp']>=model['bfmd_global'][str(ms)+'ms']['tp']
+        report['models'][label+'/'+mode]=dict(source=path.relative_to(ROOT).as_posix(),source_sha256=digest(path),
+            actual=model['bfmd_global'],oracle_bounds=summary,matches=details)
+        print(label+'/'+mode,'actual100',model['bfmd_global']['100ms'],'oracle',summary,flush=True)
+(WORK/'results.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n',encoding='utf-8')

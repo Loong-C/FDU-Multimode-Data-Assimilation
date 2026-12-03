@@ -1,0 +1,53 @@
+{
+  "version": "native-contact-timing-v1",
+  "base_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+  "score_model_sha256": "bf3f5abdd4f350f735aea195d5caf2d4c677ef03a26151a7c833e6e697ce31c0",
+  "score_model": "results/hit_detection/trajectory-fusion-development-v1/models/trajectory_arm-epoch-58.npz",
+  "score_strength": 0.25,
+  "score_choice": "Freeze the prior trajectory_arm checkpoint, which retained raw frame 126 unlike the shared-gate control. This choice uses known development/training results; it is not a new independent comparison.",
+  "git_head": "29cb7e9464804bfd364c87d6082a3102c51502ad",
+  "seeds": [
+    8649,
+    18649
+  ],
+  "modes": [
+    "context",
+    "trajectory",
+    "trajectory_arm",
+    "trajectory_gate_control"
+  ],
+  "epochs": 60,
+  "batch_size": 2048,
+  "optimizer": "AdamW",
+  "learning_rate": 0.001,
+  "weight_decay": 0.0001,
+  "correction_square_penalty": 0.001,
+  "loss": "Smooth-L1 on effective offset seconds / .08 with beta=.25, plus .001*(correction/.08)^2. Raw source weight 4 retained; multiply by exp(-.5*(reference_distance/.08)^2).",
+  "strengths": [
+    0.0,
+    0.25,
+    0.5,
+    1.0
+  ],
+  "threads": 2,
+  "device": "cpu",
+  "architecture": "96/48 timing MLP on head context or full trajectory inputs plus effective base offset. Optional 64/32 arm/shared-gate branch. Final summed output .16*tanh in seconds, final layers zero initialized.",
+  "supervision": "Only five training matches and 15 already-training raw clips. Existing Gaussian centers are verified against BFMD references or saved visual-to-departure conversions. Nearest in-run reference within .16s; clamp target to existing +/-2 source-frame decoder support. Original sparse/uncertain masks retained. Reference locations never enter inference features.",
+  "fixed_classification": "Frozen composite scores and candidates, same decoder threshold/NMS/source-frame bounds. Only offset_s is changed. No new wrist rescues after timing: preserve first-pass wrist additions; crossing/collision falls back to all original clip events. Event identities/counts/scores must remain fixed.",
+  "selection": "Two existing BFMD development matches: maximize F1@100ms then F1@50ms, smaller strength, earlier epoch. Four timing modes increase selection search. All raw videos remain training data.",
+  "limitations": "Timing alone cannot reach 100% because frozen event counts differ from reference counts. Pixel interval uncertainty remains; the old point/conversion targets are not revised. Timing target clipping ignores next-peak ordering bounds, which the decoder still enforces.",
+  "independent_test": "No BFMD test/legacy or sealed v3 inference; no reference edits.",
+  "source_files_sha256": {
+    "badminton/hit_timing_refinement.py": "ac520bbc2a2687074e660e250d32d670a61145a0a8ec2e7d5bb68358d150b8b6",
+    "scripts/hit_timing_training.py": "eb76abe055dcc58dc8a9fb4e87983e5ad7ce11087d967223e762003c84fadcc8",
+    "scripts/validate_hit_timing_refinement.py": "26fb9dfaf8a4920d82628a3af40606fe8ab57dd63e393deb961ac693bdf7df4e",
+    "badminton/hit_trajectory_fusion.py": "b2b182bc717abfeb9c731f864c746dd5c48096c86baaef9d59e57120bc1fcab2",
+    "badminton/hit_rally_model.py": "fa8013d859adf9278a80cde2de65c0cf039415438deefea71cbcdfc2e20ea954",
+    "data/work/prepare_timing_refinement.py": "47ff8ea3065f73fdc49886128cefc7a6e78e9d97fa6bea20197647238660fb9e",
+    "data/work/train_timing_refinement.py": "e440a0ea0dc4c18a2765319306c99afaeae0cd73e9926b3f704651d61203b6e3",
+    "data/work/evaluate_timing_refinement.py": "cd71c70fc6ed214ec72aea15998a133de72ce9fe307990feedb3b27badc62ac3",
+    "data/work/hit_trajectory_fusion_v1/data.json": "c1eeee45c7de6d03228c4d66cb9956673e8cce217f649b3d60df8519992ea561",
+    "results/hit_detection/trajectory-fusion-development-v1/evaluation.json": "a1007d692b5dff32120d700e2e84ab4cf3970a0cc7c398583bb8a9505a2db84d",
+    "data/work/hit_timing_capacity/results.json": "8e87d4599e7a4ca54c6a06779b65f815877cb32000d78c77fe10d6fbd5b5f8d6"
+  }
+}

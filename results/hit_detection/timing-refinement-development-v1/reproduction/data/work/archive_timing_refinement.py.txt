@@ -1,0 +1,110 @@
+"""Verify and archive the completed timing-only development experiment."""
+from pathlib import Path
+import sys, subprocess, shutil
+from hashlib import sha256
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(Path(__file__).parent))
+import numpy as np
+from prepare_timing_refinement import WORK, SCORE_EVALUATION, read, write, digest
+
+DEST = ROOT/'results/hit_detection/timing-refinement-development-v1'
+assert not DEST.exists()
+plan = read(WORK/'plan.json'); data = read(WORK/'data.json')
+selection = read(WORK/'selection.json'); evaluation = read(WORK/'evaluation.json')
+frozen = read(SCORE_EVALUATION)['models']['trajectory_arm']
+for p, h in plan['source_files_sha256'].items():
+    assert digest(ROOT/p) == h, p
+for stage in ('build', 'baseline', 'train', 'evaluate', 'windows', 'regression', 'intervals'):
+    assert read(WORK/(stage+'-process.json'))['native_returncode'] == 0, stage
+assert selection['training_rows'] == data['training_supervised_rows'] == 51088
+assert {r['path']:r['sha256'] for r in data['training']} == selection['optimizer_input_sha256']
+for row in data['training'] + data['validation'] + data['raw_evaluation']:
+    assert digest(WORK/row['path']) == row['sha256']
+assert {r['id'] for r in data['training'] if r['kind']=='bfmd'}.isdisjoint(r['id'] for r in data['validation'])
+for mode, chosen in selection['selected'].items():
+    assert digest(WORK/chosen['path']) == chosen['sha256']
+    assert evaluation['models'][mode]['bfmd_global'] == chosen['scores']
+    entries = [entry for epoch in selection['histories'][mode]['epochs'] for entry in epoch['validation']]
+    best = max(entries, key=lambda e:(e['scores']['100ms']['f1'], e['scores']['50ms']['f1'], -e['strength'], -e['epoch']))
+    assert all(chosen[k] == best[k] for k in ('epoch', 'strength', 'scores'))
+with np.load(WORK/'models/trajectory-epoch-00.npz') as a:
+    for mode in ('trajectory_arm', 'trajectory_gate_control'):
+        with np.load(WORK/f'models/{mode}-epoch-00.npz') as b:
+            for key in a.files:
+                if key.startswith(('m0_trajectory.', 'm1_trajectory.')):
+                    np.testing.assert_array_equal(a[key], b[key])
+
+constant_path = WORK/'constant-control'
+constant = read(constant_path/'evaluation.json')
+cplan = read(constant_path/'plan.json')
+assert digest(ROOT/'data/work/check_timing_constant_control.py') == cplan['script_sha256']
+assert constant['plan_sha256'] == digest(constant_path/'plan.json')
+assert [r['shift_s'] for r in constant['grid']] == cplan['shifts_s']
+assert len(constant['grid']) == 65
+best_constant = max(constant['grid'], key=lambda e:(e['scores']['100ms']['f1'], e['scores']['50ms']['f1'], -abs(e['shift_s']), -e['shift_s']))
+assert constant['models']['constant_shift']['selected'] == best_constant
+assert next(e for e in constant['grid'] if e['shift_s']==0)['scores'] == frozen['bfmd_global']
+
+identity = lambda e:(e.get('source'), e['peak_frame'], e['peak_time_s'], e['score'])
+changes = {}
+for mode, model in {**evaluation['models'], **constant['models']}.items():
+    details = dict(bfmd={}, raw={}, collision_fallbacks=[])
+    for tag, events in model['bfmd_events'].items():
+        before = frozen['bfmd_events'][tag]
+        assert list(map(identity, events)) == list(map(identity, before)), (mode,tag)
+        details['bfmd'][tag] = dict(events=len(events), moved=sum(a['frame']!=b['frame'] for a,b in zip(before,events)))
+    for tag, clip in model['raw_clips'].items():
+        before = frozen['raw_clips'][tag]['events']; events = clip['events']
+        assert list(map(identity, events)) == list(map(identity, before)), (mode,tag)
+        assert [e for e in events if e.get('source')=='wrist_flight'] == [e for e in before if e.get('source')=='wrist_flight']
+        details['raw'][tag] = dict(events=len(events), moved=sum(a['frame']!=b['frame'] for a,b in zip(before,events)))
+        if clip['collision_fallback']: details['collision_fallbacks'].append(tag)
+    changes[mode] = details
+write(WORK/'event-identity-verification.json', changes)
+
+refs = {}
+for rel in ('configs/hit-events/bfmd.json', 'configs/hit-events/unseen-matches-v3.json',
+            'configs/hit-events/blind-raw-v2.json', 'configs/hit-events/development-reference-corrections.json',
+            'results/hit_detection/rally-v2-bfmd-test-first.json'):
+    content = (ROOT/rel).read_bytes().replace(b'\r\n', b'\n')
+    assert content == subprocess.check_output(['git','show','HEAD:'+rel],cwd=ROOT).replace(b'\r\n', b'\n')
+    refs[rel] = sha256(content).hexdigest()
+window = ROOT/'data/work/hit_timing_refinement_windows'
+windows = read(window/'results.json')
+assert windows['base_exactly_reproduces_original_windows']
+assert windows['all_timing_models_preserve_event_identities_and_scores']
+interval = ROOT/'data/work/hit_timing_refinement_intervals'
+intervals = read(interval/'results.json')
+assert intervals['script_sha256'] == digest(ROOT/'data/work/check_timing_refinement_intervals.py')
+assert len(intervals['models']) == 6
+write(WORK/'verification.json', dict(all_frozen_sources_and_cache_hashes_match=True,
+    recorded_native_stages_exit_zero=True, only_training_arrays_in_optimizer=True,
+    selected_metrics_exactly_reproduced=True, selection_recomputed_from_all_histories=True,
+    constant_control_selection_recomputed_from_all_65_shifts=True,
+    constant_control_process_record='Run directly by exec_command; native exit 0 observed. No dedicated captured process record or byte streams; no timestamps reconstructed.',
+    shared_trajectory_initial_weights_identical=True, all_event_identities_and_scores_exact=True,
+    frozen_wrist_event_objects_exact=True, independent_full_clock_matching='DP and Hungarian; see evaluation and interval reports',
+    original_window_baseline_event_objects_exact=True, reference_lf_sha256=refs))
+weights = {p.relative_to(WORK).as_posix():digest(p) for p in sorted((WORK/'models').glob('*.npz'))}
+assert len(weights) == 244
+write(WORK/'all-checkpoint-hashes.json', weights)
+DEST.mkdir(parents=True)
+def copy(source, relative):
+    path = DEST/relative; path.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(source, path)
+for p in sorted(WORK.iterdir()):
+    if p.is_file() and p.suffix in ('.json', '.md', '.bin'): copy(p,p.name)
+for row in selection['selected'].values(): copy(WORK/row['path'],row['path'])
+for mode in plan['modes']: copy(WORK/f'models/{mode}-epoch-00.npz',f'models/{mode}-epoch-00.npz')
+for folder, target in ((window,'camera-windows'), (interval,'interval-sensitivity'), (constant_path,'constant-control'),
+                       (ROOT/'data/work/hit_timing_capacity','timing-capacity')):
+    for p in sorted(folder.glob('*.json')): copy(p,Path(target)/p.name)
+for name in ('prepare_timing_refinement.py','train_timing_refinement.py','evaluate_timing_refinement.py',
+             'run_timing_refinement_stage.py','verify_timing_refinement_data.py','check_timing_refinement_windows.py',
+             'run_timing_refinement_windows.py','check_timing_constant_control.py','check_timing_refinement_intervals.py',
+             'run_timing_refinement_intervals.py','audit_hit_timing_capacity.py','archive_timing_refinement.py'):
+    copy(ROOT/'data/work'/name,Path('reproduction/data/work')/(name+'.txt'))
+for rel in ('badminton/hit_timing_refinement.py','scripts/hit_timing_training.py','scripts/validate_hit_timing_refinement.py'):
+    copy(ROOT/rel,Path('reproduction')/(rel+'.txt'))
+write(DEST/'integrity.json',dict(files_sha256={p.relative_to(DEST).as_posix():digest(p) for p in sorted(DEST.rglob('*')) if p.is_file()},
+    scope='Timing-only development corrections and controls. No independent test, no default/CLI replacement.'))
+print('Verified and archived timing refinement',flush=True)

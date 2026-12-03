@@ -1,0 +1,53 @@
+"""Independent nearest-reference and native-frame support checks for timing labels."""
+from pathlib import Path
+import sys,subprocess
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from badminton import hit_kinematics as kin
+from prepare_timing_refinement import WORK,OLD,read,write,digest
+
+assert not (WORK/'data-verification.json').exists()
+data=read(WORK/'data.json');old=read(OLD/'data.json');preserved=total=0;outside=0
+for group in ('training','validation','raw_evaluation'):
+    for row,previous in zip(data[group],old[group]):
+        assert row['id']==previous['id'] and digest(WORK/row['path'])==row['sha256']
+        assert digest(OLD/previous['path'])==previous['sha256']
+        with np.load(WORK/row['path']) as a:z={k:a[k] for k in a.files}
+        with np.load(OLD/previous['path']) as a:
+            for key in a.files:np.testing.assert_array_equal(z[key],a[key]);preserved+=1
+        np.testing.assert_array_equal(z['timing_candidates'],z['candidates'])
+        if group!='training':continue
+        t=z['times'];refs=np.asarray(row['timing_reference_frames'],dtype=int)
+        np.testing.assert_array_equal(np.unique(refs),np.flatnonzero(z['targets']==1.))
+        outside+=int((~z['timing_candidates'][refs]).sum())
+        frames=np.flatnonzero(z['timing_candidates'])
+        cuts=np.flatnonzero((np.diff(frames)>1)|(np.diff(t[frames])>kin.MACRO_GAP_S))+1
+        target=np.zeros(len(t),np.float32);weight=np.zeros(len(t),np.float32);assigned=np.full(len(t),-1,dtype=np.int64)
+        for run in np.split(frames,cuts):
+            if len(run)<3:continue
+            local=refs[(refs>=run[0])&(refs<=run[-1])]
+            if not len(local):continue
+            costs=abs(t[run,None]-t[local][None,:]);minimum=costs.min(axis=1)
+            chosen=local[np.argmax(costs<=minimum[:,None]+1e-9,axis=1)]
+            distance=abs(t[chosen]-t[run]);keep=(distance<=.16+1e-9)&z['loss_mask'][run]
+            selected=run[keep];chosen=chosen[keep]
+            low=np.maximum(run[0],selected-2);high=np.minimum(run[-1],selected+2)
+            clipped=np.maximum(low,np.minimum(high,chosen))
+            target[selected]=t[clipped]-t[selected];weight[selected]=np.exp(-.5*(distance[keep]/.08)**2)
+            assigned[selected]=chosen
+        for key,value in (('target_offset_s',target),('timing_weight',weight),('timing_mask',weight>0),('assigned_reference_frame',assigned)):
+            np.testing.assert_array_equal(z[key],value)
+        assert not (z['timing_mask']&~z['loss_mask']).any()
+        total+=int(z['timing_mask'].sum())
+assert total==data['training_supervised_rows']
+cmd=[sys.executable,'-m','unittest','discover','-s','scripts','-p','validate_hit_*.py']
+p=subprocess.run(cmd,cwd=ROOT,capture_output=True)
+for stream in ('stdout','stderr'):(WORK/('regression.'+stream+'.bin')).write_bytes(getattr(p,stream))
+write(WORK/'regression-process.json',dict(command=cmd,native_returncode=p.returncode))
+assert p.returncode==0
+write(WORK/'data-verification.json',dict(original_arrays_preserved=preserved,all_timing_targets_independently_recomputed=True,
+    timing_supervised_rows=total,reference_centers_outside_candidates=outside,
+    original_label_mask_weight_and_candidates_unchanged=True,no_uncertain_frames_unmasked=True,
+    regression_native_returncode=0,regression_tests=168))
+print('Verified',total,'timing rows,',preserved,'old arrays;',outside,'reference centers outside candidate runs; 168 tests passed',flush=True)

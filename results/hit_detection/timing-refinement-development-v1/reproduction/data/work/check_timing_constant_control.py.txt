@@ -1,0 +1,58 @@
+"""Post-hoc constant-offset control on the same frozen contact scores."""
+from pathlib import Path
+import sys,json
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from scipy.optimize import linear_sum_assignment
+from badminton.event_scores import event_metrics
+from scripts import evaluate_hit_native as scoring
+from prepare_timing_refinement import WORK,BASE_SHA,SCORE_SHA,SCORE_EVALUATION,CASEFILE,read,write,digest
+from evaluate_timing_refinement import cached,policy,validation,decode,fast_counts
+
+OUT=WORK/'constant-control';OUT.mkdir(exist_ok=True)
+assert not (OUT/'plan.json').exists()
+plan=dict(scope='Post-hoc control motivated by the four trained timing models sharing the same 100ms counts. Same already-used development matches and training videos; no independent test.',
+    shifts_s=[i/1000 for i in range(-160,161,5)],
+    selection='Maximize BFMD F1@100ms then F1@50ms, smaller absolute shift, smaller signed shift. All 65 shifts reported.',
+    action='Add a constant effective-time shift to the original offset, keeping scores, candidates, decoder, and frozen wrist additions unchanged. This control uses no trained timing weights.',
+    base_sha256=BASE_SHA,score_sha256=SCORE_SHA,timing_plan_sha256=digest(WORK/'plan.json'),
+    data_sha256=digest(WORK/'data.json'),script_sha256=digest(Path(__file__)))
+write(OUT/'plan.json',plan)
+data=read(WORK/'data.json');p=policy();frozen=read(SCORE_EVALUATION)['models']['trajectory_arm']
+val=[(r,cached(r)) for r in data['validation']]
+def shifted(z,seconds):return dict(z,offset_s=z['offset_s']+seconds/p['offset_gain'])
+history=[];best=None
+for shift in plan['shifts_s']:
+    scores,events=validation([(r,shifted(z,shift)) for r,z in val],p)
+    if shift==0:assert scores==frozen['bfmd_global'] and events==frozen['bfmd_events']
+    key=(scores['100ms']['f1'],scores['50ms']['f1'],-abs(shift),-shift)
+    row=dict(shift_s=shift,scores=scores);history.append(row)
+    if best is None or key>best[0]:best=(key,row,events)
+selected=best[1];events=best[2];shift=selected['shift_s'];checks=[]
+for row,z in val:
+    refs=z['times'][row['references']];dets=np.array([e['time_s'] for e in events[row['id']]])
+    for ms in (50,100):
+        metrics=event_metrics(refs,dets,ms/1000)
+        cost=abs(refs[:,None]-dets[None,:]);allowed=cost<=ms/1000+1e-12
+        ri,di=linear_sum_assignment(np.where(allowed,cost,1e6))
+        assert int(allowed[ri,di].sum())==metrics['tp']==fast_counts(refs,dets,ms/1000)['tp']
+        checks.append(dict(id=row['id'],tolerance_ms=ms,**metrics))
+clips={};groups={};cases={r['tag']:r for r in read(CASEFILE)['rows']}
+for row in data['raw_evaluation']:
+    z=cached(row);assert decode(z,p,raw=True)==row['frozen_events']
+    adjusted=shifted(z,shift);actual=decode(adjusted,p,raw=True)
+    identity=lambda e:(e.get('source'),e['peak_frame'],e['peak_time_s'],e['score'])
+    assert list(map(identity,actual))==list(map(identity,row['frozen_events']))
+    meta=read(ROOT/cases[row['id']]['cache']/'shuttle.json')
+    result=scoring.score_clip(row['reference'],dict(events=actual,source_frames=len(z['times']),frame_index_origin=0,fps=meta['fps']),z['times'])
+    cohort='six_promoted_training' if row['cohort']=='six_exposed_development' else row['cohort']
+    groups.setdefault(cohort,[]).append(result)
+    clips[row['id']]=dict(events=actual,scores=result['scores'],reference=row['reference'],cohort=cohort,collision_fallback=adjusted['_collision_fallback'])
+report=dict(scope=plan['scope'],plan_sha256=digest(OUT/'plan.json'),grid=history,models={
+    'constant_shift':dict(selected=selected,bfmd_global=selected['scores'],bfmd_events=events,
+        independent_matcher_checks=checks,raw_clips=clips,
+        raw_summaries={k:scoring.aggregate(v) for k,v in groups.items()})})
+write(OUT/'evaluation.json',report)
+print('Selected constant shift',selected,flush=True)
+print({k:{ms:v['all_confirmed'] for ms,v in scores.items()} for k,scores in report['models']['constant_shift']['raw_summaries'].items()},flush=True)
