@@ -1,0 +1,42 @@
+{
+  "models": {
+    "parent": {
+      "model": {
+        "path": "results/hit_detection/native-backend-boundary-development/boundary/rally_hit_native_boundary.npz",
+        "sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0"
+      },
+      "clip": "1_03_02",
+      "events": 16,
+      "native_returncode": 0,
+      "exact_api_events": true,
+      "prediction_sha256": "4df53d1f6021ef52479c146aee2ffed10ebaefda4446b25bd670d217426a9819"
+    },
+    "hit_only": {
+      "model": {
+        "path": "data/work/hit_focused_distillation_v1/hit_only/ensemble-epoch-3.npz",
+        "sha256": "d7eeb4f3af471d94369bfd86562cd5eebcfb072fa9ff03db1236e4f17ac4c82c"
+      },
+      "clip": "1_03_02",
+      "events": 16,
+      "native_returncode": 0,
+      "exact_api_events": true,
+      "prediction_sha256": "c0ca494e541681111e1747de2f6590afbe0cba61212144ba515cf3cb97a714ee"
+    },
+    "hit_offset_anchor": {
+      "model": {
+        "path": "data/work/hit_focused_distillation_v1/hit_offset_anchor/ensemble-epoch-3.npz",
+        "sha256": "d4d5c5bdfc47cc0a2db74579884acbe7ee297ca89ce655a73f6f37daca6d7186"
+      },
+      "clip": "1_03_02",
+      "events": 16,
+      "native_returncode": 0,
+      "exact_api_events": true,
+      "prediction_sha256": "2fbd6c1bfc04f36c167c9584d7c02bec2ebb007351e71205d329d8ae93f24d62"
+    }
+  },
+  "aliases": {
+    "hit_only": "hit_only",
+    "hit_offset_anchor": "hit_offset_anchor"
+  },
+  "script_sha256": "e870399ae9c7a55b78271d1b058d862ede1e8420b2de651e7a6ae2892ddd135c"
+}

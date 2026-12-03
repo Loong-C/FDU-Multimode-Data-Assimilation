@@ -1,0 +1,124 @@
+"""Validate complete training traces, portable ensembles and full-clock matches."""
+from pathlib import Path
+import sys,time,copy
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from hit_focus_common import *
+import numpy as np
+import torch
+from scipy.optimize import linear_sum_assignment
+from torch.nn.utils.rnn import pad_sequence
+from badminton import hit_rally_model as rally
+from scripts.train_hit_rally import compute_loss
+from scripts.hit_training_data import iter_matches
+
+plan=checked_plan();started=time.perf_counter();torch.set_num_threads(plan['threads'])
+extra=read(WORK/'selection-serialization-fix-plan.json')
+for p,h in extra['files_sha256'].items():assert digest(ROOT/p)==h,p
+data=read(PARENT/'dataset.json');assert digest(PARENT/'training.npz')==data['training_sha256']
+assert read(PARENT/'data-verification.json')['all_checks_passed'] and read(WORK/'offset-verification.json')['all_checks_passed']
+for label in ('offsets','verify_offsets','regression',*plan['modes'],'select_v2','verify_parent_comparison'):
+    p=read(WORK/(label+'-process.json'));assert p['native_returncode']==0
+    for suffix in ('stdout','stderr'):assert digest(WORK/(label+'.'+suffix+'.bin'))==p[suffix+'_sha256']
+offset_info=read(WORK/'offset-targets.json');assert digest(WORK/'offset-targets.npz')==offset_info['targets_sha256']
+with np.load(BASE,allow_pickle=False) as src:parent_arrays={k:src[k].copy() for k in src.files}
+histories={};weights_checked=0;first_losses=[];selection=read(WORK/'selection.json')
+with np.load(PARENT/'training.npz',allow_pickle=False) as src:training={k:src[k].copy() for k in src.files}
+with np.load(WORK/'offset-targets.npz',allow_pickle=False) as src:training['offset_seconds']=src['offset_seconds']
+bounds=training['bounds'];policy_keys=('score_cutoff','separation_s','bounce_weight','live_weight','serve_boost','offset_gain','center','scale','pre_serve_window_s','version','norm_scope')
+for mode in plan['modes']:
+    history=read(WORK/mode/'training.json');histories[mode]=history
+    assert history['plan_sha256']==digest(WORK/'plan.json') and history['dataset_sha256']==digest(PARENT/'dataset.json') and history['offset_targets_sha256']==offset_info['targets_sha256']
+    assert len(history['histories'])==2
+    for name,h in history['models'].items():
+        path=WORK/mode/name;assert digest(path)==h
+        with np.load(path,allow_pickle=False) as src:
+            for k in src.files:
+                if src[k].dtype.kind in 'fc':assert np.isfinite(src[k]).all(),(path,k)
+            for k in policy_keys:np.testing.assert_array_equal(src[k],parent_arrays[k])
+            assert (src['scale']>0).all()
+        weights_checked+=1
+    for epoch in range(1,plan['epochs']+1):
+        with np.load(WORK/mode/f'ensemble-epoch-{epoch}.npz',allow_pickle=False) as ensemble:
+            assert int(ensemble['ensemble_size'])==2
+            for member in range(2):
+                with np.load(WORK/mode/f'member-{member}-epoch-{epoch}.npz',allow_pickle=False) as single:
+                    assert int(single['ensemble_size'])==1
+                    for k in single.files:
+                        if k.startswith('m0_param_'):np.testing.assert_array_equal(single[k],ensemble[f'm{member}_'+k[3:]])
+    model=rally.load_model(BASE,device='cuda')
+    for member,item in enumerate(history['histories']):
+        assert item['member']==member and item['seed']==plan['seeds'][member]
+        assert item['backend']['effective']=='native_cuda'
+        rng=np.random.default_rng(plan['seeds'][member])
+        for epoch,row in enumerate(item['epochs'],1):
+            order=rng.permutation(data['total_sequences']).tolist();batches=[]
+            for start in range(0,len(order),256):
+                pool=sorted(order[start:start+256],key=lambda i:int(bounds[i+1]-bounds[i]))
+                batches.extend(pool[j:j+32] for j in range(0,len(pool),32))
+            rng.shuffle(batches);assert row['batches']==batches and row['epoch']==epoch and row['updates']==len(batches)
+            flat=[i for b in batches for i in b];assert sorted(flat)==list(range(data['total_sequences']))
+            assert row['batch_order_sha256']==sha256(np.array(flat,np.int64).tobytes()).hexdigest()
+            trace=np.array(row['loss_trace']);assert trace.shape==(len(batches),5) and np.isfinite(trace).all()
+            np.testing.assert_allclose(trace[:,3],trace[:,0]+plan['coefficient']*trace[:,1]+plan['offset_coefficients'][mode]*trace[:,2],atol=4e-8,rtol=2e-7)
+            np.testing.assert_array_equal(trace.mean(axis=0),row['means'])
+        # Replay the first stochastic forward pass and gradient, evaluating KL
+        # with an independent logaddexp identity rather than the loss helper.
+        torch.manual_seed(plan['seeds'][member]);net=copy.deepcopy(model['networks'][member]);net.set_gru_training_backend('auto');net.train()
+        first=item['epochs'][0];batch=first['batches'][0];ranges=[slice(bounds[i],bounds[i+1]) for i in batch]
+        lengths=torch.tensor([r.stop-r.start for r in ranges],dtype=torch.long)
+        values={k:pad_sequence([torch.from_numpy(training[k][r]) for r in ranges],batch_first=True).cuda() for k in ('inputs','labels','full_teacher','teacher_mask','offset_seconds')}
+        out=net(values['inputs'],lengths);labels=values['labels'];q=values['full_teacher'][:,:,0];mask=values['teacher_mask']
+        supervised=compute_loss(out,labels[:,:,:6],labels[:,:,6])
+        entropy=torch.where(q>0,q*torch.log(q.clamp_min(torch.finfo(q.dtype).tiny)),0)+torch.where(q<1,(1-q)*torch.log((1-q).clamp_min(torch.finfo(q.dtype).tiny)),0)
+        soft=((torch.logaddexp(torch.zeros_like(out[:,:,0]),out[:,:,0])-q*out[:,:,0]+entropy)*mask).sum()/mask.sum().clamp_min(1)
+        real=(torch.arange(out.shape[1],device=out.device)[None,:]<lengths.to(out.device)[:,None]).float()
+        physical=.08*(2*torch.sigmoid(2*out[:,:,4])-1)
+        preservation=(((physical-values['offset_seconds'][:,:,member])/plan['offset_scale_s']).square()*real).sum()/real.sum()
+        loss=supervised+plan['coefficient']*soft+plan['offset_coefficients'][mode]*preservation;loss.backward();norm=torch.nn.utils.clip_grad_norm_(net.parameters(),4.)
+        actual=[float(v.detach()) for v in (supervised,soft,preservation,loss,norm)]
+        np.testing.assert_allclose(actual,first['loss_trace'][0],rtol=3e-5,atol=2e-7)
+        first_losses.append(dict(mode=mode,member=member,recomputed=actual,recorded=first['loss_trace'][0]))
+        del net,out,values
+    del model
+for member in range(2):
+    for left,right in zip(histories['hit_only']['histories'][member]['epochs'],histories['hit_offset_anchor']['histories'][member]['epochs']):
+        assert left['batches']==right['batches']
+    assert histories['hit_only']['histories'][member]['epochs'][0]['loss_trace'][0][0]==histories['hit_offset_anchor']['histories'][member]['epochs'][0]['loss_trace'][0][0]
+
+control=read(PARENT/'full_teacher/training.json')
+for mode,history in histories.items():
+    for member in range(2):
+        for current,old in zip(history['histories'][member]['epochs'],control['histories'][member]['epochs']):
+            assert current['batches']==old['batches']
+old_rows=[r for r in read(PARENT/'selection.json')['rows'] if r['mode'] in ('parent','full_teacher')]
+assert selection['reused_four_head_control']==old_rows
+
+matches={m['match']:m for m in iter_matches('validation')};assignments=0
+assert len(selection['rows'])==1+2*plan['epochs']
+for row in selection['rows']:
+    assert digest(ROOT/row['path'])==row['sha256'];totals={ms:dict(tp=0,fp=0,fn=0) for ms in ('100','50')}
+    assert {m['match'] for m in row['matches']}==set(matches)
+    for item in row['matches']:
+        original=matches[item['match']];t=(np.arange(len(original['xy_px']))+original['source_start_frame'])/original['fps']
+        ref=np.concatenate([r['source_hit_frames'] for r in original['rallies']])/original['fps'];np.testing.assert_array_equal(ref,item['references'])
+        events=item['events'];det=np.array([e['time_s'] for e in events]);assert all(t[e['frame']]==e['time_s'] and t[e['peak_frame']]==e['peak_time_s'] for e in events)
+        for ms in ('100','50'):
+            tolerance=int(ms)/1000;distance=np.abs(ref[:,None]-det);penalty=len(ref)+1
+            cost=np.column_stack((np.where(distance<=tolerance+1e-12,distance,penalty*2),np.full((len(ref),len(ref)),penalty)))
+            ii,jj=linear_sum_assignment(cost);pairs=[(int(i),int(j)) for i,j in zip(ii,jj) if j<len(det)];recorded=item['scores'][ms]
+            assert len(pairs)==recorded['tp'] and len(det)-len(pairs)==recorded['fp'] and len(ref)-len(pairs)==recorded['fn']
+            assert abs(sum(distance[i,j] for i,j in pairs)-sum(abs(v) for v in recorded['signed_error_s']))<1e-8
+            saved_pairs=recorded['matches'];assert len({i for i,j in saved_pairs})==len(saved_pairs)==len({j for i,j in saved_pairs})
+            assert all(distance[i,j]<=tolerance+1e-12 for i,j in saved_pairs)
+            for k in totals[ms]:totals[ms][k]+=recorded[k]
+            assignments+=1
+    for ms,total in totals.items():
+        for k,v in total.items():assert row['totals'][ms][k]==v
+        a,b,c=(total[k] for k in ('tp','fp','fn'));assert row['totals'][ms]['f1']==2*a/(2*a+b+c)
+for mode in plan['modes']:
+    best=max((r for r in selection['rows'] if r['mode'] in ('parent',mode)),key=lambda r:(r['totals']['100']['f1'],r['totals']['50']['f1'],-r['epoch']))
+    assert selection['selected'][mode]=={k:best[k] for k in ('mode','epoch','path','sha256','totals')}
+checked_plan();write(WORK/'training-verification.json',dict(all_checks_passed=True,model_archives_checked=weights_checked,
+    independent_assignments=assignments,first_step_replays=first_losses,elapsed_s=time.perf_counter()-started,
+    plan_sha256=digest(WORK/'plan.json'),verification_plan_sha256=digest(WORK/'selection-serialization-fix-plan.json')))
+print('Training/selection verified',weights_checked,'models',assignments,'assignments',flush=True)

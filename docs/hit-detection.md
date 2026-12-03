@@ -114,6 +114,8 @@ python -m badminton.hit_video "比赛片段.mp4" --device cpu --model results/hi
 
 随后直接微调基础网络，配对比较裁切教师与完整上下文教师；两组输入、批次、步数和解码参数相同，只有新增裁切序列的四头软目标不同。完整教师选中第 2 轮，BFMD 开发 ±100 ms 从父模型 1276/64/122 变为 1282/65/116，±50 ms 却从 1199/141/199 退为 1195/152/203。15 段训练原片为 214/1/0 与 199/16/15，增强裁切窗口为 199/12/14 与 180/31/33。回合分数的裁切漂移减少约 30.6%，击球分数仅减少约 1.3%，对原完整教师的击球分数误差反而略增，下一轮需单独检验击球目标与时刻约束。318 项回归、全部原监督张量重建、24 个权重检查、独立匹配和三次 MP4 CLI 对照通过；一次 JSON 元组／列表比较失败及修正保留。新基础权重保留为实验，不绕过旧融合／树包的模型绑定，首次独立结果未重开。[完整上下文蒸馏、配对结果与限制](../results/hit_detection/context-distillation-development-v1/README.md)
 
+继续用相同训练数据强化单击球头，并配对加入父模型偏移保持先验后，两组均选中第 3 轮。约束组 BFMD 完整开发比赛为 1285/67/113（±100 ms）和 1201/151/197（±50 ms）：相对父模型净少漏 9 拍、多报 3 次，50 ms F1 仍较低。15 段原片按旧点参考均退为 213/3/1 与 197/19/17，但新增旧点漏检是预测由第 77 帧移至第 79 帧；既有像素复核给出的区间为 78–80 帧，旧第 76 帧在区间外。福州 58 拍最保守 100 ms 因而改善至 58/0/0，50 ms 仍为 45/13/13；两套口径同时保留。偏移约束减小峰处漂移，却加大裁切击球分数漂移，尚非整体零错方案。324 项回归、24 个权重、全量批次、独立事件匹配和三次 MP4 CLI 对照通过；父模型存档比较的元组／列表差异已独立逐值核实，原失败与仅改序列化比较后的重跑均归档。默认模型与首次独立结果不变。[击球头、时间偏移与像素区间对照](../results/hit_detection/hit-focused-distillation-development-v1/README.md)
+
 ```powershell
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_v2.npz --mode multimodal --output hits-v2.json
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_raw.npz --mode pose --output hits-pose.json

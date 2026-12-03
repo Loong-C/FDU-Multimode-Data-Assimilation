@@ -1,0 +1,83 @@
+"""Post-hoc score/offset factorial on the same full-clock development matches."""
+from pathlib import Path
+import sys,datetime,subprocess,time,json,hashlib
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+import numpy as np
+import torch
+from scipy.optimize import linear_sum_assignment
+from badminton import hit_rally_model as rally
+from badminton.event_scores import event_metrics
+from scripts.hit_training_data import iter_matches
+from context_distillation_common import BASE,BASE_SHA,read,digest,write,checked_plan
+WORK=ROOT/'data/work/hit_context_timing_audit_v1'
+SOURCE=ROOT/'data/work/hit_context_distillation_v1/selection.json'
+
+def freeze():
+    checked_plan();assert not WORK.exists();WORK.mkdir()
+    selection=read(SOURCE);models={'parent':dict(path=BASE.relative_to(ROOT).as_posix(),sha256=BASE_SHA)}
+    models.update({name:{k:item[k] for k in ('path','sha256')} for name,item in selection['selected'].items()})
+    files=set(read(ROOT/'data/work/hit_context_distillation_v1/plan.json')['files_sha256'])
+    files.update(('data/work/audit_context_timing.py','data/work/run_context_timing.py',SOURCE.relative_to(ROOT).as_posix()))
+    files.update(v['path'] for v in models.values())
+    write(WORK/'plan.json',dict(frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        git_head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),models=models,
+        scope='Post-hoc diagnosis of the previous paired distillation experiment, on its same two BFMD development matches. For each selected new model cross parent/new composite scores and parent/new offset predictions. Same candidate sets, decoder policy and original clocks. No training, threshold search, model promotion or independent test.',
+        verification='Exactly reproduce the three archived endpoint event objects; independently check maximum-cardinality/minimum-total-time matches for every factorial condition at100/50ms, and retain all events. Same-score cases must retain the same peak frames; report how many output frames change.',
+        files_sha256={p:digest(ROOT/p) for p in sorted(files)}))
+
+def run():
+    plan=read(WORK/'plan.json');assert not (WORK/'results.json').exists();started=time.perf_counter()
+    for p,h in plan['files_sha256'].items():assert digest(ROOT/p)==h,p
+    torch.set_num_threads(2);models={n:rally.load_model(ROOT/s['path'],device='cpu') for n,s in plan['models'].items()}
+    parent=models['parent'];keys=('score_cutoff','separation_s','offset_gain');policy={k:float(parent[k]) for k in keys}
+    for model in models.values():
+        for key in (*keys,'bounce_weight','live_weight','serve_boost','pre_serve_window_s','center','scale'):
+            np.testing.assert_array_equal(model[key],parent[key])
+    old=read(SOURCE);expected={}
+    for name in models:
+        chosen=next(r for r in old['rows'] if r['mode']=='parent') if name=='parent' else next(r for r in old['rows'] if r['mode']==old['selected'][name]['mode'] and r['epoch']==old['selected'][name]['epoch'])
+        expected[name]={r['match']:r for r in chosen['matches']}
+    conditions=[('parent','parent','parent')]
+    for name in ('local_teacher','full_teacher'):
+        conditions.extend(((name+'_scores',name,'parent'),(name+'_offset','parent',name),(name+'_both',name,name)))
+    results={key:dict(score_source=s,offset_source=o,matches=[],totals={ms:dict(tp=0,fp=0,fn=0) for ms in ('100','50')}) for key,s,o in conditions}
+    caches=[];checks=0;endpoint_checks=0;peak_checks=[]
+    for match in iter_matches('validation'):
+        t=(np.arange(len(match['xy_px']))+match['source_start_frame'])/match['fps']
+        refs=np.concatenate([r['source_hit_frames'] for r in match['rallies']])/match['fps'];predictions={};scores={}
+        for name,model in models.items():
+            p=rally.score_track(t,match['xy_px'],match['image_size'],model);predictions[name]=p
+            scores[name]=rally.composite_scores(p,**{k:float(model[k]) for k in ('bounce_weight','live_weight','serve_boost')})
+        for name,p in predictions.items():
+            for key in ('eligible','clean_seen'):np.testing.assert_array_equal(p[key],predictions['parent'][key])
+        cache=WORK/(match['match']+'.npz');np.savez_compressed(cache,times=t,references=refs,
+            **{name+'__'+k:v for name,p in predictions.items() for k,v in p.items()},**{name+'__scores':v for name,v in scores.items()})
+        caches.append(dict(path=cache.name,sha256=digest(cache),match=match['match']))
+        all_events={}
+        for key,s,o in conditions:
+            p=dict(predictions[s],offset_s=predictions[o]['offset_s'])
+            events=rally.decode_events(t,scores[s],p,**policy);all_events[key]=events
+            assert all(t[e['frame']]==e['time_s'] and t[e['peak_frame']]==e['peak_time_s'] for e in events)
+            if s==o:
+                assert events==expected[s][match['match']]['events'];endpoint_checks+=1
+            det=np.asarray([e['time_s'] for e in events]);values={}
+            for ms in ('100','50'):
+                tolerance=int(ms)/1000;value=event_metrics(refs,det,tolerance);d=abs(refs[:,None]-det);penalty=len(refs)+1
+                costs=np.column_stack((np.where(d<=tolerance+1e-12,d,penalty*2),np.full((len(refs),len(refs)),penalty)))
+                ii,jj=linear_sum_assignment(costs);pairs=[(i,j) for i,j in zip(ii,jj) if j<len(det)]
+                assert len(pairs)==value['tp'] and abs(sum(d[i,j] for i,j in pairs)-sum(abs(x) for x in value['signed_error_s']))<1e-8
+                values[ms]=value;checks+=1
+                for metric in ('tp','fp','fn'):results[key]['totals'][ms][metric]+=value[metric]
+            results[key]['matches'].append(dict(match=match['match'],fps=match['fps'],references=refs.tolist(),events=events,scores=values))
+        for name in ('local_teacher','full_teacher'):
+            for a,b in (('parent',name+'_offset'),(name+'_scores',name+'_both')):
+                left,right=all_events[a],all_events[b]
+                assert [e['peak_frame'] for e in left]==[e['peak_frame'] for e in right]
+                peak_checks.append(dict(match=match['match'],before=a,after=b,peaks=len(left),changed_frames=sum(x['frame']!=y['frame'] for x,y in zip(left,right))))
+    for p,h in plan['files_sha256'].items():assert digest(ROOT/p)==h,p
+    write(WORK/'results.json',dict(plan_sha256=digest(WORK/'plan.json'),conditions=results,caches=caches,
+        exact_endpoint_objects=endpoint_checks,independent_assignment_checks=checks,same_score_peak_checks=peak_checks,elapsed_s=time.perf_counter()-started))
+    print({k:v['totals'] for k,v in results.items()},flush=True)
+    print('Verified',endpoint_checks,'archived endpoints;',checks,'assignments',flush=True)
+
+if __name__=='__main__':{'freeze':freeze,'run':run}[sys.argv[1]]()

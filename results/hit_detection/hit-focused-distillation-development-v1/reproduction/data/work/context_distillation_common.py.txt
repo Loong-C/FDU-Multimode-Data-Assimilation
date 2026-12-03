@@ -1,0 +1,24 @@
+from pathlib import Path
+from hashlib import sha256
+import json
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT), str(Path(__file__).parent)]
+WORK = ROOT / 'data/work/hit_context_distillation_v1'
+BASE = ROOT / 'results/hit_detection/native-backend-boundary-development/boundary/rally_hit_native_boundary.npz'
+BASE_SHA = '0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0'
+CROPS = ROOT / 'data/work/hit_tree_crop_v1/dataset.json'
+read = lambda p: json.loads(Path(p).read_bytes())
+digest = lambda p: sha256(Path(p).read_bytes()).hexdigest()
+
+def write(path, value):
+    with Path(path).open('x', encoding='utf-8', newline='\n') as stream:
+        json.dump(value, stream, indent=2, allow_nan=False)
+        stream.write('\n')
+
+def checked_plan():
+    plan = read(WORK/'plan.json')
+    for path, expected in plan['files_sha256'].items():
+        assert digest(ROOT/path) == expected, path
+    return plan

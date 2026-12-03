@@ -1,0 +1,92 @@
+"""Freeze and encode paired local/full teacher targets on existing train crops."""
+from pathlib import Path
+import sys, datetime, subprocess, time
+ROOT=Path(__file__).resolve().parents[2]
+sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from context_distillation_common import *
+import numpy as np
+import torch
+from badminton import hit_rally_model as rally
+from badminton import hit_multimodal as visual
+from scripts import train_hit_raw_adaptation as adaptation, train_hit_rally as training
+from scripts.hit_exposed_training import load_exposed_raw_training
+from scripts.hit_context_distillation import encode_teacher_views
+from scripts.probe_hit_camera_windows import collect
+
+def freeze():
+    assert not WORK.exists()
+    assert digest(BASE)==BASE_SHA
+    files = set(str(p.relative_to(ROOT).as_posix()) for p in (ROOT/'badminton').glob('*.py'))
+    files.update('scripts/'+p for p in ('hit_context_distillation.py','validate_hit_context_distillation.py',
+        'train_hit_raw_adaptation.py','train_hit_rally.py','train_hit_detector.py','hit_training_data.py',
+        'hit_exposed_training.py','hit_boundary_training.py','probe_hit_multimodal.py','probe_hit_camera_windows.py',
+        'evaluate_hit_native.py','evaluate_hit_bfmd.py','stage7_fetch_tracknet.py','stage75_real.py'))
+    files.update('data/work/'+p for p in ('context_distillation_common.py','prepare_context_distillation.py',
+        'train_context_distillation.py','evaluate_context_distillation.py','run_context_distillation.py'))
+    files.update((BASE.relative_to(ROOT).as_posix(),CROPS.relative_to(ROOT).as_posix(),
+        'configs/hit-events/bfmd.json','configs/hit-events/blind-raw-v2.json','configs/hit-events/development-reference-corrections.json',
+        'configs/stage75/real-reference.json','configs/stage7/real_events.json',
+        'data/work/hit_camera_adaptation/evaluate_15/cases.json'))
+    plan=dict(frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        git_head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+        parent_model=str(BASE.relative_to(ROOT).as_posix()),parent_sha256=BASE_SHA,
+        modes=['local_teacher','full_teacher'],epochs=4,learning_rate=.00002,
+        coefficient=.25,seeds=[7613,17613],threads=2,device='cuda',weight_decay=.015,
+        supervised='Same original native-boundary recipe from its selected parent: five BFMD train matches, nine old raw clips plus six exposed clips, raw repeats4, camera views1 visible-events-v2, negative views1, no positive views, no Fuzhou overlay. Original hard labels/masks unchanged; raw auxiliary soft targets now supplied by the frozen selected base teacher in both groups.',
+        cropped='Reuse all216 label-independent windows from tree-crop-v1 on nine already-trained clips, both raw/enhanced =432 inputs. These exclude the old102 fixed windows but overlap the same source events. Recompute all macro/kinematic inputs after cropping. No extra hard labels or offset targets. Four frozen ensemble probabilities: local_teacher uses cropped predictions; full_teacher slices complete automatic-main-view segment predictions. Both use the same source/crop eligibility intersection. No manual label determines the crop or its teacher mask.',
+        loss='Original supervised multi-task batch mean plus.25*mean Bernoulli KL across eligible cropped frames and4heads. Mixed batches contain original supervised sequences and appended teacher-only crop sequences. Original rows have teacher mask0; new crop rows have supervised mask0. Same ordering, RNG, batches, input arrays, loss weights, optimizer updates and checkpoints in both groups; only4teacher target columns differ.',
+        training='Warm start each corresponding base ensemble member. Same two seeds, native Windows CUDA GRU backend, dropout retained, clip norm4, AdamW, cosine4epochs to.1initialLR. Save all member checkpoints then combine corresponding epochs1..4. No early stop.',
+        selection='Only the two existing BFMD development matches on full original clocks, all known references and all predictions. Compare epochs0..4 with frozen parent decoder parameters, rank F1@100,F1@50,earlier epoch. No threshold search, no per-member selection, no raw/window-based model selection.',
+        downstream='Evaluate parent and each selected ensemble on15full training MP4 sources via verified cache and102fixed windows/raw+enhanced. Report both100/50ms, sourceclock/error transitions and pixel interval sensitivity where available. Changes to base weights invalidate existing fusion/tree bindings; do not pass them to those frozen packages.',
+        limits='Teacher scores are imperfect pseudo-targets, not ground truth. All sources already used for training/development. No sealed/unseen/legacy test inference, no claim of100percent from training fit. Default and independent first reports unchanged.',
+        files_sha256={p:digest(ROOT/p) for p in sorted(files)})
+    WORK.mkdir();write(WORK/'plan.json',plan)
+    print('Frozen context distillation',digest(WORK/'plan.json'),flush=True)
+
+def build():
+    plan=checked_plan();assert not (WORK/'dataset.json').exists();started=time.perf_counter()
+    torch.set_num_threads(plan['threads']);model=rally.load_model(BASE,device='cpu')
+    assert model['norm_scope']=='frame' and len(model['networks'])==2
+    raw,provenance=adaptation.load_raw_training();promoted,promoted_provenance=load_exposed_raw_training()
+    bfmd=[training.pad_missing_context(r,before_s=float(model['pre_serve_window_s'])+.25) for r in training.iter_rich_rallies('train')]
+    audit=[]
+    dataset,counts,conversions=adaptation.build_dataset(bfmd,raw+promoted,model,4,
+        camera_views=1,camera_target_policy='visible-events-v2',boundary_negative_views=1,boundary_audit=audit)
+    assert len(dataset)==4408,len(dataset)
+    original_count=len(dataset);original_frames=sum(len(x) for x,y in dataset)
+    inputs=[x.numpy() for x,y in dataset];labels=[y.numpy() for x,y in dataset]
+    local=[np.zeros((len(x),4),np.float32) for x,y in dataset]
+    full=[v.copy() for v in local];masks=[np.zeros(len(x),np.float32) for x,y in dataset]
+    rows=[];sources={};case_by_tag={c['tag']:c for c in collect(ROOT/'data/work/hit_cut_validation')}
+    crops=read(CROPS)['crop_sources']
+    for tag,source in crops.items():
+        case=case_by_tag[tag];windows=source['windows'];assert len(windows)==24
+        assert not {tuple(w) for w in windows}&set(case['windows'])
+        assert all(case['source'][k]==source[k] for k in case['source'])
+        sources[tag]=case['source']
+        cues,_=visual.read_player_cue_cache(ROOT/'data/work/hit_cut_validation'/tag,case['source']['video_sha256'])
+        for variant in ('raw','enhanced'):
+            for item in encode_teacher_views(case['times'],case[variant],case['size'],model,windows,main_view=cues['main_view']):
+                index=len(inputs);x=item['inputs'];inputs.append(x);labels.append(np.zeros((len(x),7),np.float32))
+                local.append(item['local_targets']);full.append(item['full_targets']);masks.append(item['mask'])
+                rows.append(dict(sequence=index,clip=tag,variant=variant,window=item['window'],
+                    source_frames=item['source_frames'].tolist(),times=item['times'].tolist()))
+        print('Encoded crop targets',tag,len(rows),'sequences cumulative',flush=True)
+    bounds=np.r_[0,np.cumsum([len(x) for x in inputs])].astype(np.int64)
+    arrays=dict(inputs=np.concatenate(inputs),labels=np.concatenate(labels),local_teacher=np.concatenate(local),
+        full_teacher=np.concatenate(full),teacher_mask=np.concatenate(masks),bounds=bounds)
+    assert all(v.dtype==np.float32 for k,v in arrays.items() if k!='bounds')
+    assert np.isfinite(np.concatenate([arrays[k].ravel() for k in arrays if k!='bounds'])).all()
+    assert not arrays['teacher_mask'][:original_frames].any() and not arrays['labels'][original_frames:].any()
+    np.savez_compressed(WORK/'training.npz',**arrays)
+    report=dict(plan_sha256=digest(WORK/'plan.json'),training_sha256=digest(WORK/'training.npz'),
+        original_sequences=original_count,original_frames=original_frames,total_sequences=len(inputs),total_frames=int(bounds[-1]),
+        crop_input_windows=432,crop_sequences=len(rows),crop_frames=int(bounds[-1]-original_frames),
+        teacher_frames=int(arrays['teacher_mask'].sum()),counts=counts,raw_provenance=provenance,
+        promoted_provenance=promoted_provenance,raw_timing_conversion=conversions,boundary_audit=audit,
+        crop_sources=sources,crop_rows=rows,arrays={k:dict(shape=list(v.shape),dtype=str(v.dtype),sha256=sha256(v.tobytes()).hexdigest()) for k,v in arrays.items()},elapsed_s=time.perf_counter()-started)
+    checked_plan();write(WORK/'dataset.json',report)
+    print('Dataset',original_count,'+',len(rows),'sequences',report['teacher_frames'],'teacher frames',flush=True)
+
+if __name__=='__main__':
+    {'freeze':freeze,'build':build}[sys.argv[1]]()

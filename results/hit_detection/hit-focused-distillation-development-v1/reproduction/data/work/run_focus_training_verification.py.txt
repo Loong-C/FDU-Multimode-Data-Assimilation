@@ -1,0 +1,23 @@
+from pathlib import Path
+import sys,datetime,time,subprocess,os
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from hit_focus_common import *
+checked_plan();action=sys.argv[1]
+if action=='freeze':
+    files=['data/work/verify_focus_training_and_selection.py','data/work/run_focus_training_verification.py']
+    write(WORK/'training-verification-plan.json',dict(frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        scope='Verify every finite model/policy, exact member-to-ensemble arrays, all batch orders/losses, replay first GPU forward+gradient with an independent KL formula, and independently solve every saved full-clock assignment. No training or selection rule changes.',
+        files_sha256={p:digest(ROOT/p) for p in files}))
+    raise SystemExit(0)
+assert action=='run';started=time.perf_counter();command=[sys.executable,'-u','data/work/verify_focus_training_and_selection.py']
+env=dict(os.environ,OMP_NUM_THREADS='2',MKL_NUM_THREADS='2',CUBLAS_WORKSPACE_CONFIG=':4096:8')
+with (WORK/'verify_training.stdout.bin').open('xb') as out,(WORK/'verify_training.stderr.bin').open('xb') as err:
+    child=subprocess.Popen(command,cwd=ROOT,stdout=subprocess.PIPE,stderr=err,env=env,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+    for line in iter(child.stdout.readline,b''):
+        out.write(line);out.flush();print(line.decode(errors='replace').rstrip(),flush=True)
+    code=child.wait()
+write(WORK/'verify_training-process.json',dict(command=command,native_returncode=code,elapsed_s=time.perf_counter()-started,
+    plan_sha256=digest(WORK/'training-verification-plan.json'),stdout_sha256=digest(WORK/'verify_training.stdout.bin'),stderr_sha256=digest(WORK/'verify_training.stderr.bin')))
+print('Training verification native return',code,flush=True)
+if code:
+    print((WORK/'verify_training.stderr.bin').read_bytes().decode(errors='replace'));raise SystemExit(code)

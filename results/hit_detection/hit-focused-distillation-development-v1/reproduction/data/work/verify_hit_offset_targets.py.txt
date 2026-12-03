@@ -1,0 +1,31 @@
+"""Independently batch every parent sequence, checking preserved physical offsets."""
+from pathlib import Path
+import sys,time
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from hit_focus_common import *
+import numpy as np
+import torch
+from torch.nn.utils.rnn import pad_sequence
+from badminton import hit_rally_model as rally
+plan=checked_plan();assert not (WORK/'offset-verification.json').exists();started=time.perf_counter();torch.set_num_threads(2)
+info=read(WORK/'offset-targets.json');assert digest(WORK/'offset-targets.npz')==info['targets_sha256']
+assert digest(PARENT/'training.npz')==info['original_training_sha256'] and digest(BASE)==info['parent_sha256']
+with np.load(WORK/'offset-targets.npz',allow_pickle=False) as src:target=src['offset_seconds']
+with np.load(PARENT/'training.npz',allow_pickle=False) as src:x=torch.from_numpy(src['inputs']);bounds=src['bounds']
+assert list(target.shape)==info['shape'] and target.dtype==np.float32 and sha256(target.tobytes()).hexdigest()==info['array_sha256']
+model=rally.load_model(BASE,device='cpu');order=np.argsort(np.diff(bounds),kind='stable');counts=np.zeros(len(target),np.int8);maximum=np.zeros(2)
+with torch.inference_mode():
+    for start in range(0,len(order),32):
+        ids=order[start:start+32];lengths=torch.tensor([bounds[i+1]-bounds[i] for i in ids],dtype=torch.long)
+        inputs=pad_sequence([x[bounds[i]:bounds[i+1]] for i in ids],batch_first=True)
+        for member,net in enumerate(model['networks']):
+            predicted=.08*torch.tanh(net(inputs,lengths)[:,:,4]).numpy()
+            for j,i in enumerate(ids):
+                a,b=bounds[i:i+2];difference=abs(predicted[j,:b-a]-target[a:b,member]);maximum[member]=max(maximum[member],float(difference.max()))
+                np.testing.assert_allclose(predicted[j,:b-a],target[a:b,member],rtol=0,atol=5e-7)
+        for i in ids:counts[bounds[i]:bounds[i+1]]+=1
+assert (counts==1).all();checked_plan()
+write(WORK/'offset-verification.json',dict(all_checks_passed=True,sequence_count=len(order),row_count=len(target),
+    maximum_member_error_seconds=maximum.tolist(),absolute_tolerance_seconds=5e-7,elapsed_s=time.perf_counter()-started,
+    plan_sha256=digest(WORK/'plan.json'),targets_sha256=digest(WORK/'offset-targets.npz')))
+print('Independent packed-batch offsets verified',len(order),len(target),maximum.tolist(),flush=True)

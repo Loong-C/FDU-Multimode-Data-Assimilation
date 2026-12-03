@@ -1,0 +1,83 @@
+"""Check all crop/MP4 event clocks and assignments independently of the decoder."""
+from pathlib import Path
+import sys,time
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from hit_focus_common import *
+import numpy as np
+from scipy.optimize import linear_sum_assignment
+from badminton.video_rally import read_shuttle
+from badminton.event_scores import match_times
+from scripts.probe_hit_camera_windows import collect
+from evaluate_focus_outputs import selected_models
+
+def assignment(distance,tolerance):
+    n,m=distance.shape
+    if not n:return []
+    penalty=n+1
+    cost=np.column_stack((np.where(distance<=tolerance+1e-12,distance,penalty*2),np.full((n,n),penalty)))
+    rows,cols=linear_sum_assignment(cost)
+    return [(int(i),int(j)) for i,j in zip(rows,cols) if j<m]
+
+def point_check(ref,det,tolerance,pairs=None):
+    distance=np.abs(ref[:,None]-det);oracle=assignment(distance,tolerance)
+    original=match_times(ref,det,tolerance) if pairs is None else pairs
+    assert len(oracle)==len(original)
+    assert len({i for i,j in original})==len(original)==len({j for i,j in original})
+    assert all(distance[i,j]<=tolerance+1e-12 for i,j in original)
+    assert abs(sum(distance[i,j] for i,j in original)-sum(distance[i,j] for i,j in oracle))<1e-8
+    return original
+
+checked_plan();started=time.perf_counter();models,aliases=selected_models();windows=read(WORK/'windows.json');clips=read(WORK/'clips.json')
+assert set(windows['models'])=={item['sha256'] for item in models.values()}
+assert set(clips['models'])==set(models) and clips['aliases']==aliases
+cases={c['tag']:c for c in collect(ROOT/'data/work/hit_cut_validation')};checks=0;raw_checks=0
+for name,item in models.items():
+    assert digest(ROOT/item['path'])==item['sha256']
+    result=windows['models'][item['sha256']]
+    for variant in ('raw','enhanced'):
+        total={ms:dict(tp=0,fp=0,fn=0,left_tp=0,left_fp=0,right_tp=0,right_fp=0) for ms in ('100','50')}
+        found=[]
+        for row in result['variants'][variant]['rows']:
+            case=cases[row['clip']];a,b=row['window'];found.append((row['clip'],a,b));clock=case['times']
+            refs=case['refs'][(case['refs']>=a)&(case['refs']<b)];assert refs.tolist()==row['references']
+            det=np.array([e['time_s'] for e in row['events']]);assert all(clock[e['frame']]==e['time_s'] and clock[e['peak_frame']]==e['peak_time_s'] and a<=e['frame']<b for e in row['events'])
+            for ms in ('100','50'):
+                pairs=point_check(clock[refs],det,int(ms)/1000);paired={j for i,j in pairs}
+                left={i for i,t in enumerate(det) if t-clock[a]<=.100000001};right={i for i,t in enumerate(det) if clock[b-1]-t<=.100000001}
+                values=dict(tp=len(pairs),fp=len(det)-len(pairs),fn=len(refs)-len(pairs),left_tp=len(left&paired),left_fp=len(left-paired),right_tp=len(right&paired),right_fp=len(right-paired))
+                assert values==row['scores'][ms]
+                for k,v in values.items():total[ms][k]+=v
+                checks+=1
+        assert sorted(found)==sorted((c['tag'],a,b) for c in cases.values() for a,b in c['windows'])
+        assert total==result['variants'][variant]['totals']
+    full_cases={c['tag']:c for c in read(ROOT/'data/work/hit_camera_adaptation/evaluate_15/cases.json')['rows']}
+    assert {r['clip'] for r in clips['models'][name]['rows']}==set(full_cases)
+    totals={ms:dict(tp=0,fp=0,fn=0) for ms in ('100ms','50ms')}
+    for row in clips['models'][name]['rows']:
+        case=full_cases[row['clip']];ref=case['ref'];assert row['reference']==ref
+        assert digest(WORK/row['prediction_path'])==row['prediction_sha256']
+        pred=read(WORK/row['prediction_path']);assert row['events']==pred['events'] and pred['temporal_model_sha256']==item['sha256']
+        assert digest(ROOT/case['cache']/'shuttle.csv')==pred['shuttle_csv_sha256']
+        t=read_shuttle(ROOT/case['cache']/'shuttle.csv')[0];assert len(t)==ref['decoded_frames']
+        assert all(t[e['frame']]==e['time_s'] and t[e['peak_frame']]==e['peak_time_s'] for e in pred['events'])
+        det=np.array([e['time_s'] for e in pred['events']]);frames=[e['frame'] for e in pred['events']]
+        refs=[v['frame'] for v in ref['contacts']]
+        intervals=[v['range_inclusive'] if 'range_inclusive' in v else [v['start_frame'],v['end_frame_exclusive']-1] for v in ref.get('interval_only_contacts',[])]
+        for ms in ('100ms','50ms'):
+            scored=row['scores']['scores'][ms];tolerance=int(ms[:-2])/1000
+            pairs=[(refs.index(v['reference_frame']),frames.index(v['detected_frame'])) for v in scored['point_matches']]
+            point_check(t[refs],det,tolerance,pairs=pairs);remaining=[j for j in range(len(det)) if j not in {j for i,j in pairs}]
+            if intervals:
+                bounds=t[np.asarray(intervals)];distance=np.maximum(0,np.maximum(bounds[:,0,None]-det[remaining],det[remaining]-bounds[:,1,None]))
+                claimed=assignment(distance,tolerance)
+            else:claimed=[]
+            actual=dict(tp=len(pairs)+len(claimed),fp=len(det)-len(pairs)-len(claimed),fn=len(refs)+len(intervals)-len(pairs)-len(claimed))
+            assert all(scored['all_confirmed'][k]==v for k,v in actual.items())
+            assert len(claimed)==scored['interval_only_found']
+            for k,v in actual.items():totals[ms][k]+=v
+            raw_checks+=1
+    for ms,values in totals.items():
+        assert all(clips['models'][name]['totals'][ms]['all_confirmed'][k]==v for k,v in values.items())
+checked_plan();write(WORK/'output-metric-verification.json',dict(all_checks_passed=True,
+    window_assignments=checks,full_video_assignments=raw_checks,elapsed_s=time.perf_counter()-started,script_sha256=digest(Path(__file__))))
+print('Output metrics independently verified',checks,raw_checks,flush=True)

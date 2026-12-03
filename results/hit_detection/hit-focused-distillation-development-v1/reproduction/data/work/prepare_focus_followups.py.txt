@@ -1,0 +1,56 @@
+"""Create adapted follow-up scripts, with exact replacement checks."""
+from pathlib import Path
+import py_compile
+ROOT=Path(__file__).resolve().parents[2]
+folder=ROOT/'data/work'
+mapping={
+ 'evaluate_context_outputs':'evaluate_focus_outputs',
+ 'run_context_outputs':'run_focus_outputs',
+ 'verify_context_output_metrics':'verify_focus_output_metrics',
+ 'check_context_mp4_cli':'check_focus_mp4_cli',
+ 'check_context_intervals':'check_focus_intervals',
+ 'run_context_followups':'run_focus_followups',
+ 'analyze_context_distillation':'analyze_focus_distillation',
+ 'run_context_analysis':'run_focus_analysis',
+ 'verify_context_training_and_selection':'verify_focus_training_and_selection',
+ 'run_context_training_verification':'run_focus_training_verification',
+}
+def replace(s,a,b):
+    assert a in s,a
+    return s.replace(a,b)
+for old,new in mapping.items():
+    s=(folder/(old+'.py')).read_text(encoding='utf-8')
+    s=replace(s,'from context_distillation_common import *','from hit_focus_common import *')
+    for a,b in mapping.items():s=s.replace(a,b)
+    if old=='run_context_outputs':s=replace(s,'data/work/hit_context_distillation_v1/selection.json','data/work/hit_focused_distillation_v1/selection.json')
+    if old=='verify_context_training_and_selection':
+        s=replace(s,"data=read(WORK/'dataset.json');assert digest(WORK/'training.npz')==data['training_sha256']", "data=read(PARENT/'dataset.json');assert digest(PARENT/'training.npz')==data['training_sha256']")
+        s=replace(s,"assert read(WORK/'data-verification.json')['all_checks_passed']", "assert read(PARENT/'data-verification.json')['all_checks_passed'] and read(WORK/'offset-verification.json')['all_checks_passed']")
+        s=replace(s,"('build','regression','verify_data_v2',*plan['modes'],'select')", "('offsets','verify_offsets','regression',*plan['modes'],'select')")
+        s=replace(s,"assert read(WORK/'verify_data-process.json')['native_returncode']==1", "offset_info=read(WORK/'offset-targets.json');assert digest(WORK/'offset-targets.npz')==offset_info['targets_sha256']")
+        s=replace(s,"np.load(WORK/'training.npz'", "np.load(PARENT/'training.npz'")
+        s=replace(s,"bounds=training['bounds'];", "with np.load(WORK/'offset-targets.npz',allow_pickle=False) as src:training['offset_seconds']=src['offset_seconds']\nbounds=training['bounds'];")
+        s=replace(s,"history['dataset_sha256']==digest(WORK/'dataset.json')", "history['dataset_sha256']==digest(PARENT/'dataset.json') and history['offset_targets_sha256']==offset_info['targets_sha256']")
+        s=replace(s,"trace.shape==(len(batches),4)","trace.shape==(len(batches),5)")
+        s=replace(s,"trace[:,2],trace[:,0]+plan['coefficient']*trace[:,1]", "trace[:,3],trace[:,0]+plan['coefficient']*trace[:,1]+plan['offset_coefficients'][mode]*trace[:,2]")
+        s=replace(s,"('inputs','labels',mode,'teacher_mask')", "('inputs','labels','full_teacher','teacher_mask','offset_seconds')")
+        s=replace(s,"q=values[mode];mask=values['teacher_mask']", "q=values['full_teacher'][:,:,0];mask=values['teacher_mask']")
+        s=replace(s,"soft=((torch.logaddexp(torch.zeros_like(out[:,:,:4]),out[:,:,:4])-q*out[:,:,:4]+entropy)*mask[:,:,None]).sum()/(4*mask.sum()).clamp_min(1)", "soft=((torch.logaddexp(torch.zeros_like(out[:,:,0]),out[:,:,0])-q*out[:,:,0]+entropy)*mask).sum()/mask.sum().clamp_min(1)\n        real=(torch.arange(out.shape[1],device=out.device)[None,:]<lengths.to(out.device)[:,None]).float()\n        physical=.08*(2*torch.sigmoid(2*out[:,:,4])-1)\n        preservation=(((physical-values['offset_seconds'][:,:,member])/plan['offset_scale_s']).square()*real).sum()/real.sum()")
+        s=replace(s,"loss=supervised+plan['coefficient']*soft;loss.backward()", "loss=supervised+plan['coefficient']*soft+plan['offset_coefficients'][mode]*preservation;loss.backward()")
+        s=replace(s,"(supervised,soft,loss,norm)","(supervised,soft,preservation,loss,norm)")
+        s=replace(s,"histories['local_teacher']","histories['hit_only']")
+        s=replace(s,"histories['full_teacher']","histories['hit_offset_anchor']")
+        marker="matches={m['match']:m for m in iter_matches('validation')}"
+        control="""control=read(PARENT/'full_teacher/training.json')
+for mode,history in histories.items():
+    for member in range(2):
+        for current,old in zip(history['histories'][member]['epochs'],control['histories'][member]['epochs']):
+            assert current['batches']==old['batches']
+old_rows=[r for r in read(PARENT/'selection.json')['rows'] if r['mode'] in ('parent','full_teacher')]
+assert selection['reused_four_head_control']==old_rows
+
+"""
+        s=replace(s,marker,control+marker)
+    destination=folder/(new+'.py');assert not destination.exists()
+    destination.write_text(s,encoding='utf-8',newline='\n');py_compile.compile(str(destination),doraise=True)
+print('Prepared',len(mapping),'compiled follow-up scripts')

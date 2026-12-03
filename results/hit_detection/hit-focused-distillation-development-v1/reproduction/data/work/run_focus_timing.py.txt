@@ -1,0 +1,16 @@
+from pathlib import Path
+import sys,subprocess,time,datetime
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from hit_focus_common import read,digest,write
+WORK=ROOT/'data/work/hit_focused_timing_audit_v1';started=time.perf_counter()
+command=[sys.executable,'-u','data/work/audit_focus_timing.py','run'];when=datetime.datetime.now(datetime.timezone.utc).isoformat()
+with (WORK/'audit.stdout.bin').open('xb') as out,(WORK/'audit.stderr.bin').open('xb') as err:
+    child=subprocess.Popen(command,cwd=ROOT,stdout=subprocess.PIPE,stderr=err,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+    for line in iter(child.stdout.readline,b''):
+        out.write(line);out.flush();print(line.decode(errors='replace').rstrip(),flush=True)
+    code=child.wait()
+write(WORK/'audit-process.json',dict(command=command,started_utc=when,native_returncode=code,elapsed_s=time.perf_counter()-started,
+    plan_sha256=digest(WORK/'plan.json'),stdout_sha256=digest(WORK/'audit.stdout.bin'),stderr_sha256=digest(WORK/'audit.stderr.bin')))
+print('Timing audit native return',code,flush=True)
+if code:
+    print((WORK/'audit.stderr.bin').read_bytes().decode(errors='replace'));raise SystemExit(code)

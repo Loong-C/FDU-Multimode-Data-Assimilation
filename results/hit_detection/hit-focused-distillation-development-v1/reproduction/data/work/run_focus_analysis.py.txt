@@ -1,0 +1,21 @@
+from pathlib import Path
+import sys,subprocess,datetime,time,os
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from hit_focus_common import *
+checked_plan();action=sys.argv[1]
+if action=='freeze':
+    files=['data/work/analyze_focus_distillation.py','data/work/run_focus_analysis.py','data/work/evaluate_focus_outputs.py']
+    write(WORK/'analysis-plan.json',dict(frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        scope='Defined during training, before checkpoint development results: all selected models vs parent error transitions and four-head probability drift on old102windows. No model selection from these diagnostics.',
+        files_sha256={p:digest(ROOT/p) for p in files}));raise SystemExit(0)
+assert action in ('transitions','drift');command=[sys.executable,'-u','data/work/analyze_focus_distillation.py',action];started=time.perf_counter()
+with (WORK/(action+'.stdout.bin')).open('xb') as out,(WORK/(action+'.stderr.bin')).open('xb') as err:
+    child=subprocess.Popen(command,cwd=ROOT,stdout=subprocess.PIPE,stderr=err,env=dict(os.environ,OMP_NUM_THREADS='2',MKL_NUM_THREADS='2'),creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+    for line in iter(child.stdout.readline,b''):
+        out.write(line);out.flush();print(line.decode(errors='replace').rstrip(),flush=True)
+    code=child.wait()
+write(WORK/(action+'-process.json'),dict(command=command,native_returncode=code,elapsed_s=time.perf_counter()-started,
+    plan_sha256=digest(WORK/'analysis-plan.json'),stdout_sha256=digest(WORK/(action+'.stdout.bin')),stderr_sha256=digest(WORK/(action+'.stderr.bin'))))
+print(action,'native return',code,flush=True)
+if code:
+    print((WORK/(action+'.stderr.bin')).read_bytes().decode(errors='replace'));raise SystemExit(code)

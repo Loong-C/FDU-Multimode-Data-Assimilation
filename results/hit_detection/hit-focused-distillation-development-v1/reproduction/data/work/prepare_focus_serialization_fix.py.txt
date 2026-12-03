@@ -1,0 +1,16 @@
+"""Preserve the failed frozen evaluator and adapt only archival representation checks."""
+from pathlib import Path
+import py_compile
+ROOT=Path(__file__).resolve().parents[2];folder=ROOT/'data/work'
+src=(folder/'evaluate_hit_focused_distillation.py').read_text(encoding='utf-8')
+old="    assert rows[0]['matches']==control_rows[0]['matches'] and rows[0]['totals']==control_rows[0]['totals']"
+new="    import json\n    assert json.loads(json.dumps(rows[0]['matches']))==control_rows[0]['matches'] and rows[0]['totals']==control_rows[0]['totals']"
+assert src.count(old)==1
+src=src.replace(old,new)
+path=folder/'evaluate_hit_focused_distillation_v2.py';assert not path.exists();path.write_text(src,encoding='utf-8',newline='\n');py_compile.compile(str(path),doraise=True)
+src=(folder/'verify_focus_training_and_selection.py').read_text(encoding='utf-8')
+src=src.replace("'training-verification-plan.json'","'selection-serialization-fix-plan.json'")
+old="'regression',*plan['modes'],'select'";assert src.count(old)==1
+src=src.replace(old,"'regression',*plan['modes'],'select_v2','verify_parent_comparison'")
+path=folder/'verify_focus_training_and_selection_v2.py';assert not path.exists();path.write_text(src,encoding='utf-8',newline='\n');py_compile.compile(str(path),doraise=True)
+print('Prepared evaluator representation fix and corresponding native-status verifier')

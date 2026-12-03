@@ -1,0 +1,11 @@
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from context_distillation_common import BASE,BASE_SHA,read,digest,write,sha256
+PARENT=ROOT/'data/work/hit_context_distillation_v1'
+WORK=ROOT/'data/work/hit_focused_distillation_v1'
+
+def checked_plan():
+    plan=read(WORK/'plan.json')
+    for path,expected in plan['files_sha256'].items():assert digest(ROOT/path)==expected,path
+    return plan

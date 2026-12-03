@@ -1,0 +1,43 @@
+"""Diagnose failed equality without weakening any numerical/event comparison."""
+from pathlib import Path
+import sys,json,time
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from hit_focus_common import *
+import numpy as np
+import torch
+from badminton import hit_rally_model as rally
+from badminton.event_scores import event_metrics
+from scripts.hit_training_data import iter_matches
+checked_plan();torch.set_num_threads(2);started=time.perf_counter();model=rally.load_model(BASE,device='cpu')
+old=next(r for r in read(PARENT/'selection.json')['rows'] if r['mode']=='parent')
+current=[]
+for match in iter_matches('validation'):
+    t=(np.arange(len(match['xy_px']))+match['source_start_frame'])/match['fps']
+    events=rally.detect(t,match['xy_px'],match['image_size'],model=model)
+    refs=np.concatenate([r['source_hit_frames'] for r in match['rallies']])/match['fps']
+    scored={str(ms):event_metrics(refs,np.array([e['time_s'] for e in events]),ms/1000) for ms in (100,50)}
+    current.append(dict(match=match['match'],references=refs.tolist(),events=events,scores=scored,
+        fps=match['fps'],start_frame=match['source_start_frame'],source_frames=len(t)))
+changes=[];numeric_leaves=0;leaves=0
+def compare(a,b,path):
+    global numeric_leaves,leaves
+    if isinstance(a,dict):
+        assert isinstance(b,dict) and set(a)==set(b),path
+        for k in a:compare(a[k],b[k],path+'/'+str(k))
+    elif isinstance(a,(tuple,list)):
+        assert isinstance(b,(tuple,list)) and len(a)==len(b),path
+        if type(a)!=type(b):
+            assert isinstance(a,tuple) and isinstance(b,list),path
+            changes.append(path)
+        for i,(x,y) in enumerate(zip(a,b)):compare(x,y,path+'/'+str(i))
+    else:
+        assert a==b,(path,a,b)
+        leaves+=1;numeric_leaves+=isinstance(a,(int,float,np.number))
+compare(current,old['matches'],'matches')
+assert current!=old['matches'] and json.loads(json.dumps(current))==old['matches']
+assert len(changes)>0 and all('/scores/' in p and '/matches/' in p for p in changes)
+write(WORK/'parent-comparison-verification.json',dict(all_numerical_and_event_values_exact=True,
+    only_difference='In-memory event match index pairs are tuples; archived JSON pairs are lists. Normalize JSON representation for the archival comparison only.',
+    tuple_list_differences=len(changes),paths=changes,numeric_leaves_checked=numeric_leaves,all_leaves_checked=leaves,
+    elapsed_s=time.perf_counter()-started,original_failure_sha256=digest(WORK/'select-process.json'),script_sha256=digest(Path(__file__))))
+print('Parent exact values verified; only tuple/list pairs differ:',len(changes),'numeric leaves:',numeric_leaves,flush=True)

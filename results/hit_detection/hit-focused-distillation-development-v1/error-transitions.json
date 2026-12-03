@@ -1,0 +1,428 @@
+{
+  "scope": "Reused full-clock development matches. Count matched-reference changes at the frozen decoder; not new labels or independent testing.",
+  "models": {
+    "hit_only": {
+      "selected": {
+        "mode": "hit_only",
+        "epoch": 3,
+        "path": "data/work/hit_focused_distillation_v1/hit_only/ensemble-epoch-3.npz",
+        "sha256": "d7eeb4f3af471d94369bfd86562cd5eebcfb072fa9ff03db1236e4f17ac4c82c",
+        "totals": {
+          "100": {
+            "tp": 1281,
+            "fp": 66,
+            "fn": 117,
+            "precision": 0.9510022271714922,
+            "recall": 0.9163090128755365,
+            "f1": 0.9333333333333333
+          },
+          "50": {
+            "tp": 1197,
+            "fp": 150,
+            "fn": 201,
+            "precision": 0.888641425389755,
+            "recall": 0.8562231759656652,
+            "f1": 0.8721311475409836
+          }
+        }
+      },
+      "matches": [
+        {
+          "match": "malaysia_shi_antonsen",
+          "scores": {
+            "100": {
+              "recovered": [
+                {
+                  "reference_index": 354,
+                  "time_s": 1541.7333333333333,
+                  "source_frame": 46252
+                },
+                {
+                  "reference_index": 469,
+                  "time_s": 1909.8333333333333,
+                  "source_frame": 57295
+                }
+              ],
+              "newly_missed": [
+                {
+                  "reference_index": 514,
+                  "time_s": 2021.0,
+                  "source_frame": 60630
+                },
+                {
+                  "reference_index": 615,
+                  "time_s": 2355.733333333333,
+                  "source_frame": 70672
+                }
+              ],
+              "parent_counts": {
+                "tp": 688,
+                "fp": 14,
+                "fn": 30
+              },
+              "selected_counts": {
+                "tp": 688,
+                "fp": 16,
+                "fn": 30
+              }
+            },
+            "50": {
+              "recovered": [
+                {
+                  "reference_index": 86,
+                  "time_s": 617.2666666666667,
+                  "source_frame": 18518
+                },
+                {
+                  "reference_index": 469,
+                  "time_s": 1909.8333333333333,
+                  "source_frame": 57295
+                }
+              ],
+              "newly_missed": [
+                {
+                  "reference_index": 257,
+                  "time_s": 1158.7,
+                  "source_frame": 34761
+                },
+                {
+                  "reference_index": 514,
+                  "time_s": 2021.0,
+                  "source_frame": 60630
+                },
+                {
+                  "reference_index": 556,
+                  "time_s": 2130.266666666667,
+                  "source_frame": 63908
+                }
+              ],
+              "parent_counts": {
+                "tp": 658,
+                "fp": 44,
+                "fn": 60
+              },
+              "selected_counts": {
+                "tp": 657,
+                "fp": 47,
+                "fn": 61
+              }
+            }
+          }
+        },
+        {
+          "match": "china_wang_antonsen",
+          "scores": {
+            "100": {
+              "recovered": [
+                {
+                  "reference_index": 6,
+                  "time_s": 607.1666666666666,
+                  "source_frame": 18215
+                },
+                {
+                  "reference_index": 41,
+                  "time_s": 696.7,
+                  "source_frame": 20901
+                },
+                {
+                  "reference_index": 163,
+                  "time_s": 1194.4333333333334,
+                  "source_frame": 35833
+                },
+                {
+                  "reference_index": 254,
+                  "time_s": 1635.3666666666666,
+                  "source_frame": 49061
+                },
+                {
+                  "reference_index": 482,
+                  "time_s": 2683.633333333333,
+                  "source_frame": 80509
+                },
+                {
+                  "reference_index": 574,
+                  "time_s": 3062.9666666666667,
+                  "source_frame": 91889
+                }
+              ],
+              "newly_missed": [
+                {
+                  "reference_index": 509,
+                  "time_s": 2856.7,
+                  "source_frame": 85701
+                }
+              ],
+              "parent_counts": {
+                "tp": 588,
+                "fp": 50,
+                "fn": 92
+              },
+              "selected_counts": {
+                "tp": 593,
+                "fp": 50,
+                "fn": 87
+              }
+            },
+            "50": {
+              "recovered": [
+                {
+                  "reference_index": 163,
+                  "time_s": 1194.4333333333334,
+                  "source_frame": 35833
+                },
+                {
+                  "reference_index": 167,
+                  "time_s": 1215.2666666666667,
+                  "source_frame": 36458
+                }
+              ],
+              "newly_missed": [
+                {
+                  "reference_index": 0,
+                  "time_s": 602.0333333333333,
+                  "source_frame": 18061
+                },
+                {
+                  "reference_index": 338,
+                  "time_s": 1966.1,
+                  "source_frame": 58983
+                },
+                {
+                  "reference_index": 626,
+                  "time_s": 3311.766666666667,
+                  "source_frame": 99353
+                }
+              ],
+              "parent_counts": {
+                "tp": 541,
+                "fp": 97,
+                "fn": 139
+              },
+              "selected_counts": {
+                "tp": 540,
+                "fp": 103,
+                "fn": 140
+              }
+            }
+          }
+        }
+      ]
+    },
+    "hit_offset_anchor": {
+      "selected": {
+        "mode": "hit_offset_anchor",
+        "epoch": 3,
+        "path": "data/work/hit_focused_distillation_v1/hit_offset_anchor/ensemble-epoch-3.npz",
+        "sha256": "d4d5c5bdfc47cc0a2db74579884acbe7ee297ca89ce655a73f6f37daca6d7186",
+        "totals": {
+          "100": {
+            "tp": 1285,
+            "fp": 67,
+            "fn": 113,
+            "precision": 0.9504437869822485,
+            "recall": 0.919170243204578,
+            "f1": 0.9345454545454546
+          },
+          "50": {
+            "tp": 1201,
+            "fp": 151,
+            "fn": 197,
+            "precision": 0.8883136094674556,
+            "recall": 0.8590844062947067,
+            "f1": 0.8734545454545455
+          }
+        }
+      },
+      "matches": [
+        {
+          "match": "malaysia_shi_antonsen",
+          "scores": {
+            "100": {
+              "recovered": [
+                {
+                  "reference_index": 354,
+                  "time_s": 1541.7333333333333,
+                  "source_frame": 46252
+                },
+                {
+                  "reference_index": 412,
+                  "time_s": 1724.0,
+                  "source_frame": 51720
+                },
+                {
+                  "reference_index": 469,
+                  "time_s": 1909.8333333333333,
+                  "source_frame": 57295
+                },
+                {
+                  "reference_index": 567,
+                  "time_s": 2218.233333333333,
+                  "source_frame": 66547
+                }
+              ],
+              "newly_missed": [],
+              "parent_counts": {
+                "tp": 688,
+                "fp": 14,
+                "fn": 30
+              },
+              "selected_counts": {
+                "tp": 692,
+                "fp": 17,
+                "fn": 26
+              }
+            },
+            "50": {
+              "recovered": [
+                {
+                  "reference_index": 86,
+                  "time_s": 617.2666666666667,
+                  "source_frame": 18518
+                },
+                {
+                  "reference_index": 412,
+                  "time_s": 1724.0,
+                  "source_frame": 51720
+                },
+                {
+                  "reference_index": 469,
+                  "time_s": 1909.8333333333333,
+                  "source_frame": 57295
+                },
+                {
+                  "reference_index": 567,
+                  "time_s": 2218.233333333333,
+                  "source_frame": 66547
+                }
+              ],
+              "newly_missed": [
+                {
+                  "reference_index": 556,
+                  "time_s": 2130.266666666667,
+                  "source_frame": 63908
+                }
+              ],
+              "parent_counts": {
+                "tp": 658,
+                "fp": 44,
+                "fn": 60
+              },
+              "selected_counts": {
+                "tp": 661,
+                "fp": 48,
+                "fn": 57
+              }
+            }
+          }
+        },
+        {
+          "match": "china_wang_antonsen",
+          "scores": {
+            "100": {
+              "recovered": [
+                {
+                  "reference_index": 6,
+                  "time_s": 607.1666666666666,
+                  "source_frame": 18215
+                },
+                {
+                  "reference_index": 41,
+                  "time_s": 696.7,
+                  "source_frame": 20901
+                },
+                {
+                  "reference_index": 163,
+                  "time_s": 1194.4333333333334,
+                  "source_frame": 35833
+                },
+                {
+                  "reference_index": 254,
+                  "time_s": 1635.3666666666666,
+                  "source_frame": 49061
+                },
+                {
+                  "reference_index": 482,
+                  "time_s": 2683.633333333333,
+                  "source_frame": 80509
+                },
+                {
+                  "reference_index": 574,
+                  "time_s": 3062.9666666666667,
+                  "source_frame": 91889
+                }
+              ],
+              "newly_missed": [
+                {
+                  "reference_index": 509,
+                  "time_s": 2856.7,
+                  "source_frame": 85701
+                }
+              ],
+              "parent_counts": {
+                "tp": 588,
+                "fp": 50,
+                "fn": 92
+              },
+              "selected_counts": {
+                "tp": 593,
+                "fp": 50,
+                "fn": 87
+              }
+            },
+            "50": {
+              "recovered": [
+                {
+                  "reference_index": 148,
+                  "time_s": 1140.4333333333334,
+                  "source_frame": 34213
+                },
+                {
+                  "reference_index": 163,
+                  "time_s": 1194.4333333333334,
+                  "source_frame": 35833
+                },
+                {
+                  "reference_index": 167,
+                  "time_s": 1215.2666666666667,
+                  "source_frame": 36458
+                }
+              ],
+              "newly_missed": [
+                {
+                  "reference_index": 0,
+                  "time_s": 602.0333333333333,
+                  "source_frame": 18061
+                },
+                {
+                  "reference_index": 338,
+                  "time_s": 1966.1,
+                  "source_frame": 58983
+                },
+                {
+                  "reference_index": 382,
+                  "time_s": 2270.4333333333334,
+                  "source_frame": 68113
+                },
+                {
+                  "reference_index": 505,
+                  "time_s": 2853.9,
+                  "source_frame": 85617
+                }
+              ],
+              "parent_counts": {
+                "tp": 541,
+                "fp": 97,
+                "fn": 139
+              },
+              "selected_counts": {
+                "tp": 540,
+                "fp": 103,
+                "fn": 140
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

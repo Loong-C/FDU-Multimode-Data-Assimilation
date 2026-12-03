@@ -1,0 +1,47 @@
+"""Full-clock development selection, preserving every event and checkpoint."""
+from pathlib import Path
+import sys,time
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from hit_focus_common import *
+import numpy as np
+import torch
+from badminton import hit_rally_model as rally
+from badminton.event_scores import event_metrics
+from scripts.hit_training_data import iter_matches
+
+def run():
+    plan=checked_plan();assert not (WORK/'selection.json').exists();torch.set_num_threads(plan['threads'])
+    matches=list(iter_matches('validation'));assert len(matches)==2
+    configurations=[('parent',0,BASE)]
+    for mode in plan['modes']:
+        assert read(WORK/(mode+'-process.json'))['native_returncode']==0
+        configurations += [(mode,epoch,WORK/mode/f'ensemble-epoch-{epoch}.npz') for epoch in range(1,plan['epochs']+1)]
+    rows=[]
+    for mode,epoch,path in configurations:
+        started=time.perf_counter();model=rally.load_model(path,device='cpu');results=[]
+        for match in matches:
+            t=(np.arange(len(match['xy_px']))+match['source_start_frame'])/match['fps']
+            events=rally.detect(t,match['xy_px'],match['image_size'],model=model)
+            refs=np.concatenate([r['source_hit_frames'] for r in match['rallies']])/match['fps']
+            assert all(t[e['frame']]==e['time_s'] and t[e['peak_frame']]==e['peak_time_s'] for e in events)
+            scored={str(ms):event_metrics(refs,np.array([e['time_s'] for e in events]),ms/1000) for ms in (100,50)}
+            results.append(dict(match=match['match'],references=refs.tolist(),events=events,scores=scored,
+                fps=match['fps'],start_frame=match['source_start_frame'],source_frames=len(t)))
+        totals={}
+        for ms in ('100','50'):
+            total={k:sum(r['scores'][ms][k] for r in results) for k in ('tp','fp','fn')}
+            a,b,c=(total[k] for k in ('tp','fp','fn'));total.update(precision=a/(a+b),recall=a/(a+c),f1=2*a/(2*a+b+c));totals[ms]=total
+        row=dict(mode=mode,epoch=epoch,path=path.relative_to(ROOT).as_posix(),sha256=digest(path),matches=results,totals=totals,elapsed_s=time.perf_counter()-started)
+        rows.append(row);print(mode,epoch,totals,flush=True)
+    selected={}
+    for mode in plan['modes']:
+        candidates=[row for row in rows if row['mode'] in ('parent',mode)]
+        best=max(candidates,key=lambda r:(r['totals']['100']['f1'],r['totals']['50']['f1'],-r['epoch']))
+        selected[mode]={k:best[k] for k in ('mode','epoch','path','sha256','totals')}
+    control=read(PARENT/'selection.json')
+    control_rows=[r for r in control['rows'] if r['mode'] in ('parent','full_teacher')]
+    assert rows[0]['matches']==control_rows[0]['matches'] and rows[0]['totals']==control_rows[0]['totals']
+    checked_plan();write(WORK/'selection.json',dict(plan_sha256=digest(WORK/'plan.json'),rows=rows,selected=selected,reused_four_head_control=control_rows))
+    print('Selected',selected,flush=True)
+
+if __name__=='__main__':run()

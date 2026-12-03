@@ -1,0 +1,56 @@
+"""Freeze focused-hit and offset-preserving recipes, retaining the full old data."""
+from pathlib import Path
+import sys,datetime,subprocess,time
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from hit_focus_common import *
+import numpy as np
+import torch
+from badminton import hit_rally_model as rally
+
+def freeze():
+    assert not WORK.exists();old=read(PARENT/'plan.json')
+    for p,h in old['files_sha256'].items():assert digest(ROOT/p)==h,p
+    assert read(PARENT/'data-verification.json')['all_checks_passed']
+    assert read(ROOT/'data/work/hit_context_timing_audit_v1/audit-process.json')['native_returncode']==0
+    files=set(old['files_sha256'])
+    files.update('data/work/'+name for name in ('hit_focus_common.py','prepare_hit_focused_distillation.py',
+        'train_hit_focused_distillation.py','evaluate_hit_focused_distillation.py','run_hit_focused_distillation.py','verify_hit_offset_targets.py'))
+    files.update(('scripts/hit_context_objectives.py','scripts/validate_hit_context_objectives.py',
+        'data/work/hit_context_distillation_v1/training.npz','data/work/hit_context_distillation_v1/dataset.json',
+        'data/work/hit_context_distillation_v1/data-verification.json','data/work/hit_context_distillation_v1/selection.json',
+        'data/work/hit_context_timing_audit_v1/plan.json','data/work/hit_context_timing_audit_v1/results.json'))
+    plan=dict(frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),git_head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+        modes=['hit_only','hit_offset_anchor'],epochs=4,learning_rate=.00002,coefficient=.25,
+        offset_coefficients={'hit_only':0.,'hit_offset_anchor':.25},offset_scale_s=.020,seeds=[7613,17613],threads=2,device='cuda',weight_decay=.015,
+        parent_model=BASE.relative_to(ROOT).as_posix(),parent_sha256=BASE_SHA,
+        training_data='Reuse byte-identical4834sequences/1093185rows from previous distillation:4408original supervised sequences plus426teacher-only cropped sequences. Same existing labels/masks,432inputwindows,36968valid teacher rows, full_teacher probability targets. No new labels, views, inputs or original-data reweighting.',
+        hit_objective='Replace quarter-weight four-head mean KL with quarter-weight single hit-head KL. Thus the hit KL coefficient is4x its contribution in the old full_teacher recipe, and auxiliary-head distillation is removed. This is a combined focused-hit recipe change, not an isolated test of dropping auxiliary targets. Existing supervised multi-task loss remains unchanged.',
+        offset_objective='hit_offset_anchor additionally uses.25*mean(((.08*tanh(student offset_logit)-frozen corresponding parent member offset_seconds)/.020)^2) over all real encoded rows, excluding only batch padding. Parent targets are CPU evaluation outputs on the identical encoded sequence, one sequence at a time. They are a preservation prior, not new timing truth. Student training retains dropout. hit_only computes the same diagnostic but coefficient0. No extra inference network is introduced.',
+        timing_evidence='Prior selected full_teacher lost4TP@50 relative to parent. New scores+parent offsets restores1199TP@50; parent scores+new offsets gives1195. Both mixtures still have tradeoffs at100ms. This motivates a soft offset prior, not forcing every output time to the old value.',
+        control='Reuse all four previously trained full_teacher ensemble checkpoints and their complete-clock scores as the old4head comparison. Bind prior dataset, plan and sources. Both new modes start from the same original parent, with identical seeds, minibatches, updates, AdamW/cosine schedule and decoder parameters.',
+        selection='For each new mode evaluate parent0 and every paired-member epoch1..4 on only the same two full-clock BFMD development matches. Fixed parent decoder policy, F1@100 then F1@50 then earlier epoch. No threshold or per-member search, no raw/window selection.',
+        verification='All new offset targets are independently recomputed in padded packed batches and scattered back to every original row, compared to single-sequence teacher values with absolute tolerance5e-7 seconds. Full regression, all checkpoints/batches/finite losses, independent full-clock/crop/MP4 assignments, selected-model CLI checks and frozen pixel interval sensitivity.',
+        limitations='Development optimization only. Original timing uncertainties retained. All15raw sources already trained; old102diagnostic windows overlap source events. Original independent reports and default model remain unchanged. New base weights cannot be used with old bound fusion/tree weights.',
+        files_sha256={p:digest(ROOT/p) for p in sorted(files)})
+    WORK.mkdir();write(WORK/'plan.json',plan);print('Frozen focused hit experiment',digest(WORK/'plan.json'),flush=True)
+
+@torch.inference_mode()
+def build_offsets():
+    plan=checked_plan();assert not (WORK/'offset-targets.json').exists();started=time.perf_counter();torch.set_num_threads(plan['threads'])
+    info=read(PARENT/'dataset.json');assert digest(PARENT/'training.npz')==info['training_sha256']
+    with np.load(PARENT/'training.npz',allow_pickle=False) as src:x=src['inputs'];bounds=src['bounds']
+    model=rally.load_model(BASE,device='cpu');assert len(model['networks'])==2 and model['norm_scope']=='frame'
+    targets=np.empty((len(x),2),np.float32)
+    for i,(a,b) in enumerate(zip(bounds[:-1],bounds[1:])):
+        xx=torch.from_numpy(x[a:b]).unsqueeze(0);lengths=torch.tensor([b-a],dtype=torch.long)
+        for member,net in enumerate(model['networks']):targets[a:b,member]=(.08*torch.tanh(net(xx,lengths)[0,:,4])).numpy()
+        if (i+1)%800==0:print('Encoded parent offset targets',i+1,'/',len(bounds)-1,flush=True)
+    assert np.isfinite(targets).all() and np.max(abs(targets))<=.08000001
+    np.savez_compressed(WORK/'offset-targets.npz',offset_seconds=targets)
+    checked_plan();write(WORK/'offset-targets.json',dict(plan_sha256=digest(WORK/'plan.json'),parent_sha256=BASE_SHA,
+        original_training_sha256=info['training_sha256'],targets_sha256=digest(WORK/'offset-targets.npz'),
+        array_sha256=sha256(targets.tobytes()).hexdigest(),shape=list(targets.shape),dtype=str(targets.dtype),
+        minimum_seconds=targets.min(axis=0).tolist(),maximum_seconds=targets.max(axis=0).tolist(),elapsed_s=time.perf_counter()-started))
+    print('Built offset targets',targets.shape,'seconds',time.perf_counter()-started,flush=True)
+
+if __name__=='__main__':{'freeze':freeze,'offsets':build_offsets}[sys.argv[1]]()

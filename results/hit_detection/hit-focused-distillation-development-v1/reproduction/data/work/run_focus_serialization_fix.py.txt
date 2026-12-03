@@ -1,0 +1,30 @@
+from pathlib import Path
+import sys,subprocess,datetime,time,os
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from hit_focus_common import *
+checked_plan();action=sys.argv[1]
+commands={'verify_parent_comparison':'verify_focus_parent_comparison.py','select_v2':'evaluate_hit_focused_distillation_v2.py','verify_training_v2':'verify_focus_training_and_selection_v2.py'}
+if action=='freeze':
+    assert read(WORK/'select-process.json')['native_returncode']==1
+    files=['data/work/'+v for v in commands.values()]+['data/work/run_focus_serialization_fix.py','data/work/prepare_focus_serialization_fix.py',
+        'data/work/evaluate_hit_focused_distillation.py','data/work/verify_focus_training_and_selection.py',
+        'data/work/hit_focused_distillation_v1/select-process.json','data/work/hit_focused_distillation_v1/select.stdout.bin',
+        'data/work/hit_focused_distillation_v1/select.stderr.bin','data/work/hit_focused_distillation_v1/training-verification-plan.json']
+    write(WORK/'selection-serialization-fix-plan.json',dict(frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        scope='First independently recompute parent objects and prove only tuple/list match-pair representations differ. Then rerun every original model with the identical inference, scoring and selection, normalizing only the final comparison to the previous JSON archive. Preserve original failure, code and plan. Training verifier v2 changes only source-plan/native-status references. No labels, weights, numerical values, matching or selection changes.',
+        files_sha256={p:digest(ROOT/p) for p in files}));raise SystemExit(0)
+for p,h in read(WORK/'selection-serialization-fix-plan.json')['files_sha256'].items():assert digest(ROOT/p)==h,p
+if action!='verify_parent_comparison':
+    assert read(WORK/'parent-comparison-verification.json')['all_numerical_and_event_values_exact']
+    assert read(WORK/'verify_parent_comparison-process.json')['native_returncode']==0
+command=[sys.executable,'-u','data/work/'+commands[action]];started=time.perf_counter();env=dict(os.environ,OMP_NUM_THREADS='2',MKL_NUM_THREADS='2',CUBLAS_WORKSPACE_CONFIG=':4096:8')
+with (WORK/(action+'.stdout.bin')).open('xb') as out,(WORK/(action+'.stderr.bin')).open('xb') as err:
+    child=subprocess.Popen(command,cwd=ROOT,stdout=subprocess.PIPE,stderr=err,env=env,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+    for line in iter(child.stdout.readline,b''):
+        out.write(line);out.flush();print(line.decode(errors='replace').rstrip(),flush=True)
+    code=child.wait()
+write(WORK/(action+'-process.json'),dict(command=command,native_returncode=code,elapsed_s=time.perf_counter()-started,
+    plan_sha256=digest(WORK/'selection-serialization-fix-plan.json'),stdout_sha256=digest(WORK/(action+'.stdout.bin')),stderr_sha256=digest(WORK/(action+'.stderr.bin'))))
+print(action,'native return',code,flush=True)
+if code:
+    print((WORK/(action+'.stderr.bin')).read_bytes().decode(errors='replace'));raise SystemExit(code)

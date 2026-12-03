@@ -1,0 +1,30 @@
+"""Adapt the prior verified score/offset decomposition to the selected new recipes."""
+from pathlib import Path
+import py_compile
+ROOT=Path(__file__).resolve().parents[2];folder=ROOT/'data/work'
+for old,new in (('audit_context_timing','audit_focus_timing'),('run_context_timing','run_focus_timing')):
+    s=(folder/(old+'.py')).read_text(encoding='utf-8')
+    for a,b in (('context_distillation_common','hit_focus_common'),('hit_context_timing_audit_v1','hit_focused_timing_audit_v1'),
+        ('hit_context_distillation_v1','hit_focused_distillation_v1'),('audit_context_timing','audit_focus_timing'),('run_context_timing','run_focus_timing'),
+        ('local_teacher','hit_only'),('full_teacher','hit_offset_anchor')):s=s.replace(a,b)
+    if old=='audit_context_timing':
+        a="caches=[];checks=0;endpoint_checks=0;peak_checks=[]"
+        assert a in s;s=s.replace(a,a+';offset_changes=[]')
+        a="        cache=WORK/(match['match']+'.npz');"
+        b="""        for name,p in predictions.items():
+            if name=='parent':continue
+            delta=p['offset_s']-predictions['parent']['offset_s']
+            selections={'all_eligible':np.flatnonzero(p['eligible']),
+                'parent_peaks':np.asarray([e['peak_frame'] for e in expected['parent'][match['match']]['events']])}
+            for scope,indices in selections.items():
+                values=delta[indices]*1000
+                offset_changes.append(dict(match=match['match'],model=name,scope=scope,count=len(indices),
+                    absolute_sum_ms=float(abs(values).sum()),squared_sum_ms2=float((values**2).sum()),
+                    mae_ms=float(abs(values).mean()),rmse_ms=float(np.sqrt((values**2).mean())),maximum_ms=float(abs(values).max())))
+"""+a
+        assert a in s;s=s.replace(a,b)
+        a="same_score_peak_checks=peak_checks,elapsed_s="
+        assert a in s;s=s.replace(a,"same_score_peak_checks=peak_checks,offset_changes=offset_changes,elapsed_s=")
+    destination=folder/(new+'.py');assert not destination.exists()
+    destination.write_text(s,encoding='utf-8',newline='\n');py_compile.compile(str(destination),doraise=True)
+print('Prepared focused timing follow-up sources; freeze only after checkpoint selection')

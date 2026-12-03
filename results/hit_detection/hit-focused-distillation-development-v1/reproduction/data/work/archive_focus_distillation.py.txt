@@ -1,0 +1,129 @@
+"""Archive focused-hit recipes and the timing diagnostic after verified native exits."""
+from pathlib import Path
+import sys,gzip,shutil
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from hit_focus_common import *
+from evaluate_focus_outputs import selected_models
+ARCHIVE=ROOT/'results/hit_detection/hit-focused-distillation-development-v1'
+TIMING=ROOT/'data/work/hit_context_timing_audit_v1'
+NEW_TIMING=ROOT/'data/work/hit_focused_timing_audit_v1'
+plan=checked_plan();assert not ARCHIVE.exists()
+for label in ('offsets','verify_offsets','regression',*plan['modes'],'verify_parent_comparison','select_v2','verify_training_v2','clips','windows','verify_outputs','mp4_cli','intervals','transitions','drift'):
+    status=read(WORK/(label+'-process.json'));assert status['native_returncode']==0,label
+    for stream in ('stdout','stderr'):assert digest(WORK/(label+'.'+stream+'.bin'))==status[stream+'_sha256']
+status=read(WORK/'select-process.json');assert status['native_returncode']==1
+for stream in ('stdout','stderr'):assert digest(WORK/('select.'+stream+'.bin'))==status[stream+'_sha256']
+original_lines=(WORK/'select.stdout.bin').read_bytes().splitlines()
+assert len(original_lines)==9 and original_lines==(WORK/'select_v2.stdout.bin').read_bytes().splitlines()[:9]
+assert read(WORK/'parent-comparison-verification.json')['all_numerical_and_event_values_exact']
+for name in ('offset-verification.json','training-verification.json','output-metric-verification.json'):
+    assert read(WORK/name)['all_checks_passed']
+status=read(TIMING/'audit-process.json');assert status['native_returncode']==0
+for stream in ('stdout','stderr'):assert digest(TIMING/('audit.'+stream+'.bin'))==status[stream+'_sha256']
+status=read(NEW_TIMING/'audit-process.json');assert status['native_returncode']==0
+for stream in ('stdout','stderr'):assert digest(NEW_TIMING/('audit.'+stream+'.bin'))==status[stream+'_sha256']
+sources={}
+for path in [*WORK.glob('*plan.json'),TIMING/'plan.json',NEW_TIMING/'plan.json']:
+    for name,h in read(path)['files_sha256'].items():
+        assert digest(ROOT/name)==h,name
+        if name.endswith('.py'):sources[name]=h
+selection=read(WORK/'selection.json');models,aliases=selected_models();clips=read(WORK/'clips.json');windows=read(WORK/'windows.json')
+timing=read(TIMING/'results.json');assert timing['exact_endpoint_objects']==6 and timing['independent_assignment_checks']==28
+new_timing=read(NEW_TIMING/'results.json');assert new_timing['exact_endpoint_objects']==6 and new_timing['independent_assignment_checks']==28
+ARCHIVE.mkdir();compression={};copies={}
+def copy(path,name):
+    raw=path.read_bytes();dest=ARCHIVE/name;dest.parent.mkdir(parents=True,exist_ok=True)
+    source=path.relative_to(ROOT).as_posix()
+    if path.suffix=='.json' and len(raw)>50000:
+        dest=dest.with_suffix(dest.suffix+'.gz');dest.write_bytes(gzip.compress(raw,compresslevel=9,mtime=0))
+        assert gzip.decompress(dest.read_bytes())==raw
+        compression[dest.relative_to(ARCHIVE).as_posix()]=dict(source=source,uncompressed_name=name,uncompressed_sha256=digest(path),uncompressed_bytes=len(raw))
+    else:
+        shutil.copyfile(path,dest);assert digest(dest)==digest(path)
+        copies[name]=dict(source=source,sha256=digest(path))
+for path in WORK.iterdir():
+    if path.is_file() and path.suffix!='.npz':copy(path,path.name)
+for folder in (*plan['modes'],'predictions','cli'):
+    for path in sorted((WORK/folder).rglob('*')):
+        if path.is_file() and path.suffix!='.npz':copy(path,path.relative_to(WORK).as_posix())
+for path in TIMING.iterdir():
+    if path.is_file():copy(path,'timing-audit/'+path.name)
+for path in NEW_TIMING.iterdir():
+    if path.is_file():copy(path,'selected-timing-audit/'+path.name)
+for name in ('plan.json','dataset.json','data-verification.json','full_teacher/training.json'):
+    copy(PARENT/name,'parent-inputs/'+name)
+weights={}
+for mode in plan['modes']:
+    picked=selection['selected'][mode];epochs={plan['epochs']}
+    if picked['epoch']:epochs.add(picked['epoch'])
+    for epoch in sorted(epochs):
+        path=WORK/mode/f'ensemble-epoch-{epoch}.npz';name=f'models/{mode}-epoch-{epoch}.npz'
+        copy(path,name);weights[name]=dict(source=path.relative_to(ROOT).as_posix(),sha256=digest(path),selected=epoch==picked['epoch'],final=epoch==plan['epochs'])
+for path in sources:copy(ROOT/path,'reproduction/'+path+'.txt')
+for name in ('archive_focus_distillation.py','verify_focus_archive.py','prepare_focus_followups.py','prepare_focus_timing_audit.py'):
+    copy(ROOT/'data/work'/name,'reproduction/data/work/'+name+'.txt')
+write(ARCHIVE/'compression.json',compression);write(ARCHIVE/'weight-locations.json',weights);write(ARCHIVE/'copies.json',copies)
+count=lambda v:'/'.join(str(v[k]) for k in ('tp','fp','fn'))
+lines=['# 击球头蒸馏与时间偏移保持实验','',
+'本轮使用现有数据，继续开发基础 RallyHitNet。先分解上轮定时退化，再训练两组击球头目标，比较软时间偏移约束的作用。所有训练、选择、原片和窗口成绩均是已有开发资料；尚未达到零误报、零漏报目标。','',
+'## 上轮时间偏移分解','',
+'在同两场 BFMD 完整时钟开发比赛上，交叉父模型与上轮选定模型的复合分数和时间偏移。候选、解码参数和峰选择保持一致；只交换偏移的组峰帧完全相同。三个原始端点的六个逐场事件对象精确复现，全部 28 次最大匹配与最小总时差由独立指派核验。结果是事后机制诊断，混合输出没有部署，也不是新增盲测。','',
+'表内均为命中 / 多报 / 漏检。','','| 条件 | ±100 ms | ±50 ms |','|---|---|---|']
+for name,row in timing['conditions'].items():lines.append('| '+name+' | '+count(row['totals']['100'])+' | '+count(row['totals']['50'])+' |')
+lines+=['',
+'full_teacher 分数配父模型偏移恢复至 1199 次 50 ms 命中；父分数配新偏移为 1195。偏移变化解释了净四次 50 ms 命中损失，同时带来两次 100 ms 命中，故下一实验采用软约束，未强制恢复全部父模型时刻。','',
+'## 冻结训练方案','',
+'父模型仍为 `0cf71dbc…`，逐帧归一化、两个成员。直接复用上轮训练 NPZ 的相同字节：4408 条原监督序列和 426 条教师裁切序列，共 4834 条、1093185 行。原多任务监督、标签、掩码和增强不变。裁切教师来自父模型完整主机位段输出；36968 个有效裁切行参与击球软目标，未把未知事件当作新增硬负例。','',
+'两组均把上轮 0.25 倍四头平均 Bernoulli KL 改为 0.25 倍单击球头 KL；这同时移除了辅助头蒸馏，并把击球项相对原四头均值中的系数提高四倍，不能归因于其中单一变化。上轮 full_teacher 四个检查点的既有成绩作为对照复用，没有额外重训或重选。','',
+'`hit_only` 没有偏移约束；`hit_offset_anchor` 加 0.25 × mean(((学生偏移秒数 − 对应父成员偏移秒数)/0.020)²)。学生偏移为 0.08 × tanh(offset logit)，覆盖所有真实编码行，排除批次补齐。父目标来自同一输入的 CPU eval 单序列前向，是预测保持先验，不能当作真触拍时刻。两组均计算该诊断项，只有其训练系数不同；学生保留 dropout。','',
+'学生保留 dropout，教师使用 eval，因此即便初始化权重相同，偏移先验损失也可能非零；它同时约束随机扰动，不能将训练损失直接解释为部署时的偏移漂移。下文另用 eval 推理检查实际偏移与事件变化。','',
+'全部父偏移目标另用长度排序、补齐打包批次独立重算，逐行散回原序列，预定绝对容差 5e-7 秒。最大成员差为 '+str(read(WORK/'offset-verification.json')['maximum_member_error_seconds'])+' 秒。','',
+'每个成员四轮，种子 7613/17613、AdamW 初始学习率 0.00002、weight decay 0.015、余弦降至十分之一、每轮 152 次更新。两组与上轮对照的全部批次顺序相同，使用 Windows 原生 CUDA GRU 训练后端。固定父模型解码规则；两场完整时钟开发比赛在父模型及每组四个成对成员轮次中按 F1@100、F1@50、较早轮次选择，未搜索阈值或逐成员挑选。主方案 SHA-256 `'+digest(WORK/'plan.json')+'`。','',
+'## 完整开发比赛','','| 组 | 轮次 | ±100 ms | ±50 ms |','|---|---:|---|---|']
+for row in selection['rows']+selection['reused_four_head_control'][1:]:
+    lines.append('| '+row['mode']+' | '+str(row['epoch'])+' | '+count(row['totals']['100'])+' | '+count(row['totals']['50'])+' |')
+for mode,item in selection['selected'].items():
+    lines+=['',mode+' 选中 '+item['mode']+' 第 '+str(item['epoch'])+' 轮，±100 ms precision '+f"{100*item['totals']['100']['precision']:.3f}%"+'、recall '+f"{100*item['totals']['100']['recall']:.3f}%"+'。']
+lines+=['','## 所选权重的偏移诊断','',
+'选择后另冻结分数／偏移拆分，保留各组所有事件以及独立匹配；该诊断不重新选择权重。offset_changes 同时报告全部有效行与父模型峰处的物理偏移漂移（毫秒），尚未乘固定 offset_gain 或量化回源帧。','','| 条件 | ±100 ms | ±50 ms |','|---|---|---|']
+for name,row in new_timing['conditions'].items():lines.append('| '+name+' | '+count(row['totals']['100'])+' | '+count(row['totals']['50'])+' |')
+for mode in plan['modes']:
+    for scope in ('all_eligible','parent_peaks'):
+        rows=[r for r in new_timing['offset_changes'] if r['model']==mode and r['scope']==scope];n=sum(r['count'] for r in rows)
+        mae=sum(r['absolute_sum_ms'] for r in rows)/n;rmse=(sum(r['squared_sum_ms2'] for r in rows)/n)**.5
+        lines+=['',mode+' / '+scope+'：'+str(n)+' 个位置，偏移漂移 MAE '+f'{mae:.6f}'+' ms，RMSE '+f'{rmse:.6f}'+' ms。']
+lines+=['','## 完整训练视频与固定裁切窗口','',
+'| 实际模型 | 15 原片 100 ms | 15 原片 50 ms | 原轨迹窗 100 ms | 原轨迹窗 50 ms | 增强窗 100 ms | 增强窗 50 ms |','|---|---|---|---|---|---|---|']
+for name,item in models.items():
+    raw=clips['models'][name]['totals'];cut=windows['models'][item['sha256']]['variants']
+    lines.append('| '+name+' | '+' | '.join((count(raw['100ms']['all_confirmed']),count(raw['50ms']['all_confirmed']),count(cut['raw']['totals']['100']),count(cut['raw']['totals']['50']),count(cut['enhanced']['totals']['100']),count(cut['enhanced']['totals']['50'])))+' |')
+lines+=['',
+'旧点参考上的新增漏检位于福州 `1_03_02`：旧参考第 76 帧，父预测第 77 帧，两组新预测和峰都移到第 79 帧。既有独立源像素开发复核给出的可靠区间为 78–80 帧，明确不支持旧第 76 帧；新预测反而进入该区间。不能把旧点计分的下降直接称为真实击球丢失，也不能只展示有利的区间评分。这里没有更改参考或将区间强制变为单点。','',
+'| 模型 | 福州旧点 100 ms | 最近区间 100 ms | 最远区间 100 ms | 旧点 50 ms | 最近区间 50 ms | 最远区间 50 ms |','|---|---|---|---|---|---|---|']
+for name,row in read(WORK/'intervals.json')['models'].items():
+    values=row['summaries']
+    lines.append('| '+name+' | '+' | '.join(count(values[ms][method]) for ms in ('100ms','50ms') for method in ('current_point','nearest_interval','worst_interval'))+' |')
+lines+=['',
+'15 原片全部已经用于训练，102 个固定诊断窗口也来自已训练来源。原片 API 和真实 MP4 CLI 使用经过散列验证的像素观测缓存；窗口在缓存球路上裁切，没有为每窗重新启动像素跟踪器。原片和窗口均不参与检查点选择。','',
+'误差逐项转移在 error-transitions.json，四头完整／裁切概率漂移在 score-drift.json；重复有效窗口行不是独立样本，分数稳定性也不等于击球准确率。旧福州三片的全部 58 个像素参考另报告当前点、距区间最近端和最远端；区间未改为中点，也未重标为有利目标。','',
+'约束组相对父模型在 100 ms 找回 10 拍、另丢 1 拍，在 50 ms 找回 7 拍、另丢 5 拍。与无约束组同为第 3 轮比较，两个容差都多命中 4 拍、也多报 1 次；与上轮四头完整教师所选第 2 轮比较，100 ms 多命中 3 拍、多报 2 次，50 ms 多命中 6 拍、少报 1 次，但跨实验所选轮次不同。它的 50 ms F1 仍低于原父模型。','',
+'偏移约束将父峰处物理偏移漂移 MAE 从无约束的 1.840528 ms 降至 1.494107 ms，全部有效行却从 1.056498 增至 1.200420 ms；不能说偏移处处更稳定。增强裁切的击球概率漂移，父模型为 0.021522、无约束组 0.021026、约束组 0.022833。固定父偏移后的事件拆分仍体现约束组分数更好的检出，因此变化并非只来自偏移头。以上都是开发诊断，未据此改变模型选择。','',
+'## 核验及使用边界','',
+'324 项回归通过。全部 24 个模型文件、固定策略、成员与集成数组、每轮批次及有限损失完成核验；四次首步 GPU 前向和梯度分别用 logaddexp KL 与 sigmoid 物理偏移恒等式重放。全部开发事件、裁切窗口和完整原片均由独立匹配核验；每个不同选定模型另通过 MP4 CLI 与 API 逐事件一致性检查。原生进程与 stdout/stderr 字节日志保留。','',
+'第一次选择进程完成全部推理后，在同旧 JSON 的父模型比较处退出 1。独立重新计算并逐叶比对，确认所有数值及事件相同，唯有事件匹配索引对在内存为元组、存档为列表。v2 仅将该归档比较统一成 JSON 表示，训练核验对应更新执行状态来源；全部九个配置重新推理，打印的指标行与第一次逐字节相同。失败源码、原冻结方案、原生退出和字节日志均保留，没有改变数据、训练、匹配或选择。','',
+'BFMD 发布轨迹的可用性受人工回合覆盖影响，加载器末端时钟也可能受参考范围影响；整场轨迹开发成绩不等于整场像素盲测。没有那两场公开原视频仍可推进此配对训练，但对有争议的标签不能凭预测改标。首次六片独立成绩仍为 ±100 ms 97/2/1、±50 ms 96/3/2，本轮没有重新开启。其源片属于上游 TrackNet 训练分区，首次测试也仅证明击球模型层面的未见比赛迁移。','',
+'新基础权重可通过已有 `badminton.hit_video --model` 显式加载；旧融合／树模型严格绑定原基础权重，不能直接接到本轮权重。默认权重未替换。','',
+'## 归档和复现','',
+'保存所选非零轮次与末轮集成权重，完整训练轨迹与全部中间权重散列保留；较大的训练 NPZ 和父偏移目标缓存不重复放入 Git，其散列与生成源码保留。timing-audit 含分解所需的完整概率与偏移缓存、所有事件和执行证据。parent-inputs 保存复用数据和上轮对照的来源记录。','',
+'恢复 reproduction 源码到原路径，并使用相同源数据缓存。工作目录为固定常量，重跑应使用独立检出或统一改成新的空目录，再冻结新的来源方案。训练顺序为 offsets、verify_offsets、regression、hit_only、hit_offset_anchor；选择应采用 evaluate_hit_focused_distillation_v2.py 的归档比较逻辑。原 select 仅作为失败取证保留，不是可成功复现的选择入口。本轮修复包装器绑定了原失败，复现时应为 v2 生成新的执行与核验方案，不得伪造历史失败或套用旧散列。随后执行训练验证、原片、窗口、匹配、CLI、区间、误差转移与漂移检查。恢复上轮 training.npz 则按其已归档生成和数据核验流程执行。','',
+'integrity.json 绑定归档全部文件，compression.json 绑定解压后原字节，copies.json 绑定未压缩来源，weight-locations.json 记录保留权重。']
+lines+=['','## 显式运行选定实验权重','',
+'以下调用使用现有 MP4 入口，完整处理新视频；本轮 CLI 核验所用开发片具有已验证缓存。按本机环境设置 CPU 线程；需要首次像素提取时仍须安装已有视频依赖与检测权重。','', '```powershell',
+"$env:OMP_NUM_THREADS = '2'", "$env:MKL_NUM_THREADS = '2'"]
+for mode,item in selection['selected'].items():
+    path=BASE.relative_to(ROOT).as_posix() if item['epoch']==0 else (ARCHIVE.relative_to(ROOT)/f"models/{mode}-epoch-{item['epoch']}.npz").as_posix()
+    lines.append('python -m badminton.hit_video "clip.mp4" --device cpu --mode pose --model '+path+' --output '+mode+'-hits.json')
+lines+=['```']
+(ARCHIVE/'README.md').write_text('\n'.join(lines)+'\n',encoding='utf-8',newline='\n')
+write(ARCHIVE/'integrity.json',dict(files_sha256={p.relative_to(ARCHIVE).as_posix():digest(p) for p in sorted(ARCHIVE.rglob('*')) if p.is_file()}))
+print('Archived focused hit experiment',len(read(ARCHIVE/'integrity.json')['files_sha256']),'entries',len(weights),'weights',len(compression),'compressed',flush=True)

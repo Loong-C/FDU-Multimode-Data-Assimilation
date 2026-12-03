@@ -1,0 +1,59 @@
+"""Fixed development error transitions and score drift on old diagnostic windows."""
+from pathlib import Path
+import sys,time
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from hit_focus_common import *
+import numpy as np
+import torch
+from badminton import hit_rally_model as rally,hit_multimodal as visual
+from scripts.probe_hit_camera_windows import collect
+from evaluate_focus_outputs import selected_models
+checked_plan();action=sys.argv[1]
+for p,h in read(WORK/'analysis-plan.json')['files_sha256'].items():assert digest(ROOT/p)==h,p
+if action=='transitions':
+    selection=read(WORK/'selection.json');parent=next(r for r in selection['rows'] if r['mode']=='parent');results={}
+    for mode,picked in selection['selected'].items():
+        selected=next(r for r in selection['rows'] if r['mode']==picked['mode'] and r['epoch']==picked['epoch']);rows=[]
+        for old,new in zip(parent['matches'],selected['matches']):
+            assert old['match']==new['match'] and old['references']==new['references'];refs=np.asarray(old['references'])
+            scores={}
+            for ms in ('100','50'):
+                before={i for i,j in old['scores'][ms]['matches']};after={i for i,j in new['scores'][ms]['matches']}
+                recover=sorted(after-before);lost=sorted(before-after)
+                scores[ms]=dict(recovered=[dict(reference_index=i,time_s=float(refs[i]),source_frame=int(round(refs[i]*old['fps']))) for i in recover],
+                    newly_missed=[dict(reference_index=i,time_s=float(refs[i]),source_frame=int(round(refs[i]*old['fps']))) for i in lost],
+                    parent_counts={k:old['scores'][ms][k] for k in ('tp','fp','fn')},selected_counts={k:new['scores'][ms][k] for k in ('tp','fp','fn')})
+                assert len(recover)-len(lost)==new['scores'][ms]['tp']-old['scores'][ms]['tp']
+            rows.append(dict(match=old['match'],scores=scores))
+        results[mode]=dict(selected=picked,matches=rows)
+    write(WORK/'error-transitions.json',dict(scope='Reused full-clock development matches. Count matched-reference changes at the frozen decoder; not new labels or independent testing.',models=results))
+elif action=='drift':
+    torch.set_num_threads(2);models,aliases=selected_models();cases=collect(ROOT/'data/work/hit_cut_validation')
+    keys=('p_hit','p_serve','p_bounce','p_live');results={};parent_full={};started=time.perf_counter()
+    for name,meta in models.items():
+        model=rally.load_model(ROOT/meta['path'],device='cpu');variants={}
+        for variant in ('raw','enhanced'):
+            differences=[];target_errors=[];source_changes=[];windows=[]
+            for case in cases:
+                t=case['times'];cues,_=visual.read_player_cue_cache(ROOT/'data/work/hit_cut_validation'/case['tag'],case['source']['video_sha256'])
+                full=np.zeros((len(t),4));eligible=np.zeros(len(t),bool)
+                for run in visual.main_view_runs(cues['main_view']):
+                    if run.stop-run.start<3:continue
+                    pred=rally.score_track(t[run],case[variant][run],case['size'],model)
+                    full[run]=np.column_stack([pred[k] for k in keys]);eligible[run]=pred['eligible']
+                if name=='parent':parent_full[case['tag'],variant]=(full.copy(),eligible.copy())
+                teacher,teacher_eligible=parent_full[case['tag'],variant]
+                for a,b in case['windows']:
+                    pred=rally.score_track(t[a:b],case[variant][a:b],case['size'],model)
+                    cropped=np.column_stack([pred[k] for k in keys]);mask=eligible[a:b]&pred['eligible']&teacher_eligible[a:b]
+                    differences.append(abs(cropped[mask]-full[a:b][mask]));target_errors.append(abs(cropped[mask]-teacher[a:b][mask]));source_changes.append(abs(full[a:b][mask]-teacher[a:b][mask]))
+                    windows.append(dict(clip=case['tag'],window=[a,b],eligible_frames=int(mask.sum())))
+            def means(values):
+                array=np.concatenate(values);return dict(zip(keys,array.mean(axis=0).tolist()))
+            variants[variant]=dict(repeated_eligible_frame_occurrences=sum(r['eligible_frames'] for r in windows),windows=windows,
+                own_full_vs_crop_mae=means(differences),parent_full_vs_crop_mae=means(target_errors),parent_full_vs_full_mae=means(source_changes))
+        results[name]=dict(model=meta,variants=variants)
+        print('Score drift',name,{v:p['own_full_vs_crop_mae'] for v,p in variants.items()},flush=True)
+    write(WORK/'score-drift.json',dict(scope='Probability drift on original102diagnostic windows, both raw/enhanced; overlapping repeated training-source frames, not independent events or an accuracy claim. Compare shared eligible rows. Full context is only a diagnostic target, never the cropped inference input.',
+        models=results,aliases=aliases,elapsed_s=time.perf_counter()-started))
+else:raise ValueError(action)
