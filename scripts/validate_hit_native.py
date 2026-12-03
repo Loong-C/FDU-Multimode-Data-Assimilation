@@ -198,6 +198,46 @@ class NativeFusionFreezeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'changed during'): native.evaluate(self.args)
         self.assertFalse(self.args.output.exists())
 
+    def tree_fixture(self):
+        tree=self.root/'trees.npz';tree.write_bytes(b'tree fixture')
+        args=Namespace(**(vars(self.args)|dict(tree_model=tree,expect_tree_model_sha256=digest(tree))))
+        prediction=dict(self.prediction,event_trees=dict(model_sha256=digest(tree),
+            base_model_sha256=digest(self.base),fusion_model_sha256=digest(self.fusion)))
+        return tree,args,prediction
+
+    def test_tree_and_bound_fusion_dispatched_and_recorded(self):
+        tree,args,prediction=self.tree_fixture()
+        with patch.object(native,'predict_video',return_value=prediction) as detector, \
+             patch.object(native,'read_clock',return_value=self.clock):
+            report=native.evaluate(args)
+        self.assertEqual(detector.call_args.kwargs['tree_model_path'],tree)
+        self.assertEqual(detector.call_args.kwargs['fusion_model_path'],self.fusion)
+        self.assertEqual(report['freeze']['tree_model_sha256'],digest(tree))
+        self.assertTrue(report['summary']['100ms']['all_confirmed']['exact'])
+
+    def test_tree_requires_fusion_hash_pair_and_protects_output(self):
+        tree,args,prediction=self.tree_fixture()
+        protected=self.root/'trees.json';protected.write_bytes(tree.read_bytes())
+        cases=[dict(fusion_model=None,expect_fusion_model_sha256=None),dict(tree_model=None),
+               dict(expect_tree_model_sha256=None),dict(expect_tree_model_sha256='0'*64),
+               dict(output=protected,tree_model=protected)]
+        with patch.object(native,'predict_video') as detector:
+            for changes in cases:
+                with self.subTest(changes=changes),self.assertRaises(ValueError):native.evaluate(Namespace(**(vars(args)|changes)))
+            detector.assert_not_called()
+        wrong=dict(prediction,event_trees=prediction['event_trees']|dict(fusion_model_sha256='0'*64))
+        with patch.object(native,'predict_video',return_value=wrong),patch.object(native,'read_clock',return_value=self.clock):
+            with self.assertRaisesRegex(ValueError,'fusion binding'):native.evaluate(args)
+        self.assertFalse(args.output.exists())
+
+    def test_tree_mutation_during_prediction_cannot_publish(self):
+        tree,args,prediction=self.tree_fixture()
+        def mutate(*a,**kw):
+            tree.write_bytes(b'changed tree');return prediction
+        with patch.object(native,'predict_video',side_effect=mutate),patch.object(native,'read_clock',return_value=self.clock):
+            with self.assertRaisesRegex(ValueError,'changed during'):native.evaluate(args)
+        self.assertFalse(args.output.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,137 @@
+"""Bind portable tree packages and replay actual MP4/API/evaluation entry points."""
+from pathlib import Path
+from hashlib import sha256
+import datetime,gzip,json,os,platform,shutil,subprocess,sys,time
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np,torch
+from badminton import hit_tree_package as package,hit_tree_residual as tree,hit_trajectory_package as fusion_package,hit_rally_model as rally
+from badminton.hit_video import predict_video
+from scripts import evaluate_hit_native as native
+from prepare_arm_fusion_v1 import raw_case
+from tree_event_common import BASE,BASE_SHA,START,CASEFILE,cached,load_networks,load_forest,read_cache,scores_from_cache,policy
+WORK=ROOT/'data/work/hit_tree_video_v1';PARENT=ROOT/'data/work/hit_tree_event_v1';EXTENSION=ROOT/'data/work/hit_tree_extension_v1'
+FUSION=ROOT/'results/hit_detection/trajectory-fusion-video-v1/background.npz'
+FUSION_SHA='db043b6c0d9de6c0bbc551e9002e9089e083c7a8c9927decd8039f6cbc5f4c36'
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+def write(p,v):
+    with Path(p).open('x',encoding='utf-8',newline='\n') as f:json.dump(v,f,indent=2,allow_nan=False);f.write('\n')
+ENV=dict(os.environ,OMP_NUM_THREADS='2',MKL_NUM_THREADS='2')
+
+def run(label,command):
+    started=datetime.datetime.now(datetime.timezone.utc).isoformat();start=time.perf_counter()
+    with (WORK/(label+'.stdout.bin')).open('xb') as out,(WORK/(label+'.stderr.bin')).open('xb') as err:
+        result=subprocess.run(command,cwd=ROOT,env=ENV,stdout=out,stderr=err)
+    record=dict(command=command,native_returncode=result.returncode,started_utc=started,
+        completed_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),elapsed_seconds=time.perf_counter()-start,
+        environment_overrides=dict(OMP_NUM_THREADS='2',MKL_NUM_THREADS='2'))
+    write(WORK/(label+'-process.json'),record);assert result.returncode==0,(label,result.returncode)
+
+def freeze():
+    assert not WORK.exists();WORK.mkdir();(WORK/'predictions').mkdir()
+    paths=[Path(__file__),ROOT/'badminton/hit_tree_package.py',ROOT/'badminton/hit_tree_residual.py',
+        ROOT/'badminton/hit_trajectory_package.py',ROOT/'badminton/hit_video.py',ROOT/'scripts/evaluate_hit_native.py',
+        ROOT/'scripts/validate_hit_tree_package.py',ROOT/'scripts/validate_hit_native.py',ROOT/'scripts/validate_hit_trajectory_package.py',
+        ROOT/'scripts/validate_hit_video.py',PARENT/'plan.json',EXTENSION/'plan.json',CASEFILE,BASE,FUSION,
+        ROOT/'results/hit_detection/unseen-matches-v3-first/first-report.json',ROOT/'configs/hit-events/unseen-matches-v3.json']
+    write(WORK/'plan.json',dict(frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        scope='Integration only on all15 existing training videos and17 cached source candidate sets; no independent test or new tracker extraction. Retain default background output. Export parent depth4 iteration80 cutoff.70 and the future BFMD-only selected continuation of the already frozen320-iteration plan. No package choice from integration scores.',
+        code=native.code_provenance(),source_sha256={p.relative_to(ROOT).as_posix():digest(p) for p in paths},
+        runtime=dict(python=sys.version,torch=torch.__version__,platform=platform.platform(),threads=2),
+        cli_tags=['1_03_02','professional_match4_2_05_07'],expected_regression_tests=289))
+    run('regression',[sys.executable,'-m','unittest','discover','-s','scripts','-p','validate_hit_*.py'])
+    assert 'Ran 289 tests' in (WORK/'regression.stderr.bin').read_text()
+    print('Frozen integration plan and289 passing regressions',flush=True)
+
+def verify(mode):
+    assert mode in ('parent','extension');assert not (WORK/(mode+'-verification.json')).exists()
+    plan=read(WORK/'plan.json');assert native.code_provenance()==plan['code']
+    for p,h in plan['source_sha256'].items():assert digest(ROOT/p)==h,p
+    assert digest(BASE)==BASE_SHA and digest(FUSION)==FUSION_SHA
+    source=PARENT if mode=='parent' else EXTENSION
+    if mode=='extension':assert read(source/'train-process.json')['native_returncode']==0 and read(source/'evaluate-process.json')['native_returncode']==0
+    chosen=read(source/'selection.json')['selected']['depth4'];expected=read(source/'evaluation.json')['models']['depth4']
+    if mode=='parent':assert (chosen['iteration'],chosen['score_cutoff'])==(80,.7)
+    checkpoint=source/chosen['path'];assert digest(checkpoint)==chosen['sha256']
+    with np.load(checkpoint,allow_pickle=False) as src:training_plan=str(src['plan_sha256'])
+    forest=load_forest(checkpoint);output=WORK/(mode+'.npz');assert not output.exists()
+    package.save_model(output,forest,score_cutoff=chosen['score_cutoff'],base_sha256=BASE_SHA,fusion_sha256=FUSION_SHA,
+        training_plan_sha256=training_plan,training_iteration=chosen['iteration'],checkpoint_sha256=chosen['sha256'])
+    portable=package.load_model(output,expected_base_sha256=BASE_SHA,expected_fusion_sha256=FUSION_SHA)
+    for k,v in forest.items():np.testing.assert_array_equal(portable['forest'][k],v)
+    torch.set_num_threads(2);fused=fusion_package.load_model(FUSION,expected_base_sha256=BASE_SHA,device='cpu')
+    old_nets=load_networks(START)
+    for a,b in zip(fused['networks'],old_nets):
+        assert a.state_dict().keys()==b.state_dict().keys()
+        for key,value in a.state_dict().items():assert torch.equal(value,b.state_dict()[key])
+    assert len(fused['networks'])==len(old_nets) and fused['strength']==1.
+    data=read(PARENT/'data.json');dataset=read(PARENT/'dataset.json');cases=read(CASEFILE)
+    report=dict(mode=mode,plan_sha256=digest(WORK/'plan.json'),selected=chosen,selection_sha256=digest(source/'selection.json'),
+        evaluation_sha256=digest(source/'evaluation.json'),exported_sha256=digest(output),training_plan_sha256=training_plan,
+        all_forest_arrays_and_background_network_weights_exact=True,score_checks=[],feature_checks=[],api=[],cli=[])
+    for row in data['validation']+data['raw_evaluation']:
+        z=cached(row);blob=read_cache(dataset['evaluation'][row['id']])
+        actual,preds=package.calibrated_scores(z,z['fusion_x'],z['pose_features'],z['gate'],z['candidates'],fused,portable,policy())
+        np.testing.assert_array_equal(actual,scores_from_cache(blob,len(z['times']),forest));np.testing.assert_array_equal(preds['eligible'],z['candidates'])
+        zero,_=package.calibrated_scores(z,z['fusion_x'],z['pose_features'],z['gate'],z['candidates'],fused,dict(forest=tree.empty_forest()),policy())
+        np.testing.assert_array_equal(zero,scores_from_cache(blob,len(z['times']),tree.empty_forest()))
+        report['score_checks'].append(dict(id=row['id'],candidate_rows=int(z['candidates'].sum()),all_tree_and_zero_scores_exact=True))
+    base=rally.load_model(BASE,device='cpu');api={}
+    background=read(ROOT/'results/hit_detection/guarded-event-development-v1/evaluation.json')['models']['background']
+    for case in cases['rows']:
+        tag=case['tag'];row=next(r for r in data['raw_evaluation'] if r['id']==tag);original=cached(row)
+        times,raw,enhanced,filtered,cues,pose,sources=raw_case(case)
+        preds,x,p,gate,candidates=fusion_package.video_features(times,enhanced,cues['image_size'],cues['main_view'],pose,base)
+        for key,value in preds.items():np.testing.assert_array_equal(value,original[key],err_msg=tag+'/'+key)
+        for key,value in [('fusion_x',x),('pose_features',p),('gate',gate),('candidates',candidates)]:np.testing.assert_array_equal(value,original[key],err_msg=tag+'/'+key)
+        report['feature_checks'].append(dict(id=tag,source_frames=len(times),all_features_exact=True))
+        kinds=['background',mode] if mode=='parent' else [mode]
+        for kind in kinds:
+            path=WORK/'predictions'/(tag+'--'+kind+'.json');assert not path.exists()
+            result=predict_video(ROOT/case['ref']['video'],path,cache_dir=ROOT/case['cache'],device='cpu',model_path=BASE,
+                checkpoint_dir=Path(cases['checkpoint_dir']),mode='pose',fusion_model_path=FUSION,
+                tree_model_path=None if kind=='background' else output)
+            target=background if kind=='background' else expected
+            assert result['events']==target['raw_clips'][tag]['events'],(kind,tag)
+            assert native.score_clip(row['reference'],result,times)['scores']==target['raw_clips'][tag]['scores']
+            if kind=='background':assert 'event_trees' not in result
+            else:
+                assert result['event_trees']['model_sha256']==digest(output)
+                assert result['event_trees']['fusion_model_sha256']==FUSION_SHA and result['event_trees']['base_model_sha256']==BASE_SHA
+                assert result['event_trees']['score_cutoff']==chosen['score_cutoff']
+            assert all(times[e['frame']]==e['time_s'] and times[e['peak_frame']]==e['peak_time_s'] for e in result['events'])
+            api[tag,kind]=result;report['api'].append(dict(id=tag,kind=kind,all_events_and_scores_exact=True,prediction_sha256=digest(path)))
+        print('Verified API',mode,tag,flush=True)
+    for tag in plan['cli_tags']:
+        case=next(c for c in cases['rows'] if c['tag']==tag);path=WORK/(mode+'-'+tag+'-cli.json')
+        command=[sys.executable,'-m','badminton.hit_video',str(ROOT/case['ref']['video']),'--output',str(path),'--cache-dir',str(ROOT/case['cache']),
+            '--device','cpu','--checkpoint-dir',cases['checkpoint_dir'],'--model',str(BASE),'--fusion-model',str(FUSION),'--tree-model',str(output),'--mode','pose']
+        run(mode+'-'+tag+'-cli',command);assert read(path)==api[tag,mode]
+        report['cli'].append(dict(id=tag,entire_report_equals_api=True,report_sha256=digest(path)))
+    manifest=WORK/(mode+'-manifest.json');references=[next(r for r in data['raw_evaluation'] if r['id']==tag)['reference'] for tag in plan['cli_tags']]
+    write(manifest,dict(scope='Existing training sources: package/evaluator integration only.',clips=references))
+    cache_root=WORK/'native-cache';copies=[]
+    for ref in references:
+        case=next(c for c in cases['rows'] if c['tag']==ref['id']);cache=ROOT/case['cache'];dest=cache_root/ref['video_sha256'];dest.mkdir(parents=True,exist_ok=True)
+        for name in ('shuttle.json','shuttle.csv','shuttle-heatmaps.npz','player_swing_cues.json','player_swing_cues.npz','wrist_pose.npz'):
+            src=cache/name;dst=dest/name;h=digest(src)
+            if not dst.exists():shutil.copyfile(src,dst)
+            assert digest(dst)==h;copies.append(dict(id=ref['id'],name=name,source=src.relative_to(ROOT).as_posix(),sha256=h))
+    report['native_cache_verified']=copies
+    native_output=WORK/(mode+'-native-report.json')
+    run(mode+'-native',[sys.executable,'-m','scripts.evaluate_hit_native','--manifest',str(manifest),'--expect-manifest-sha256',digest(manifest),
+        '--model',str(BASE),'--expect-model-sha256',BASE_SHA,'--fusion-model',str(FUSION),'--expect-fusion-model-sha256',FUSION_SHA,
+        '--tree-model',str(output),'--expect-tree-model-sha256',digest(output),'--expect-code-sha256',plan['code']['code_sha256'],
+        '--mode','pose','--device','cpu','--cache-root',str(cache_root),'--output',str(native_output)])
+    result=read(native_output)
+    for tag in plan['cli_tags']:
+        assert result['clips'][tag]['prediction']==api[tag,mode]
+        assert result['clips'][tag]['scores']==expected['raw_clips'][tag]['scores']
+    report['native_evaluator_all_predictions_and_scores_exact']=True;report['native_evaluator_report_sha256']=digest(native_output)
+    assert native.code_provenance()==plan['code']
+    for p,h in plan['source_sha256'].items():assert digest(ROOT/p)==h,p
+    assert digest(output)==report['exported_sha256']
+    write(WORK/(mode+'-verification.json'),report);print('Completed',mode,'integration verification',flush=True)
+
+if __name__=='__main__':freeze() if sys.argv[1]=='freeze' else verify(sys.argv[1])

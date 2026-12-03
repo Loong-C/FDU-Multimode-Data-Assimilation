@@ -1,0 +1,15 @@
+{
+  "frozen_utc": "2026-12-03T19:41:45.355143+00:00",
+  "scope": "Read-only exact-input equivalence of189013 frozen training candidates. A positive bag requires at least one above-cutoff margin; every member of an explicit negative bag is constrained below the same cutoff. No source references change and no evaluation outputs enter this audit.",
+  "equivalence": "All269 encoded float32 features and the full float64 frozen baseline margin must be numerically exactly equal; signed zero is canonicalized. Hash buckets are independently checked by exact array equality. Including the baseline is conservative: a tree correction plus that baseline cannot distinguish an equal key.",
+  "interpretation": "A positive bag covered entirely by negative-equivalent keys conflicts with satisfying every bag sign at any one threshold. This is a statement about the frozen frame-score supervision, not a bound on decoded event precision/recall and not evidence that a reference is wrong. Other neighborhoods, features or visual information can change the setting.",
+  "source_sha256": {
+    "data/work/audit_tree_input_conflicts.py": "94c87bfabdf001211e0ec96dc5b976732caaa2bb6722c3834a3e5a67caf591f3",
+    "data/work/hit_tree_event_v1/plan.json": "7d87a247ced9e81c58fb9000aa97fd32d0003ebfd7d095d68d8fcbdda2ad5c56",
+    "data/work/hit_tree_event_v1/training.npz": "174004a9f6433ea3624f8fc37aad49af3097ab38ec479565f9f8d29cd3749892",
+    "data/work/hit_tree_event_v1/groups.json": "e74767a244d500185eb3173af186c49345dd2f55c3c8138dd2558632d3196f41",
+    "data/work/hit_tree_event_v1/dataset.json": "de1021646c0279e685c7c8f2b472776d36f849b9824ed2dacfb91057bb74d8ab",
+    "data/work/hit_tree_event_v1/data.json": "e78898066447c0aa6e402a62a3d05efc533089aa59c2b6889e8f8b7df4808075",
+    "results/hit_detection/tree-event-development-v1/verification.json": "df6687fd2de993d2e57624c44723ce60faeced0570a04e5f3e0a2917c23cbb72"
+  }
+}

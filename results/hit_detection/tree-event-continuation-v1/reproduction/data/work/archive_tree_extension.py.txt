@@ -1,0 +1,109 @@
+"""Archive the full continuation, including its unchanged committed prefix."""
+from pathlib import Path
+import gzip,shutil,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+from tree_event_common import read,write,digest
+WORK=ROOT/'data/work/hit_tree_extension_v1';PARENT=ROOT/'data/work/hit_tree_event_v1'
+ARCHIVE=ROOT/'results/hit_detection/tree-event-continuation-v1'
+AUDIT=ROOT/'data/work/hit_tree_input_conflicts_v1'
+assert not ARCHIVE.exists()
+verification=read(WORK/'verification.json');assert verification['all_checks_passed']
+assert read(WORK/'verify-process.json')['native_returncode']==0
+assert verification['script_sha256']==digest(ROOT/'data/work/verify_tree_extension.py')
+audit=read(AUDIT/'verification.json');assert audit['all_checks_passed']
+assert audit['script_sha256']==digest(ROOT/'data/work/verify_tree_input_conflicts.py') and audit['report_sha256']==digest(AUDIT/'results.json')
+assert read(AUDIT/'audit-process.json')['native_returncode']==0
+plan=read(WORK/'plan.json');selection=read(WORK/'selection.json');evaluation=read(WORK/'evaluation.json')
+changes=read(WORK/'error-transitions.json')
+assert changes['script_sha256']==digest(ROOT/'data/work/check_tree_extension_changes.py')
+assert changes['evaluation_sha256']==digest(WORK/'evaluation.json')
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+ARCHIVE.mkdir();compression={}
+def copy(source,relative):
+    target=ARCHIVE/relative;target.parent.mkdir(parents=True,exist_ok=True)
+    if source.suffix=='.json' and source.stat().st_size>300000:
+        raw=source.read_bytes();target=target.with_suffix(target.suffix+'.gz');target.write_bytes(gzip.compress(raw,compresslevel=9,mtime=0))
+        assert gzip.decompress(target.read_bytes())==raw
+        compression[target.relative_to(ARCHIVE).as_posix()]=dict(uncompressed_name=relative,uncompressed_sha256=digest(source),uncompressed_bytes=len(raw))
+    else:shutil.copyfile(source,target);assert digest(source)==digest(target)
+for source in WORK.iterdir():
+    if source.is_file() and not source.name.endswith('-progress.json'):copy(source,source.name)
+for directory,dest in ((WORK/'training-fit','training-fit'),(ROOT/'data/work/hit_tree_extension_windows','camera-windows'),
+                       (ROOT/'data/work/hit_tree_extension_intervals','pixel-intervals'),(AUDIT,'input-conflicts')):
+    for source in directory.iterdir():
+        if source.is_file():copy(source,dest+'/'+source.name)
+chosen=selection['selected']['depth4'];best=read(WORK/'best-nonzero-diagnostic.json')['depth4']
+kept={chosen['path'],'models/depth4-iteration-000.npz','models/depth4-iteration-080.npz',
+      'models/depth4-iteration-320.npz',f"models/depth4-iteration-{best['iteration']:03d}.npz"}
+ledger=read(WORK/'all-checkpoint-hashes.json')
+for relative in sorted(kept):assert digest(WORK/relative)==ledger[relative];copy(WORK/relative,relative)
+sources={ROOT/p for p in plan['source_files_sha256'] if p.endswith('.py')}
+sources.update(ROOT/'data/work'/name for name in ('make_tree_extension_diagnostics.py','make_tree_extension_verifier.py',
+    'check_tree_extension_windows.py','check_tree_extension_fit.py','check_tree_extension_intervals.py',
+    'check_tree_extension_changes.py','verify_tree_extension.py','archive_tree_extension.py',
+    'audit_tree_input_conflicts.py','run_tree_input_conflicts.py','verify_tree_input_conflicts.py'))
+for source in sorted(sources):copy(source,'reproduction/'+source.relative_to(ROOT).as_posix()+'.txt')
+write(ARCHIVE/'compression.json',compression)
+counts=lambda row:' / '.join(str(row[k]) for k in ('tp','fp','fn'))
+parent=read(PARENT/'evaluation.json')['models']['depth4'];model=evaluation['models']['depth4']
+table=['| 模型 | 轮次 / 阈值 | 开发 ±100 ms | 开发 ±50 ms | 原片 ±100 ms | 原片 ±50 ms |','|---|---|---|---|---|---|']
+for name,item in (('第80轮',parent),('续训选定',model)):
+    c=item['selected'];raw={ms:{k:sum(r['scores'][ms]['all_confirmed'][k] for r in item['raw_clips'].values()) for k in ('tp','fp','fn')} for ms in ('100ms','50ms')}
+    table.append('| '+name+f" | {c['iteration']} / {c['score_cutoff']} | "+' | '.join(counts(r) for r in (item['bfmd_global']['100ms'],item['bfmd_global']['50ms'],raw['100ms'],raw['50ms']))+' |')
+windows=read(ROOT/'data/work/hit_tree_extension_windows/results.json')
+window_table=['| 模型 | 原轨迹窗口 ±100 ms | 原轨迹窗口 ±50 ms | 增强窗口 ±100 ms | 增强窗口 ±50 ms |','|---|---|---|---|---|']
+for name in ('frozen_background','parent_depth4','tree_extension/depth4'):
+    item=windows['models'][name];window_table.append('| '+name+' | '+' | '.join(counts(item[v]['totals'][ms]) for v in ('raw','enhanced') for ms in ('100','50'))+' |')
+fit=read(WORK/'training-fit/results.json');fit_table=['| 五场训练比赛 | ±100 ms | ±50 ms |','|---|---|---|']
+for name,item in fit['models'].items():fit_table.append('| '+name+' | '+counts(item['scores']['100ms'])+' | '+counts(item['scores']['50ms'])+' |')
+history=selection['histories']['depth4'];continued=history['epochs'][81:]
+steps={str(step):sum(e['accepted_step']==step for e in continued) for step in sorted({e['accepted_step'] for e in continued})}
+decision=(WORK/'decision.md').read_text(encoding='utf-8')
+text=f'''# 事件树的严格续训
+
+上一轮深度 4 的最佳检查点恰在预定第 80 轮。本轮只将同一树序列延长至第 320 轮，先冻结方案再运行，不根据中途开发成绩提前停止。表中都是命中 / 额外预测 / 漏检。
+
+## 原样续接的训练
+
+方案 `{digest(WORK/'plan.json')}`，父提交 `{plan['git_head']}`。前 81 个检查点与父提交中的散列清单一致，完整原训练记录也与已提交 gzip 逐值相同；恢复第 80 轮训练及开发修正和损失时，保持树的原加法顺序。第一次继续拟合的响应、权重及原阈值网格均核对一致。单轮更新代码与原实验逐字相同。
+
+189013 行、269 特征、5721 正组、21486 负组、来源权重、背景约束、回溯、树深度 4、最小叶 128 和原随机种子规则完全不变。第 81 轮从种子 8649+81 开始。模型仍只读取既有自动特征；没有新增像素、手工回合提示或参考时刻输入。新增 240 次更新的接受步长计数为 `{steps}`。
+
+选择使用旧 0–80 轮和新增 81–320 轮的同一 13 阈值网格，共 4173 项，其中 3120 项新增。规则仍为两场 BFMD 的 F1@100、F1@50、阈值接近 0.65、较早轮次、较小阈值。重复使用这些开发比赛，不是盲测。该目标是此前已冻结的完整批次、合并成员损失及对当前背景的新修正约束，不能混同于旧独立成员小批训练。
+
+## 完整原时钟结果
+
+{chr(10).join(table)}
+
+15 段原片属于训练来源。原生时间轴、点优先及剩余区间匹配规则完全保留，全部确认漏检计入分母。`error-transitions.json` 对比选定续训与原背景模型的逐参考变化，不代表独立测试；该报告保留匹配平局对单个参考身份的限制。
+
+{chr(10).join(window_table)}
+
+原 102 个裁切窗口和 58 个已有像素区间继续作为诊断；基座、原背景、第 80 轮模型的窗口完整事件全部精确复现。最近区间与最坏端点、代表帧分别报告，不能把宽区间兼容性替代准确时间。
+
+{decision}
+
+## 拟合与完整核验
+
+{chr(10).join(fit_table)}
+
+新增训练进程内部耗时 {history['elapsed_seconds']:.3f} 秒。前 81 轮记录原样继承；完整训练目标从第 80 轮的 {history['epochs'][80]['objective']:.10f} 降到第 320 轮的 {history['epochs'][-1]['objective']:.10f}。训练拟合同时保留选定阈值和末轮固定 0.65，避免只以不同阈值解释参数收益。
+
+所有 321 份检查点的数组、训练/开发修正散列、320 个提议的实际训练叶成员数/加权均值、完整训练目标回溯均独立重放。阈值解码重算仅为零轮、第 80 轮、选定轮、末轮；4173 项记录的选择逻辑全部核验，不声称逐轮重新解码。17 个完整来源 × 两档容差共 34 组 Hungarian 最大匹配及最小时间误差复算通过。两组旧训练完整输出也精确复现。
+
+另做输入冲突审计：189013 行的 269 维实际输入连同 float64 冻结基准 logit 均不重复；17169 个正组成员与 126039 个负组成员也没有直接重叠。逐行散列分组后以独立结构化数组排序复核，结果一致。此检验没有发现完全相同输入造成的监督符号冲突，但不证明任意容量模型都能拟合，更不构成事件准确率或泛化上界。原参考没有修改，证据保存于 `input-conflicts/`。
+
+原训练核心未改，沿用由原字节散列绑定的 277 项回归和 189013 行特征/梯度核验；本轮新续接代码另核验原更新体一致、精确恢复和全部轨迹。并行进行的可选 MP4/API 树入口验证记录另见 [便携树模型](../tree-video-v1/README.md)，其中完整回归已扩大至 289 项；这不改变本轮训练。
+
+保留零轮、第 80 轮、选定、末轮和最好非零的并集，共 {len(kept)} 份权重；全部 321 个检查点散列及所有提议仍保存。未重复提交大型父训练矩阵，沿用父 `dataset.json` 散列。原生产包、首次 v3 报告和全部参考未改，未对已开盲六片运行新模型；首次 ±100 ms 仍为 97/2/1、±50 ms 为 96/3/2，上游 TrackNet 可能见过原片的限制保留。目标尚未达到 100%。
+
+## 复现
+
+恢复父实验的脚本、原方案、训练矩阵、缓存和检查点后，按源码快照运行 `prepare_tree_extension.py freeze`，再 `run_tree_extension.py prepare/train/trace/evaluate/windows/fit/intervals/verify`，执行 `check_tree_extension_changes.py`。`trace` 和各评估在训练正常退出后运行，区间检查依赖主评估。新冻结时间/提交号会改变模型包的方案元数据和散列；历史原方案和旧字节留在归档中。已有输出不可覆盖。
+
+`compression.json` 记录固定时间戳 gzip 的解压散列和长度，`integrity.json` 覆盖除自身外所有归档字节。失败/未接受更新不会被删掉。
+'''
+(ARCHIVE/'README.md').write_text(text,encoding='utf-8',newline='\n')
+files={p.relative_to(ARCHIVE).as_posix():digest(p) for p in sorted(ARCHIVE.rglob('*')) if p.is_file() and p.name!='integrity.json'}
+write(ARCHIVE/'integrity.json',dict(files_sha256=files));print('Archived',len(files),'files and',len(kept),'weights',flush=True)

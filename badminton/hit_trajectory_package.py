@@ -111,19 +111,26 @@ def video_features(times, xy, size, view, pose, base):
     return preds, features, pose_features, gate, candidates
 
 
-def video_contacts(times, raw_xy, inference_xy, size, view, pose, base, model):
+def video_contacts(times, raw_xy, inference_xy, size, view, pose, base, model, *, tree_model=None):
     """Apply the selected ensemble once over all candidates, then decode each shot."""
     preds, features, pose_features, gate, candidates = video_features(
         times, inference_xy, size, view, pose, base)
-    scores, preds = fusion.calibrated_scores(
-        preds, features, pose_features, gate, candidates, model["networks"], base, strength=model["strength"])
+    if tree_model is None:
+        scores, preds = fusion.calibrated_scores(
+            preds, features, pose_features, gate, candidates, model["networks"], base, strength=model["strength"])
+        cutoff = model["score_cutoff"]
+    else:
+        from . import hit_tree_package
+        scores, preds = hit_tree_package.calibrated_scores(
+            preds, features, pose_features, gate, candidates, model, tree_model, base)
+        cutoff = tree_model["score_cutoff"]
     events = []
     for run in visual.main_view_runs(view):
         if run.stop - run.start < 3:
             continue
         local_pred = {key: values[run] for key, values in preds.items()}
         local = rally.decode_events(times[run], scores[run], local_pred,
-                                    score_cutoff=model["score_cutoff"],
+                                    score_cutoff=cutoff,
                                     separation_s=float(base["separation_s"]), offset_gain=float(base["offset_gain"]))
         local = rally.align_visual_contacts(times[run], local_pred["clean_seen"], local)
         local_pose = {key: pose[key][run] for key in ("times", "xy", "quality", "height")}

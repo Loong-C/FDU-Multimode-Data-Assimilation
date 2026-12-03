@@ -1,0 +1,167 @@
+{
+  "status": "ok",
+  "source": "3_02_00.mp4",
+  "video_sha256": "439a0af8cb29ea50e249cdc9935850f1e25010f2893d6725055baaabd16cf658",
+  "time_source": "decoded PTS relative to first frame",
+  "frame_index_origin": 0,
+  "fps": 25.0,
+  "source_frames": 354,
+  "visible_shuttle_frames": 275,
+  "image_size": [
+    1280,
+    720
+  ],
+  "detector": "automatic_raw_TrackNetV3",
+  "shuttle_csv_sha256": "40ba96df106698ff66866d4ca8a461da5691bceaa7cf7c3866997e063c9a8ac3",
+  "temporal_model_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+  "temporal_model_version": 3,
+  "timing": "visual",
+  "event_count": 13,
+  "events": [
+    {
+      "frame": 11,
+      "time_s": 0.44,
+      "score": 0.9907407707055402,
+      "peak_frame": 12,
+      "peak_time_s": 0.48
+    },
+    {
+      "frame": 39,
+      "time_s": 1.56,
+      "score": 0.9983364924360757,
+      "peak_frame": 39,
+      "peak_time_s": 1.56
+    },
+    {
+      "frame": 56,
+      "time_s": 2.24,
+      "score": 0.9997469590537927,
+      "peak_frame": 57,
+      "peak_time_s": 2.2800000000000002
+    },
+    {
+      "frame": 75,
+      "time_s": 3.0,
+      "score": 0.9995391397565823,
+      "peak_frame": 76,
+      "peak_time_s": 3.04
+    },
+    {
+      "frame": 96,
+      "time_s": 3.84,
+      "score": 0.9984989172350001,
+      "peak_frame": 97,
+      "peak_time_s": 3.88
+    },
+    {
+      "frame": 119,
+      "time_s": 4.76,
+      "score": 0.9983633296535912,
+      "peak_frame": 120,
+      "peak_time_s": 4.8
+    },
+    {
+      "frame": 154,
+      "time_s": 6.16,
+      "score": 0.9987949959297547,
+      "peak_frame": 155,
+      "peak_time_s": 6.2
+    },
+    {
+      "frame": 170,
+      "time_s": 6.8,
+      "score": 0.9992456100485044,
+      "peak_frame": 171,
+      "peak_time_s": 6.84
+    },
+    {
+      "frame": 191,
+      "time_s": 7.640000000000001,
+      "score": 0.9995321706147039,
+      "peak_frame": 192,
+      "peak_time_s": 7.68
+    },
+    {
+      "frame": 224,
+      "time_s": 8.96,
+      "score": 0.9474514204490971,
+      "peak_frame": 224,
+      "peak_time_s": 8.96
+    },
+    {
+      "frame": 244,
+      "time_s": 9.76,
+      "score": 0.9968058102730338,
+      "peak_frame": 245,
+      "peak_time_s": 9.8
+    },
+    {
+      "frame": 274,
+      "time_s": 10.96,
+      "score": 0.9986281755970154,
+      "peak_frame": 274,
+      "peak_time_s": 10.96
+    },
+    {
+      "frame": 301,
+      "time_s": 12.040000000000003,
+      "score": 0.9984511069012486,
+      "peak_frame": 302,
+      "peak_time_s": 12.08
+    }
+  ],
+  "contact_model_family": "RallyHitNet",
+  "mode": "pose",
+  "event_trees": {
+    "model_sha256": "4467d76157870b02602ee10db448f539ce751d4d0003c3a4ded7470daa0e6784",
+    "base_model_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+    "fusion_model_sha256": "db043b6c0d9de6c0bbc551e9002e9089e083c7a8c9927decd8039f6cbc5f4c36",
+    "score_cutoff": 0.7,
+    "training_plan_sha256": "2e3df82850694ee6d959591be72caceffb5752040c2f2c782975b44a0cbdaa48",
+    "training_iteration": 285,
+    "checkpoint_sha256": "8b9f4d398da912b2c4570b9a37b5d73623dad73ba79a7a97fa78f7622178902c",
+    "tree_version": "trajectory-event-tree-residual-v1",
+    "trees": 285,
+    "nodes": 7041
+  },
+  "trajectory_fusion": {
+    "model_sha256": "db043b6c0d9de6c0bbc551e9002e9089e083c7a8c9927decd8039f6cbc5f4c36",
+    "base_model_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+    "mode": "trajectory_arm",
+    "strength": 1.0,
+    "score_cutoff": 0.65,
+    "training_plan_sha256": "f01495c18fc06a1ebc26a45e3f3ecd139bc03985b3eacb0cc8e66741fb5884aa",
+    "training_epoch": 33,
+    "fusion_version": "trajectory-arm-calibration-v1",
+    "context_version": "trajectory-head-context-v1",
+    "motion_version": "forward-arm-motion-v1",
+    "ensemble_size": 2
+  },
+  "player_cues_sha256": "1557c3599a61d355f4082fd6bbaae262527f866913b457eda80e2e8278811725",
+  "heatmap_sha256": "b0d6af30e95e03f22469547177d39b1554ae7473cea31f90c47572364cffe0f9",
+  "recovered_shuttle_frames": 11,
+  "stationary_flight_filter": {
+    "enabled": true,
+    "rule_version": "top-flight-stationary-v1",
+    "rejected_frames": [],
+    "evidence": []
+  },
+  "wrist_pose": {
+    "version": 1,
+    "video_sha256": "439a0af8cb29ea50e249cdc9935850f1e25010f2893d6725055baaabd16cf658",
+    "pose_sha256": "9d89c599319a18fb7d2e28451a883476164543182bafca5f09eb2cf767ed2f3f",
+    "frames": 354,
+    "player_cues_sha256": "1557c3599a61d355f4082fd6bbaae262527f866913b457eda80e2e8278811725",
+    "input_boxes_and_view_sha256": "d9714e801c11151c3c2ceae7895ab1b261cb576945a1d4bd3dacec8b04b9cbbc",
+    "joint_order": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ]
+  },
+  "excluded_camera_frames": 0,
+  "norm_scope": "frame"
+}

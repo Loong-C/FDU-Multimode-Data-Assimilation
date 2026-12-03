@@ -1,0 +1,82 @@
+"""Exact input-equivalence audit of event supervision; no outcome relabeling."""
+from pathlib import Path
+from hashlib import sha256
+import datetime,json,sys,time
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from tree_event_common import read,write,digest
+PARENT=ROOT/'data/work/hit_tree_event_v1';WORK=ROOT/'data/work/hit_tree_input_conflicts_v1'
+
+def freeze():
+    assert not WORK.exists();WORK.mkdir()
+    paths=[Path(__file__),PARENT/'plan.json',PARENT/'training.npz',PARENT/'groups.json',PARENT/'dataset.json',PARENT/'data.json',
+        ROOT/'results/hit_detection/tree-event-development-v1/verification.json']
+    write(WORK/'plan.json',dict(frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        scope='Read-only exact-input equivalence of189013 frozen training candidates. A positive bag requires at least one above-cutoff margin; every member of an explicit negative bag is constrained below the same cutoff. No source references change and no evaluation outputs enter this audit.',
+        equivalence='All269 encoded float32 features and the full float64 frozen baseline margin must be numerically exactly equal; signed zero is canonicalized. Hash buckets are independently checked by exact array equality. Including the baseline is conservative: a tree correction plus that baseline cannot distinguish an equal key.',
+        interpretation='A positive bag covered entirely by negative-equivalent keys conflicts with satisfying every bag sign at any one threshold. This is a statement about the frozen frame-score supervision, not a bound on decoded event precision/recall and not evidence that a reference is wrong. Other neighborhoods, features or visual information can change the setting.',
+        source_sha256={p.relative_to(ROOT).as_posix():digest(p) for p in paths}))
+    print('Frozen input conflict audit',digest(WORK/'plan.json'),flush=True)
+
+def run():
+    plan=read(WORK/'plan.json');assert not (WORK/'results.json').exists();start=time.perf_counter()
+    for p,h in plan['source_sha256'].items():assert digest(ROOT/p)==h,p
+    dataset=read(PARENT/'dataset.json');groups=read(PARENT/'groups.json');data=read(PARENT/'data.json')
+    with np.load(PARENT/'training.npz',allow_pickle=False) as src:x=src['features'].copy();base=src['base_logits'].copy()
+    assert x.shape==(189013,269) and x.dtype==np.float32 and base.shape==(len(x),)
+    assert np.isfinite(x).all() and np.isfinite(base).all()
+    x[x==0]=0.;base[base==0]=0.
+    owner=np.full(len(x),-1,int);frame=np.full(len(x),-1,int);coverage=np.zeros(len(x),int)
+    for index,(row,record) in enumerate(zip(data['training'],dataset['records'])):
+        with np.load(ROOT/row['path'],allow_pickle=False) as src:
+            assert digest(ROOT/row['path'])==row['sha256']
+            old=np.flatnonzero(src['candidates']&src['loss_mask']);bg=np.flatnonzero(src['candidates']&~src['loss_mask']) if row['kind']=='bfmd' else []
+        for offset,ids in ((record['original_start'],old),(record['extra_start'],record['extra_source_frames']),(record['background_start'],bg)):
+            ids=np.asarray(ids,int);rows=np.arange(len(ids))+offset;owner[rows]=index;frame[rows]=ids;coverage[rows]+=1
+    assert (coverage==1).all() and (owner>=0).all() and (frame>=0).all()
+    buckets={};classes=np.empty(len(x),int);representatives=[];members=[];hashes=[]
+    for i in range(len(x)):
+        key=sha256(x[i].tobytes()+base[i].tobytes()).hexdigest()
+        if key in buckets:
+            c=buckets[key];j=representatives[c]
+            assert base[i]==base[j] and np.array_equal(x[i],x[j])
+            members[c].append(i)
+        else:
+            c=len(members);buckets[key]=c;representatives.append(i);members.append([i]);hashes.append(key)
+        classes[i]=c
+    positive={i for b in groups['positive'] for i in b['rows']};negative={i for b in groups['negative'] for i in b['rows']}
+    negative_classes={int(classes[i]) for i in negative};assert not positive&negative
+    group_source=[]
+    for row in data['training']:
+        for bag in row['revised_supervision']['positive_groups']:
+            group_source.append(dict(id=row['id'],reference={k:v for k,v in bag.items() if k!='frames'}))
+    assert len(group_source)==len(groups['positive'])
+    def location(i):return dict(id=data['training'][owner[i]]['id'],source_frame=int(frame[i]),global_row=int(i))
+    shared=[]
+    for c,ids in enumerate(members):
+        pos=[i for i in ids if i in positive];neg=[i for i in ids if i in negative]
+        if pos and neg:
+            shared.append(dict(class_id=c,input_sha256=hashes[c],positive_members=[location(i) for i in pos],negative_members=[location(i) for i in neg]))
+    conflicts=[];partial=0
+    for index,bag in enumerate(groups['positive']):
+        overlap=[i for i in bag['rows'] if int(classes[i]) in negative_classes]
+        partial+=bool(overlap)
+        if len(overlap)==len(bag['rows']):
+            proofs=[]
+            for i in bag['rows']:
+                c=int(classes[i]);j=next(j for j in members[c] if j in negative)
+                assert np.array_equal(x[i],x[j]) and base[i]==base[j]
+                proofs.append(dict(positive=location(i),negative=location(j),class_id=c,input_sha256=hashes[c]))
+            conflicts.append(dict(group_index=index,**group_source[index],proofs=proofs))
+    summary=dict(training_rows=len(x),distinct_input_keys=len(members),duplicate_classes=sum(len(m)>1 for m in members),
+        repeated_rows=sum(len(m)-1 for m in members),positive_rows=len(positive),negative_rows=len(negative),direct_overlap_rows=0,
+        shared_positive_negative_classes=len(shared),positive_groups_with_any_negative_equivalent=partial,
+        positive_groups_fully_covered_by_negative_equivalence=len(conflicts))
+    report=dict(plan_sha256=digest(WORK/'plan.json'),summary=summary,shared_classes=shared,conflicting_positive_groups=conflicts,
+        all_hash_buckets_verified_by_full_array_equality=True,all_training_rows_mapped_once=True,
+        equivalence_class_array_sha256=sha256(classes.tobytes()).hexdigest(),elapsed_seconds=time.perf_counter()-start)
+    for p,h in plan['source_sha256'].items():assert digest(ROOT/p)==h,p
+    write(WORK/'results.json',report);print(summary,flush=True)
+
+if __name__=='__main__':{'freeze':freeze,'run':run}[sys.argv[1]]()

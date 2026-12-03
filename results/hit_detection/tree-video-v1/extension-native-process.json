@@ -1,0 +1,41 @@
+{
+  "command": [
+    "D:\\Users\\hp\\anaconda3\\python.exe",
+    "-m",
+    "scripts.evaluate_hit_native",
+    "--manifest",
+    "F:\\Personal\\Code\\badminton\\data\\work\\hit_tree_video_v1\\extension-manifest.json",
+    "--expect-manifest-sha256",
+    "b2ddccea349c91f3b6caed5a0bff1809d2f5bf406ff50bed66ba6c6797501ce6",
+    "--model",
+    "F:\\Personal\\Code\\badminton\\results\\hit_detection\\native-backend-boundary-development\\boundary\\rally_hit_native_boundary.npz",
+    "--expect-model-sha256",
+    "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+    "--fusion-model",
+    "F:\\Personal\\Code\\badminton\\results\\hit_detection\\trajectory-fusion-video-v1\\background.npz",
+    "--expect-fusion-model-sha256",
+    "db043b6c0d9de6c0bbc551e9002e9089e083c7a8c9927decd8039f6cbc5f4c36",
+    "--tree-model",
+    "F:\\Personal\\Code\\badminton\\data\\work\\hit_tree_video_v1\\extension.npz",
+    "--expect-tree-model-sha256",
+    "4467d76157870b02602ee10db448f539ce751d4d0003c3a4ded7470daa0e6784",
+    "--expect-code-sha256",
+    "f4d994a6164ff47562af810753c74aa526181d060e2bed3c28186c718b9b4d35",
+    "--mode",
+    "pose",
+    "--device",
+    "cpu",
+    "--cache-root",
+    "F:\\Personal\\Code\\badminton\\data\\work\\hit_tree_video_v1\\native-cache",
+    "--output",
+    "F:\\Personal\\Code\\badminton\\data\\work\\hit_tree_video_v1\\extension-native-report.json"
+  ],
+  "native_returncode": 0,
+  "started_utc": "2026-12-03T19:56:24.000192+00:00",
+  "completed_utc": "2026-12-03T19:56:29.852292+00:00",
+  "elapsed_seconds": 5.851897299988195,
+  "environment_overrides": {
+    "OMP_NUM_THREADS": "2",
+    "MKL_NUM_THREADS": "2"
+  }
+}

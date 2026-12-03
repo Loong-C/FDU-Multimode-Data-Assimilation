@@ -1,0 +1,36 @@
+"""Keep prior full-source/window references while adapting selected forests."""
+from pathlib import Path
+W=Path(__file__).resolve().parent
+
+def save(name,text):
+    with (W/name).open('x',encoding='utf-8',newline='\n') as f:f.write(text)
+
+source=(W/'check_tree_event_windows.py').read_text(encoding='utf-8')
+source=source.replace('hit_tree_event_windows','hit_tree_extension_windows').replace('hit_tree_event_v1','hit_tree_extension_v1')
+source=source.replace("[('tree_event',CALIBRATION)]","[('tree_extension',CALIBRATION)]")
+source=source.replace("from tree_event_common import BASE,BASE_SHA,WORK as CALIBRATION", "from tree_event_common import BASE,BASE_SHA\nCALIBRATION=ROOT/'data/work/hit_tree_extension_v1'")
+needle="write(WORK/'plan.json',dict(protocol="
+assert source.count(needle)==1
+source=source.replace(needle,"parent_path=ROOT/'data/work/hit_tree_event_v1/models/depth4-iteration-080.npz'\nmodels['parent_depth4']=dict(path=str(parent_path),sha256=digest(parent_path),strength=1.,mode='depth4',score_cutoff=.70)\n"+needle)
+needle="report['background_exactly_reproduces_original_windows']=True"
+source=source.replace(needle,needle+"\nold_parent=read(ROOT/'data/work/hit_tree_event_windows/results.json')['models']['tree_event/depth4']\nassert report['models']['parent_depth4']==old_parent\nreport['parent_exactly_reproduces_original_windows']=True")
+save('check_tree_extension_windows.py',source)
+
+source=(W/'check_tree_event_fit.py').read_text(encoding='utf-8')
+source=source.replace("OUT=WORK/'training-fit'","PARENT=WORK;WORK=ROOT/'data/work/hit_tree_extension_v1'\nOUT=WORK/'training-fit'")
+needle="report['elapsed_seconds']=time.perf_counter()-start;write(OUT/'results.json',report)"
+source=source.replace("for mode,selected in selection['selected'].items():","parent_path=PARENT/'models/depth4-iteration-080.npz'\nspecs['parent_depth4']=dict(path=str(parent_path),sha256=digest(parent_path),iteration=80,score_cutoff=.70)\nfor mode,selected in selection['selected'].items():")
+source=source.replace(needle,"previous=read(PARENT/'training-fit/results.json')['models']\nfor name,old in (('frozen_background','frozen_background'),('parent_depth4','selected/depth4')):\n    assert report['models'][name]['matches']==previous[old]['matches'] and report['models'][name]['scores']==previous[old]['scores']\nreport['both_complete_previous_training_outputs_exact']=True\n"+needle)
+save('check_tree_extension_fit.py',source)
+
+source=(W/'check_tree_event_intervals.py').read_text(encoding='utf-8')
+source=source.replace('hit_tree_event_intervals','hit_tree_extension_intervals')
+source=source.replace("('tree_event',ROOT/'data/work/hit_tree_event_v1/evaluation.json',('constant','stump','depth4'))", "('parent_depth4',ROOT/'data/work/hit_tree_event_v1/evaluation.json',('depth4',)),\n    ('tree_extension',ROOT/'data/work/hit_tree_extension_v1/evaluation.json',('depth4',))")
+save('check_tree_extension_intervals.py',source)
+
+source=(W/'check_tree_event_changes.py').read_text(encoding='utf-8')
+source=source.replace("assert not (WORK/'error-transitions.json').exists()", "PARENT=WORK;WORK=ROOT/'data/work/hit_tree_extension_v1'\nassert not (WORK/'error-transitions.json').exists()")
+source=source.replace("baseline=evaluation['models']['constant'];selected=", "parent_evaluation=read(PARENT/'evaluation.json')\nbaseline=parent_evaluation['models']['constant'];selected=")
+source=source.replace("script_sha256=digest(Path(__file__)),evaluation_sha256=", "script_sha256=digest(Path(__file__)),baseline_evaluation_sha256=digest(PARENT/'evaluation.json'),evaluation_sha256=")
+save('check_tree_extension_changes.py',source)
+print('Created windows,fit,interval and error-transition adapters',flush=True)

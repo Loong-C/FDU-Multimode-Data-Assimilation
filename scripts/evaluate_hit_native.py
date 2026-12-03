@@ -39,6 +39,8 @@ SOURCE_FILES = (
     "badminton/hit_temporal_calibration.py",
     "badminton/hit_trajectory_fusion.py",
     "badminton/hit_trajectory_package.py",
+    "badminton/hit_tree_package.py",
+    "badminton/hit_tree_residual.py",
     "badminton/hit_video.py",
     "badminton/hit_wrist.py",
     "badminton/reconstruct.py",
@@ -248,7 +250,7 @@ def evaluate(args):
     if digest(args.model) != args.expect_model_sha256:
         raise ValueError("Model differs from its frozen SHA256")
     residuals = {}
-    for name in ("arm", "fusion"):
+    for name in ("arm", "fusion", "tree"):
         path = getattr(args, name + "_model", None)
         expected = getattr(args, "expect_" + name + "_model_sha256", None)
         if (path is None) != (expected is None):
@@ -258,8 +260,10 @@ def evaluate(args):
             if digest(path) != expected:
                 raise ValueError(f"{name.capitalize()} model differs from its frozen SHA256")
             residuals[name] = (path, expected)
-    if len(residuals) > 1:
+    if "arm" in residuals and "fusion" in residuals:
         raise ValueError("Choose either an arm model or a trajectory fusion model")
+    if "tree" in residuals and "fusion" not in residuals:
+        raise ValueError("Event-tree evaluation requires its bound trajectory fusion model")
     if residuals and args.mode != "pose":
         raise ValueError("Learned fusion evaluation requires mode='pose'")
     manifest = json.loads(manifest_bytes.decode("utf-8-sig"))
@@ -342,11 +346,13 @@ def evaluate(args):
             ):
                 raise ValueError(f"Prediction provenance differs from freeze for {clip['id']}")
             for name, (_, expected) in residuals.items():
-                key = "trajectory_fusion" if name == "fusion" else "arm_fusion"
+                key = {"fusion": "trajectory_fusion", "arm": "arm_fusion", "tree": "event_trees"}[name]
                 binding = prediction.get(key, {})
                 if (binding.get("model_sha256") != expected
                         or binding.get("base_model_sha256") != args.expect_model_sha256):
                     raise ValueError(f"{name.capitalize()} prediction provenance differs from freeze for {clip['id']}")
+                if name == "tree" and binding.get("fusion_model_sha256") != residuals["fusion"][1]:
+                    raise ValueError(f"Tree fusion binding differs from freeze for {clip['id']}")
             report["clips"][clip["id"]] = score_clip(clip, prediction, read_clock(cache, prediction))
     report["summary"] = aggregate(list(report["clips"].values()))
     groups = {}
@@ -380,8 +386,10 @@ def main():
     residuals = parser.add_mutually_exclusive_group()
     residuals.add_argument("--arm-model", type=Path, help="Optional arm residual; requires its expected SHA256 and --mode pose")
     residuals.add_argument("--fusion-model", type=Path, help="Optional trajectory fusion; requires its expected SHA256 and --mode pose")
+    parser.add_argument("--tree-model", type=Path, help="Optional event trees; requires --fusion-model and its expected SHA256")
     parser.add_argument("--expect-arm-model-sha256")
     parser.add_argument("--expect-fusion-model-sha256")
+    parser.add_argument("--expect-tree-model-sha256")
     parser.add_argument("--expect-code-sha256", help="Optional code_provenance()['code_sha256'] from the seal")
     parser.add_argument("--mode", choices=("track", "heatmap", "multimodal", "pose"), required=True)
     parser.add_argument("--output", required=True, type=Path)

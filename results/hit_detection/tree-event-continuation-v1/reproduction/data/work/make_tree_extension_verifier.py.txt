@@ -1,0 +1,43 @@
+"""Specialize the existing complete-source audit for a committed continuation."""
+from pathlib import Path
+W=Path(__file__).resolve().parent
+source=(W/'verify_tree_event.py').read_text(encoding='utf-8')
+source=source.replace('import sys','import sys,gzip,json,subprocess',1)
+source=source.replace("plan=read(WORK/'plan.json')", "PARENT=WORK;WORK=ROOT/'data/work/hit_tree_extension_v1'\nARCHIVE=ROOT/'results/hit_detection/tree-event-development-v1'\nplan=read(WORK/'plan.json')",1)
+source=source.replace("digest(WORK/'training.npz')","digest(PARENT/'training.npz')").replace("digest(WORK/'groups.json')","digest(PARENT/'groups.json')")
+source=source.replace("read(WORK/'groups.json')","read(PARENT/'groups.json')")
+for name in ('data-verification.json','baseline-verification.json','preflight-verification.json'):
+    source=source.replace("read(WORK/'"+name+"')","read(PARENT/'"+name+"')")
+source=source.replace("(WORK/'regression.stderr.bin')","(PARENT/'regression.stderr.bin')")
+source=source.replace("hashes={};best_nonzero={};entries=0;trace_summaries={}","""resume=read(WORK/'resume-verification.json');assert resume['all_checks_passed'] and resume['update_body_exactly_unchanged']
+assert resume['script_sha256']==digest(ROOT/'data/work/prepare_tree_extension.py')
+parent=read(PARENT/'depth4-selection.json')
+assert parent==json.loads(gzip.decompress((ARCHIVE/'depth4-selection.json.gz').read_bytes()))
+assert selection['histories']['depth4']['epochs'][:81]==parent['epochs']
+ledger=read(ARCHIVE/'all-checkpoint-hashes.json')
+for p,h in resume['committed_parent_checkpoints'].items():assert digest(WORK/p)==h==ledger[p]
+for name in ('all-checkpoint-hashes.json','depth4-selection.json.gz','evaluation.json.gz','camera-windows/results.json.gz','training-fit/results.json.gz'):
+    rel=(ARCHIVE/name).relative_to(ROOT).as_posix()
+    assert subprocess.check_output(['git','show',plan['git_head']+':'+rel],cwd=ROOT)==(ARCHIVE/name).read_bytes()
+for old_path,archive_path in ((PARENT/'evaluation.json','evaluation.json.gz'),
+    (ROOT/'data/work/hit_tree_event_windows/results.json','camera-windows/results.json.gz'),
+    (PARENT/'training-fit/results.json','training-fit/results.json.gz')):
+    assert old_path.read_bytes()==gzip.decompress((ARCHIVE/archive_path).read_bytes())
+hashes={};best_nonzero={};entries=0;trace_summaries={}""")
+source=source.replace('verify_tree_event_trace.py','verify_tree_extension_trace.py')
+source=source.replace("len(history['epochs'])==81 and trace['proposals_replayed']==80 and trace['checkpoints']==81", "len(history['epochs'])==321 and trace['proposals_replayed']==320 and trace['checkpoints']==321")
+source=source.replace('len(hashes)==243 and entries==3159','len(hashes)==321 and entries==4173')
+source=source.replace('len(checks)==102','len(checks)==34')
+start=source.index("for label in ('regression','build'")
+stop=source.index("    assert read(WORK/(label+'-process.json'))['native_returncode']==0",start)
+source=source[:start]+"for label in ('prepare','train','trace','evaluate','windows','intervals','fit'):\n"+source[stop:]
+source=source.replace('hit_tree_event_windows','hit_tree_extension_windows').replace('hit_tree_event_intervals','hit_tree_extension_intervals')
+# Restore the parent-window comparison path changed by the broad adapter names.
+source=source.replace("ROOT/'data/work/hit_tree_extension_windows/results.json','camera-windows/results.json.gz'", "ROOT/'data/work/hit_tree_event_windows/results.json','camera-windows/results.json.gz'")
+source=source.replace("and windows['background_exactly_reproduces_original_windows']", "and windows['background_exactly_reproduces_original_windows'] and windows['parent_exactly_reproduces_original_windows']")
+source=source.replace("['models'])==4", "['models'])==3").replace("['models'])==10", "['models'])==5")
+source=source.replace("empty_forests_exact=3", "empty_forests_exact=1,committed_prefix_checkpoints=81,new_checkpoint_count=240,new_selection_entries=3120")
+source=source.replace("regression_tests=277", "regression_tests_inherited_with_unchanged_core_hashes=277")
+source=source.replace("print('Verified243 checkpoints,3159 entries,240 proposals and102 independent assignments',flush=True)", "print('Verified321 checkpoints,4173 entries,320 proposals and34 independent assignments',flush=True)")
+with (W/'verify_tree_extension.py').open('x',encoding='utf-8',newline='\n') as f:f.write(source)
+print('Created complete continuation verifier',flush=True)

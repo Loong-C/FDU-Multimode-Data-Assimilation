@@ -1,0 +1,90 @@
+"""Independent full-batch boosting modes with training-only backtracking."""
+from pathlib import Path
+from hashlib import sha256
+import sys,time
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np,torch,sklearn
+from sklearn.tree import DecisionTreeRegressor
+from badminton.hit_tree_residual import empty_forest,append_tree,predict_correction
+from scripts.hit_event_tree_training import event_objective,pack_groups,export_tree,constant_tree
+from tree_event_common import WORK,read,write,digest,read_cache,cached,validation_grid,save_forest,load_forest,tree_json
+
+def run(mode):
+    started=time.perf_counter();plan=read(WORK/'plan.json');plan_sha=digest(WORK/'plan.json')
+    assert mode in plan['modes'] and not (WORK/(mode+'-selection.json')).exists()
+    assert sklearn.__version__==plan['sklearn_version']
+    for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+    assert all(read(WORK/(name+'-verification.json'))['all_checks_passed'] for name in ('data','baseline','preflight'))
+    torch.set_num_threads(2);dataset=read(WORK/'dataset.json');assert digest(WORK/'training.npz')==dataset['training_sha256']
+    with np.load(WORK/'training.npz',allow_pickle=False) as src:x=src['features'];base=src['base_logits'];prior=src['regularizer']
+    groups=read(WORK/'groups.json');positive,negative=[pack_groups(groups[name],len(x)) for name in ('positive','negative')]
+    data=read(WORK/'data.json');validation=[(r,cached(r),read_cache(dataset['evaluation'][r['id']])) for r in data['validation']]
+    delta=np.zeros(len(x),float);vd=[np.zeros(len(blob['features']),float) for row,z,blob in validation]
+    forest=empty_forest();history=[];best=None;(WORK/'models').mkdir(exist_ok=True)
+    current_loss,gradient,hessian,components=event_objective(delta,base,positive,negative,prior)
+    for iteration in range(plan['iterations']+1):
+        info=dict(iteration=iteration)
+        if iteration:
+            before_loss=current_loss;fit_start=time.perf_counter();fitting_hessian=np.maximum(hessian,plan['hessian_floor'])
+            response=np.clip(-gradient/fitting_hessian,-plan['response_limit'],plan['response_limit'])
+            weights=fitting_hessian/fitting_hessian.mean();depth=plan['modes'][mode]
+            if depth:
+                estimator=DecisionTreeRegressor(max_depth=depth,min_samples_leaf=plan['min_samples_leaf'],
+                    max_features=plan['max_features'],criterion='squared_error',random_state=plan['seed']+iteration)
+                estimator.fit(x,response,sample_weight=weights)
+                proposal=export_tree(estimator,leaf_limit=plan['leaf_limit']);direction=predict_correction(x,proposal)
+                np.testing.assert_array_equal(direction,np.clip(estimator.predict(x),-plan['leaf_limit'],plan['leaf_limit']))
+                for row,z,blob in validation:
+                    np.testing.assert_array_equal(predict_correction(blob['features'],proposal),np.clip(estimator.predict(blob['features']),-plan['leaf_limit'],plan['leaf_limit']))
+                del estimator
+            else:
+                value=float(np.clip(np.dot(weights,response)/weights.sum(),-plan['leaf_limit'],plan['leaf_limit']))
+                proposal=constant_tree(value);direction=predict_correction(x,proposal)
+            fit_seconds=time.perf_counter()-fit_start;trials=[];accepted=0.
+            for factor in plan['backtracking']:
+                step=plan['learning_rate']*factor
+                loss,_,_,parts=event_objective(delta+step*direction,base,positive,negative,prior)
+                trials.append(dict(step=step,objective=loss,components=parts))
+                if loss<before_loss-1e-12:accepted=step;break
+            if accepted:
+                scaled={k:v.copy() if isinstance(v,np.ndarray) else v for k,v in proposal.items()};scaled['value']*=accepted
+                forest=append_tree(forest,scaled)
+                # Use exported scaled leaves for all additions so checkpoint replay
+                # has exactly the same floating-point operation order.
+                delta+=predict_correction(x,scaled)
+                for i,(row,z,blob) in enumerate(validation):vd[i]+=predict_correction(blob['features'],scaled)
+            current_loss,gradient,hessian,components=event_objective(delta,base,positive,negative,prior)
+            assert current_loss<=before_loss+1e-12
+            info.update(before_objective=before_loss,proposal=tree_json(proposal),backend_export_exact_all_train_and_dev=True,
+                fitting_seconds=fit_seconds,trials=trials,accepted_step=accepted,
+                response_sha256=sha256(response.tobytes()).hexdigest(),fitting_weight_sha256=sha256(weights.tobytes()).hexdigest())
+        info.update(objective=current_loss,components=components,trees=len(forest['roots']),nodes=len(forest['value']),
+            training_correction_sha256=sha256(delta.tobytes()).hexdigest(),validation_correction_sha256=[sha256(v.tobytes()).hexdigest() for v in vd])
+        path=WORK/'models'/f'{mode}-iteration-{iteration:03d}.npz';save_forest(path,forest,mode,iteration,plan_sha)
+        entries=validation_grid(validation,vd,plan['cutoffs'],iteration);info['validation']=entries
+        for entry in entries:
+            s=entry['scores'];cutoff=entry['score_cutoff'];key=(s['100ms']['f1'],s['50ms']['f1'],-abs(cutoff-.65),-iteration,-cutoff)
+            if best is None or key>best[0]:best=(key,dict(entry,path=path.relative_to(WORK).as_posix(),sha256=digest(path)))
+        history.append(info)
+        # This is only a live status file; immutable final trace is written below.
+        (WORK/(mode+'-progress.json')).write_text(__import__('json').dumps(dict(iteration=iteration,best=best[1],objective=current_loss),indent=2),encoding='utf-8')
+        print(mode,iteration,'loss',current_loss,'best',best[1]['iteration'],best[1]['score_cutoff'],best[1]['scores']['100ms'],flush=True)
+    loaded=load_forest(path);np.testing.assert_array_equal(delta,predict_correction(x,loaded))
+    for (_,z,blob),d in zip(validation,vd):np.testing.assert_array_equal(d,predict_correction(blob['features'],loaded))
+    for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+    write(WORK/(mode+'-selection.json'),dict(mode=mode,plan_sha256=plan_sha,selected=best[1],epochs=history,
+        complete_last_checkpoint_exact=True,elapsed_seconds=time.perf_counter()-started,training_rows=len(x),feature_count=x.shape[1],
+        sklearn_version=sklearn.__version__))
+    print(mode,'finished',time.perf_counter()-started,flush=True)
+
+def collect():
+    plan=read(WORK/'plan.json');assert not (WORK/'selection.json').exists();selected={};histories={}
+    for mode in plan['modes']:
+        assert read(WORK/('train_'+mode+'-process.json'))['native_returncode']==0
+        result=read(WORK/(mode+'-selection.json'));assert result['plan_sha256']==digest(WORK/'plan.json')
+        selected[mode]=result['selected'];histories[mode]=result
+    write(WORK/'selection.json',dict(plan_sha256=digest(WORK/'plan.json'),selected=selected,histories=histories))
+    print('Collected all three frozen modes',flush=True)
+
+if __name__=='__main__':collect() if sys.argv[1]=='collect' else run(sys.argv[1])

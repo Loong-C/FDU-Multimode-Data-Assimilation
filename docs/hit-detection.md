@@ -98,6 +98,8 @@ python -m badminton.hit_video "比赛片段.mp4" --device cpu --model results/hi
 
 原时钟评分入口 `scripts.evaluate_hit_native` 同样支持 `--fusion-model` 或 `--arm-model`，需提供对应 `--expect-fusion-model-sha256` 或 `--expect-arm-model-sha256`，与原基座及代码哈希分别冻结。232 项回归和四组训练视频 CLI 事件/评分对照通过。[冻结参数、来源核验与评估示例](../results/hit_detection/native-fusion-evaluator-v1/README.md)
 
+事件残差树可选 `--tree-model`，与其绑定的 `--fusion-model` 同时使用，仍要求 `--mode pose`。树包固定自己的选定阈值，并核验原轨迹模型、背景融合包及特征版本；默认不启用。原生评估还需提供 `--expect-tree-model-sha256`，并核对预测内的两层模型绑定及评估前后文件散列。接入回归已扩大至 289 项，开发准确率与入口验证分别记录，不能将已使用原片称为独立测试。[便携树包、命令及真实入口核验](../results/hit_detection/tree-video-v1/README.md)
+
 ```powershell
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_v2.npz --mode multimodal --output hits-v2.json
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_raw.npz --mode pose --output hits-pose.json

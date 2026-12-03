@@ -1,0 +1,184 @@
+"""Freeze and prepare a same-frame geometric residual development experiment."""
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+import numpy as np
+import torch
+from badminton import hit_arm_fusion as arm, hit_rally_model as rhm, hit_multimodal as visual, hit_wrist
+from badminton.video_rally import read_shuttle
+from scripts.hit_training_data import iter_matches
+from scripts.train_hit_raw_adaptation import load_raw_training
+from scripts.hit_exposed_training import load_exposed_raw_training
+from scripts.train_hit_rally import build_sequence_targets
+
+WORK = ROOT / 'data/work/hit_arm_fusion_v1'
+POSE = ROOT / 'data/work/hit_modality_research'
+CASEFILE = ROOT / 'data/work/hit_camera_adaptation/evaluate_15/cases.json'
+BASE = ROOT / 'results/hit_detection/native-backend-boundary-development/boundary/rally_hit_native_boundary.npz'
+BASE_SHA = '0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0'
+read = lambda p: json.loads(Path(p).read_bytes())
+digest = lambda p: sha256(Path(p).read_bytes()).hexdigest()
+def write(path, value):
+    Path(path).write_text(json.dumps(value, indent=2, allow_nan=False)+'\n', encoding='utf-8')
+
+def freeze():
+    assert digest(BASE) == BASE_SHA
+    WORK.mkdir(exist_ok=True)
+    path = WORK / 'plan.json'
+    assert not path.exists(), 'Preserve frozen plan'
+    plan = dict(base_model=BASE.relative_to(ROOT).as_posix(), base_sha256=BASE_SHA,
+        git_head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+        geometry_version=arm.GEOMETRY_VERSION, geometry_features=list(arm.GEOMETRY_FEATURES),
+        seeds=[8649,18649], modes=list(arm.MODES), epochs=20, batch_size=2048,
+        optimizer='AdamW', learning_rate=.001, weight_decay=.0001, residual_square_penalty=.005,
+        loss='Same hit-only focal BCE as base training: positive weight 4.2 when y>.25, focal exponent 1.35, floor .05.',
+        residual_bound=2., strengths=[0.,.25,.5,1.], raw_training_weight=4., device='cpu', threads=2,
+        checkpoint_selection='Two-member ensemble each epoch, fixed base decoder. Maximize BFMD validation global F1 at 100ms; then F1 at 50ms; then smaller strength; then earlier epoch. Zero residual baseline is an explicit candidate.',
+        geometry_control='Same evidence gate and training rows; head_control reads only four base-head logits. Both controls use 64/32 hidden units. Parameter counts differ by 12*64, reported explicitly.',
+        train_scope='Five BFMD training matches on complete publisher clocks plus original nine and already-promoted six raw clips (both original/enhanced tracks), with existing sparse/uncertain masks. Only training arrays enter optimizer. No target or reference revision.',
+        evaluation_scope='Two repeatedly used BFMD validation matches select models; all 15 raw clips are training data. No independent test, BFMD test/legacy or sealed v3 inference.',
+        geometry_limitations='Same-frame geometry only, no arm velocity. No pose confidence, person ID, source frame, rally boundary, availability pattern or crop position enters features. Gate can still correlate with publisher availability; head-only control shares it. Full unseen pixel transfer remains untested.',
+        training_variants='Native full-match BFMD only; raw track+enhanced variants, full automatically selected camera runs. Pointwise geometry is crop invariant; frozen base scores can still depend on context. No new boundary augmentation in this residual experiment.',
+        source_files_sha256={str(p.relative_to(ROOT)).replace('\\','/'):digest(p) for p in [
+            ROOT/'badminton/hit_arm_fusion.py',ROOT/'scripts/validate_hit_arm_fusion.py',Path(__file__),
+            ROOT/'data/work/train_arm_fusion_v1.py',ROOT/'data/work/evaluate_arm_fusion_v1.py',
+            POSE/'arm-cache-audit.json',POSE/'training-pose-downloads.json',CASEFILE]})
+    write(path,plan)
+    print('Frozen',digest(path),flush=True)
+
+def nearest_target(clock, hit_times):
+    hits=np.asarray(hit_times,dtype=float)
+    if not len(hits):return np.zeros(len(clock),dtype=np.float32)
+    index=np.searchsorted(hits,clock).clip(0,len(hits)-1)
+    previous=(index-1).clip(0,len(hits)-1)
+    distance=np.minimum(abs(clock-hits[index]),abs(clock-hits[previous]))
+    return np.exp(-.5*(distance/.028)**2).astype(np.float32)
+
+def bfmd_pose(match):
+    path=POSE/'arm-cache'/(match['match']+'.npz')
+    audit=read(POSE/'arm-cache-audit.json')['matches'][match['match']]
+    assert digest(path)==audit['cache_sha256']
+    n=len(match['xy_px'])
+    pose=dict(xy=np.full((n,2,6,2),np.nan,dtype=np.float32),
+              quality=np.zeros((n,2,6),dtype=np.float32),height=np.full((n,2),np.nan,dtype=np.float32))
+    with np.load(path,allow_pickle=False) as data:
+        frames=data['source_frames'];assert frames.max()<n
+        assert str(data['source_sha256'])==audit['source_sha256']
+        for key in pose:pose[key][frames]=data[key]
+    return pose,dict(cache_sha256=digest(path),source_sha256=audit['source_sha256'])
+
+def save_record(name,clock,xy,pose,preds,*,targets=None,loss_mask=None,weight=1.,**extra):
+    geometry,gate=arm.arm_geometry(xy,pose)
+    arrays=dict(times=clock,geometry=geometry,gate=gate,**preds,**extra)
+    if targets is not None:
+        arrays.update(targets=targets,loss_mask=loss_mask,weight=np.asarray(weight))
+    path=WORK/'cache'/(name+'.npz');assert not path.exists()
+    np.savez_compressed(path,**arrays)
+    supervised=None if targets is None else loss_mask & gate & preds['eligible']
+    info=dict(path=path.relative_to(WORK).as_posix(),sha256=digest(path),frames=len(clock),
+              gated_frames=int(gate.sum()),eligible_gated_frames=int((gate & preds['eligible']).sum()))
+    if supervised is not None:
+        info.update(supervised_frames=int(supervised.sum()),positive_frames=int(((targets>.25)&supervised).sum()),weight=weight)
+    return info
+
+def raw_case(case):
+    cache=ROOT/case['cache'];ref=case['ref'];meta=read(cache/'shuttle.json')
+    assert meta['cache_key']['video_sha256']==ref['video_sha256']
+    for name in ('shuttle.csv','shuttle-heatmaps.npz'):
+        assert digest(cache/name)==meta['output_sha256'][name]
+    cues,cue_hash=visual.read_player_cue_cache(cache,ref['video_sha256'])
+    pose=hit_wrist.extract_wrist_pose(ROOT/ref['video'],cues,cache_dir=cache,
+         player_cues_sha256=cue_hash,expected_video_sha256=ref['video_sha256'])
+    times,raw,_=read_shuttle(cache/'shuttle.csv')
+    assert np.allclose(times,pose['times'],rtol=0,atol=.001)
+    enhanced,_,_,flight=visual.enhance_shuttle_from_heatmaps(times,raw,cache/'shuttle-heatmaps.npz',
+                         cues['image_size'],main_view=cues['main_view'],return_filter_info=True)
+    filtered=raw.copy();filtered[np.asarray(flight['rejected_frames'],dtype=int)]=np.nan
+    return times,raw,enhanced,filtered,cues,pose,dict(video_sha256=ref['video_sha256'],
+        shuttle_sha256=meta['output_sha256'],player_cues_sha256=cue_hash,pose_cache_sha256=digest(cache/'wrist_pose.npz'))
+
+def score_camera_runs(clock,xy,size,view,model):
+    all_preds={key:np.zeros(len(clock),dtype=bool if key in ('eligible','clean_seen') else float)
+               for key in ('p_hit','p_serve','p_bounce','p_live','offset_s','eligible','clean_seen')}
+    for run in visual.main_view_runs(view):
+        if run.stop-run.start<3:continue
+        pred=rhm.score_track(clock[run],xy[run],size,model)
+        for key in all_preds:all_preds[key][run]=pred[key]
+    return all_preds
+
+def build():
+    plan=read(WORK/'plan.json')
+    for rel,expected in plan['source_files_sha256'].items():assert digest(ROOT/rel)==expected,rel
+    assert digest(BASE)==BASE_SHA
+    assert not (WORK/'data.json').exists()
+    (WORK/'cache').mkdir(exist_ok=True)
+    torch.set_num_threads(2)
+    model=rhm.load_model(BASE,device='cpu')
+    report=dict(plan_sha256=digest(WORK/'plan.json'),training=[],validation=[],raw_evaluation=[],sources={})
+    for split in ('train','validation'):
+        for match in iter_matches(split):
+            clock=np.arange(len(match['xy_px']))/match['fps']
+            pose,source=bfmd_pose(match)
+            preds=rhm.score_track(clock,match['xy_px'],match['image_size'],model)
+            hits=np.concatenate([r['source_hit_frames'] for r in match['rallies']])
+            kwargs={}
+            if split=='train':
+                mask=np.zeros(len(clock),dtype=bool)
+                for rally in match['rallies']:mask[rally['source_start_frame']:rally['source_end_frame_exclusive']]=True
+                kwargs=dict(targets=nearest_target(clock,clock[hits]),loss_mask=mask)
+            info=save_record('bfmd-'+split+'-'+match['match'],clock,match['xy_px'],pose,preds,**kwargs)
+            info.update(kind='bfmd',id=match['match'],split=split,references=hits.tolist(),fps=match['fps'])
+            info['rallies']=[dict(id=r['id'],start=r['source_start_frame'],stop=r['source_end_frame_exclusive'],hits=r['source_hit_frames'].tolist()) for r in match['rallies']]
+            report['training' if split=='train' else 'validation'].append(info)
+            report['sources'][match['match']]=source
+            print(split,match['match'],info['gated_frames'],flush=True)
+    cases=read(CASEFILE)['rows'];raw_sources={}
+    for case in cases:
+        tag=case['tag'];clock,raw,enhanced,filtered,cues,pose,source=raw_case(case)
+        preds=score_camera_runs(clock,enhanced,cues['image_size'],cues['main_view'],model)
+        info=save_record('evaluation-'+tag,clock,enhanced,pose,preds,raw_xy=filtered,
+                        main_view=cues['main_view'],pose_xy=pose['xy'],pose_quality=pose['quality'],pose_height=pose['height'])
+        info.update(id=tag,kind='raw',reference=case['ref'],cohort=case['cohort'])
+        report['raw_evaluation'].append(info);report['sources'][tag]=source
+        raw_sources[tag]=(clock,cues,pose)
+    records,raw_provenance=load_raw_training()
+    exposed,exposed_provenance=load_exposed_raw_training()
+    records.extend(exposed)
+    report['raw_training_provenance']=raw_provenance
+    report['exposed_training_provenance']=exposed_provenance
+    for number,record in enumerate(records):
+        source_clock,cues,source_pose=raw_sources[record['match']]
+        start=record.get('source_start_frame',0);stop=start+len(record['times_s']);sl=slice(start,stop)
+        clock=record['times_s'];assert np.allclose(clock,source_clock[sl],atol=1e-8,rtol=0)
+        pose={key:source_pose[key][sl] for key in ('xy','quality','height')}
+        view=cues['main_view'][sl]
+        preds=score_camera_runs(clock,record['xy_px'],record['image_size'],view,model)
+        target=np.zeros(len(clock),dtype=np.float32)
+        conversions=[]
+        for run in visual.main_view_runs(view):
+            frames=record['visual_frames']
+            frames=frames[(frames>=run.start)&(frames<run.stop)]
+            following=np.minimum(frames+1,run.stop-1)
+            departure=np.where(preds['clean_seen'][following]|preds['clean_seen'][frames],following,frames)
+            target[run]=nearest_target(clock[run],clock[departure])
+            conversions.append(dict(source_visual=(frames+start).tolist(),source_departure=(departure+start).tolist()))
+        info=save_record('raw-training-'+str(number).zfill(2),clock,record['xy_px'],pose,preds,
+                        targets=target,loss_mask=record['loss_mask'].astype(bool),weight=plan['raw_training_weight'])
+        info.update(id=record['id'],kind='raw',split='train',conversions=conversions)
+        report['training'].append(info)
+    assert len(report['validation'])==2 and len(report['raw_evaluation'])==15
+    assert all(r['split']=='train' for r in report['training'])
+    report['base_model_sha256']=digest(BASE)
+    report['training_supervised_rows']=sum(r['supervised_frames'] for r in report['training'])
+    report['training_positive_rows']=sum(r['positive_frames'] for r in report['training'])
+    write(WORK/'data.json',report)
+    print('Prepared',len(report['training']),'training records,',report['training_supervised_rows'],'rows',flush=True)
+
+if __name__=='__main__':
+    {'freeze':freeze,'build':build}[sys.argv[1]]()

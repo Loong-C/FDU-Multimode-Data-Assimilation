@@ -1,0 +1,8 @@
+"""Reuse frozen source decoding on the selected continued forest."""
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import evaluate_tree_event as original
+original.WORK=ROOT/'data/work/hit_tree_extension_v1'
+original.evaluate()

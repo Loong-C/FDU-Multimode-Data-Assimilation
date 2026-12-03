@@ -1,0 +1,132 @@
+{
+  "status": "ok",
+  "source": "2_14_17.mp4",
+  "video_sha256": "806168aa3544395ac337faf86dd07f718795785dd78f1716cd10ef3cc22a2876",
+  "time_source": "decoded PTS relative to first frame",
+  "frame_index_origin": 0,
+  "fps": 25.0,
+  "source_frames": 197,
+  "visible_shuttle_frames": 155,
+  "image_size": [
+    1280,
+    720
+  ],
+  "detector": "automatic_raw_TrackNetV3",
+  "shuttle_csv_sha256": "a2e23df7b3d90d314778da0c87fc2b767f5f2ff7c29f47d98b705856712c6c16",
+  "temporal_model_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+  "temporal_model_version": 3,
+  "timing": "visual",
+  "event_count": 8,
+  "events": [
+    {
+      "frame": 2,
+      "time_s": 0.08,
+      "score": 0.9558446270601961,
+      "peak_frame": 3,
+      "peak_time_s": 0.12
+    },
+    {
+      "frame": 16,
+      "time_s": 0.64,
+      "score": 0.999841485673412,
+      "peak_frame": 17,
+      "peak_time_s": 0.68
+    },
+    {
+      "frame": 46,
+      "time_s": 1.84,
+      "score": 0.9995263243899196,
+      "peak_frame": 46,
+      "peak_time_s": 1.84
+    },
+    {
+      "frame": 71,
+      "time_s": 2.84,
+      "score": 0.9984609620667395,
+      "peak_frame": 72,
+      "peak_time_s": 2.88
+    },
+    {
+      "frame": 84,
+      "time_s": 3.36,
+      "score": 0.9966212020550637,
+      "peak_frame": 84,
+      "peak_time_s": 3.36
+    },
+    {
+      "frame": 105,
+      "time_s": 4.2,
+      "score": 0.998995431010459,
+      "peak_frame": 106,
+      "peak_time_s": 4.24
+    },
+    {
+      "frame": 138,
+      "time_s": 5.520000000000001,
+      "score": 0.9811357476815833,
+      "peak_frame": 138,
+      "peak_time_s": 5.520000000000001
+    },
+    {
+      "frame": 154,
+      "time_s": 6.16,
+      "score": 0.9969176889450976,
+      "peak_frame": 155,
+      "peak_time_s": 6.2
+    }
+  ],
+  "contact_model_family": "RallyHitNet",
+  "mode": "pose",
+  "event_trees": {
+    "model_sha256": "e1f547b0ed23163f254ed6c1228167f771c92f3518d721e4a6bacf53d66a7d93",
+    "base_model_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+    "fusion_model_sha256": "db043b6c0d9de6c0bbc551e9002e9089e083c7a8c9927decd8039f6cbc5f4c36",
+    "score_cutoff": 0.7,
+    "training_plan_sha256": "7d87a247ced9e81c58fb9000aa97fd32d0003ebfd7d095d68d8fcbdda2ad5c56",
+    "training_iteration": 80,
+    "checkpoint_sha256": "2a9c63e0a9f5e982cdc36677b7a73a83b76558d5ff405fc475470491ab762440",
+    "tree_version": "trajectory-event-tree-residual-v1",
+    "trees": 80,
+    "nodes": 2082
+  },
+  "trajectory_fusion": {
+    "model_sha256": "db043b6c0d9de6c0bbc551e9002e9089e083c7a8c9927decd8039f6cbc5f4c36",
+    "base_model_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+    "mode": "trajectory_arm",
+    "strength": 1.0,
+    "score_cutoff": 0.65,
+    "training_plan_sha256": "f01495c18fc06a1ebc26a45e3f3ecd139bc03985b3eacb0cc8e66741fb5884aa",
+    "training_epoch": 33,
+    "fusion_version": "trajectory-arm-calibration-v1",
+    "context_version": "trajectory-head-context-v1",
+    "motion_version": "forward-arm-motion-v1",
+    "ensemble_size": 2
+  },
+  "player_cues_sha256": "5fcde10929c402adf3c6919458e3b0051b8801f62dc543689e8b18ba354957b3",
+  "heatmap_sha256": "1739fe04ee75c56719ec0083846007d7fa16406954133831e5ec090c61a3d548",
+  "recovered_shuttle_frames": 3,
+  "stationary_flight_filter": {
+    "enabled": true,
+    "rule_version": "top-flight-stationary-v1",
+    "rejected_frames": [],
+    "evidence": []
+  },
+  "wrist_pose": {
+    "version": 1,
+    "video_sha256": "806168aa3544395ac337faf86dd07f718795785dd78f1716cd10ef3cc22a2876",
+    "pose_sha256": "9d89c599319a18fb7d2e28451a883476164543182bafca5f09eb2cf767ed2f3f",
+    "frames": 197,
+    "player_cues_sha256": "5fcde10929c402adf3c6919458e3b0051b8801f62dc543689e8b18ba354957b3",
+    "input_boxes_and_view_sha256": "14df3d93bf12ec2b06152f53d2ed2db5aef6383578635a57ae9aca297bf56e51",
+    "joint_order": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ]
+  },
+  "excluded_camera_frames": 0,
+  "norm_scope": "frame"
+}

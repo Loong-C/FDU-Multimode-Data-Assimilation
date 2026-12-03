@@ -1,0 +1,49 @@
+"""Frozen/selected/final tree output fit on the original five training clocks."""
+from pathlib import Path
+from hashlib import sha256
+import json,sys,time
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np,torch
+from scipy.optimize import linear_sum_assignment
+from badminton.hit_tree_residual import empty_forest
+from tree_event_common import WORK,START,read,write,digest,load_networks,load_forest,frozen_inputs,scores_from_cache,decode_scores,policy,fast_counts,summarize_counts
+
+PARENT=WORK;WORK=ROOT/'data/work/hit_tree_extension_v1'
+OUT=WORK/'training-fit';OUT.mkdir(exist_ok=True);assert not (OUT/'plan.json').exists()
+selection=read(WORK/'selection.json');data=read(WORK/'data.json');plan=read(WORK/'plan.json')
+specs={'frozen_background':dict(path=None,score_cutoff=.65)}
+parent_path=PARENT/'models/depth4-iteration-080.npz'
+specs['parent_depth4']=dict(path=str(parent_path),sha256=digest(parent_path),iteration=80,score_cutoff=.70)
+for mode,selected in selection['selected'].items():
+    specs['selected/'+mode]=dict(path=selected['path'],sha256=selected['sha256'],iteration=selected['iteration'],score_cutoff=selected['score_cutoff'])
+    path=f"models/{mode}-iteration-{plan['iterations']:03d}.npz"
+    for tag,cutoff in (('last_fixed',.65),('last_selected_cutoff',selected['score_cutoff'])):
+        specs[tag+'/'+mode]=dict(path=path,sha256=digest(WORK/path),iteration=plan['iterations'],score_cutoff=cutoff)
+write(OUT/'plan.json',dict(scope='Post-hoc training fit only. No checkpoint/threshold changes or independent inference.',models=specs,
+    script_sha256=digest(Path(__file__)),selection_sha256=digest(WORK/'selection.json'),data_sha256=digest(WORK/'data.json')))
+torch.set_num_threads(2);nets=load_networks(START);rows=[];start=time.perf_counter()
+for row in data['training']:
+    if row['kind']=='bfmd':z,blob=frozen_inputs(row,nets);rows.append((row,z,blob))
+report=dict(models={})
+for name,spec in specs.items():
+    if spec['path']:assert digest(WORK/spec['path'])==spec['sha256'];forest=load_forest(WORK/spec['path'])
+    else:forest=empty_forest()
+    matches={};totals={50:[],100:[]}
+    for row,z,blob in rows:
+        events=decode_scores(z,scores_from_cache(blob,len(z['times']),forest),dict(policy(),score_cutoff=spec['score_cutoff']))
+        ref=z['times'][row['references']];det=np.asarray([e['time_s'] for e in events]);cost=abs(ref[:,None]-det[None,:]);scores={};errors={}
+        for ms in (50,100):
+            counts=fast_counts(ref,det,ms/1000);allowed=cost<=ms/1000+1e-12
+            ri,di=linear_sum_assignment(np.where(allowed,cost,1e6));valid=allowed[ri,di];assert counts['tp']==int(valid.sum())
+            mr=set(ri[valid]);md=set(di[valid]);key=str(ms)+'ms';scores[key]=counts;totals[ms].append(counts)
+            errors[key]=dict(missed_reference_frames=[f for i,f in enumerate(row['references']) if i not in mr],false_event_frames=[e['frame'] for i,e in enumerate(events) if i not in md])
+        canonical=json.dumps(events,sort_keys=True,separators=(',',':'),allow_nan=False).encode()
+        matches[row['id']]=dict(scores=scores,errors=errors,events_sha256=sha256(canonical).hexdigest())
+    report['models'][name]=dict(spec=spec,scores={str(ms)+'ms':summarize_counts(v) for ms,v in totals.items()},matches=matches)
+    print(name,report['models'][name]['scores'],flush=True)
+previous=read(PARENT/'training-fit/results.json')['models']
+for name,old in (('frozen_background','frozen_background'),('parent_depth4','selected/depth4')):
+    assert report['models'][name]['matches']==previous[old]['matches'] and report['models'][name]['scores']==previous[old]['scores']
+report['both_complete_previous_training_outputs_exact']=True
+report['elapsed_seconds']=time.perf_counter()-start;write(OUT/'results.json',report)

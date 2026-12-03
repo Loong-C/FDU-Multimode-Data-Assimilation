@@ -1,0 +1,31 @@
+"""Independent structured-array sort check of the exact equivalence audit."""
+from pathlib import Path
+from hashlib import sha256
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from tree_event_common import read,write,digest
+PARENT=ROOT/'data/work/hit_tree_event_v1';WORK=ROOT/'data/work/hit_tree_input_conflicts_v1'
+plan=read(WORK/'plan.json');report=read(WORK/'results.json')
+assert not (WORK/'verification.json').exists() and read(WORK/'audit-process.json')['native_returncode']==0
+for p,h in plan['source_sha256'].items():assert digest(ROOT/p)==h,p
+with np.load(PARENT/'training.npz',allow_pickle=False) as src:x=src['features'];base=src['base_logits']
+x[x==0]=0.;base[base==0]=0.
+records=np.empty(len(x),dtype=[('x',np.float32,(269,)),('base',np.float64)])
+records['x']=x;records['base']=base
+unique,counts=np.unique(records.view(np.dtype((np.void,records.dtype.itemsize))),return_counts=True)
+summary=report['summary'];assert len(unique)==summary['distinct_input_keys']==189013
+assert (counts==1).all() and summary['duplicate_classes']==summary['repeated_rows']==0
+groups=read(PARENT/'groups.json');positive=np.zeros(len(x),bool);negative=positive.copy()
+positive[[i for b in groups['positive'] for i in b['rows']]]=True
+negative[[i for b in groups['negative'] for i in b['rows']]]=True
+assert not (positive&negative).any() and int(positive.sum())==17169 and int(negative.sum())==126039
+assert summary['shared_positive_negative_classes']==summary['positive_groups_with_any_negative_equivalent']==summary['positive_groups_fully_covered_by_negative_equivalence']==0
+assert report['shared_classes']==report['conflicting_positive_groups']==[]
+assert sha256(np.arange(len(x),dtype=int).tobytes()).hexdigest()==report['equivalence_class_array_sha256']
+for p,h in plan['source_sha256'].items():assert digest(ROOT/p)==h,p
+write(WORK/'verification.json',dict(all_checks_passed=True,script_sha256=digest(Path(__file__)),report_sha256=digest(WORK/'results.json'),
+    independent_structured_array_sort_unique_rows=len(unique),no_direct_positive_negative_membership_overlap=True,
+    no_exact_input_conflict_found=True,not_an_event_accuracy_or_generalization_bound=True))
+print('Independently verified189013 distinct exact inputs and no direct supervision overlap',flush=True)
