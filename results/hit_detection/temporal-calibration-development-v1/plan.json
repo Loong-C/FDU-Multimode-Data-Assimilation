@@ -1,0 +1,61 @@
+{
+  "version": "trajectory-head-context-v1",
+  "base_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+  "base_model": "results/hit_detection/native-backend-boundary-development/boundary/rally_hit_native_boundary.npz",
+  "git_head": "dd8e61bf9d16c58cd16a6f7d1c46dc2c90d8c81e",
+  "seeds": [
+    8649,
+    18649
+  ],
+  "modes": [
+    "temporal",
+    "current",
+    "temporal_bounded"
+  ],
+  "epochs": 60,
+  "batch_size": 2048,
+  "optimizer": "AdamW",
+  "learning_rate": 0.001,
+  "weight_decay": 0.0001,
+  "residual_square_penalty": 0.005,
+  "loss": "Focal BCE on corrected composite logits (not the old hit-only logit). Positive weight 4.2 for y>.25; focal exponent 1.35, floor .05; raw weight 4 unchanged.",
+  "strengths": [
+    0.0,
+    0.25,
+    0.5,
+    1.0
+  ],
+  "threads": 2,
+  "device": "cpu",
+  "architecture": "96/48 SiLU MLP, zero final layer, two members. Temporal uses 36 logits at nine native-time anchors; current uses four same-frame logits; temporal_bounded is identical to temporal except 2*tanh output.",
+  "offsets_s": [
+    -0.8,
+    -0.4,
+    -0.2,
+    -0.1,
+    0.0,
+    0.1,
+    0.2,
+    0.4,
+    0.8
+  ],
+  "candidate_extension_s": 0.8,
+  "outside_base_logit": -8.0,
+  "candidates": "Extend automatic base eligibility by 800 ms within the same camera/clock segment, independent of pose. Never cross automatic non-main-view flags or source-clock gaps >50 ms. Positive strength changes eligibility and hence decoder run bounds. Strength zero exactly retains the original path.",
+  "inputs": "Only four trajectory-head logits at fixed relative anchors; nearest source timestamp, earlier ties, clamp to current camera/clock segment. No manual rally boundary, label, pose value, pose availability, player ID or source frame/time value enters features. Boundary-clamped repeated heads remain a possible context cue.",
+  "training": "Reuse original 39 source records, targets, loss masks, weights and frozen base heads. Train on loss_mask & expanded_candidates; no pose gate. No random crop augmentation or hard-negative weights. Row count and updates therefore differ from old arm trials.",
+  "selection": "Same two already used BFMD validation matches; maximize global F1@100ms then F1@50ms, smaller strength, earlier epoch. All 15 raw clips are training, not independent testing.",
+  "limitations": "This is a new calibration and candidate-generation recipe, not an isolated test against the arm network. Current vs temporal shares rows but parameter counts differ. Bounded vs unbounded temporal shares parameters and rows. New candidates without old inference have fixed -8 prior and zero base offset; visual timing remains the existing policy.",
+  "independent_test": "No BFMD test/legacy or sealed v3 inference or reference changes.",
+  "source_files_sha256": {
+    "badminton/hit_temporal_calibration.py": "1b97edf3b9f52bfcd149a685ecbabc42dd99512c3d6c6242312f4ff6497e9c02",
+    "scripts/validate_hit_temporal_calibration.py": "8480ffd06020bc9e6d643f57bf9b796e9e42bf7a28def83088bf0581be8025af",
+    "data/work/prepare_temporal_calibration.py": "32f130dd309cdedbb22edddc7812e852db07ae019ae264d0db5210dafa08f4d6",
+    "data/work/train_temporal_calibration.py": "5a7806c1ba6a1ed92951f097db2a1386c0331acebb8b7c0b9a825603cf3fdb7e",
+    "data/work/evaluate_temporal_calibration.py": "d53530ef8f28c2b28245f9085bd486cd741c279ea9b749416a39e2535d209b8d",
+    "data/work/hit_arm_motion_v1/data.json": "9f04d83226825e80e16869c0df672e56efbe0c4f35e7598a260680721c23fefd",
+    "badminton/hit_rally_model.py": "fa8013d859adf9278a80cde2de65c0cf039415438deefea71cbcdfc2e20ea954",
+    "scripts/train_hit_raw_adaptation.py": "d6424de989b1fe9f6881ea8cf946bec229632404590b211e6ab0a6751d80ab63",
+    "scripts/hit_exposed_training.py": "6167a18e9b99962ee51881e8ab471220478a812f005a5d762f95cda2447b3c02"
+  }
+}

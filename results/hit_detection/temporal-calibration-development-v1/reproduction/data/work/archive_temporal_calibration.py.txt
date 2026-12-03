@@ -1,0 +1,63 @@
+"""Archive a completed, unreleased trajectory-context calibration experiment."""
+from pathlib import Path
+import sys,subprocess,shutil
+from hashlib import sha256
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from prepare_temporal_calibration import WORK,OLD,read,write,digest
+
+DEST=ROOT/'results/hit_detection/temporal-calibration-development-v1'
+assert not DEST.exists()
+plan=read(WORK/'plan.json');data=read(WORK/'data.json');selection=read(WORK/'selection.json')
+evaluation=read(WORK/'evaluation.json')
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+for stage in ('build','baseline','train','evaluate','windows','regression'):
+    assert read(WORK/(stage+'-process.json'))['native_returncode']==0,stage
+assert selection['training_rows']==165901 and selection['positive_rows']==17144
+assert {r['path']:r['sha256'] for r in data['training']}==selection['optimizer_input_sha256']
+for row in data['training']+data['validation']+data['raw_evaluation']:
+    assert digest(WORK/row['path'])==row['sha256']
+assert {r['id'] for r in data['training'] if r['kind']=='bfmd'}.isdisjoint(r['id'] for r in data['validation'])
+for mode,chosen in selection['selected'].items():
+    assert digest(WORK/chosen['path'])==chosen['sha256']
+    assert evaluation['models'][mode]['bfmd_global']==chosen['scores']
+    entries=[entry for epoch in selection['histories'][mode]['epochs'] for entry in epoch['validation']]
+    best=max(entries,key=lambda e:(e['scores']['100ms']['f1'],e['scores']['50ms']['f1'],-e['strength'],-e['epoch']))
+    assert all(chosen[k]==best[k] for k in ('epoch','strength','scores'))
+with np.load(WORK/'models/temporal-epoch-00.npz') as a,np.load(WORK/'models/temporal_bounded-epoch-00.npz') as b:
+    for key in a.files:
+        if key.startswith(('m0_','m1_')):np.testing.assert_array_equal(a[key],b[key])
+refs={}
+for rel in ('configs/hit-events/bfmd.json','configs/hit-events/unseen-matches-v3.json',
+            'configs/hit-events/blind-raw-v2.json','results/hit_detection/rally-v2-bfmd-test-first.json'):
+    content=(ROOT/rel).read_bytes().replace(b'\r\n',b'\n')
+    assert content==subprocess.check_output(['git','show','HEAD:'+rel],cwd=ROOT).replace(b'\r\n',b'\n')
+    refs[rel]=sha256(content).hexdigest()
+window=ROOT/'data/work/hit_temporal_calibration_windows'
+assert read(window/'results.json')['base_exactly_reproduces_original_windows']
+write(WORK/'verification.json',dict(all_frozen_sources_and_cache_hashes_match=True,
+    all_native_stages_exit_zero=True,only_training_arrays_in_optimizer=True,
+    selected_metrics_exactly_reproduced=True,selection_recomputed_from_all_histories=True,
+    bounded_and_unbounded_context_initial_weights_identical=True,
+    independent_full_clock_matching='DP and Hungarian, see evaluation.json',
+    original_window_baseline_event_objects_exact=True,reference_lf_sha256=refs))
+weights={p.relative_to(WORK).as_posix():digest(p) for p in sorted((WORK/'models').glob('*.npz'))}
+assert len(weights)==183;write(WORK/'all-checkpoint-hashes.json',weights)
+DEST.mkdir(parents=True)
+def copy(source,relative):
+    path=DEST/relative;path.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source,path)
+for p in sorted(WORK.iterdir()):
+    if p.is_file() and p.suffix in ('.json','.md','.bin'):copy(p,p.name)
+for row in selection['selected'].values():copy(WORK/row['path'],row['path'])
+for mode in ('temporal','temporal_bounded'):copy(WORK/f'models/{mode}-epoch-00.npz',f'models/{mode}-epoch-00.npz')
+for p in sorted(window.glob('*.json')):copy(p,Path('camera-windows')/p.name)
+for name in ('prepare_temporal_calibration.py','train_temporal_calibration.py','evaluate_temporal_calibration.py',
+             'run_temporal_calibration_stage.py','verify_temporal_calibration_data.py','check_temporal_calibration_windows.py',
+             'run_temporal_calibration_windows.py','audit_temporal_calibration_errors.py','archive_temporal_calibration.py'):
+    copy(ROOT/'data/work'/name,Path('reproduction/data/work')/(name+'.txt'))
+for rel in ('badminton/hit_temporal_calibration.py','scripts/validate_hit_temporal_calibration.py'):
+    copy(ROOT/rel,Path('reproduction')/(rel+'.txt'))
+write(DEST/'integrity.json',dict(files_sha256={p.relative_to(DEST).as_posix():digest(p) for p in sorted(DEST.rglob('*')) if p.is_file()},
+    scope='Automatic trajectory-context calibration development controls. No independent test, no default/CLI replacement.'))
+print('Verified and archived temporal calibration',flush=True)

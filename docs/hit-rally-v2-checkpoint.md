@@ -31,3 +31,5 @@ Windows CUDA 训练后端现默认使用 `--gru-training-backend auto`：在 GRU
 进一步追加 544 条随机原视频裁切记录后，137 项回归与数据前缀核验通过，但新模型没有超过此前最佳结果，窗口误报仍在，继续保留原便携模型。[随机裁切增强方案与完整结果](../results/hit_detection/arm-raw-crop-development-v1/README.md)
 
 结构检查确认：固定当前门控、原模型和 ±2 logit 修正幅度时，BFMD 开发比赛至少 45/1398 个参考在 ±100 ms 下不可达，召回率保守上界为 96.7811%。放宽手臂选择仅能为其中 28 个提供姿态证据，需同时改进轨迹时序路径与候选生成；这不是新算法的上界或独立测试成绩。[逐事件证明、限制与覆盖检查](../results/hit_detection/arm-residual-reachability/README.md)
+
+已实现并训练不依赖姿态门控的时序校准及两个对照，新候选覆盖全部开发参考，146 项回归通过；但无界时序模型实际只找回上述 45 个难例中的 2 个，15 段训练视频退为 212/3/2。候选覆盖不能当作召回率，保留此前更好的便携模型，继续研究原始轨迹与姿态的联合证据。[三组对照、窗口检查与难例复核](../results/hit_detection/temporal-calibration-development-v1/README.md)

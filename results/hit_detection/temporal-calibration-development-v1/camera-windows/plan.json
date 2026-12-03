@@ -1,0 +1,30 @@
+{
+  "protocol": "Reuse the exact nine-source 60-frame grid 15+40*k and original window references. No fixed wrist rescue, for comparability with the original temporal-only diagnostic. This is cached-input development analysis, not a fresh pixel extraction or independent test.",
+  "base_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+  "models": {
+    "calibration/temporal": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_temporal_calibration_v1\\models\\temporal-epoch-60.npz",
+      "sha256": "b7221b07696d0911ae7f0834bb5ef56019dc5a7e737f35c5ca510e1e99cd8ee2",
+      "strength": 0.5,
+      "mode": "temporal"
+    },
+    "calibration/current": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_temporal_calibration_v1\\models\\current-epoch-59.npz",
+      "sha256": "75be1f2002cc62bd0c135ea7c45ee397533c1832d5db9613302c9f0c1846e91e",
+      "strength": 1.0,
+      "mode": "current"
+    },
+    "calibration/temporal_bounded": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_temporal_calibration_v1\\models\\temporal_bounded-epoch-53.npz",
+      "sha256": "fcc3152d4c1db62945d8ef8fa7d09adf3a4b1ec4a92fe85d46c3e72a2391b629",
+      "strength": 1.0,
+      "mode": "temporal_bounded"
+    }
+  },
+  "source_sha256": {
+    "data\\work\\check_temporal_calibration_windows.py": "b80ad216c127926e4fa61e342a43d4c6f6e0cd5674fdc607e26565c30705f4a4",
+    "scripts\\probe_hit_camera_windows.py": "bd310b44c6f850874424d5983ce22ace656b3a63e63e7a11838427217fcdd2af",
+    "badminton\\hit_temporal_calibration.py": "1b97edf3b9f52bfcd149a685ecbabc42dd99512c3d6c6242312f4ff6497e9c02"
+  },
+  "corrections_sha256": "bec39a265262321c8b9b183ee77eac0daf74549cf36589985810e6795a6c7faa"
+}

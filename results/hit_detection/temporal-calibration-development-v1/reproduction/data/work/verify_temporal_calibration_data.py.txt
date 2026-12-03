@@ -1,0 +1,65 @@
+"""Check retained data, automatic candidates and independent clock sampling."""
+from pathlib import Path
+import sys,subprocess
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from badminton import hit_temporal_calibration as temporal
+from prepare_temporal_calibration import WORK,OLD,read,write,digest
+
+assert not (WORK/'data-verification.json').exists()
+data=read(WORK/'data.json');old=read(OLD/'data.json');rng=np.random.default_rng(9088)
+preserved=0;supervised=positive=added=0;coverage={50:[],100:[]};sample_checks=0
+for group in ('training','validation','raw_evaluation'):
+    for row,prior in zip(data[group],old[group]):
+        assert row['id']==prior['id'] and digest(WORK/row['path'])==row['sha256']
+        assert digest(OLD/prior['path'])==prior['sha256']
+        with np.load(WORK/row['path'],allow_pickle=False) as a:z={k:a[k] for k in a.files}
+        with np.load(OLD/prior['path'],allow_pickle=False) as a:
+            for key in a.files:np.testing.assert_array_equal(a[key],z[key]);preserved+=1
+        t=z['times'];view=z.get('main_view',np.ones(len(t),dtype=bool));valid=np.flatnonzero(view)
+        cuts=np.flatnonzero((np.diff(valid)>1)|(np.diff(t[valid])>.050000001))+1
+        expected=np.zeros(len(t),dtype=bool)
+        for run in np.split(valid,cuts):
+            if not len(run):continue
+            # Independent two-pointer interval union, not nearest-eligible search.
+            eligible=np.flatnonzero(z['eligible'][run])
+            for f in eligible:
+                a=np.searchsorted(t[run],t[run[f]]-.8-1e-9)
+                b=np.searchsorted(t[run],t[run[f]]+.8+1e-9,side='right')
+                expected[run[a:b]]=True
+            chosen=rng.choice(run,min(12,len(run)),replace=False)
+            for f in chosen:
+                brute=[]
+                for offset in temporal.OFFSETS_S:
+                    distances=abs(t[run]-(t[f]+offset));minimum=distances.min()
+                    brute.append(int(run[np.flatnonzero(distances<=minimum+1e-9)[0]]))
+                np.testing.assert_array_equal(z['context_anchors'][f],brute)
+                p=np.column_stack([z[k][brute] for k in temporal.HEADS]).clip(1e-6,1-1e-6)
+                x=(np.clip(np.log(p/(1-p)),-8,8)/4).astype(np.float32).reshape(-1)
+                np.testing.assert_array_equal(z['context'][f],x);sample_checks+=1
+        np.testing.assert_array_equal(z['candidates'],expected)
+        assert not (expected & ~view).any()
+        if group=='training':
+            keep=expected&z['loss_mask'];supervised+=int(keep.sum());positive+=int((keep&(z['targets']>.25)).sum())
+            added+=int((keep&~z['eligible']).sum())
+        if group=='validation':
+            for ms in coverage:
+                missing=[]
+                for f in row['references']:
+                    if not expected[abs(t-t[f])<=ms/1000+1e-12].any():missing.append(f)
+                coverage[ms].append(dict(match=row['id'],missing_reference_frames=missing))
+assert supervised==data['training_supervised_rows'] and positive==data['training_positive_rows']
+assert {r['id'] for r in data['training'] if r['kind']=='bfmd'}.isdisjoint(r['id'] for r in data['validation'])
+cmd=[sys.executable,'-m','unittest','discover','-s','scripts','-p','validate_hit_*.py']
+process=subprocess.run(cmd,cwd=ROOT,capture_output=True)
+for stream in ('stdout','stderr'):(WORK/('regression.'+stream+'.bin')).write_bytes(getattr(process,stream))
+write(WORK/'regression-process.json',dict(command=cmd,native_returncode=process.returncode))
+assert process.returncode==0
+write(WORK/'data-verification.json',dict(original_arrays_preserved=preserved,
+    independent_anchor_checks=sample_checks,all_candidate_masks_equal_independent_interval_union=True,
+    supervised_rows=supervised,positive_rows=positive,supervised_rows_outside_original_eligibility=added,
+    validation_candidate_coverage=coverage,regression_native_returncode=0,
+    no_reference_revision=True,no_pose_values_or_manual_boundaries_in_context=True,
+    limitation='Candidate coverage is not achieved recall; it ignores learned scores, NMS and event assignments.'))
+print('Verified',supervised,positive,'rows;',added,'outside old eligibility; candidate misses',coverage,flush=True)

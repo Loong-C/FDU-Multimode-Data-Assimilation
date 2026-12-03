@@ -1,0 +1,80 @@
+"""Freeze and prepare automatic trajectory-context calibration controls."""
+from pathlib import Path
+import sys,json,subprocess
+from hashlib import sha256
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from badminton import hit_temporal_calibration as temporal
+from prepare_arm_motion_v1 import WORK as OLD,BASE,BASE_SHA,CASEFILE
+from scripts.train_hit_raw_adaptation import load_raw_training
+from scripts.hit_exposed_training import load_exposed_raw_training
+
+WORK=ROOT/'data/work/hit_temporal_calibration_v1'
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+def write(p,value):Path(p).write_text(json.dumps(value,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+
+def freeze():
+    assert digest(BASE)==BASE_SHA
+    WORK.mkdir(exist_ok=True);assert not (WORK/'plan.json').exists()
+    plan=dict(version=temporal.VERSION,base_sha256=BASE_SHA,base_model=BASE.relative_to(ROOT).as_posix(),
+        git_head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+        seeds=[8649,18649],modes=list(temporal.MODES),epochs=60,batch_size=2048,
+        optimizer='AdamW',learning_rate=.001,weight_decay=.0001,residual_square_penalty=.005,
+        loss='Focal BCE on corrected composite logits (not the old hit-only logit). Positive weight 4.2 for y>.25; focal exponent 1.35, floor .05; raw weight 4 unchanged.',
+        strengths=[0.,.25,.5,1.],threads=2,device='cpu',
+        architecture='96/48 SiLU MLP, zero final layer, two members. Temporal uses 36 logits at nine native-time anchors; current uses four same-frame logits; temporal_bounded is identical to temporal except 2*tanh output.',
+        offsets_s=list(temporal.OFFSETS_S),candidate_extension_s=.8,outside_base_logit=temporal.OUTSIDE_BASE_LOGIT,
+        candidates='Extend automatic base eligibility by 800 ms within the same camera/clock segment, independent of pose. Never cross automatic non-main-view flags or source-clock gaps >50 ms. Positive strength changes eligibility and hence decoder run bounds. Strength zero exactly retains the original path.',
+        inputs='Only four trajectory-head logits at fixed relative anchors; nearest source timestamp, earlier ties, clamp to current camera/clock segment. No manual rally boundary, label, pose value, pose availability, player ID or source frame/time value enters features. Boundary-clamped repeated heads remain a possible context cue.',
+        training='Reuse original 39 source records, targets, loss masks, weights and frozen base heads. Train on loss_mask & expanded_candidates; no pose gate. No random crop augmentation or hard-negative weights. Row count and updates therefore differ from old arm trials.',
+        selection='Same two already used BFMD validation matches; maximize global F1@100ms then F1@50ms, smaller strength, earlier epoch. All 15 raw clips are training, not independent testing.',
+        limitations='This is a new calibration and candidate-generation recipe, not an isolated test against the arm network. Current vs temporal shares rows but parameter counts differ. Bounded vs unbounded temporal shares parameters and rows. New candidates without old inference have fixed -8 prior and zero base offset; visual timing remains the existing policy.',
+        independent_test='No BFMD test/legacy or sealed v3 inference or reference changes.',
+        source_files_sha256={p:digest(ROOT/p) for p in (
+            'badminton/hit_temporal_calibration.py','scripts/validate_hit_temporal_calibration.py',
+            'data/work/prepare_temporal_calibration.py','data/work/train_temporal_calibration.py',
+            'data/work/evaluate_temporal_calibration.py','data/work/hit_arm_motion_v1/data.json',
+            'badminton/hit_rally_model.py','scripts/train_hit_raw_adaptation.py','scripts/hit_exposed_training.py')})
+    write(WORK/'plan.json',plan);print('Frozen',digest(WORK/'plan.json'),flush=True)
+
+def build():
+    plan=read(WORK/'plan.json');old=read(OLD/'data.json')
+    for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+    assert not (WORK/'data.json').exists();(WORK/'cache').mkdir(exist_ok=True)
+    originals,_=load_raw_training();exposed,_=load_exposed_raw_training()
+    records={r['id']:r for r in originals+exposed}
+    raw_by_id={r['id']:r for r in old['raw_evaluation']}
+    view_by_id={}
+    for tag,row in raw_by_id.items():
+        assert digest(OLD/row['path'])==row['sha256']
+        with np.load(OLD/row['path'],allow_pickle=False) as z:view_by_id[tag]=z['main_view']
+    report=dict(plan_sha256=digest(WORK/'plan.json'),previous_data_sha256=digest(OLD/'data.json'),
+                sources=old['sources'],training=[],validation=[],raw_evaluation=[])
+    for group in ('training','validation','raw_evaluation'):
+        for row in old[group]:
+            path=OLD/row['path'];assert digest(path)==row['sha256']
+            with np.load(path,allow_pickle=False) as z:arrays={k:z[k] for k in z.files}
+            view=arrays.get('main_view')
+            if group=='training' and row['kind']=='raw':
+                record=records[row['id']];start=record.get('source_start_frame',0)
+                np.testing.assert_allclose(arrays['times'],record['times_s'],atol=1e-8,rtol=0)
+                view=view_by_id[record['match']][start:start+len(arrays['times'])]
+                arrays['main_view']=view
+            x,candidates,anchors=temporal.head_context(arrays['times'],arrays,view)
+            arrays.update(context=x,candidates=candidates,context_anchors=anchors)
+            out=WORK/row['path'];assert not out.exists();np.savez_compressed(out,**arrays)
+            info=dict(row,previous_cache_sha256=row['sha256'],sha256=digest(out),candidate_frames=int(candidates.sum()),
+                      added_candidate_frames=int((candidates&~arrays['eligible']).sum()))
+            if group=='training':
+                keep=arrays['loss_mask']&candidates
+                info.update(supervised_frames=int(keep.sum()),positive_frames=int((keep&(arrays['targets']>.25)).sum()))
+            report[group].append(info)
+        print(group,len(report[group]),'records prepared',flush=True)
+    report['training_supervised_rows']=sum(r['supervised_frames'] for r in report['training'])
+    report['training_positive_rows']=sum(r['positive_frames'] for r in report['training'])
+    write(WORK/'data.json',report)
+    print('Training rows',report['training_supervised_rows'],'positive',report['training_positive_rows'],flush=True)
+
+if __name__=='__main__':{'freeze':freeze,'build':build}[sys.argv[1]]()
