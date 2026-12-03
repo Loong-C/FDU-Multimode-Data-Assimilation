@@ -100,6 +100,8 @@ python -m badminton.hit_video "比赛片段.mp4" --device cpu --model results/hi
 
 事件残差树可选 `--tree-model`，与其绑定的 `--fusion-model` 同时使用，仍要求 `--mode pose`。树包固定自己的选定阈值，并核验原轨迹模型、背景融合包及特征版本；默认不启用。原生评估还需提供 `--expect-tree-model-sha256`，并核对预测内的两层模型绑定及评估前后文件散列。接入回归已扩大至 289 项，开发准确率与入口验证分别记录，不能将已使用原片称为独立测试。[便携树包、命令及真实入口核验](../results/hit_detection/tree-video-v1/README.md)
 
+固定第 285 轮树模型继续分解剩余错误：两场开发比赛 ±100 ms 为 1305/61/93，其中 81 次漏检的局部峰低于阈值；取消阈值会新增大量错误，结果为 1361/3209/37。原 102 个增强轨迹裁切窗口为 201/10/12；只在诊断中使用完整原片上下文、保持窗口计分域不变，结果变为 212/7/1。这说明上下文截断影响了多处漏检，但不能以窗外观测替代真正裁切输入的成绩。408 份旧裁切输出精确重放、1632 组窗口匹配与 252 次阶段匹配独立核对通过；原参考、默认模型及首次独立测试保持不变。[逐事件阶段、上下文对照与限制](../results/hit_detection/tree-candidate-stages-v1/README.md)
+
 ```powershell
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_v2.npz --mode multimodal --output hits-v2.json
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_raw.npz --mode pose --output hits-pose.json

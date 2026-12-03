@@ -1,0 +1,83 @@
+"""Archive the fixed-model stage/context diagnostics without modifying predictions."""
+from pathlib import Path
+import gzip, shutil, sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+from tree_event_common import read,write,digest
+WORK=ROOT/'data/work/hit_tree_candidate_stages_v1'
+DEST=ROOT/'results/hit_detection/tree-candidate-stages-v1'
+assert not DEST.exists()
+plan=read(WORK/'plan.json');verify=read(WORK/'verification.json')
+assert verify['all_checks_passed'] and verify['script_sha256']==digest(ROOT/'data/work/verify_tree_candidate_diagnostic.py')
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+for p,h in verify['report_files_sha256'].items():assert digest(WORK/p)==h,p
+DEST.mkdir();compression={}
+def copy(source,relative):
+    target=DEST/relative;target.parent.mkdir(parents=True,exist_ok=True)
+    raw=source.read_bytes()
+    if source.suffix=='.json' and len(raw)>300000:
+        target=target.with_suffix(target.suffix+'.gz');target.write_bytes(gzip.compress(raw,compresslevel=9,mtime=0))
+        assert gzip.decompress(target.read_bytes())==raw
+        compression[target.relative_to(DEST).as_posix()]=dict(uncompressed_name=relative,uncompressed_sha256=digest(source),uncompressed_bytes=len(raw))
+    else:shutil.copyfile(source,target);assert digest(target)==digest(source)
+for p in sorted(WORK.rglob('*')):
+    if p.is_file():copy(p,p.relative_to(WORK).as_posix())
+sources={ROOT/p for p in plan['source_files_sha256'] if p.endswith('.py')}
+sources.update(ROOT/'data/work'/p for p in ('verify_tree_candidate_diagnostic.py','archive_tree_candidate_diagnostic.py',
+    'evaluate_guarded_events.py','prepare_supervision_revision.py'))
+for p in sorted(sources):copy(p,'reproduction/'+p.relative_to(ROOT).as_posix()+'.txt')
+write(DEST/'compression.json',compression)
+bg=read(WORK/'background/results.json');tr=read(WORK/'selected_tree/results.json');win=read(WORK/'windows.json')
+count=lambda c:' / '.join(str(c[k]) for k in ('tp','fp','fn'))
+table=['| 模型与场次 | ±100 ms | ±50 ms |','|---|---|---|']
+for name,r in (('原背景',bg),('第285轮树',tr)):
+    for split,label in (('training','五场训练'),('development','两场开发')):
+        table.append('| '+name+'，'+label+' | '+' | '.join(count(r['totals'][split][ms]['stages']['actual_events']) for ms in ('100ms','50ms'))+' |')
+wt=['| 模型 | 轨迹 | 特征计算上下文 | ±100 ms | ±50 ms |','|---|---|---|---|---|']
+for name,variants in win['models'].items():
+    for v,contexts in variants.items():
+        for kind,item in contexts.items():wt.append('| '+name+' | '+v+' | '+kind+' | '+' | '.join(count(item['totals'][ms]) for ms in ('100','50'))+' |')
+text=f'''# 固定树模型的候选阶段与裁切上下文诊断
+
+第 285 轮树模型仍有开发误漏报。本轮固定原背景阈值 0.65、该树阈值 0.70 和全部权重，只定位错误，不训练、不选新模型、不运行新独立测试。计数均为命中 / 额外预测 / 漏检。
+
+方案 `{digest(WORK/'plan.json')}` 在运行前冻结，父提交 `{plan['git_head']}`。使用既有五场 BFMD 训练、两场反复使用的 BFMD 开发比赛，以及九段训练原片的原 102 个窗口。原参考和首次六片测试结果未改，缺少两场 BFMD 原视频不阻止此类自动轨迹研究；涉及它们的疑似标签仍不能凭预测改写。
+
+## 完整比赛与剩余错误
+
+{chr(10).join(table)}
+
+在两场开发比赛的 ±100 ms 下，树模型 93 次漏检分为：候选局部峰低于阈值 81、没有合适局部峰 9、被最小间隔抑制 2、一对一匹配竞争 1。原背景的相应计数为 74、19、2、1，共 96。首拍漏检从 31 变为 30；树模型首拍的 24 次为阈值不足，6 次没有局部峰。上述类别按每个未匹配参考的阶段见证定义，是诊断归类，不等同于各机制的因果贡献。
+
+±50 ms 下，树模型 187 次漏检中，没有合适局部峰 112、低于阈值 70、间隔抑制 5。原背景为 119、63、6。所有候选的隔离投影仍覆盖全部 1398 个参考，两档容差均如此；这个覆盖忽略峰竞争和多事件时刻约束，不能称实际可达准确率。
+
+固定树分数只取消阈值，±100 ms 变为 1361/3209/37；只取消最小间隔为 1307/72/91；两者都取消为 1389/8100/9。全部额外事件照常计分，未据此部署宽松解码。五场训练在 ±100 ms 的 76 次漏检中，58 次低于阈值、7 次没有局部峰、11 次受间隔抑制。
+
+## 同一窗口的上下文对照
+
+{chr(10).join(wt)}
+
+`cropped` 先裁切观测，再重新计算所有时间特征；`full_context` 使用完整原片特征及分数，但仍仅在同一 60 帧窗口内解码和计分，不启用手腕补拍。完整上下文包含裁切之外的实际观测，因此只是解释性反事实，不是裁切输入的新成绩，也不是新的部署策略。窗口内全部参考和预测仍计入，窗外参考不获得命中信用；重复窗口也不能当成独立新增样本。
+
+树模型增强轨迹的 12 个 ±100 ms 漏检有 11 个在完整上下文下恢复，未新增漏检，剩 1 个。原轨迹则恢复 10 个但新漏 1 个，净少 9 个漏检。两模型增强轨迹完整上下文结果相同，±100 ms 为 212/7/1，±50 ms 为 192/27/21。原轨迹下树模型完整上下文仍比原背景少命中 1 个、多报 1 个，不能把全部退步归因于裁切。
+
+两模型完整上下文增强轨迹的七个 ±100 ms 多报，都位于某个窗外参考的容差内；它们仍按窗口协议计为多报。这说明边界评分域与特征范围必须分开处理，不支持简单删除片头输出。±50 ms 的窗口变化还包含原本命中变成漏检，逐窗口变化与边缘见证保存在 `error-transitions.json` 和 `windows.json.gz`。
+
+## 核验、限制与下一步
+
+两组各七场完整输出与旧归档精确一致，背景全部阶段统计也与前次审计完全重放。阶段共 252 次独立稀疏最大匹配，另有 8 次开发最小总时差核对；保存的全部 28 组完整事件误差见证再次重算。408 个裁切事件列表逐对象重放，窗口两模型、两轨迹、两上下文、两容差共 1632 组匹配通过 DP、稀疏匹配和 Hungarian 核对；9 段完整增强特征的各数组与旧缓存逐位相同。归档前又从保存输出重算 1632 组匹配和全部汇总。模型、输入代码与参考散列均保持冻结值。
+
+三项诊断原生进程均退出 0，无 stderr。初次准备因把未压缩的旧训练报告写成 `.json.gz` 而在冻结前失败；原脚本和错误说明保留为 `prepare-attempt-1.*`，修正后才冻结。最终保存输出核验直接工具原生退出 0，未创建专用字节流或补造时间记录。`verification.json` 中的 `new_inference_or_training=false` 指该最终核验只读保存输出；前三个诊断确实重新计算了既有缓存上的分数。`selected_tree/verification.json` 的背景重放字段为 false 表示该项只对背景组执行，树组其余检查全部通过。
+
+下一步优先改善真实裁切输入下的边界表示和已有监督的区分能力，并核查现有数据还能增加哪些可靠训练触拍；不会以撤销阈值、删参考或把完整上下文成绩替代裁切成绩来达成目标。此次没有改默认模型。首次独立六片的 ±100 ms 仍为 97/2/1，±50 ms 为 96/3/2，未用新树重新开该组；上游 TrackNet 可能见过原片的限制仍适用。目标尚未达到 100%。
+
+## 复现
+
+恢复父实验缓存与脚本、此归档 `reproduction/` 的相应源码路径，在新工作目录运行 `audit_tree_candidate_stages.py freeze`，再依次或独立运行 `run_tree_candidate_diagnostic.py background`、`selected_tree`、`windows`，最后 `verify_tree_candidate_diagnostic.py` 和归档脚本。所有实际结果均拒绝覆盖。新方案的时间和提交号会改变方案散列。大型输入缓存与权重沿用方案记录的现有路径和 SHA-256，不重复分发。
+
+`compression.json` 保存固定时间戳 gzip 的原内容散列与长度，`integrity.json` 保存全部其他归档文件的字节散列。重现环境与父实验相同，未安装新依赖或改变核心实现。
+'''
+(DEST/'README.md').write_text(text,encoding='utf-8',newline='\n')
+files={p.relative_to(DEST).as_posix():digest(p) for p in sorted(DEST.rglob('*')) if p.is_file() and p.name!='integrity.json'}
+write(DEST/'integrity.json',dict(files_sha256=files))
+print('Archived',len(files),'files;',len(compression),'gzip files;',sum(p.stat().st_size for p in DEST.rglob('*') if p.is_file()),'bytes',flush=True)

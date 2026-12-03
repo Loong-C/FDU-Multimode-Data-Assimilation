@@ -1,0 +1,11 @@
+{
+  "command": ["D:\\Users\\hp\\anaconda3\\python.exe", "data/work/audit_tree_candidate_stages.py", "freeze"],
+  "native_returncode": 1,
+  "phase": "freeze before plan creation or any diagnostic inference",
+  "exception": "FileNotFoundError: results/hit_detection/tree-event-continuation-v1/training-fit/results.json.gz",
+  "cause": "Preparation assumed every report was gzip-compressed. The smaller training-fit report was archived as results.json.",
+  "correction": "Inspected the actual archive members, use training-fit/results.json, retain the failed source snapshot, and require the plan still not to exist before freezing.",
+  "original_source_snapshot": "prepare-attempt-1.py.txt",
+  "evidence": "Native exception and exit status were observed in the direct tool result; no separate byte-stream log was captured for this preparation call.",
+  "training_or_diagnostic_outputs_overwritten": false
+}

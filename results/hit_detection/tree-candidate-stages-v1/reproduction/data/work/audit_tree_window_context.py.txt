@@ -1,0 +1,105 @@
+"""Explain cut errors with full-context scores, preserving window scoring domains."""
+from pathlib import Path
+import collections,sys,time
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np,torch
+from badminton import hit_trajectory_package as package,hit_trajectory_fusion as fusion,hit_temporal_calibration as context
+from badminton import hit_arm_motion as motion,hit_rally_model as rally,hit_multimodal as visual,hit_wrist
+from badminton.hit_tree_residual import empty_forest
+from badminton.event_scores import event_metrics
+from scripts.probe_hit_camera_windows import collect,score_window
+from scripts.probe_hit_multimodal import clips
+from audit_background_candidate_stages import checked_counts,minimum_cost_pairs
+from tree_event_common import BASE,BASE_SHA,START,load_networks,load_forest,frozen_blob,scores_from_cache,cached,read,write,digest,policy
+from audit_tree_candidate_stages import WORK,PARENT_ARCHIVE,unpack
+
+plan=read(WORK/'plan.json');assert not (WORK/'windows.json').exists()
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+torch.set_num_threads(2);base=rally.load_model(BASE,device='cpu');nets=load_networks(START)
+forests={name:empty_forest() if spec['forest'] is None else load_forest(ROOT/spec['forest']) for name,spec in plan['models'].items()}
+expected=unpack(PARENT_ARCHIVE/'camera-windows/results.json.gz')['models']
+lookup={name:{(v,r['clip'],*r['window']):r for v in ('raw','enhanced') for r in expected[key][v]['rows']}
+        for name,key in (('background','frozen_background'),('selected_tree','tree_extension/depth4'))}
+cases=collect(ROOT/'data/work/hit_cut_validation');assert sum(len(c['windows']) for c in cases)==102
+videos={tag:video for _,tag,video,_,_ in clips()};raw_rows={r['id']:r for r in read(ROOT/'data/work/hit_tree_event_v1/data.json')['raw_evaluation']}
+report=dict(plan_sha256=digest(WORK/'plan.json'),protocol=plan['windows_protocol'],models={},sources={},full_enhanced_feature_checks=[])
+for name in forests:report['models'][name]={v:{c:dict(rows=[],totals={},missed_edges={},extra_edges={}) for c in ('cropped','full_context')} for v in ('raw','enhanced')}
+checked=0;start=time.perf_counter()
+
+def score_details(times,refs,events,case,a,b):
+    global checked
+    scores=score_window(times,refs,events);details={};det=np.array([e['time_s'] for e in events])
+    for ms in (50,100):
+        key=str(ms);tol=ms/1000;expected_count=checked_counts(times[refs],det,tol)
+        original=event_metrics(times[refs],det,tol);pairs=original['matches'];independent=minimum_cost_pairs(times[refs],det,tol)
+        assert len(pairs)==len(independent)==expected_count['tp']==scores[key]['tp']
+        assert np.isclose(sum(abs(times[refs[i]]-det[j]) for i,j in pairs),sum(abs(times[refs[i]]-det[j]) for i,j in independent),atol=1e-9,rtol=0)
+        checked+=1;mr={i for i,j in pairs};md={j for i,j in pairs}
+        missing=[];extra=[]
+        def edge(t):return 'left' if t-times[0]<=.100000001 else 'right' if times[-1]-t<=.100000001 else 'interior'
+        for i,f in enumerate(refs):
+            if i not in mr:missing.append(dict(reference_frame=int(f+a),edge=edge(times[f])))
+        outside=case['refs'][(case['refs']<a)|(case['refs']>=b)]
+        for j,e in enumerate(events):
+            if j not in md:
+                nearby=outside[abs(case['times'][outside]-e['time_s'])<=tol+1e-12]
+                extra.append(dict(event=dict(e,frame=e['frame']+a,peak_frame=e['peak_frame']+a),edge=edge(e['time_s']),
+                    nearby_outside_window_reference_frames=nearby.tolist()))
+        assert len(missing)==scores[key]['fn'] and len(extra)==scores[key]['fp']
+        details[key]=dict(misses=missing,extras=extra,independent_maximum_matching_and_minimum_cost_verified=True)
+    return scores,details
+
+for case in cases:
+    tag=case['tag'];cache=ROOT/'data/work/hit_cut_validation'/tag
+    cues,cue_sha=visual.read_player_cue_cache(cache,case['source']['video_sha256'])
+    pose=hit_wrist.extract_wrist_pose(videos[tag],cues,cache_dir=cache,player_cues_sha256=cue_sha,expected_video_sha256=case['source']['video_sha256'])
+    assert np.allclose(pose['times'],case['times'],atol=.001,rtol=0)
+    report['sources'][tag]=case['source']
+    for variant in ('raw','enhanced'):
+        full_preds,x,pose_features,gate,candidates=package.video_features(case['times'],case[variant],case['size'],cues['main_view'],pose,base)
+        if variant=='enhanced':
+            z=cached(raw_rows[tag])
+            for key,value in full_preds.items():np.testing.assert_array_equal(value,z[key],err_msg=tag+'/'+key)
+            for key,value in (('fusion_x',x),('pose_features',pose_features),('gate',gate),('candidates',candidates)):np.testing.assert_array_equal(value,z[key])
+            report['full_enhanced_feature_checks'].append(dict(id=tag,all_arrays_exact=True))
+        full_blob=frozen_blob(dict(full_preds,fusion_x=x,pose_features=pose_features,gate=gate,candidates=candidates),nets)
+        full_scores={name:scores_from_cache(full_blob,len(case['times']),forest) for name,forest in forests.items()}
+        full_preds=dict(full_preds,eligible=candidates)
+        for a,b in case['windows']:
+            clock=case['times'][a:b];xy=case[variant][a:b]
+            pred=rally.score_track(clock,xy,case['size'],base);head,candidate,_=context.head_context(clock,pred)
+            trajectory,_=fusion.trajectory_features(clock,xy,case['size'],base)
+            geometry,movement,arm_gate,_=motion.forward_motion(clock,xy,{k:pose[k][a:b] for k in ('xy','quality','height')})
+            x,pf=fusion.combine_inputs(head,trajectory,geometry,movement)
+            blob=frozen_blob(dict(pred,fusion_x=x,pose_features=pf,gate=arm_gate,candidates=candidate),nets)
+            refs=case['refs'][(case['refs']>=a)&(case['refs']<b)]-a
+            for name,forest in forests.items():
+                for kind in ('cropped','full_context'):
+                    local_pred=dict(pred,eligible=candidate) if kind=='cropped' else {k:v[a:b] for k,v in full_preds.items()}
+                    scores=scores_from_cache(blob,len(clock),forest) if kind=='cropped' else full_scores[name][a:b]
+                    events=rally.decode_events(clock,scores,local_pred,score_cutoff=plan['models'][name]['score_cutoff'],
+                        separation_s=float(base['separation_s']),offset_gain=float(base['offset_gain']))
+                    events=rally.align_visual_contacts(clock,local_pred['clean_seen'],events)
+                    score,details=score_details(clock,refs,events,case,a,b)
+                    row=dict(clip=tag,window=[a,b],references=(refs+a).tolist(),
+                        events=[dict(e,frame=e['frame']+a,peak_frame=e['peak_frame']+a) for e in events],scores=score,details=details)
+                    if kind=='cropped':
+                        old=lookup[name][variant,tag,a,b]
+                        assert all(row[k]==old[k] for k in ('clip','window','references','events','scores'))
+                    out=report['models'][name][variant][kind];out['rows'].append(row)
+                    for ms,counts in score.items():
+                        total=out['totals'].setdefault(ms,{k:0 for k in counts})
+                        for k,v in counts.items():total[k]+=v
+                        for detail_key,count_key in (('misses','missed_edges'),('extras','extra_edges')):
+                            edge_counts=out[count_key].setdefault(ms,dict(left=0,right=0,interior=0))
+                            for e in details[ms][detail_key]:edge_counts[e['edge']]+=1
+    print('Verified cropped and full-context windows',tag,flush=True)
+assert checked==1632 and len(report['full_enhanced_feature_checks'])==9
+for name,key in (('background','frozen_background'),('selected_tree','tree_extension/depth4')):
+    for variant in ('raw','enhanced'):assert report['models'][name][variant]['cropped']['totals']==expected[key][variant]['totals']
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+report['verification']=dict(all_cropped_event_objects_exact=True,independent_real_assignment_checks=checked,
+    all_sources_and_frozen_code_unchanged=True,elapsed_seconds=time.perf_counter()-start,new_independent_inference=False)
+write(WORK/'windows.json',report)
+print({name:{v:{c:r['totals'] for c,r in item.items()} for v,item in row.items()} for name,row in report['models'].items()},flush=True)

@@ -1,0 +1,85 @@
+"""Replay the original stage audit with frozen background and selected trees."""
+from pathlib import Path
+import datetime,gzip,json,subprocess,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+import audit_background_candidate_stages as original
+from badminton import hit_tree_package as package
+from badminton.hit_tree_residual import empty_forest
+from tree_event_common import START,BASE,BASE_SHA,load_forest,read,write,digest,policy
+WORK=ROOT/'data/work/hit_tree_candidate_stages_v1'
+DATA=ROOT/'data/work/hit_tree_event_v1/data.json'
+PARENT_ARCHIVE=ROOT/'results/hit_detection/tree-event-continuation-v1'
+BACKGROUND_ARCHIVE=ROOT/'results/hit_detection/guarded-event-development-v1'
+FOREST=PARENT_ARCHIVE/'models/depth4-iteration-285.npz'
+ARCHIVES=dict(evaluation=PARENT_ARCHIVE/'evaluation.json.gz',fit=PARENT_ARCHIVE/'training-fit/results.json',
+    old_stages=ROOT/'results/hit_detection/background-candidate-stages-v1/results.json.gz')
+def unpack(p):return json.loads(gzip.decompress(p.read_bytes())) if p.suffix=='.gz' else read(p)
+
+def freeze():
+    WORK.mkdir(exist_ok=True);assert not (WORK/'plan.json').exists()
+    data=read(DATA);rows=[r for r in data['training'] if r['kind']=='bfmd']+data['validation']
+    paths=[Path(__file__),ROOT/'data/work/run_tree_candidate_diagnostic.py',ROOT/'data/work/audit_tree_window_context.py',
+        ROOT/'data/work/audit_background_candidate_stages.py',ROOT/'data/work/tree_event_common.py',
+        ROOT/'badminton/hit_tree_package.py',ROOT/'badminton/hit_tree_residual.py',ROOT/'badminton/hit_trajectory_package.py',
+        ROOT/'badminton/hit_trajectory_fusion.py',ROOT/'badminton/hit_rally_model.py',ROOT/'badminton/hit_temporal_calibration.py',
+        ROOT/'badminton/hit_arm_motion.py',ROOT/'badminton/hit_multimodal.py',ROOT/'scripts/hit_event_projection.py',
+        ROOT/'scripts/probe_hit_camera_windows.py',ROOT/'scripts/evaluate_hit_native.py',
+        DATA,START,BASE,FOREST,*ARCHIVES.values(),BACKGROUND_ARCHIVE/'evaluation.json',
+        PARENT_ARCHIVE/'camera-windows/results.json.gz',ROOT/'data/work/hit_camera_adaptation/evaluate_15/cases.json',
+        ROOT/'configs/hit-events/development-reference-corrections.json',ROOT/'configs/hit-events/bfmd.json',
+        ROOT/'results/hit_detection/unseen-matches-v3-first/first-report.json']
+    paths.extend(ROOT/r['path'] for r in rows)
+    write(WORK/'plan.json',dict(frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        git_head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+        scope='Read-only diagnosis of five BFMD training and two repeatedly used development matches plus the original102windows on9training videos. No training, new test, reference edit or new pixel extraction.',
+        models={'background':dict(score_cutoff=.65,forest=None),'selected_tree':dict(score_cutoff=.7,forest=FOREST.relative_to(ROOT).as_posix(),sha256=digest(FOREST))},
+        bfmd_protocol='Reuse the committed independent candidate/local-peak/threshold/NMS/actual-event stage audit. Run original/no-threshold/no-separation/neither counterfactuals, keeping all false events counted. Original event outputs and previous background stage totals must exactly replay.',
+        windows_protocol='Same102 windows,60frames,15+40k grid,point references only inside each window,raw/enhanced trajectories,no wrist rescue. Compare cropped computation (official diagnostic) to full-source-context scores restricted to the same window and decoded there. This second arm deliberately uses outside-window observations; it is an explanatory counterfactual, not a valid cropped-input score or a deployable new policy. Include all extra events.',
+        source_files_sha256={p.relative_to(ROOT).as_posix():digest(p) for p in paths}))
+    print('Frozen stage and window audit',digest(WORK/'plan.json'),flush=True)
+
+def run(mode):
+    plan=read(WORK/'plan.json');spec=plan['models'][mode];dest=WORK/mode;assert not dest.exists();dest.mkdir()
+    for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+    evaluation=unpack(ARCHIVES['evaluation']);fit=unpack(ARCHIVES['fit'])
+    expected=read(BACKGROUND_ARCHIVE/'evaluation.json')['models']['background'] if mode=='background' else evaluation['models']['depth4']
+    training=fit['models']['frozen_background' if mode=='background' else 'selected/depth4']
+    expected_path=dest/'expected.json';fit_path=dest/'expected-training.json'
+    # The legacy reader expects the key background; the source/model identity is
+    # separately retained and frozen here rather than changing its scoring code.
+    write(expected_path,dict(source_mode=mode,models={'background':expected}))
+    write(fit_path,dict(source_mode=mode,models={'frozen_background':training}))
+    p=dict(policy(),score_cutoff=spec['score_cutoff']);cut=spec['score_cutoff']
+    inner=dict(plan,experiment='frozen-tree-candidate-stages-v1',model=mode,policy=p,
+        stages=['projectable_candidates','local_peaks','above_cutoff','nms_kept','actual_events'],
+        counterfactuals={'original':dict(score_cutoff=cut,separation_s=.22),'no_threshold':dict(score_cutoff=0.,separation_s=.22),
+                         'no_separation':dict(score_cutoff=cut,separation_s=0.),'neither':dict(score_cutoff=0.,separation_s=0.)})
+    write(dest/'plan.json',inner)
+    forest=empty_forest() if spec['forest'] is None else load_forest(ROOT/spec['forest'])
+    calibrated=original.fusion.calibrated_scores
+    def scores(preds,features,pose,gate,candidates,networks,policy,*,strength=1.):
+        assert strength==1.
+        return package.calibrated_scores(preds,features,pose,gate,candidates,dict(networks=networks,strength=1.),dict(forest=forest),policy)
+    original.WORK=dest;original.DATA=DATA;original.MODEL=START;original.EXPECTED=expected_path;original.TRAIN_FIT=fit_path
+    original.fusion.calibrated_scores=scores
+    try:original.run()
+    finally:original.fusion.calibrated_scores=calibrated
+    report=read(dest/'results.json');data=read(DATA);checks=[]
+    for row in data['validation']:
+        z=original.cached(row);ref=z['times'][row['references']];events=report['matches'][row['id']]['events'];det=np.array([e['time_s'] for e in events])
+        for ms in (100,50):
+            pairs=original.minimum_cost_pairs(ref,det,ms/1000);cost=sum(abs(det[j]-ref[i]) for i,j in pairs)
+            old=next(c for c in expected['independent_matcher_checks'] if c['id']==row['id'] and c['tolerance_ms']==ms)
+            assert len(pairs)==old['tp'] and np.isclose(cost,sum(abs(v) for v in old['signed_error_s']),atol=1e-9,rtol=0)
+            checks.append(dict(id=row['id'],tolerance_ms=ms,tp=len(pairs),absolute_error_sum_s=cost))
+    for ms in ('100ms','50ms'):assert report['totals']['development'][ms]['stages']['actual_events']==expected['bfmd_global'][ms]
+    if mode=='background':assert report['totals']==unpack(ARCHIVES['old_stages'])['totals']
+    for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+    write(dest/'verification.json',dict(all_checks_passed=True,script_sha256=digest(Path(__file__)),report_sha256=digest(dest/'results.json'),
+        all_seven_original_event_outputs_exact=True,development_minimum_cost_checks=checks,
+        previous_background_stage_totals_exact=(mode=='background'),independent_sparse_count_checks=report['verification']['independent_sparse_count_checks']))
+    print(mode,'stage verification complete',flush=True)
+
+if __name__=='__main__':freeze() if sys.argv[1]=='freeze' else run(sys.argv[1])

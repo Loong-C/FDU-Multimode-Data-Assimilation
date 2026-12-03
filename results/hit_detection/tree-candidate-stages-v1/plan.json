@@ -1,0 +1,56 @@
+{
+  "frozen_utc": "2026-12-03T20:07:43.528162+00:00",
+  "git_head": "6ec7c986ce0ce194404ea046a7eb324a843a774d",
+  "scope": "Read-only diagnosis of five BFMD training and two repeatedly used development matches plus the original102windows on9training videos. No training, new test, reference edit or new pixel extraction.",
+  "models": {
+    "background": {
+      "score_cutoff": 0.65,
+      "forest": null
+    },
+    "selected_tree": {
+      "score_cutoff": 0.7,
+      "forest": "results/hit_detection/tree-event-continuation-v1/models/depth4-iteration-285.npz",
+      "sha256": "8b9f4d398da912b2c4570b9a37b5d73623dad73ba79a7a97fa78f7622178902c"
+    }
+  },
+  "bfmd_protocol": "Reuse the committed independent candidate/local-peak/threshold/NMS/actual-event stage audit. Run original/no-threshold/no-separation/neither counterfactuals, keeping all false events counted. Original event outputs and previous background stage totals must exactly replay.",
+  "windows_protocol": "Same102 windows,60frames,15+40k grid,point references only inside each window,raw/enhanced trajectories,no wrist rescue. Compare cropped computation (official diagnostic) to full-source-context scores restricted to the same window and decoded there. This second arm deliberately uses outside-window observations; it is an explanatory counterfactual, not a valid cropped-input score or a deployable new policy. Include all extra events.",
+  "source_files_sha256": {
+    "data/work/audit_tree_candidate_stages.py": "a13efbb8d4536023c6a886bd00d57046ccc1e45245e7b9346e0363be147dc4eb",
+    "data/work/run_tree_candidate_diagnostic.py": "eec8ffec7a9f571e70c830e2a8ed738f74f3f8b059ed3ee8e0063668917f3bfe",
+    "data/work/audit_tree_window_context.py": "6bc4c6d29c959de5255d8aa85ea0fd66ad28f16ad0478371cda169f816a0152e",
+    "data/work/audit_background_candidate_stages.py": "af6d8d2e950068d38ae98de720adf582afe1a927615ad0febdba8cb4666afc9e",
+    "data/work/tree_event_common.py": "9745cb6d130994a9e463755431bc1f1e3326205762bcdaa54ea55419581b88f2",
+    "badminton/hit_tree_package.py": "34ee1a75d0a24a70ff7582d6467645f258c68355220f295c6532572999cf38d8",
+    "badminton/hit_tree_residual.py": "3882cdf4e8aae19be3837b332afce6c7f155a33ce313b377e0e9af654b70afd9",
+    "badminton/hit_trajectory_package.py": "ad417014d19b1d1861d9e3d65f5bc61996523e179ed1d07be9c347ba350046d1",
+    "badminton/hit_trajectory_fusion.py": "b2b182bc717abfeb9c731f864c746dd5c48096c86baaef9d59e57120bc1fcab2",
+    "badminton/hit_rally_model.py": "fa8013d859adf9278a80cde2de65c0cf039415438deefea71cbcdfc2e20ea954",
+    "badminton/hit_temporal_calibration.py": "1b97edf3b9f52bfcd149a685ecbabc42dd99512c3d6c6242312f4ff6497e9c02",
+    "badminton/hit_arm_motion.py": "09a3f7f4e5114af5887186f8911f35581278f181f9a6224022fe47156b48d028",
+    "badminton/hit_multimodal.py": "458452aac6dc20b664eea13bc5d446fedca99365dbeeb269c825db21913748b5",
+    "scripts/hit_event_projection.py": "5297bccdb6c2443396e2455b96b23ca140b8818e665a8e5a28ce04f4830c49f9",
+    "scripts/probe_hit_camera_windows.py": "bd310b44c6f850874424d5983ce22ace656b3a63e63e7a11838427217fcdd2af",
+    "scripts/evaluate_hit_native.py": "064ddac67b1cd84d6159fd76dbb668abc9b0522051fa0eec180984994dbdcbf8",
+    "data/work/hit_tree_event_v1/data.json": "e78898066447c0aa6e402a62a3d05efc533089aa59c2b6889e8f8b7df4808075",
+    "results/hit_detection/guarded-event-development-v1/models/background-epoch-33.npz": "977fbde75059a1259478793761daa9ed912d0d4929074fb8dd51239afd35e368",
+    "results/hit_detection/native-backend-boundary-development/boundary/rally_hit_native_boundary.npz": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+    "results/hit_detection/tree-event-continuation-v1/models/depth4-iteration-285.npz": "8b9f4d398da912b2c4570b9a37b5d73623dad73ba79a7a97fa78f7622178902c",
+    "results/hit_detection/tree-event-continuation-v1/evaluation.json.gz": "8d405902f2e35a4fe38e4f1d8b00a376249308f16e73754aee797c90908a3b77",
+    "results/hit_detection/tree-event-continuation-v1/training-fit/results.json": "5709dcaf08919d9fc4d3ebac84b8d1cc81daf1ae363f2542342425f32960dc67",
+    "results/hit_detection/background-candidate-stages-v1/results.json.gz": "4a3fbe06d285231f24a475138af7049bf591e8046d597a8fb95f4305886adae4",
+    "results/hit_detection/guarded-event-development-v1/evaluation.json": "59400e523a63dc050040b5b5e6892b2189fc82dc7238c88c129a6dc303fabc7d",
+    "results/hit_detection/tree-event-continuation-v1/camera-windows/results.json.gz": "a2d1883ec307baa70d0e859f82ad9bb264daafd1f0a399e14378e5d9f0730308",
+    "data/work/hit_camera_adaptation/evaluate_15/cases.json": "f23ad903e49ab8819c9434ac61c6039ed87191aca85b99053223960b53de0b13",
+    "configs/hit-events/development-reference-corrections.json": "bec39a265262321c8b9b183ee77eac0daf74549cf36589985810e6795a6c7faa",
+    "configs/hit-events/bfmd.json": "85e135ca2124c5959a2b0ff23b4a45a912278c395733bff17bb546f8c1c2c817",
+    "results/hit_detection/unseen-matches-v3-first/first-report.json": "a02a2d9378f23fe284c2d1340e7fbef04b171970bd0726a2565a3e03218cf401",
+    "data/work/hit_trajectory_fusion_v1/cache/bfmd-train-indonesia_chen_vitidsarn.npz": "19b0dc0e4b868e08f20e70968a88f0ab1d8d3b92daac4514d354eb6909e10e5a",
+    "data/work/hit_trajectory_fusion_v1/cache/bfmd-train-indonesia_shi_antonsen.npz": "d7f25582980f9de0b8a71d73d042f6f3840d1063f01ebfec7aec6de81d86d987",
+    "data/work/hit_trajectory_fusion_v1/cache/bfmd-train-malaysia.npz": "e78a93a4a3ee222f4b62581fe88b4ad531dcfbbb88afc4ce9bc2945800536afb",
+    "data/work/hit_trajectory_fusion_v1/cache/bfmd-train-malaysia_shi_li.npz": "10ac7c99dcde19307153a65b1547124f3ff5810105b2969893845a33b58cc7bc",
+    "data/work/hit_trajectory_fusion_v1/cache/bfmd-train-china_shi_wang.npz": "dd659d9923edb3bb3169c79fbef5a1c7620c67e291ea0b99f2ece9f440226e31",
+    "data/work/hit_trajectory_fusion_v1/cache/bfmd-validation-malaysia_shi_antonsen.npz": "4e6a73285eb878668e4929fb2d1b57aa9c894c29b735bec1cf9b857f192fdd6b",
+    "data/work/hit_trajectory_fusion_v1/cache/bfmd-validation-china_wang_antonsen.npz": "0ced1b32e4a09be0748b602c46296b3b5b0e514208e715f0af5e7159049166fd"
+  }
+}

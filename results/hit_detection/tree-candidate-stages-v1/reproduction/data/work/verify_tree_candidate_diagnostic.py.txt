@@ -1,0 +1,109 @@
+"""Check saved diagnostics and retain model/context error transitions."""
+from pathlib import Path
+import collections, gzip, hashlib, json, subprocess, sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from tree_event_common import read,write,digest
+from audit_tree_candidate_stages import WORK,DATA,PARENT_ARCHIVE,unpack
+from audit_background_candidate_stages import minimum_cost_pairs,checked_counts,cached
+from badminton.video_rally import read_shuttle
+
+plan=read(WORK/'plan.json');assert not (WORK/'verification.json').exists()
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+for label in ('background','selected_tree','windows'):
+    assert read(WORK/(label+'-process.json'))['native_returncode']==0
+    assert (WORK/(label+'.stderr.bin')).stat().st_size==0
+data=read(DATA);reports={name:read(WORK/name/'results.json') for name in plan['models']}
+checks=0;stage_transitions={};ref_checks=[]
+old_data=read(ROOT/'data/work/hit_guarded_events_v1/data.json')
+old_rows={r['id']:r for r in old_data['training'] if r['kind']=='bfmd'}
+old_rows.update({r['id']:r for r in old_data['validation']})
+for split,rows in (('training',[r for r in data['training'] if r['kind']=='bfmd']),('development',data['validation'])):
+    stage_transitions[split]={}
+    for row in rows:
+        assert row['references']==old_rows[row['id']]['references']
+        z=cached(row);ref=z['times'][row['references']]
+        ref_checks.append(dict(id=row['id'],count=len(ref),unchanged=True))
+        for name,report in reports.items():
+            item=report['matches'][row['id']];det=np.array([e['time_s'] for e in item['events']])
+            for ms in (100,50):
+                key=f'{ms}ms';pairs=minimum_cost_pairs(ref,det,ms/1000)
+                mr={i for i,j in pairs};md={j for i,j in pairs};checks+=1
+                assert [row['references'][i] for i in range(len(ref)) if i not in mr]==[e['reference_frame'] for e in item['misses'][key]]
+                assert [item['events'][j]['frame'] for j in range(len(det)) if j not in md]==[e['frame'] for e in item['extras'][key]]
+                assert checked_counts(ref,det,ms/1000)=={k:item['stage_coverage'][key]['actual_events'][k] for k in ('tp','fp','fn')}
+    for ms in ('100ms','50ms'):
+        changes=[]
+        for row in rows:
+            before={e['reference_frame']:e for e in reports['background']['matches'][row['id']]['misses'][ms]}
+            after={e['reference_frame']:e for e in reports['selected_tree']['matches'][row['id']]['misses'][ms]}
+            for f in sorted(before.keys()|after.keys()):
+                changes.append(dict(id=row['id'],reference_frame=f,before=before[f]['category'] if f in before else 'matched',
+                                    after=after[f]['category'] if f in after else 'matched'))
+        transition_counts=collections.Counter((r['before'],r['after']) for r in changes)
+        stage_transitions[split][ms]=dict(rows=changes,counts=[dict(before=a,after=b,count=n) for (a,b),n in sorted(transition_counts.items())])
+for name,report in reports.items():
+    verification=read(WORK/name/'verification.json')
+    assert verification['all_checks_passed'] and verification['report_sha256']==digest(WORK/name/'results.json')
+    assert verification['independent_sparse_count_checks']==126
+assert reports['background']['totals']==unpack(ROOT/'results/hit_detection/background-candidate-stages-v1/results.json.gz')['totals']
+
+windows=read(WORK/'windows.json');old=unpack(PARENT_ARCHIVE/'camera-windows/results.json.gz')['models']
+assert windows['verification']['independent_real_assignment_checks']==1632
+assert len(windows['full_enhanced_feature_checks'])==9
+window_transitions={};replay=0;window_assignments=0
+for name,variants in windows['models'].items():
+    window_transitions[name]={}
+    for variant,contexts in variants.items():
+        original=old['frozen_background' if name=='background' else 'tree_extension/depth4'][variant]
+        cropped=contexts['cropped'];full=contexts['full_context'];assert len(cropped['rows'])==len(full['rows'])==102
+        for current,previous in zip(cropped['rows'],original['rows']):
+            assert all(current[k]==previous[k] for k in ('clip','window','references','events','scores'));replay+=1
+        for kind,item in contexts.items():
+            total={ms:collections.Counter() for ms in ('100','50')}
+            for row in item['rows']:
+                times,_,_=read_shuttle(ROOT/'data/work/hit_cut_validation'/row['clip']/'shuttle.csv')
+                a,b=row['window'];ref=times[row['references']];det=np.array([e['time_s'] for e in row['events']])
+                assert all(a<=f<b for f in row['references']) and all(a<=e['frame']<b for e in row['events'])
+                assert all(abs(times[e['frame']]-e['time_s'])<1e-12 for e in row['events'])
+                for ms in ('100','50'):
+                    pairs=minimum_cost_pairs(ref,det,int(ms)/1000);mr={i for i,j in pairs};md={j for i,j in pairs}
+                    counts=checked_counts(ref,det,int(ms)/1000);window_assignments+=1
+                    assert counts=={k:row['scores'][ms][k] for k in ('tp','fp','fn')}
+                    # Assignment ties may swap identities: verify minimum total timing cost,
+                    # saved cardinality and each miss/extra membership without assuming a tie rule.
+                    details=row['details'][ms];assert len(details['misses'])==counts['fn'] and len(details['extras'])==counts['fp']
+                    for e in details['extras']:
+                        assert e['event'] in row['events']
+                        assert all(f<a or f>=b for f in e['nearby_outside_window_reference_frames'])
+                    total[ms].update(row['scores'][ms])
+            assert {ms:dict(t) for ms,t in total.items()}==item['totals']
+        transitions={}
+        for ms in ('100','50'):
+            records=[]
+            for before,after in zip(cropped['rows'],full['rows']):
+                assert all(before[k]==after[k] for k in ('clip','window','references'))
+                bm={e['reference_frame'] for e in before['details'][ms]['misses']}
+                am={e['reference_frame'] for e in after['details'][ms]['misses']}
+                records.append(dict(clip=before['clip'],window=before['window'],recovered=sorted(bm-am),
+                    newly_missed=sorted(am-bm),still_missed=sorted(am&bm),
+                    cropped_extra_frames=[e['event']['frame'] for e in before['details'][ms]['extras']],
+                    full_context_extras=after['details'][ms]['extras']))
+            transitions[ms]=dict(rows=records,recovered=sum(len(r['recovered']) for r in records),
+                newly_missed=sum(len(r['newly_missed']) for r in records),still_missed=sum(len(r['still_missed']) for r in records),
+                full_context_extra_near_outside_reference=sum(bool(e['nearby_outside_window_reference_frames']) for r in records for e in r['full_context_extras']))
+        window_transitions[name][variant]=transitions
+assert checks==28 and replay==408 and window_assignments==1632
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+write(WORK/'error-transitions.json',dict(script_sha256=digest(Path(__file__)),stage=stage_transitions,windows=window_transitions,
+    note='Post-hoc descriptive transitions on reused data; matching ties may change the identity of unmatched references. Outside-window references receive no match credit.'))
+out=dict(all_checks_passed=True,script_sha256=digest(Path(__file__)),plan_sha256=digest(WORK/'plan.json'),
+    source_files_unchanged=len(plan['source_files_sha256']),bfmd_reference_lists_unchanged=ref_checks,
+    stage_sparse_checks=252,main_assignment_witness_rechecks=checks,additional_development_mincost_checks=8,
+    windows_independent_assignment_checks=window_assignments,cropped_event_lists_replayed=replay,full_enhanced_feature_exact_checks=9,
+    report_files_sha256={p.relative_to(WORK).as_posix():digest(p) for p in [WORK/'windows.json',WORK/'error-transitions.json',*(WORK/n/'results.json' for n in reports)]},
+    all_processes_native_exit_zero=True,new_inference_or_training=False)
+write(WORK/'verification.json',out)
+print(json.dumps({n:{v:{ms:{k:r[k] for k in ('recovered','newly_missed','still_missed','full_context_extra_near_outside_reference')} for ms,r in rows.items()} for v,rows in variants.items()} for n,variants in window_transitions.items()},indent=2))
+print('All saved-output checks passed',flush=True)
