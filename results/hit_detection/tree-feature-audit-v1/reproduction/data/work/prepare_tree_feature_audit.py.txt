@@ -1,0 +1,24 @@
+"""Freeze score-component and feature-block diagnostics before inference."""
+from pathlib import Path
+import sys,datetime,subprocess
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from tree_feature_audit_common import *
+assert not WORK.exists();WORK.mkdir()
+paths=set(read(ROOT/'data/work/hit_tree_candidate_stages_v1/plan.json')['source_files_sha256'])
+paths.update('data/work/'+n for n in ('tree_feature_audit_common.py','prepare_tree_feature_audit.py','audit_tree_window_components.py','audit_tree_split_features.py','run_tree_feature_audit.py'))
+paths.update(('data/work/hit_tree_event_v1/training.npz','data/work/hit_tree_event_v1/groups.json','data/work/hit_tree_event_v1/dataset.json',
+ 'results/hit_detection/tree-capacity-development-v1/models/depth8_leaf128-iteration-348.npz','results/hit_detection/tree-capacity-development-v1/camera-windows/results.json.gz',
+ 'results/hit_detection/tree-candidate-stages-v1/windows.json.gz','badminton/hit_kinematics.py','badminton/hit_arm_fusion.py'))
+models={'parent_285':dict(path='results/hit_detection/tree-event-continuation-v1/models/depth4-iteration-285.npz',score_cutoff=.7),
+ 'deep_348':dict(path='results/hit_detection/tree-capacity-development-v1/models/depth8_leaf128-iteration-348.npz',score_cutoff=.7)}
+for p in models.values():p['sha256']=digest(ROOT/p['path'])
+data=read(ROOT/'data/work/hit_tree_event_v1/data.json');paths.update(r['path'] for r in data['raw_evaluation'])
+plan=dict(frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),git_head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+ scope='Read-only development diagnosis: original102windows on9training videos,raw/enhanced cached pixel observations; original189013training feature rows for split usage. No training,threshold search,reference change,default change or independent inference.',models=models,blocks=BLOCKS,feature_swaps=SWAPS,
+ score_factorial='All16 cropped/full choices of composite base logit, frozen neural residual, tree correction, and decoder bundle(candidate mask,offset,clean_seen). Common.70 cutoff. Use full-source context only as counterfactual explanation, never valid cropped accuracy. All-cropped endpoints must exactly reproduce both archived models; parent all-full must reproduce earlier context audit.',
+ extension='For hypothetical masks that select rows outside a component source candidate set, evaluate that source network on all finite rows, then overwrite its original candidate rows with canonical candidate-only batch outputs. Preserve actual endpoints exactly; count such extension uses. This is explicitly hypothetical, not a deployed policy.',
+ feature_swaps_description='Separately substitute full-source head36,trajectory208,or gated-pose25 features into cropped inputs for both neural and tree corrections. Keep composite prior and entire decoder cropped. These out-of-distribution hybrids are causal probes only. Record repeated native-frame feature drift and fixed-offset sampling deviations exceeding50ms; never use outside-window labels.',
+ split_usage='Count split nodes and actual routing decisions by6featureblocks over the same original189013rows, separately positive-group,negative-group,other rows and inherited285trees/new63trees. Counts are usage,not causal feature importance. Record the top20 split features by node count.',
+ matching='For every saved output preserve native clocks and all false events. Point references strictly inside window.Independent maximum-cardinality/minimum-total-time matching for both tolerances and boundary counts. No wrist rescue.',
+ source_files_sha256={p:digest(ROOT/p) for p in sorted(paths)})
+write(WORK/'plan.json',plan);print('Frozen feature/context audit',digest(WORK/'plan.json'),flush=True)

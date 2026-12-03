@@ -1,0 +1,122 @@
+"""Full/cropped score-component factorial and isolated feature-block probes."""
+from pathlib import Path
+import sys,itertools,time
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+import numpy as np,torch
+from badminton import hit_trajectory_package as package,hit_trajectory_fusion as fusion,hit_temporal_calibration as context
+from badminton import hit_arm_motion as motion,hit_rally_model as rally,hit_multimodal as visual,hit_wrist
+from badminton.hit_tree_residual import encode_inputs,predict_correction
+from scripts.probe_hit_camera_windows import collect,score_window
+from scripts.probe_hit_multimodal import clips
+from tree_feature_audit_common import *
+plan=read(WORK/'plan.json');assert not (WORK/'windows.json').exists();(WORK/'cache').mkdir(exist_ok=True)
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+torch.set_num_threads(2);started=time.perf_counter();base=rally.load_model(BASE,device='cpu');nets=load_networks(START)
+forests={name:load_forest(ROOT/s['path']) for name,s in plan['models'].items()}
+archived=unpack(ROOT/'results/hit_detection/tree-capacity-development-v1/camera-windows/results.json.gz')
+old_full=unpack(ROOT/'results/hit_detection/tree-candidate-stages-v1/windows.json.gz')
+expected={name:{(variant,r['clip'],*r['window']):r for variant in ('raw','enhanced') for r in archived['models'][old][variant]['rows']}
+ for name,old in (('parent_285','parent_285'),('deep_348','tree_capacity/depth8_leaf128'))}
+full_expected={(variant,r['clip'],*r['window']):r for variant in ('raw','enhanced') for r in old_full['models']['selected_tree'][variant]['full_context']['rows']}
+
+@torch.inference_mode()
+def neural(features,ids):
+    x=features[ids,:244];pose=features[ids,244:268];gate=features[ids,268].astype(bool)
+    args=[torch.from_numpy(v) for v in (x,pose,gate)]
+    return np.mean([net(*args).numpy() for net in nets],axis=0)
+
+def bank(pred,x,pf,gate,candidate):
+    features=encode_inputs(x,pf,gate);prior,_=context.base_logits(pred,policy());ids=np.flatnonzero(candidate)
+    residual=neural(features,np.arange(len(features)));residual[ids]=neural(features,ids)
+    canonical=frozen_blob(dict(pred,fusion_x=x,pose_features=pf,gate=gate,candidates=candidate),nets)
+    np.testing.assert_array_equal(prior[ids]+residual[ids],canonical['base_logits'])
+    np.testing.assert_array_equal(features[ids],canonical['features'])
+    return dict(prior=prior,neural=residual,features=features,candidate=candidate,pred=pred)
+
+cases=collect(ROOT/'data/work/hit_cut_validation');assert sum(len(c['windows']) for c in cases)==102
+videos={tag:v for _,tag,v,_,_ in clips()};raw_rows={r['id']:r for r in read(ROOT/'data/work/hit_tree_event_v1/data.json')['raw_evaluation']}
+windows=[];sources={};full_checks=[];feature_drift={};offset_drift={};keys=['cropped','full',*SWAPS]
+for case in cases:
+    tag=case['tag'];cache=ROOT/'data/work/hit_cut_validation'/tag;cues,cue_sha=visual.read_player_cue_cache(cache,case['source']['video_sha256'])
+    pose=hit_wrist.extract_wrist_pose(videos[tag],cues,cache_dir=cache,player_cues_sha256=cue_sha,expected_video_sha256=case['source']['video_sha256'])
+    assert np.allclose(pose['times'],case['times'],atol=.001,rtol=0);sources[tag]=case['source']
+    for variant in ('raw','enhanced'):
+        fp,fx,fpf,fg,fc=package.video_features(case['times'],case[variant],case['size'],cues['main_view'],pose,base)
+        if variant=='enhanced':
+            z=cached(raw_rows[tag])
+            for k,v in fp.items():np.testing.assert_array_equal(v,z[k])
+            for k,v in (('fusion_x',fx),('pose_features',fpf),('gate',fg),('candidates',fc)):np.testing.assert_array_equal(v,z[k])
+            full_checks.append(tag)
+        f=bank(fp,fx,fpf,fg,fc);_,_,fa=context.head_context(case['times'],fp,cues['main_view'].astype(bool))
+        for a,b in case['windows']:
+            t=case['times'][a:b];xy=case[variant][a:b];cp=rally.score_track(t,xy,case['size'],base)
+            head,cc,ca=context.head_context(t,cp);track,_=fusion.trajectory_features(t,xy,case['size'],base)
+            geometry,movement,cg,_=motion.forward_motion(t,xy,{k:pose[k][a:b] for k in ('xy','quality','height')})
+            cx,cpf=fusion.combine_inputs(head,track,geometry,movement);c=bank(cp,cx,cpf,cg,cc)
+            arrays=dict(clock=t,references=case['refs'][(case['refs']>=a)&(case['refs']<b)]-a,
+                cropped_prior=c['prior'],full_prior=f['prior'][a:b],cropped_neural=c['neural'],full_neural=f['neural'][a:b],
+                cropped_candidate=cc,full_candidate=fc[a:b],cropped_offset=cp['offset_s'],full_offset=fp['offset_s'][a:b],
+                cropped_seen=cp['clean_seen'],full_seen=fp['clean_seen'][a:b],cropped_features=c['features'],full_features=f['features'][a:b])
+            for key,(lo,hi) in SWAPS.items():
+                feat=c['features'].copy();feat[:,lo:hi]=f['features'][a:b,lo:hi];arrays[key+'_features']=feat
+                nr=np.zeros(len(t),np.float32);nr[cc]=neural(feat,np.flatnonzero(cc));arrays[key+'_neural']=nr
+            diff=abs(c['features']-f['features'][a:b]);stats=feature_drift.setdefault(variant,dict(rows=0,absolute_sum=np.zeros(269),changed_count=np.zeros(269,np.int64),maximum=np.zeros(269)))
+            stats['rows']+=len(t);stats['absolute_sum']+=diff.sum(axis=0,dtype=float);stats['changed_count']+=(diff>1e-7).sum(axis=0);stats['maximum']=np.maximum(stats['maximum'],diff.max(axis=0))
+            requested=np.array(context.OFFSETS_S);cd=abs(t[ca]-t[:,None]-requested);fd=abs(case['times'][fa[a:b]]-t[:,None]-requested)
+            arrays['cropped_context_deviation_s']=cd;arrays['full_context_deviation_s']=fd
+            stats=offset_drift.setdefault(variant,dict(rows=0,cropped_over_50ms=np.zeros(9,np.int64),full_over_50ms=np.zeros(9,np.int64)))
+            stats['rows']+=len(t);stats['cropped_over_50ms']+=(cd>.050000001).sum(axis=0);stats['full_over_50ms']+=(fd>.050000001).sum(axis=0)
+            windows.append(dict(clip=tag,variant=variant,a=a,b=b,arrays=arrays))
+    print('Prepared components',tag,flush=True)
+assert len(windows)==204 and len(full_checks)==9
+# Tree routing is row-independent. Concatenation avoids repeated forest validation
+# and traversal setup; original endpoint events are still compared in full below.
+for key in keys:
+    matrix=np.concatenate([w['arrays'][key+'_features'] for w in windows])
+    for name,forest in forests.items():
+        values=predict_correction(matrix,forest);offset=0
+        for w in windows:
+            n=len(w['arrays']['clock']);w['arrays'][key+'_tree_'+name]=values[offset:offset+n];offset+=n
+        assert offset==len(matrix)
+report=dict(plan_sha256=digest(WORK/'plan.json'),scope=plan['scope'],score_factorial=plan['score_factorial'],sources=sources,models={},cache=[],feature_drift={},context_support={},
+ full_enhanced_features_exact=full_checks,canonical_original_window_objects_verified=0,previous_full_context_objects_verified=0)
+for name in forests:report['models'][name]={}
+for variant,stats in feature_drift.items():
+    n=stats['rows'];columns=[dict(index=i,mean_absolute_change=float(stats['absolute_sum'][i]/n),changed_fraction=float(stats['changed_count'][i]/n),maximum_absolute_change=float(stats['maximum'][i])) for i in range(269)]
+    report['feature_drift'][variant]=dict(repeated_native_frame_occurrences=n,columns=columns,blocks={k:dict(mean_absolute_change=float(stats['absolute_sum'][lo:hi].sum()/(n*(hi-lo))),changed_fraction=float(stats['changed_count'][lo:hi].sum()/(n*(hi-lo))),maximum_absolute_change=float(stats['maximum'][lo:hi].max())) for k,(lo,hi) in BLOCKS.items()})
+for variant,s in offset_drift.items():report['context_support'][variant]={k:v.tolist() if isinstance(v,np.ndarray) else v for k,v in s.items()}
+for index,w in enumerate(windows):
+    arr=w['arrays'];clock=arr['clock'];refs=arr['references'];tag=w['clip'];a=w['a'];b=w['b'];variant=w['variant']
+    path=WORK/'cache'/f'window-{index:03d}.npz';assert not path.exists();np.savez_compressed(path,**arr)
+    report['cache'].append(dict(index=index,clip=tag,variant=variant,window=[a,b],path=path.relative_to(WORK).as_posix(),sha256=digest(path)))
+    for name,spec in plan['models'].items():
+        conditions=[]
+        for bits in itertools.product((0,1),repeat=4):
+            labels=['full' if bit else 'cropped' for bit in bits];p,n,tr,de=labels
+            margin=arr[p+'_prior']+arr[n+'_neural']+arr[tr+'_tree_'+name]
+            conditions.append((''.join(map(str,bits)),de,margin,dict(base=p,neural=n,tree=tr,decoder=de)))
+        for key in SWAPS:
+            margin=arr['cropped_prior']+arr[key+'_neural']+arr[key+'_tree_'+name]
+            conditions.append(('features_'+key,'cropped',margin,dict(feature_swap=key)))
+        for condition,de,margin,description in conditions:
+            candidate=arr[de+'_candidate'];scores=np.where(candidate,1/(1+np.exp(-np.clip(margin,-30,30))),0.)
+            pred=dict(eligible=candidate,offset_s=arr[de+'_offset'])
+            events=rally.decode_events(clock,scores,pred,score_cutoff=spec['score_cutoff'],separation_s=float(base['separation_s']),offset_gain=float(base['offset_gain']))
+            events=rally.align_visual_contacts(clock,arr[de+'_seen'],events)
+            row=dict(clip=tag,window=[a,b],references=(refs+a).tolist(),events=[dict(e,frame=e['frame']+a,peak_frame=e['peak_frame']+a) for e in events],scores=score_window(clock,refs,events))
+            if condition=='0000':
+                assert all(row[k]==expected[name][variant,tag,a,b][k] for k in row),(name,tag,a,b)
+                report['canonical_original_window_objects_verified']+=1
+            if condition=='1111' and name=='parent_285':
+                assert all(row[k]==full_expected[variant,tag,a,b][k] for k in row),(tag,a,b)
+                report['previous_full_context_objects_verified']+=1
+            result=report['models'][name].setdefault(condition,dict(description=description,variants={}))['variants'].setdefault(variant,dict(rows=[],totals={},extended_neural_candidate_occurrences=0))
+            result['rows'].append(row)
+            if 'neural' in description:result['extended_neural_candidate_occurrences']+=int(np.sum(candidate&~arr[description['neural']+'_candidate']))
+            for ms,values in row['scores'].items():
+                total=result['totals'].setdefault(ms,{k:0 for k in values})
+                for k,v in values.items():total[k]+=v
+assert report['canonical_original_window_objects_verified']==408 and report['previous_full_context_objects_verified']==204
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+report['elapsed_seconds']=time.perf_counter()-started;write(WORK/'windows.json',report)
+print('Completed2models*19conditions*204windows; endpoints exactly reproduced',flush=True)

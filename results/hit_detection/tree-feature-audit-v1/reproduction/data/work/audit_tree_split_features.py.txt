@@ -1,0 +1,42 @@
+"""Count actual split use on frozen training rows; not causal importance."""
+from pathlib import Path
+import sys,time
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+import numpy as np
+from tree_feature_audit_common import *
+from badminton.hit_tree_residual import NODE_KEYS
+plan=read(WORK/'plan.json');assert not (WORK/'splits.json').exists();start=time.perf_counter()
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+with np.load(ROOT/'data/work/hit_tree_event_v1/training.npz',allow_pickle=False) as z:x=z['features']
+groups=read(ROOT/'data/work/hit_tree_event_v1/groups.json');labels=np.full(len(x),2,np.int64)
+for label,key in enumerate(('positive','negative')):
+    ids=np.array([i for g in groups[key] for i in g['rows']],np.int64)
+    assert len(np.unique(ids))==len(ids) and np.all(labels[ids]==2);labels[ids]=label
+categories=('positive_group_members','negative_group_members','other_prior_rows');models={n:load_forest(ROOT/s['path']) for n,s in plan['models'].items()}
+a=models['parent_285'];b=models['deep_348'];assert len(a['roots'])==285 and len(b['roots'])==348
+np.testing.assert_array_equal(a['roots'],b['roots'][:285])
+for k in NODE_KEYS:np.testing.assert_array_equal(a[k],b[k][:len(a[k])])
+report=dict(scope=plan['split_usage'],plan_sha256=digest(WORK/'plan.json'),rows=len(x),feature_count=x.shape[1],categories={key:int(np.sum(labels==i)) for i,key in enumerate(categories)},parent_prefix_exact=True,models={})
+for name,forest in models.items():
+    parts={part:dict(trees=0,split_nodes=np.zeros(269,np.int64),visits=np.zeros((3,269),np.int64)) for part in ('inherited_285','new_trees')}
+    for index,root in enumerate(forest['roots']):
+        end=forest['roots'][index+1] if index+1<len(forest['roots']) else len(forest['value']);nodes=np.arange(root,end);internal=nodes[forest['left'][nodes]!=nodes]
+        part=parts['inherited_285' if index<285 else 'new_trees'];part['trees']+=1;part['split_nodes']+=np.bincount(forest['feature'][internal],minlength=269)
+        current=np.full(len(x),root,np.int64);rows=np.arange(len(x))
+        for depth in range(forest['depth']):
+            active=forest['left'][current]!=current
+            if not active.any():break
+            ids=rows[active];node=current[active];feature=forest['feature'][node]
+            part['visits']+=np.bincount(labels[ids]*269+feature,minlength=3*269).reshape(3,269)
+            current[active]=np.where(x[ids,feature]<=forest['threshold'][node],forest['left'][node],forest['right'][node])
+        assert np.all(forest['left'][current]==current)
+    serialized={}
+    for part,v in parts.items():
+        serialized[part]=dict(trees=v['trees'],split_node_counts=v['split_nodes'].tolist(),actual_routing_visits={key:v['visits'][i].tolist() for i,key in enumerate(categories)},
+          blocks={key:dict(split_nodes=int(v['split_nodes'][lo:hi].sum()),actual_routing_visits={cat:int(v['visits'][i,lo:hi].sum()) for i,cat in enumerate(categories)}) for key,(lo,hi) in BLOCKS.items()},
+          top20_by_split_count=[dict(feature=int(i),split_nodes=int(v['split_nodes'][i])) for i in sorted(range(269),key=lambda i:(-v['split_nodes'][i],i))[:20]] if v['trees'] else [])
+    report['models'][name]=serialized;print('Counted feature use',name,flush=True)
+assert report['models']['parent_285']['inherited_285']==report['models']['deep_348']['inherited_285']
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+report['elapsed_seconds']=time.perf_counter()-start;write(WORK/'splits.json',report)
+print('Split use and actual routing preserved for original285tree prefix',flush=True)

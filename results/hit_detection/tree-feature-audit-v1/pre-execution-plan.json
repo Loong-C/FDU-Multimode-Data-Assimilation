@@ -1,0 +1,128 @@
+{
+  "frozen_utc": "2026-12-03T21:50:47.269511+00:00",
+  "git_head": "2f1d0c66b8887a4f05667697e3932b587b81be9b",
+  "scope": "Read-only development diagnosis: original102windows on9training videos,raw/enhanced cached pixel observations; original189013training feature rows for split usage. No training,threshold search,reference change,default change or independent inference.",
+  "models": {
+    "parent_285": {
+      "path": "results/hit_detection/tree-event-continuation-v1/models/depth4-iteration-285.npz",
+      "score_cutoff": 0.7,
+      "sha256": "8b9f4d398da912b2c4570b9a37b5d73623dad73ba79a7a97fa78f7622178902c"
+    },
+    "deep_348": {
+      "path": "results/hit_detection/tree-capacity-development-v1/models/depth8_leaf128-iteration-348.npz",
+      "score_cutoff": 0.7,
+      "sha256": "01216eff68aa4bb7859f13f9575e57c09cf7242b2b9cce5e874290020e397bee"
+    }
+  },
+  "blocks": {
+    "head_context": [
+      0,
+      36
+    ],
+    "trajectory_values": [
+      36,
+      140
+    ],
+    "trajectory_observed": [
+      140,
+      244
+    ],
+    "arm_geometry": [
+      244,
+      256
+    ],
+    "arm_motion": [
+      256,
+      268
+    ],
+    "arm_gate": [
+      268,
+      269
+    ]
+  },
+  "feature_swaps": {
+    "head_context": [
+      0,
+      36
+    ],
+    "trajectory": [
+      36,
+      244
+    ],
+    "pose_and_gate": [
+      244,
+      269
+    ]
+  },
+  "score_factorial": "All16 cropped/full choices of composite base logit, frozen neural residual, tree correction, and decoder bundle(candidate mask,offset,clean_seen). Common.70 cutoff. Use full-source context only as counterfactual explanation, never valid cropped accuracy. All-cropped endpoints must exactly reproduce both archived models; parent all-full must reproduce earlier context audit.",
+  "extension": "For hypothetical masks that select rows outside a component source candidate set, evaluate that source network on all finite rows, then overwrite its original candidate rows with canonical candidate-only batch outputs. Preserve actual endpoints exactly; count such extension uses. This is explicitly hypothetical, not a deployed policy.",
+  "feature_swaps_description": "Separately substitute full-source head36,trajectory208,or gated-pose25 features into cropped inputs for both neural and tree corrections. Keep composite prior and entire decoder cropped. These out-of-distribution hybrids are causal probes only. Record repeated native-frame feature drift and fixed-offset sampling deviations exceeding50ms; never use outside-window labels.",
+  "split_usage": "Count split nodes and actual routing decisions by6featureblocks over the same original189013rows, separately positive-group,negative-group,other rows and inherited285trees/new63trees. Counts are usage,not causal feature importance. Record the top20 split features by node count.",
+  "matching": "For every saved output preserve native clocks and all false events. Point references strictly inside window.Independent maximum-cardinality/minimum-total-time matching for both tolerances and boundary counts. No wrist rescue.",
+  "source_files_sha256": {
+    "badminton/hit_arm_fusion.py": "c54bd8a144515d2a2c114b92505872ab8edeb0dc6b1a6e36617c95daabc8e835",
+    "badminton/hit_arm_motion.py": "09a3f7f4e5114af5887186f8911f35581278f181f9a6224022fe47156b48d028",
+    "badminton/hit_kinematics.py": "b9c3c57df09f340e61d2e7738dd103e1d04d1b1e59ecc383cebff87a62b24f29",
+    "badminton/hit_multimodal.py": "458452aac6dc20b664eea13bc5d446fedca99365dbeeb269c825db21913748b5",
+    "badminton/hit_rally_model.py": "fa8013d859adf9278a80cde2de65c0cf039415438deefea71cbcdfc2e20ea954",
+    "badminton/hit_temporal_calibration.py": "1b97edf3b9f52bfcd149a685ecbabc42dd99512c3d6c6242312f4ff6497e9c02",
+    "badminton/hit_trajectory_fusion.py": "b2b182bc717abfeb9c731f864c746dd5c48096c86baaef9d59e57120bc1fcab2",
+    "badminton/hit_trajectory_package.py": "ad417014d19b1d1861d9e3d65f5bc61996523e179ed1d07be9c347ba350046d1",
+    "badminton/hit_tree_package.py": "34ee1a75d0a24a70ff7582d6467645f258c68355220f295c6532572999cf38d8",
+    "badminton/hit_tree_residual.py": "3882cdf4e8aae19be3837b332afce6c7f155a33ce313b377e0e9af654b70afd9",
+    "configs/hit-events/bfmd.json": "85e135ca2124c5959a2b0ff23b4a45a912278c395733bff17bb546f8c1c2c817",
+    "configs/hit-events/development-reference-corrections.json": "bec39a265262321c8b9b183ee77eac0daf74549cf36589985810e6795a6c7faa",
+    "data/work/audit_background_candidate_stages.py": "af6d8d2e950068d38ae98de720adf582afe1a927615ad0febdba8cb4666afc9e",
+    "data/work/audit_tree_candidate_stages.py": "a13efbb8d4536023c6a886bd00d57046ccc1e45245e7b9346e0363be147dc4eb",
+    "data/work/audit_tree_split_features.py": "11420f086750f6a10eed65c6f6e5145c7d9d5ae0892ad4af75001ad81476a8a6",
+    "data/work/audit_tree_window_components.py": "cf7f79f33841717d760a63078332b272e097d609a87c3ae5499ef7ef6e34c409",
+    "data/work/audit_tree_window_context.py": "6bc4c6d29c959de5255d8aa85ea0fd66ad28f16ad0478371cda169f816a0152e",
+    "data/work/hit_camera_adaptation/evaluate_15/cases.json": "f23ad903e49ab8819c9434ac61c6039ed87191aca85b99053223960b53de0b13",
+    "data/work/hit_trajectory_fusion_v1/cache/bfmd-train-china_shi_wang.npz": "dd659d9923edb3bb3169c79fbef5a1c7620c67e291ea0b99f2ece9f440226e31",
+    "data/work/hit_trajectory_fusion_v1/cache/bfmd-train-indonesia_chen_vitidsarn.npz": "19b0dc0e4b868e08f20e70968a88f0ab1d8d3b92daac4514d354eb6909e10e5a",
+    "data/work/hit_trajectory_fusion_v1/cache/bfmd-train-indonesia_shi_antonsen.npz": "d7f25582980f9de0b8a71d73d042f6f3840d1063f01ebfec7aec6de81d86d987",
+    "data/work/hit_trajectory_fusion_v1/cache/bfmd-train-malaysia.npz": "e78a93a4a3ee222f4b62581fe88b4ad531dcfbbb88afc4ce9bc2945800536afb",
+    "data/work/hit_trajectory_fusion_v1/cache/bfmd-train-malaysia_shi_li.npz": "10ac7c99dcde19307153a65b1547124f3ff5810105b2969893845a33b58cc7bc",
+    "data/work/hit_trajectory_fusion_v1/cache/bfmd-validation-china_wang_antonsen.npz": "0ced1b32e4a09be0748b602c46296b3b5b0e514208e715f0af5e7159049166fd",
+    "data/work/hit_trajectory_fusion_v1/cache/bfmd-validation-malaysia_shi_antonsen.npz": "4e6a73285eb878668e4929fb2d1b57aa9c894c29b735bec1cf9b857f192fdd6b",
+    "data/work/hit_trajectory_fusion_v1/cache/evaluation-1_03_02.npz": "51c72ef16c102d715073d38e760bc7173d697d5cbfab20745514635703f4ea33",
+    "data/work/hit_trajectory_fusion_v1/cache/evaluation-2_02_05.npz": "3bbdcb5bec2d3e1873ae68acec7b5345d21065a907689d3a3dc25b57e25375b1",
+    "data/work/hit_trajectory_fusion_v1/cache/evaluation-3_18_17.npz": "8ec3f173b39be0627b372841d6b2b47d14c1c397a0b7a291311520cd381743c6",
+    "data/work/hit_trajectory_fusion_v1/cache/evaluation-bangkok_1_02_00.npz": "85d8bea0585c1ffa81955aa0f35d41516e1f887443210634576e56c5e889ac9a",
+    "data/work/hit_trajectory_fusion_v1/cache/evaluation-bangkok_1_05_02.npz": "5963450ae5c8f59715b86c690ef066a878bf9d6115c0c748f3927e1dc6111f9c",
+    "data/work/hit_trajectory_fusion_v1/cache/evaluation-fuzhou_3_02_00.npz": "477d12f0c7f0034923da297e65e53849eea2719f4136bddae21cf3c75d689aa7",
+    "data/work/hit_trajectory_fusion_v1/cache/evaluation-fuzhou_3_07_05.npz": "f3c62756734830c86fafd12494933e85bc92629e0c4b5b623520ea8747067113",
+    "data/work/hit_trajectory_fusion_v1/cache/evaluation-match1_1_01_00.npz": "28182bd87efaf98030856be3df7cb9a8ffb82d4d3922766bb8ea6469c6aa374e",
+    "data/work/hit_trajectory_fusion_v1/cache/evaluation-match1_1_02_00.npz": "63f0d491c97c585c2d6b0b68ae0a50ffdda088cce0a1b8e9d33fe583be8aec0f",
+    "data/work/hit_trajectory_fusion_v1/cache/evaluation-professional_match3_1_01_00.npz": "aeb5cb6193b9db16f2ead1ff25b68164354c62d5ee7c2df713dabfe51dff5960",
+    "data/work/hit_trajectory_fusion_v1/cache/evaluation-professional_match3_1_08_10.npz": "1ae8fb6d2fda40e1b2f3c5f99b42ef85b41a4f375537d4f6c8bd096006d4f530",
+    "data/work/hit_trajectory_fusion_v1/cache/evaluation-professional_match3_1_12_17.npz": "542e0aea0dc6ad2947dfcab0d470c7d046c734e248cf94e53e23eb31deb44664",
+    "data/work/hit_trajectory_fusion_v1/cache/evaluation-professional_match4_1_15_10.npz": "83836bbbc670d08be591c15f9b5428fd82cabf43f63719fa0ee8fb8ce3dbb332",
+    "data/work/hit_trajectory_fusion_v1/cache/evaluation-professional_match4_2_05_07.npz": "8edda014976a7782cc5b746701c070e3d560ddc395c4f543f4ed52bce0b5275c",
+    "data/work/hit_trajectory_fusion_v1/cache/evaluation-professional_match4_2_14_17.npz": "e36b5312499313d26684898527bea30641b30b0fb022653066d11be57a6f438f",
+    "data/work/hit_tree_event_v1/data.json": "e78898066447c0aa6e402a62a3d05efc533089aa59c2b6889e8f8b7df4808075",
+    "data/work/hit_tree_event_v1/dataset.json": "de1021646c0279e685c7c8f2b472776d36f849b9824ed2dacfb91057bb74d8ab",
+    "data/work/hit_tree_event_v1/groups.json": "e74767a244d500185eb3173af186c49345dd2f55c3c8138dd2558632d3196f41",
+    "data/work/hit_tree_event_v1/training.npz": "174004a9f6433ea3624f8fc37aad49af3097ab38ec479565f9f8d29cd3749892",
+    "data/work/prepare_tree_feature_audit.py": "8e91d0bd17d587f327badc33cbc7df5bbfe3744199f69544a106c7d26dbad526",
+    "data/work/run_tree_candidate_diagnostic.py": "eec8ffec7a9f571e70c830e2a8ed738f74f3f8b059ed3ee8e0063668917f3bfe",
+    "data/work/run_tree_feature_audit.py": "b4f9218be2117b9d7403bfdb30ba6a484565b1f3fe24d8faff3cb817b2436e87",
+    "data/work/tree_event_common.py": "9745cb6d130994a9e463755431bc1f1e3326205762bcdaa54ea55419581b88f2",
+    "data/work/tree_feature_audit_common.py": "1df2a27bccd1c5e2c8d015f0a40fead17c5c5eaa0cb6923c0ca251254347ebd2",
+    "results/hit_detection/background-candidate-stages-v1/results.json.gz": "4a3fbe06d285231f24a475138af7049bf591e8046d597a8fb95f4305886adae4",
+    "results/hit_detection/guarded-event-development-v1/evaluation.json": "59400e523a63dc050040b5b5e6892b2189fc82dc7238c88c129a6dc303fabc7d",
+    "results/hit_detection/guarded-event-development-v1/models/background-epoch-33.npz": "977fbde75059a1259478793761daa9ed912d0d4929074fb8dd51239afd35e368",
+    "results/hit_detection/native-backend-boundary-development/boundary/rally_hit_native_boundary.npz": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+    "results/hit_detection/tree-candidate-stages-v1/windows.json.gz": "d10a48b66575a66c80d2d3d64a9c64b4d51f3908d867f27c3d3e7b70c625678c",
+    "results/hit_detection/tree-capacity-development-v1/camera-windows/results.json.gz": "a40ca2b6b6658b9f9cc0fda92fe5ce1b24f91f8e3d056d9940c804d249ad2c8d",
+    "results/hit_detection/tree-capacity-development-v1/models/depth8_leaf128-iteration-348.npz": "01216eff68aa4bb7859f13f9575e57c09cf7242b2b9cce5e874290020e397bee",
+    "results/hit_detection/tree-event-continuation-v1/camera-windows/results.json.gz": "a2d1883ec307baa70d0e859f82ad9bb264daafd1f0a399e14378e5d9f0730308",
+    "results/hit_detection/tree-event-continuation-v1/evaluation.json.gz": "8d405902f2e35a4fe38e4f1d8b00a376249308f16e73754aee797c90908a3b77",
+    "results/hit_detection/tree-event-continuation-v1/models/depth4-iteration-285.npz": "8b9f4d398da912b2c4570b9a37b5d73623dad73ba79a7a97fa78f7622178902c",
+    "results/hit_detection/tree-event-continuation-v1/training-fit/results.json": "5709dcaf08919d9fc4d3ebac84b8d1cc81daf1ae363f2542342425f32960dc67",
+    "results/hit_detection/unseen-matches-v3-first/first-report.json": "a02a2d9378f23fe284c2d1340e7fbef04b171970bd0726a2565a3e03218cf401",
+    "scripts/evaluate_hit_native.py": "064ddac67b1cd84d6159fd76dbb668abc9b0522051fa0eec180984994dbdcbf8",
+    "scripts/hit_event_projection.py": "5297bccdb6c2443396e2455b96b23ca140b8818e665a8e5a28ce04f4830c49f9",
+    "scripts/probe_hit_camera_windows.py": "bd310b44c6f850874424d5983ce22ace656b3a63e63e7a11838427217fcdd2af"
+  }
+}

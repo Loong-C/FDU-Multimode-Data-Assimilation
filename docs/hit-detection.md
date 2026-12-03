@@ -110,6 +110,8 @@ python -m badminton.hit_video "比赛片段.mp4" --device cpu --model results/hi
 
 进一步固定原事件目标，比较树深 4 / 8 与最小叶子 128 / 32，复用旧对照、另训练三组各 80 轮。更深的树把同轮次、同阈值的 BFMD 训练漏检从 48 降至 19，但开发漏检从 96 增至 98，说明训练拟合收益尚未迁移。8 层 / 128 的选定配置为 348 / 0.70，开发 ±100 ms 1303/52/95、±50 ms 1210/145/188；15 段训练原片为 214/0/0 与 202/12/12，裁切窗口仍有退化。新逐行诊断确认原损失允许更好的训练组分离，但它直接使用训练分组，绝非可推理模型或 100% 事件准确率。完整 311 项回归、243 个检查点、240 次提议及独立匹配通过；区间适配器的一次名称错误与修正记录完整保留。默认权重和首次独立测试未改。[容量对照、逐行诊断与完整记录](../results/hit_detection/tree-capacity-development-v1/README.md)
 
+固定父树与深树、阈值均为 0.70 后，对原 102 个裁切窗口逐项替换分数组成和输入特征：当前帧的击球与回合分数本身也随裁切变化，不能只归因于前后采样超出窗口。仅替换当前四个分数主要减少多报；仅替换其他时刻反而增加多报，击球分数及联合校准值得优先修正。全部对照使用完整原片信息作解释，不能算作有效裁切成绩或部署改进。408 份真实裁切输出精确复现；主诊断和追加拆分分别通过 15504 与 4896 组独立匹配核验，原训练行的全部树路由也独立重放。本轮仅诊断，默认权重、参考和首次独立测试保持原样；执行前拼写错误及两次原生失败记录一并归档。[裁切分数、特征与边界诊断](../results/hit_detection/tree-feature-audit-v1/README.md)
+
 ```powershell
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_v2.npz --mode multimodal --output hits-v2.json
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_raw.npz --mode pose --output hits-pose.json

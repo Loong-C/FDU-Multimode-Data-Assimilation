@@ -1,0 +1,73 @@
+"""Archive full component diagnostics, failures and independent verification."""
+from pathlib import Path
+import sys,gzip,shutil
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from tree_feature_audit_common import *
+ARCHIVE=ROOT/'results/hit_detection/tree-feature-audit-v1';assert not ARCHIVE.exists()
+plan=read(WORK/'plan.json');verify=read(WORK/'verification.json');follow=read(WORK/'head-followup.json')
+assert verify['all_checks_passed'] and verify['script_sha256']==digest(ROOT/'data/work/verify_tree_feature_audit.py')
+for label in ('windows','splits','verify','head_followup'):assert read(WORK/(label+'-process.json'))['native_returncode']==0
+assert follow['plan_sha256']==digest(WORK/'head-followup-plan.json') and follow['independent_assignment_checks']==4896
+sources=set()
+for name in ('plan.json','verification-plan.json','head-followup-plan.json'):
+    value=read(WORK/name)
+    for p,h in value.get('source_files_sha256',value.get('files_sha256',{})).items():
+        assert digest(ROOT/p)==h,p
+        if p.endswith('.py'):sources.add(ROOT/p)
+ARCHIVE.mkdir();compression={}
+def copy(p,name):
+    target=ARCHIVE/name;target.parent.mkdir(parents=True,exist_ok=True);raw=p.read_bytes()
+    if p.suffix=='.json' and len(raw)>300000:
+        target=target.with_suffix(target.suffix+'.gz');target.write_bytes(gzip.compress(raw,compresslevel=9,mtime=0));assert gzip.decompress(target.read_bytes())==raw
+        compression[target.relative_to(ARCHIVE).as_posix()]=dict(uncompressed_name=name,uncompressed_sha256=digest(p),uncompressed_bytes=len(raw))
+    else:shutil.copyfile(p,target);assert digest(p)==digest(target)
+for p in WORK.iterdir():
+    if p.is_file():copy(p,p.name)
+sources.add(Path(__file__))
+for p in sorted(sources):copy(p,'reproduction/'+p.relative_to(ROOT).as_posix()+'.txt')
+write(ARCHIVE/'compression.json',compression)
+r=read(WORK/'windows.json');s=read(WORK/'splits.json');c=lambda x:'/'.join(str(x[k]) for k in ('tp','fp','fn'))
+lines=['# 裁切后的分数成分与特征诊断','',
+'上一轮加深树显著改善训练拟合，却未同步减少开发和裁切漏检。本轮固定父模型第 285 轮与深树第 348 轮，均用阈值 0.70，诊断裁切改变了哪些判断环节。所有表格均为命中 / 多报 / 漏检。','',
+'## 范围与关键限制','',
+'只使用既有九段训练原片的 102 个固定 60 帧窗口，分别用原始和增强轨迹，共 204 个输入记录；窗口和参考仍是原来的 15+40k 网格。只计窗内参考，全部额外预测保留，不启用手腕补拍。使用已验证的像素观测缓存，不是重新启动像素跟踪器，也不是独立测试。','',
+'除原始全裁切配置外，其余对照会使用窗外原片信息。这些只是解释性、部分还混合了模型未训练过的输入；不能当作有效裁切准确率、正式改进、可部署策略或准确率上限。不同成分的效应可相互作用，不能简单相加。','',
+'原方案 SHA-256 `'+digest(WORK/'pre-execution-plan.json')+'`。新脚本编译发现路径连接与列表括号的三处语法拼写问题；首次启动时，一项被原散列检查拒绝、另一项仍有语法错误，两者均原生退出 1 且未产生推理结果。原方案、原始及失败时源码、过程状态、字节日志完整保存。仅修正这三处拼写并编译全部脚本后，按原定模型、条件和评分规则重新执行；最终方案 SHA-256 `'+digest(WORK/'plan.json')+'`。父提交 `2f1d0c66b8887a4f05667697e3932b587b81be9b`。','',
+'## 四种分数组成的完整对照','',
+'四位代码依次表示基础复合 logit、冻结神经修正、树修正、解码输入包。0 使用裁切计算，1 使用完整原片计算；解码包包括候选掩码、offset 和 clean_seen。0000 是真实裁切基准，1111 是完整上下文限制在原窗口内解码。所有 16 个组合事先固定，未调阈值或训练模型。','',
+'为使混合候选掩码有明确数值，网络也在有限的非候选行上计算假想修正，再用原候选批次的精确输出覆盖原候选行。报告逐条件记录这些扩展行出现次数（单模型、条件、轨迹合计最多 17 次）；它们只服务反事实诊断。实际全裁切和全完整上下文的既有输出必须精确复现。']
+for name,items in r['models'].items():
+    lines+=['','### '+name,'','| 条件 | 原轨迹 ±100 ms | 原轨迹 ±50 ms | 增强轨迹 ±100 ms | 增强轨迹 ±50 ms |','|---|---|---|---|---|']
+    for key,item in items.items():
+        lines+=['| '+key+' | '+' | '.join(c(item['variants'][v]['totals'][ms]) for v in ('raw','enhanced') for ms in ('100','50'))+' |']
+lines+=['',
+'feature 条件只在神经和树修正输入里替换对应完整原片特征：36 个上下文分数、208 个球路数值及观测标记、25 个姿态及门控值；基础 prior 和整个解码包仍取裁切。两个模型替换全部上下文特征后，在增强轨迹上均为 208/4/5（100 ms）和 188/24/25（50 ms）。姿态替换几乎不改善计数，球路替换反而增加多报。','',
+'完整分数配裁切解码（1110）与全完整上下文（1111）的事件总计相同，两个模型的所有事件对象也可直接从保存结果比较；不能据此泛化为所有场景都无需校时。仅换解码包（0001）通常只增加一次 100 ms 命中，50 ms 反而退化。这提示本组主要缺口在分数和特征，单独调整最后校时并不充分。','',
+'## 特征变化和采样边界','',
+'每种轨迹有 6120 个重复的原帧出现次数，窗口会重叠，不能视为 6120 个独立样本。上下文分数约 63% 的元素变化超过 1e-7；球路数值约 22%，姿态与门控约 2%。不同块单位不同，不用原始变化幅度给出重要性排名。']
+for variant,values in r['feature_drift'].items():
+    lines+=['','| '+variant+' 特征块 | 平均绝对变化 | 变化元素比例 |','|---|---|---|']
+    for key,value in values['blocks'].items():lines+=['| '+key+f" | {value['mean_absolute_change']:.6f} | {100*value['changed_fraction']:.3f}% |"]
+lines+=['',
+'9 个采样偏移为 -0.8、-0.4、-0.2、-0.1、0、0.1、0.2、0.4、0.8 秒。裁切后两端 0.8 秒采样分别有 2178/6120 次偏离请求超过 50 ms，完整原片分别只有 52 和 67 次。但当前帧（零偏移）的 p_hit 与 p_live 也有约 94% 元素变化超过 1e-7，故不能把差异全部解释为边缘重复采样；基础网络本身也受上下文改变影响。','',
+'## 看过上述结果后的追加拆分','',
+'追加方案在初始 19 条件结果和独立核验完成后单独冻结，明确属于事后诊断。仍固定同两模型和阈值，分别替换当前时刻 4 个分数、其他时刻 32 个分数，以及四类分数各自的 9 个采样值。全部六组结果保留，没有据此挑选新权重或宣称盲测。']
+for name,items in follow['models'].items():
+    lines+=['','### '+name+'：分数拆分','','| 替换列 | 原轨迹 ±100 ms | 原轨迹 ±50 ms | 增强轨迹 ±100 ms | 增强轨迹 ±50 ms |','|---|---|---|---|---|']
+    for key,item in items.items():lines+=['| '+key+' | '+' | '.join(c(item['variants'][v]['totals'][ms]) for v in ('raw','enhanced') for ms in ('100','50'))+' |']
+lines+=['',
+'只替换当前时刻的四个分数，明显减少额外预测，但补回的漏检有限；只替换其他时刻却增加额外预测。按分数类型拆分，p_hit 的完整上下文对照提供了最一致的命中改善；仅换 p_live、p_serve 或 p_bounce 没有复现全部 36 列替换的收益。这些有相互作用的结果说明，下一步应优先检查裁切时击球分数及其联合校准的稳定性，不能仅靠添加边界标记或更大树模型就假定问题解决。','',
+'## 树实际使用了哪些特征','',
+'在原 189013 行上分别统计 17169 个正组成员、126039 个负组成员和 45805 个其他先验行的实际分支遍历。深树的前 285 棵参数及全部路由计数与父森林精确一致，另列新增 63 棵。节点次数和访问次数是使用频率，不是因果重要性。','','| 部分 | 上下文分数分裂节点 | 球路数值 | 球路观测标记 | 手臂几何 | 手臂运动 | 显式门控列 |','|---|---|---|---|---|---|']
+for name,part in (('parent_285','inherited_285'),('deep_348','new_trees')):
+    blocks=s['models'][name][part]['blocks'];lines+=['| '+name+'/'+part+' | '+' | '.join(str(blocks[k]['split_nodes']) for k in BLOCKS)+' |']
+lines+=['',
+'两个部分主要使用上下文分数和球路数值。观测标记和显式门控列没有被直接选作分裂，不代表模型完全不依赖可用性：姿态无效时会被置零，神经修正仍使用门控。','',
+'## 核验与复现','',
+'408 份原裁切事件对象与已提交容量实验精确相同，父模型 204 份全完整上下文对象与旧诊断精确相同；九段增强轨迹的完整特征也逐数组复现。独立验证重新解码全部 7752 份结果，核对 15504 组最大匹配／最小总时差、原时钟及左右边缘；12240 个森林输出另逐树走到真实叶子核验。所有特征变化和采样统计重算。原 189013 行上，用独立深度优先划分重放 348 棵唯一树的全部路由计数。追加六组另核验 4896 组匹配和最小总时差、24 组拼接／逐窗口树后端一致性。','',
+'两项诊断成功重跑、独立验证和追加拆分均原生退出 0；最初两项退出 1 及执行前编译问题如上完整保留。本轮没有更改产品代码、训练新模型或重跑已打开独立测试。原首次六片仍为 ±100 ms 97/2/1、±50 ms 96/3/2；100% 目标尚未达到。','',
+'恢复 reproduction 对应源码路径及父实验缓存后，在新工作目录运行 prepare_tree_feature_audit.py，再用 run_tree_feature_audit.py 执行 windows、splits，验证包装器执行 verify。初始方案和失败源码只供取证，当前正确源码可直接编译。追加六组的方案和源码单独保存；复制与原输入绑定的 head-followup-plan.json 后运行 run_tree_head_followup.py head_followup，不应混用新生成主报告和旧散列。','',
+'204 份较大的逐窗口数值缓存留在本地，路径和散列保存在 windows.json.gz 的 cache 中；可由原冻结输入重建。归档只保留完整事件报告、统计、流程证据、源码及所有输入绑定，不把假想分数包装为推理模型。compression.json 与 integrity.json 分别核验解压内容和归档字节。']
+(ARCHIVE/'README.md').write_text('\n'.join(lines)+'\n',encoding='utf-8',newline='\n')
+write(ARCHIVE/'integrity.json',dict(files_sha256={p.relative_to(ARCHIVE).as_posix():digest(p) for p in sorted(ARCHIVE.rglob('*')) if p.is_file()}))
+print('Archived feature audit',len(read(ARCHIVE/'integrity.json')['files_sha256']),'entries',len(compression),'compressed reports',flush=True)

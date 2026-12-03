@@ -1,0 +1,9 @@
+"""Shared immutable definitions for feature/context factor diagnosis."""
+from pathlib import Path
+import sys,gzip
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from tree_event_common import *
+WORK=ROOT/'data/work/hit_tree_feature_audit_v1'
+BLOCKS={'head_context':(0,36),'trajectory_values':(36,140),'trajectory_observed':(140,244),'arm_geometry':(244,256),'arm_motion':(256,268),'arm_gate':(268,269)}
+SWAPS={'head_context':(0,36),'trajectory':(36,244),'pose_and_gate':(244,269)}
+def unpack(p):return __import__('json').loads(gzip.decompress(p.read_bytes())) if p.suffix=='.gz' else read(p)

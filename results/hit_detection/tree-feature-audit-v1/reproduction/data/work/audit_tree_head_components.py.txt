@@ -1,0 +1,53 @@
+"""Post-audit frozen follow-up: current/other offsets and each head family."""
+from pathlib import Path
+import sys,time
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+import numpy as np,torch
+from tree_feature_audit_common import *
+from badminton import hit_rally_model as rally
+from badminton.hit_tree_residual import predict_correction
+from badminton.event_scores import event_metrics
+from audit_background_candidate_stages import minimum_cost_pairs,checked_counts
+from scripts.probe_hit_camera_windows import score_window
+plan=read(WORK/'head-followup-plan.json');original=read(WORK/'plan.json');report=read(WORK/'windows.json')
+assert not (WORK/'head-followup.json').exists()
+for p,h in plan['files_sha256'].items():assert digest(ROOT/p)==h,p
+assert digest(WORK/'windows.json')==plan['windows_sha256'];torch.set_num_threads(2);nets=load_networks(START);start=time.perf_counter()
+models={name:load_forest(ROOT/spec['path']) for name,spec in original['models'].items()};windows=[]
+for item in report['cache']:
+    assert digest(WORK/item['path'])==item['sha256']
+    with np.load(WORK/item['path'],allow_pickle=False) as z:a={k:z[k] for k in z.files}
+    windows.append((item,a))
+result=dict(scope=plan['scope'],plan_sha256=digest(WORK/'head-followup-plan.json'),models={name:{} for name in models});checks=0;tree_backend_checks=0
+for condition,columns in plan['feature_columns'].items():
+    features=[];neural=[]
+    for item,a in windows:
+        x=a['cropped_features'].copy();x[:,columns]=a['full_features'][:,columns];features.append(x)
+        ids=np.flatnonzero(a['cropped_candidate']);args=[torch.from_numpy(v) for v in (x[ids,:244],x[ids,244:268],x[ids,268].astype(bool))]
+        with torch.inference_mode():values=np.mean([net(*args).numpy() for net in nets],axis=0)
+        n=np.zeros(60,np.float32);n[ids]=values;neural.append(n)
+    matrix=np.concatenate(features)
+    for name,forest in models.items():
+        delta=predict_correction(matrix,forest).reshape(len(windows),60)
+        for index in (0,len(windows)-1):np.testing.assert_array_equal(delta[index],predict_correction(features[index],forest));tree_backend_checks+=1
+        variants={v:dict(rows=[],totals={}) for v in ('raw','enhanced')}
+        for index,((item,a),n) in enumerate(zip(windows,neural)):
+            clock=a['clock'];refs=a['references'];candidate=a['cropped_candidate'];margin=a['cropped_prior']+n+delta[index]
+            scores=np.where(candidate,1/(1+np.exp(-np.clip(margin,-30,30))),0.)
+            events=rally.decode_events(clock,scores,dict(eligible=candidate,offset_s=a['cropped_offset']),score_cutoff=original['models'][name]['score_cutoff'],separation_s=policy()['separation_s'],offset_gain=policy()['offset_gain'])
+            events=rally.align_visual_contacts(clock,a['cropped_seen'],events);counts=score_window(clock,refs,events);det=np.array([e['time_s'] for e in events])
+            for ms in (50,100):
+                pairs=minimum_cost_pairs(clock[refs],det,ms/1000);dp=event_metrics(clock[refs],det,ms/1000);other=checked_counts(clock[refs],det,ms/1000)
+                assert len(pairs)==dp['tp']==counts[str(ms)]['tp'];assert all(counts[str(ms)][k]==v for k,v in other.items())
+                assert np.isclose(sum(abs(clock[refs[i]]-det[j]) for i,j in pairs),sum(abs(v) for v in dp['signed_error_s']),rtol=0,atol=1e-9);checks+=1
+            offset=item['window'][0];row=dict(clip=item['clip'],window=item['window'],references=(refs+offset).tolist(),events=[dict(e,frame=e['frame']+offset,peak_frame=e['peak_frame']+offset) for e in events],scores=counts)
+            out=variants[item['variant']];out['rows'].append(row)
+            for ms,values in counts.items():
+                total=out['totals'].setdefault(ms,{k:0 for k in values})
+                for k,v in values.items():total[k]+=v
+        result['models'][name][condition]=dict(feature_columns=columns,variants=variants)
+    print('Checked head condition',condition,flush=True)
+assert checks==4896 and tree_backend_checks==24
+for p,h in plan['files_sha256'].items():assert digest(ROOT/p)==h,p
+result.update(independent_assignment_checks=checks,concatenated_tree_backend_checks=tree_backend_checks,elapsed_seconds=time.perf_counter()-start)
+write(WORK/'head-followup.json',result);print('Verified all4896head follow-up assignments',flush=True)

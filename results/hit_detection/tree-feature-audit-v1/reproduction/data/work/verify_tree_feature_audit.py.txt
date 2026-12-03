@@ -1,0 +1,109 @@
+"""Independently reconstruct factor decodes, assignments and split routing counts."""
+from pathlib import Path
+import sys,itertools,time
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+import numpy as np
+from badminton import hit_rally_model as rally
+from badminton.video_rally import read_shuttle
+from badminton.event_scores import event_metrics
+from audit_background_candidate_stages import minimum_cost_pairs,checked_counts
+from tree_feature_audit_common import *
+plan=read(WORK/'plan.json');report=read(WORK/'windows.json');splits=read(WORK/'splits.json')
+assert not (WORK/'verification.json').exists();start=time.perf_counter()
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+for label in ('windows','splits'):
+    assert read(WORK/(label+'-process.json'))['native_returncode']==0
+    assert read(WORK/(label+'-attempt1-process.json'))['native_returncode']==1
+    for suffix,h in plan['execution_repair']['original_failures'][label].items():assert digest(WORK/(label+'-attempt1'+suffix))==h
+assert report['plan_sha256']==splits['plan_sha256']==digest(WORK/'plan.json')
+assert len(report['cache'])==204 and report['canonical_original_window_objects_verified']==408 and report['previous_full_context_objects_verified']==204
+models={name:load_forest(ROOT/spec['path']) for name,spec in plan['models'].items()}
+lookup={(name,key,variant,r['clip'],*r['window']):r for name,items in report['models'].items() for key,item in items.items() for variant,part in item['variants'].items() for r in part['rows']}
+checks=0;scalar_checks=0;redecoded=0;clocks={};totals={};extension_counts={};drift={};support={}
+for descriptor in report['cache']:
+    path=WORK/descriptor['path'];assert digest(path)==descriptor['sha256']
+    with np.load(path,allow_pickle=False) as z:arr={k:z[k] for k in z.files}
+    tag=descriptor['clip'];variant=descriptor['variant'];a,b=descriptor['window'];t=arr['clock'];refs=arr['references']
+    if tag not in clocks:clocks[tag]=read_shuttle(ROOT/'data/work/hit_cut_validation'/tag/'shuttle.csv')[0]
+    np.testing.assert_array_equal(t,clocks[tag][a:b]);assert len(t)==60 and ((refs>=0)&(refs<60)).all()
+    for key,(lo,hi) in SWAPS.items():
+        expected=arr['cropped_features'].copy();expected[:,lo:hi]=arr['full_features'][:,lo:hi]
+        np.testing.assert_array_equal(expected,arr[key+'_features'])
+    for key in ('cropped','full',*SWAPS):
+        x=arr[key+'_features'];assert x.shape==(60,269) and x.dtype==np.float32 and np.isfinite(x).all()
+        for name,forest in models.items():
+            for row in (0,11,23,35,47,59):
+                value=0.
+                for root in forest['roots']:
+                    node=int(root)
+                    while forest['left'][node]!=node:
+                        feature=int(forest['feature'][node]);node=int(forest['left'][node] if x[row,feature]<=forest['threshold'][node] else forest['right'][node])
+                    value+=forest['value'][node]
+                assert value==arr[key+'_tree_'+name][row];scalar_checks+=1
+    diff=np.abs(arr['cropped_features']-arr['full_features']);st=drift.setdefault(variant,dict(n=0,total=np.zeros(269),changed=np.zeros(269,np.int64),maximum=np.zeros(269)))
+    st['n']+=60;st['total']+=diff.sum(axis=0,dtype=float);st['changed']+=(diff>1e-7).sum(axis=0);st['maximum']=np.maximum(st['maximum'],diff.max(axis=0))
+    st=support.setdefault(variant,dict(rows=0,cropped_over_50ms=np.zeros(9,np.int64),full_over_50ms=np.zeros(9,np.int64)))
+    st['rows']+=60
+    for side in ('cropped','full'):st[side+'_over_50ms']+=(arr[side+'_context_deviation_s']>.050000001).sum(axis=0)
+    for name,spec in plan['models'].items():
+        for key,item in report['models'][name].items():
+            if len(key)==4 and set(key)<={'0','1'}:
+                parts=['full' if bit=='1' else 'cropped' for bit in key];p,n,tr,de=parts
+                margin=arr[p+'_prior']+arr[n+'_neural']+arr[tr+'_tree_'+name]
+                extension_counts[name,key,variant]=extension_counts.get((name,key,variant),0)+int(np.sum(arr[de+'_candidate']&~arr[n+'_candidate']))
+            else:
+                swap=key.removeprefix('features_');de='cropped';margin=arr['cropped_prior']+arr[swap+'_neural']+arr[swap+'_tree_'+name]
+            scores=np.zeros(len(t));eligible=arr[de+'_candidate'];scores[eligible]=1/(1+np.exp(-np.clip(margin[eligible],-30,30)))
+            events=rally.decode_events(t,scores,dict(eligible=eligible,offset_s=arr[de+'_offset']),score_cutoff=spec['score_cutoff'],separation_s=policy()['separation_s'],offset_gain=policy()['offset_gain'])
+            events=rally.align_visual_contacts(t,arr[de+'_seen'],events)
+            row=lookup[name,key,variant,tag,a,b];global_events=[dict(e,frame=e['frame']+a,peak_frame=e['peak_frame']+a) for e in events]
+            assert global_events==row['events'] and (refs+a).tolist()==row['references'];redecoded+=1
+            detected=np.array([e['time_s'] for e in events])
+            assert all(t[e['frame']]==e['time_s'] and t[e['peak_frame']]==e['peak_time_s'] for e in events)
+            for ms in (50,100):
+                label=str(ms);paired=minimum_cost_pairs(t[refs],detected,ms/1000);other=event_metrics(t[refs],detected,ms/1000);counts=checked_counts(t[refs],detected,ms/1000)
+                assert len(paired)==other['tp']==row['scores'][label]['tp']
+                assert np.isclose(sum(abs(t[refs[i]]-detected[j]) for i,j in paired),sum(abs(x) for x in other['signed_error_s']),rtol=0,atol=1e-9)
+                for k,v in counts.items():assert row['scores'][label][k]==v
+                matched={j for _,j in other['matches']}
+                for edge,near in (('left',{j for j,e in enumerate(events) if e['time_s']-t[0]<=.100000001}),('right',{j for j,e in enumerate(events) if t[-1]-e['time_s']<=.100000001})):
+                    assert row['scores'][label][edge+'_tp']==len(near&matched) and row['scores'][label][edge+'_fp']==len(near-matched)
+                total=totals.setdefault((name,key,variant,label),{k:0 for k in row['scores'][label]})
+                for k,v in row['scores'][label].items():total[k]+=v
+                checks+=1
+assert redecoded==7752 and checks==15504 and scalar_checks==12240
+for (name,key,variant,ms),value in totals.items():assert value==report['models'][name][key]['variants'][variant]['totals'][ms]
+for (name,key,variant),value in extension_counts.items():assert value==report['models'][name][key]['variants'][variant]['extended_neural_candidate_occurrences']
+for variant,st in drift.items():
+    old=report['feature_drift'][variant];assert old['repeated_native_frame_occurrences']==st['n']
+    for i,column in enumerate(old['columns']):
+        assert column==dict(index=i,mean_absolute_change=float(st['total'][i]/st['n']),changed_fraction=float(st['changed'][i]/st['n']),maximum_absolute_change=float(st['maximum'][i]))
+for variant,st in support.items():assert {k:v.tolist() if isinstance(v,np.ndarray) else v for k,v in st.items()}==report['context_support'][variant]
+# Independent depth-first partitioning, as opposed to the original simultaneous
+# vector routing, recomputes counts for all original rows and each unique tree.
+with np.load(ROOT/'data/work/hit_tree_event_v1/training.npz',allow_pickle=False) as z:x=z['features']
+groups=read(ROOT/'data/work/hit_tree_event_v1/groups.json');category=np.full(len(x),2,int)
+for label,key in enumerate(('positive','negative')):
+    ids=np.array([i for g in groups[key] for i in g['rows']]);assert np.all(category[ids]==2);category[ids]=label
+names=('positive_group_members','negative_group_members','other_prior_rows');unique_trees=0
+for mode,part,start_index,stop_index in (('parent_285','inherited_285',0,285),('deep_348','new_trees',285,348)):
+    forest=models[mode];node_counts=np.zeros(269,np.int64);visits=np.zeros((3,269),np.int64)
+    for root in forest['roots'][start_index:stop_index]:
+        stack=[(int(root),np.arange(len(x)))];leaf_rows=0
+        while stack:
+            node,ids=stack.pop()
+            if forest['left'][node]==node:leaf_rows+=len(ids);continue
+            feature=int(forest['feature'][node]);node_counts[feature]+=1;visits[:,feature]+=np.bincount(category[ids],minlength=3)
+            mask=x[ids,feature]<=forest['threshold'][node]
+            stack.extend([(int(forest['left'][node]),ids[mask]),(int(forest['right'][node]),ids[~mask])])
+        assert leaf_rows==len(x);unique_trees+=1
+    old=splits['models'][mode][part];assert old['trees']==stop_index-start_index
+    assert node_counts.tolist()==old['split_node_counts']
+    for i,name in enumerate(names):assert visits[i].tolist()==old['actual_routing_visits'][name]
+assert unique_trees==348 and splits['models']['parent_285']['inherited_285']==splits['models']['deep_348']['inherited_285']
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+write(WORK/'verification.json',dict(all_checks_passed=True,script_sha256=digest(Path(__file__)),plan_sha256=digest(WORK/'plan.json'),
+ redecoded_window_outputs=redecoded,independent_maximum_cardinality_minimum_cost_assignments=checks,independent_scalar_tree_outputs=scalar_checks,
+ unique_trees_all_rows_depth_first_replayed=unique_trees,all_window_source_clocks_and_edges_exact=True,all_feature_drift_and_context_counts_recomputed=True,
+ all_original_sources_and_models_unchanged=True,preserved_initial_failures=True,new_independent_inference=False,elapsed_seconds=time.perf_counter()-start))
+print('Verified7752decodes,15504assignments,12240scalar forest outputs and348unique routing trees',flush=True)
