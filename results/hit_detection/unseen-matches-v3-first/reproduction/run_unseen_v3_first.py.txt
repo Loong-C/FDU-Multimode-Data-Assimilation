@@ -1,0 +1,120 @@
+"""Execute the committed first-test freeze without changing model or references."""
+from pathlib import Path
+import datetime
+import json
+import os
+import subprocess
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from scripts.stage7_fetch_tracknet import digest
+from scripts import evaluate_hit_native as native
+
+ARCHIVE = ROOT / 'results/hit_detection/unseen-matches-v3-first'
+WORK = ROOT / 'data/work/hit_unseen_v3_first'
+read = lambda p: json.loads(Path(p).read_bytes())
+
+
+def write_new(path, value):
+    with Path(path).open('x', encoding='utf-8', newline='\n') as stream:
+        stream.write(json.dumps(value, indent=2, allow_nan=False) + '\n')
+
+
+def check(plan):
+    assert native.code_provenance() == plan['code']
+    for relative, expected in plan['input_sha256'].items():
+        assert digest(ROOT / relative) == expected, relative
+    assert digest(__file__) == plan['runner_sha256']
+
+
+def extract(plan):
+    import cv2
+    import torch
+    from badminton.video_shuttle import detect_shuttle
+    from badminton.hit_multimodal import extract_player_and_swing_cues, read_player_cue_cache
+    from badminton.hit_wrist import extract_wrist_pose
+    from badminton.video_players import _detector
+    cv2.setNumThreads(plan['extraction']['opencv_num_threads'])
+    assert torch.get_num_threads() == 2 and torch.cuda.is_available()
+    for clip in plan['clips']:
+        cache = ROOT / plan['cache_root'] / clip['video_sha256']
+        assert not cache.exists(), 'First-test extraction requires a new cache'
+        video = ROOT / clip['video']
+        began = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        start = time.perf_counter()
+        meta = detect_shuttle(video, cache, device='cuda', batch_size=2)
+        print('TrackNet finished:', clip['id'], flush=True)
+        extract_player_and_swing_cues(video, cache_dir=cache)
+        cues, cue_hash = read_player_cue_cache(cache, clip['video_sha256'])
+        pose = extract_wrist_pose(video, cues, cache_dir=cache, player_cues_sha256=cue_hash,
+                                  expected_video_sha256=clip['video_sha256'])
+        assert meta['frames'] == clip['decoded_frames'] == len(pose['times'])
+        record = dict(id=clip['id'], started_utc=began,
+            completed_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            elapsed_seconds=time.perf_counter()-start, shuttle=meta,
+            person_device=str(_detector()[1]), pose_device='OpenCV DNN CPU',
+            torch_num_threads=torch.get_num_threads(), opencv_num_threads=cv2.getNumThreads(),
+            file_sha256={p.name: digest(p) for p in cache.iterdir() if p.is_file() and not p.name.startswith('.')})
+        write_new(WORK / (clip['id'] + '-extraction.json'), record)
+        print('All pixel features finished:', clip['id'], flush=True)
+
+
+def run(label, command, environment):
+    began = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    start = time.perf_counter()
+    with (WORK / (label + '.stdout.bin')).open('xb') as out, (WORK / (label + '.stderr.bin')).open('xb') as err:
+        result = subprocess.run(command, cwd=ROOT, env=environment, stdout=out, stderr=err)
+    record = dict(command=command, native_returncode=result.returncode, started_utc=began,
+        completed_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        elapsed_seconds=time.perf_counter()-start,
+        environment_overrides=dict(OMP_NUM_THREADS='2', MKL_NUM_THREADS='2'))
+    write_new(WORK / (label + '-process.json'), record)
+    assert result.returncode == 0, (label, result.returncode)
+    print(label, 'completed', flush=True)
+
+
+def main():
+    plan = read(ARCHIVE / 'plan.json')
+    check(plan)
+    if sys.argv[1:] == ['extract']:
+        extract(plan)
+        check(plan)
+        return
+    assert sys.argv[1:] == ['run']
+    # The protocol and all model choices must already be in a commit before any inference.
+    committed = subprocess.check_output(['git', 'show', 'HEAD:results/hit_detection/unseen-matches-v3-first/plan.json'], cwd=ROOT)
+    assert committed == (ARCHIVE / 'plan.json').read_bytes()
+    assert not WORK.exists(), 'Preserve previous attempts; never overwrite a first-test run'
+    WORK.mkdir()
+    write_new(WORK / 'start.json', dict(plan_sha256=digest(ARCHIVE / 'plan.json'),
+        git_head=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
+        started_utc=datetime.datetime.now(datetime.timezone.utc).isoformat()))
+    environment = dict(os.environ, OMP_NUM_THREADS='2', MKL_NUM_THREADS='2')
+    run('extract', [sys.executable, str(Path(__file__).resolve()), 'extract'], environment)
+    check(plan)
+    command = [sys.executable, '-m', 'scripts.evaluate_hit_native', '--manifest', str(ROOT / plan['manifest']),
+        '--expect-manifest-sha256', plan['input_sha256'][plan['manifest']],
+        '--model', str(ROOT / plan['base_model']), '--expect-model-sha256', plan['input_sha256'][plan['base_model']],
+        '--fusion-model', str(ROOT / plan['fusion_model']),
+        '--expect-fusion-model-sha256', plan['input_sha256'][plan['fusion_model']],
+        '--expect-code-sha256', plan['code']['code_sha256'], '--mode', 'pose', '--device', 'cpu',
+        '--cache-root', str(ROOT / plan['cache_root']), '--output', str(WORK / 'first-report.json')]
+    run('evaluate', command, environment)
+    check(plan)
+    report = read(WORK / 'first-report.json')
+    assert report['freeze']['torch_num_threads'] == 2
+    for clip in plan['clips']:
+        cache = ROOT / plan['cache_root'] / clip['video_sha256']
+        for name, expected in read(WORK / (clip['id'] + '-extraction.json'))['file_sha256'].items():
+            assert digest(cache / name) == expected, (clip['id'], name)
+    write_new(WORK / 'completion.json', dict(plan_sha256=digest(ARCHIVE / 'plan.json'),
+        first_report_sha256=digest(WORK / 'first-report.json'),
+        completed_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        all_frozen_inputs_unchanged=True, all_pixel_cache_files_unchanged=True))
+    print(json.dumps(report['summary'], indent=2), flush=True)
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,74 @@
+"""Record every choice before the first hit predictions on the six sealed clips."""
+from pathlib import Path
+import datetime,json,platform,shutil,subprocess,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT))
+import cv2,numpy as np,torch
+from scripts.stage7_fetch_tracknet import DEFAULT_DIR,FILES,digest
+from scripts.evaluate_hit_native import code_provenance
+from badminton.video_shuttle import SETTINGS
+from badminton.video_players import WEIGHTS
+from badminton.hit_wrist import DEFAULT_MODEL
+from importlib.metadata import version
+ARCHIVE=ROOT/'results/hit_detection/unseen-matches-v3-first'
+assert not ARCHIVE.exists()
+assert not (ROOT/'data/work/hit_unseen_v3_first').exists()
+manifest='configs/hit-events/unseen-matches-v3.json'
+base='results/hit_detection/native-backend-boundary-development/boundary/rally_hit_native_boundary.npz'
+fusion='results/hit_detection/trajectory-fusion-video-v1/background.npz'
+references=json.loads((ROOT/manifest).read_bytes())
+code=code_provenance()
+paths={ROOT/manifest,ROOT/base,ROOT/fusion,WEIGHTS,DEFAULT_MODEL,
+    ROOT/'data/work/unseen_v3_reference/source-lock.json',ROOT/'configs/hit-events/protocol.md',
+    ROOT/'configs/hit-events/timing-protocol.md'}
+paths.update(ROOT/p for p in code['source_lf_sha256'])
+paths.update((ROOT/'badminton').glob('*.py'))
+paths.update(DEFAULT_DIR/name for name in FILES)
+paths.update(ROOT/c['video'] for c in references['clips'])
+for c in references['clips']:assert digest(ROOT/c['video'])==c['video_sha256']
+def scalar_metadata(relative):
+    with np.load(ROOT/relative,allow_pickle=False) as a:
+        return {k:a[k].item() for k in a.files if a[k].shape==()}
+runner=ROOT/'data/work/run_unseen_v3_first.py'
+plan=dict(schema_version=1,frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+    before_first_hit_prediction=True,git_head_before_freeze=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+    purpose='First frozen hit-head match-disjoint evaluation. Not whole-pipeline unseen-video evaluation.',
+    selection='Existing portable background epoch 33, selected only on BFMD development before this test. No ensemble/cutoff/candidate or timing choices depend on these six clips.',
+    manifest=manifest,base_model=base,fusion_model=fusion,
+    base_selection=scalar_metadata(base),fusion_selection=scalar_metadata(fusion),code=code,
+    input_sha256={p.relative_to(ROOT).as_posix():digest(p) for p in sorted(paths)},
+    runner_sha256=digest(runner),
+    clips=[{k:c[k] for k in ('id','video','video_sha256','fps','decoded_frames')} for c in references['clips']],
+    cache_root='data/work/hit_unseen_v3_first/cache',
+    extraction=dict(new_pixel_caches=True,tracknet_device='cuda',tracknet_batch_size=2,
+        tracknet_settings=SETTINGS,person_device='cuda (existing automatic device selection)',
+        pose_device='OpenCV DNN CPU',opencv_num_threads=2,torch_num_threads=2,
+        allowed_inputs='Only MP4 pixels and pinned public tracker/person/pose weights. No human ball coordinates, contact labels, rally boundaries, score or terminal annotations are passed to feature extraction or the hit predictor.'),
+    prediction=dict(mode='pose',timing='visual',device='cpu',torch_num_threads=2,
+        environment_overrides=dict(OMP_NUM_THREADS='2',MKL_NUM_THREADS='2'),
+        calibration_cutoff=.65,strength=1.0,separation_s=.22,offset_gain=.7,
+        other_rules='All existing camera, candidate, visual alignment and wrist rescue rules remain as bound by the code digest; source-frame clock is not resampled.'),
+    scoring=dict(tolerances_ms=[100,50],assignment='Frozen native evaluator, maximum one-to-one point matches then minimum time error; remaining events may match confirmed interval-only references.',
+        uncertain='Uncertain contacts grant no positive credit. Unmatched predictions in uncertain ranges count as extras under the pre-existing conservative metric; report them separately, not as physically adjudicated false contacts.',
+        requested='TP/FP/FN, precision, recall, F1, point MAE/bias, exact clips, per-match and no-contact-window outcomes at both tolerances.'),
+    independence=references['isolation'],reference_review=references['prediction_blind_scope'],
+    after_opening='Preserve first results and failures. These clips become exposed evaluation evidence; future model changes need new sealed footage for another independent claim. Do not select new parameters from this test and call a rerun independent.',
+    runtime=dict(python=platform.python_version(),libraries={n:version(n) for n in ('numpy','scipy','torch','torchvision','Pillow')},
+        opencv=cv2.__version__,cuda=torch.version.cuda,gpu=torch.cuda.get_device_name(0)),
+    regression=dict(archive='results/hit_detection/native-fusion-evaluator-v1/verification.json',
+        sha256=digest(ROOT/'results/hit_detection/native-fusion-evaluator-v1/verification.json'),tests=232,native_returncode=0))
+ARCHIVE.mkdir()
+(ARCHIVE/'plan.json').write_text(json.dumps(plan,indent=2,allow_nan=False)+'\n',encoding='utf-8',newline='\n')
+(ARCHIVE/'reproduction').mkdir()
+for p in (Path(__file__),runner):shutil.copyfile(p,ARCHIVE/'reproduction'/(p.name+'.txt'))
+(ARCHIVE/'README.md').write_text('''# Six-clip first frozen evaluation: pre-inference seal
+
+This plan is committed before any hit prediction on `unseen-matches-v3.json`. It fixes the portable background model (epoch 33, cutoff 0.65), its base, all source code, pixel extractor weights, device choices, original video hashes, and the existing ±100/±50 ms scoring protocol. The run script refuses to overwrite an earlier attempt.
+
+The six publisher-selected rally excerpts contain 98 confirmed point contacts and one unresolved observation across three matches outside hit-head training/development. TrackNet may have trained on the exact clips. This tests hit-head match transfer, not whole-pipeline unseen-video accuracy or complete-match dead-time false positives. The model uses automatic pixel features only; publisher human ball coordinates were used solely for independent reference review.
+
+After this seal is pushed, restore the two reproduction scripts to `data/work/` and run `python data/work/run_unseen_v3_first.py run`. No model setting may be changed after viewing results while retaining a first-test claim. Extraction uses CUDA TrackNet/person detection and CPU OpenCV pose with two threads; the existing native evaluation CLI uses CPU hit prediction with two Torch threads and the verified fresh pixel caches.
+
+At seal time there are no test predictions or scores in this directory. Results will be added in a later commit without altering `plan.json`.
+''',encoding='utf-8',newline='\n')
+print('Frozen plan',digest(ARCHIVE/'plan.json'),'inputs',len(paths),'clips',len(plan['clips']))
