@@ -82,6 +82,12 @@
 
 容器、demux 包和解码显示帧的独立核验确认，小样的坏时钟来自源文件内部 GOP 边界。按时钟预选的两个单调片段合计覆盖七拍，可作为未来分段视觉训练候选；它们不能拼接成连续时钟，容器音画对应也不等于已验证拍声同步。生产入口继续拒绝原片非单调时间戳。[时钟证据与复现](../results/hit_detection/supplement-clock-audit/findings.md)
 
+学习式手臂修正可通过可选 `--arm-model` 启用，必须使用 `--mode pose`，并搭配修正权重绑定的原轨迹模型。权重包保存已选定的修正强度，缺少可靠姿态时不修正原分数。下面的几何模型在 15 段已用于训练的视频上达到 ±100 ms 的 214 命中、1 误报、0 漏报；福州片头误报及 BFMD 开发比赛漏检仍待解决，不能称为独立测试达到 100%。130 项回归、60 组视频 API 对照和相同线程配置下的 CLI 对照通过，默认模型未更换。[便携权重、限制和完整复现](../results/hit_detection/arm-motion-video-v1/README.md)
+
+```powershell
+python -m badminton.hit_video "比赛片段.mp4" --device cpu --model results/hit_detection/native-backend-boundary-development/boundary/rally_hit_native_boundary.npz --mode pose --arm-model results/hit_detection/arm-motion-video-v1/static_geometry.npz --output hits-arm.json
+```
+
 ```powershell
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_v2.npz --mode multimodal --output hits-v2.json
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_raw.npz --mode pose --output hits-pose.json

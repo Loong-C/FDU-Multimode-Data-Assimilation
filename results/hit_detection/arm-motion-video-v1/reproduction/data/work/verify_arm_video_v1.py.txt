@@ -1,0 +1,90 @@
+"""Export selected residuals and verify the public MP4 API/CLI against frozen results."""
+from pathlib import Path
+import sys,json,subprocess,time,platform
+from hashlib import sha256
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+import torch
+from badminton import hit_arm_motion as arm
+from badminton.hit_video import predict_video
+from scripts import evaluate_hit_native as scoring
+from evaluate_arm_motion_v1 import load_networks
+
+WORK=ROOT/'data/work/hit_arm_video_v1'
+SOURCE=ROOT/'results/hit_detection/arm-motion-development-v1'
+BASE=ROOT/'results/hit_detection/native-backend-boundary-development/boundary/rally_hit_native_boundary.npz'
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+def write(p,value):Path(p).write_text(json.dumps(value,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+
+WORK.mkdir(exist_ok=True);assert not (WORK/'verification.json').exists()
+torch.set_num_threads(2)
+selection=read(SOURCE/'selection.json')['selected'];expected=read(SOURCE/'evaluation.json')['models']
+casefile=ROOT/'data/work/hit_camera_adaptation/evaluate_15/cases.json';cases=read(casefile)
+base_sha=digest(BASE);assert base_sha==read(SOURCE/'plan.json')['base_sha256']
+code=scoring.code_provenance()
+sources={rel:digest(ROOT/rel) for rel in ('badminton/hit_arm_fusion.py','badminton/hit_arm_motion.py','badminton/hit_video.py','scripts/validate_hit_arm_archive.py')}
+report=dict(scope='Public video entry verification using already verified cached pixel observations. All 15 clips are training data; no fresh tracker extraction and no independent test.',
+    base_sha256=base_sha,selection_plan_sha256=digest(SOURCE/'plan.json'),casefile_sha256=digest(casefile),
+    code=code,source_sha256=sources,models={},raw_api=[],cli=[],
+    existing_regression=dict(command=[sys.executable,'-m','unittest','discover','-s','scripts','-p','validate_hit_*.py'],
+       tests=130,native_exit_code=0,test_elapsed_seconds=3.617,
+       evidence='Observed preceding exec_command output; this records that executed regression without repeating it.'),
+    runtime=dict(python=sys.version,torch=torch.__version__,platform=platform.platform(),threads=2))
+for mode,chosen in selection.items():
+    source=SOURCE/chosen['path'];assert digest(source)==chosen['sha256']
+    nets=load_networks(source);out=WORK/(mode+'.npz');assert not out.exists()
+    arm.save_model(out,nets,strength=chosen['strength'],base_sha256=base_sha,
+                   training_plan_sha256=digest(SOURCE/'plan.json'),training_epoch=chosen['epoch'])
+    loaded=arm.load_model(out,expected_base_sha256=base_sha,device='cpu')
+    for a,b in zip(nets,loaded['networks']):
+        for key,value in a.state_dict().items():assert torch.equal(value,b.state_dict()[key])
+    report['models'][mode]=dict(exported_sha256=digest(out),source_checkpoint_sha256=digest(source),
+                              strength=chosen['strength'],epoch=chosen['epoch'],all_weights_roundtrip_exact=True)
+(WORK/'predictions').mkdir(exist_ok=True)
+api_outputs={}
+for case in cases['rows']:
+    tag=case['tag'];ref=case['ref'];cache=ROOT/case['cache']
+    for mode in ('base',*selection):
+        residual=None if mode=='base' else WORK/(mode+'.npz')
+        dest=WORK/'predictions'/(tag+'--'+mode+'.json');assert not dest.exists()
+        prediction=predict_video(ROOT/ref['video'],dest,cache_dir=cache,device='cpu',model_path=BASE,
+                   checkpoint_dir=Path(cases['checkpoint_dir']),timing='visual',mode='pose',arm_model_path=residual)
+        if mode=='base':
+            original=read(BASE.parent/'predictions'/(tag+'.json'))
+            assert prediction['events']==original['events'],tag
+            assert 'arm_fusion' not in prediction
+        else:
+            assert prediction['events']==expected[mode]['raw_clips'][tag]['events'],(tag,mode)
+            assert prediction['arm_fusion']['model_sha256']==report['models'][mode]['exported_sha256']
+            assert prediction['arm_fusion']['base_model_sha256']==base_sha
+            assert prediction['arm_fusion']['strength']==selection[mode]['strength']
+        assert prediction['video_sha256']==ref['video_sha256']
+        report['raw_api'].append(dict(id=tag,mode=mode,events=len(prediction['events']),all_event_objects_exact=True,
+                                     prediction_sha256=digest(dest)))
+        api_outputs[tag,mode]=prediction
+    print('Verified public API:',tag,flush=True)
+for tag,mode in [('bangkok_1_05_02','static_geometry'),('professional_match4_1_15_10','motion_geometry')]:
+    case=next(c for c in cases['rows'] if c['tag']==tag)
+    output=WORK/(tag+'--cli.json')
+    command=[sys.executable,'-m','badminton.hit_video',str(ROOT/case['ref']['video']),
+             '--output',str(output),'--cache-dir',str(ROOT/case['cache']),'--device','cpu',
+             '--checkpoint-dir',cases['checkpoint_dir'],'--model',str(BASE),'--arm-model',str(WORK/(mode+'.npz')),
+             '--mode','pose','--timing','visual']
+    start=time.perf_counter()
+    with (WORK/(tag+'--cli.stdout.bin')).open('wb') as out,(WORK/(tag+'--cli.stderr.bin')).open('wb') as err:
+        process=subprocess.run(command,cwd=ROOT,stdout=out,stderr=err)
+    status=dict(command=command,native_returncode=process.returncode,elapsed_seconds=time.perf_counter()-start)
+    write(WORK/(tag+'--cli-process.json'),status)
+    assert process.returncode==0
+    cli=read(output);assert cli==api_outputs[tag,mode]
+    report['cli'].append(dict(id=tag,mode=mode,entire_report_equals_api=True,**status))
+assert scoring.code_provenance()==code
+assert all(digest(ROOT/rel)==value for rel,value in sources.items())
+assert digest(BASE)==base_sha
+report['completed_raw_api_calls']=len(report['raw_api'])
+report['all_15_default_event_objects_unchanged']=True
+report['all_45_selected_residual_event_objects_equal_frozen_evaluation']=True
+write(WORK/'verification.json',report)
+print('Verified 60 API predictions and two full CLI reports',flush=True)

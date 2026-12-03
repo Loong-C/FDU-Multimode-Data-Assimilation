@@ -1,0 +1,88 @@
+"""Retain the default-thread score difference and complete matched-runtime CLI checks."""
+from pathlib import Path
+import sys,json,subprocess,time,platform,os
+from hashlib import sha256
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import torch
+from badminton import hit_arm_motion as arm
+from scripts import evaluate_hit_native as scoring
+from evaluate_arm_motion_v1 import load_networks
+
+WORK=ROOT/'data/work/hit_arm_video_v1';SOURCE=ROOT/'results/hit_detection/arm-motion-development-v1'
+BASE=ROOT/'results/hit_detection/native-backend-boundary-development/boundary/rally_hit_native_boundary.npz'
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+def write(p,value):Path(p).write_text(json.dumps(value,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+assert not (WORK/'verification.json').exists()
+torch.set_num_threads(2)
+selection=read(SOURCE/'selection.json')['selected'];expected=read(SOURCE/'evaluation.json')['models']
+casefile=ROOT/'data/work/hit_camera_adaptation/evaluate_15/cases.json';cases=read(casefile);base_sha=digest(BASE)
+code=scoring.code_provenance();source_paths=('badminton/hit_arm_fusion.py','badminton/hit_arm_motion.py','badminton/hit_video.py','scripts/validate_hit_arm_archive.py')
+sources={p:digest(ROOT/p) for p in source_paths}
+report=dict(scope='Public MP4 entry using verified cached pixel observations; 15 training clips only, no independent test or fresh tracker extraction.',
+    base_sha256=base_sha,selection_plan_sha256=digest(SOURCE/'plan.json'),casefile_sha256=digest(casefile),
+    code=code,source_sha256=sources,models={},raw_api=[],cli=[],
+    existing_regression=dict(command=[sys.executable,'-m','unittest','discover','-s','scripts','-p','validate_hit_*.py'],
+        tests=130,native_exit_code=0,test_elapsed_seconds=3.617,
+        evidence='Observed exec_command output before public API verification; regression was not repeated.'),
+    runtime=dict(python=sys.version,torch=torch.__version__,platform=platform.platform(),api_threads=2))
+for mode,chosen in selection.items():
+    source=SOURCE/chosen['path'];assert digest(source)==chosen['sha256']
+    loaded=arm.load_model(WORK/(mode+'.npz'),expected_base_sha256=base_sha)
+    for a,b in zip(load_networks(source),loaded['networks']):
+        for key,value in a.state_dict().items():assert torch.equal(value,b.state_dict()[key])
+    assert loaded['strength']==chosen['strength'] and loaded['training_plan_sha256']==digest(SOURCE/'plan.json')
+    report['models'][mode]=dict(exported_sha256=digest(WORK/(mode+'.npz')),source_checkpoint_sha256=digest(source),
+                              strength=chosen['strength'],epoch=chosen['epoch'],all_weights_roundtrip_exact=True)
+for case in cases['rows']:
+    tag=case['tag']
+    for mode in ('base',*selection):
+        dest=WORK/'predictions'/(tag+'--'+mode+'.json');prediction=read(dest)
+        target=read(BASE.parent/'predictions'/(tag+'.json'))['events'] if mode=='base' else expected[mode]['raw_clips'][tag]['events']
+        assert prediction['events']==target and prediction['video_sha256']==case['ref']['video_sha256']
+        if mode=='base':assert 'arm_fusion' not in prediction
+        else:
+            assert prediction['arm_fusion']['model_sha256']==report['models'][mode]['exported_sha256']
+            assert prediction['arm_fusion']['base_model_sha256']==base_sha
+        report['raw_api'].append(dict(id=tag,mode=mode,events=len(prediction['events']),all_event_objects_exact=True,prediction_sha256=digest(dest)))
+api=read(WORK/'predictions/bangkok_1_05_02--static_geometry.json')
+cli=read(WORK/'bangkok_1_05_02--cli.json')
+assert read(WORK/'bangkok_1_05_02--cli-process.json')['native_returncode']==0
+errors=[abs(a['score']-b['score']) for a,b in zip(api['events'],cli['events'])]
+def without_scores(row):
+    return dict(row,events=[{k:v for k,v in event.items() if k!='score'} for event in row['events']])
+assert without_scores(api)==without_scores(cli)
+assert 0<max(errors)<1e-6
+default_threads=subprocess.check_output([sys.executable,'-c','import torch; print(torch.get_num_threads())'],text=True,cwd=ROOT).strip()
+attempt=dict(initial_verifier_native_exit_code=1,initial_cli_native_exit_code=0,
+    reason='Initial verifier required byte-equal float scores across API and CLI with different CPU thread counts. All 60 API event objects matched frozen results. Default CLI event frames/times and every other report field equal API; only floating-point scores differ.',
+    api_threads=2,cli_default_threads=int(default_threads),maximum_score_absolute_difference=max(errors),
+    source_verifier_sha256=digest(ROOT/'data/work/verify_arm_video_v1.py'),default_cli_report_sha256=digest(WORK/'bangkok_1_05_02--cli.json'),
+    completed_API_outputs_retained=True,no_model_reference_or_detector_changes=True)
+write(WORK/'attempt-1.json',attempt);report['default_thread_comparison']=attempt
+env=dict(os.environ,OMP_NUM_THREADS='2',MKL_NUM_THREADS='2')
+threads=subprocess.check_output([sys.executable,'-c','import torch; print(torch.get_num_threads())'],text=True,cwd=ROOT,env=env).strip()
+assert threads=='2'
+for tag,mode in [('bangkok_1_05_02','static_geometry'),('professional_match4_1_15_10','motion_geometry')]:
+    case=next(c for c in cases['rows'] if c['tag']==tag);output=WORK/(tag+'--cli-two-threads.json');assert not output.exists()
+    command=[sys.executable,'-m','badminton.hit_video',str(ROOT/case['ref']['video']),
+        '--output',str(output),'--cache-dir',str(ROOT/case['cache']),'--device','cpu',
+        '--checkpoint-dir',cases['checkpoint_dir'],'--model',str(BASE),'--arm-model',str(WORK/(mode+'.npz')),
+        '--mode','pose','--timing','visual']
+    start=time.perf_counter()
+    with (WORK/(tag+'--cli-two-threads.stdout.bin')).open('wb') as out,(WORK/(tag+'--cli-two-threads.stderr.bin')).open('wb') as err:
+        process=subprocess.run(command,cwd=ROOT,stdout=out,stderr=err,env=env)
+    status=dict(command=command,native_returncode=process.returncode,elapsed_seconds=time.perf_counter()-start,
+                environment_overrides=dict(OMP_NUM_THREADS='2',MKL_NUM_THREADS='2'))
+    write(WORK/(tag+'--cli-two-threads-process.json'),status);assert process.returncode==0
+    actual=read(output);expected_api=read(WORK/'predictions'/(tag+'--'+mode+'.json'))
+    assert actual==expected_api,(tag,mode)
+    report['cli'].append(dict(id=tag,mode=mode,entire_report_equals_api=True,**status))
+assert scoring.code_provenance()==code and all(digest(ROOT/p)==s for p,s in sources.items())
+report['completed_raw_api_calls']=len(report['raw_api'])
+report['all_15_arm_disabled_explicit_base_event_objects_unchanged']=True
+report['all_45_selected_residual_event_objects_equal_frozen_evaluation']=True
+report['matched_thread_cli_reports_exact']=True
+write(WORK/'verification.json',report)
+print('Verified 60 retained API reports, default CLI event identity, and two exact matched-thread CLI reports',flush=True)

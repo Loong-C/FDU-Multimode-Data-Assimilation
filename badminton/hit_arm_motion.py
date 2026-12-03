@@ -13,6 +13,8 @@ from . import hit_arm_fusion as static
 
 
 VERSION = "forward-arm-motion-v1"
+ARCHIVE_VERSION = 1
+ARCHIVE_KIND = "ArmMotionResidual"
 HEADS = static.HEADS
 MODES = ("motion_geometry", "static_geometry", "head_context_control")
 MOTION_FEATURES = (
@@ -158,3 +160,81 @@ def residual_boost(preds, geometry, motion, gate, anchors, networks, *, strength
         values = [net(torch.from_numpy(inputs[rows]).to(next(net.parameters()).device)).cpu().numpy() for net in networks]
         out[rows] = strength * np.mean(values, axis=0)
     return out
+
+
+def _hash_string(value):
+    return isinstance(value, str) and len(value) == 64 and all(c in "0123456789abcdef" for c in value)
+
+
+def save_model(path, networks, *, strength, base_sha256, training_plan_sha256, training_epoch):
+    """Export a selected residual with its exact base binding and selected strength."""
+    if (not networks or not 1 <= len(networks) <= 16 or len({net.mode for net in networks}) != 1
+            or not np.isfinite(strength) or not 0 <= strength <= 1
+            or not _hash_string(base_sha256) or not _hash_string(training_plan_sha256)
+            or not isinstance(training_epoch, (int, np.integer)) or isinstance(training_epoch, bool)
+            or training_epoch < 0):
+        raise ValueError("Invalid arm residual selection metadata")
+    mode = networks[0].mode
+    expected = MotionResidual(mode).state_dict()
+    arrays = {}
+    for i, network in enumerate(networks):
+        state = network.state_dict()
+        if state.keys() != expected.keys():
+            raise ValueError("Incompatible arm residual architecture")
+        for key, tensor in state.items():
+            value = tensor.detach().cpu().numpy()
+            if value.shape != tuple(expected[key].shape) or value.dtype != np.float32 or not np.isfinite(value).all():
+                raise ValueError(f"Invalid arm residual weight: {key}")
+            arrays[f"m{i}_" + key] = value
+    np.savez_compressed(path, kind=ARCHIVE_KIND, version=ARCHIVE_VERSION, motion_version=VERSION,
+                        mode=mode, ensemble_size=len(networks), strength=float(strength),
+                        base_sha256=base_sha256, training_plan_sha256=training_plan_sha256,
+                        training_epoch=training_epoch, **arrays)
+
+
+def load_model(path, *, expected_base_sha256, device="cpu"):
+    """Load only finite, structurally valid weights bound to the supplied base model."""
+    if not _hash_string(expected_base_sha256):
+        raise ValueError("Expected a SHA-256 identifying the base contact model")
+    with np.load(path, allow_pickle=False) as archive:
+        def scalar(name, kind):
+            if name not in archive:
+                raise ValueError(f"Arm residual archive is missing {name}")
+            value = np.asarray(archive[name])
+            valid = (value.dtype.kind == "U" if kind == "string" else
+                     np.issubdtype(value.dtype, np.integer) if kind == "integer" else
+                     np.issubdtype(value.dtype, np.floating))
+            if value.shape != () or not valid:
+                raise ValueError(f"Invalid arm residual scalar: {name}")
+            return value.item()
+        if (scalar("kind", "string") != ARCHIVE_KIND or scalar("version", "integer") != ARCHIVE_VERSION
+                or scalar("motion_version", "string") != VERSION):
+            raise ValueError("Incompatible arm residual archive format or feature version")
+        base_sha = scalar("base_sha256", "string")
+        if base_sha != expected_base_sha256:
+            raise ValueError("Arm residual belongs to a different base contact model")
+        mode = scalar("mode", "string")
+        count = scalar("ensemble_size", "integer")
+        strength = scalar("strength", "float")
+        plan_sha = scalar("training_plan_sha256", "string")
+        epoch = scalar("training_epoch", "integer")
+        if (mode not in MODES or not 1 <= count <= 16 or not np.isfinite(strength)
+                or not 0 <= strength <= 1 or not _hash_string(plan_sha) or epoch < 0):
+            raise ValueError("Invalid arm residual selection metadata")
+        networks = []
+        for i in range(count):
+            net = MotionResidual(mode)
+            state = {}
+            for key, expected in net.state_dict().items():
+                name = f"m{i}_" + key
+                if name not in archive:
+                    raise ValueError(f"Arm residual archive is missing {name}")
+                value = archive[name]
+                if value.shape != tuple(expected.shape) or value.dtype != np.float32 or not np.isfinite(value).all():
+                    raise ValueError(f"Invalid arm residual weight: {name}")
+                state[key] = torch.from_numpy(value.copy())
+            net.load_state_dict(state, strict=True)
+            networks.append(net.to(device).eval())
+    return dict(networks=networks, mode=mode, strength=strength, base_sha256=base_sha,
+                training_plan_sha256=plan_sha, training_epoch=epoch, motion_version=VERSION,
+                version=ARCHIVE_VERSION)

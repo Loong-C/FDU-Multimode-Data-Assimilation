@@ -1,0 +1,30 @@
+{
+  "command": [
+    "D:\\Users\\hp\\anaconda3\\python.exe",
+    "-m",
+    "badminton.hit_video",
+    "F:\\Personal\\Code\\badminton\\data\\raw\\tracknetv3\\Professional\\match4\\video\\1_15_10.mp4",
+    "--output",
+    "F:\\Personal\\Code\\badminton\\data\\work\\hit_arm_video_v1\\professional_match4_1_15_10--cli-two-threads.json",
+    "--cache-dir",
+    "F:\\Personal\\Code\\badminton\\data\\work\\hit_native_v2_frozen\\01f29220088f5f31ee10aa7bd9fa7097b0c8cb7fcc9c2be2e7f3274f24ba2004",
+    "--device",
+    "cpu",
+    "--checkpoint-dir",
+    "F:\\Personal\\Code\\badminton\\data\\work\\stage7\\official_tracknet",
+    "--model",
+    "F:\\Personal\\Code\\badminton\\results\\hit_detection\\native-backend-boundary-development\\boundary\\rally_hit_native_boundary.npz",
+    "--arm-model",
+    "F:\\Personal\\Code\\badminton\\data\\work\\hit_arm_video_v1\\motion_geometry.npz",
+    "--mode",
+    "pose",
+    "--timing",
+    "visual"
+  ],
+  "native_returncode": 0,
+  "elapsed_seconds": 4.17951200006064,
+  "environment_overrides": {
+    "OMP_NUM_THREADS": "2",
+    "MKL_NUM_THREADS": "2"
+  }
+}

@@ -14,14 +14,17 @@ from .hit_tcn import DEFAULT_MODEL, detect, load_model
 from . import hit_rally_model as rally
 from . import hit_multimodal as multimodal
 from . import hit_wrist
+from . import hit_arm_motion
 from .hit_timing import DEFAULT_CALIBRATION, apply
 from .video_rally import read_shuttle
 from .video_shuttle import detect_shuttle
 
 
-def _main_view_contacts(times, raw_xy, inference_xy, size, cues, model, timing, pose):
+def _main_view_contacts(times, raw_xy, inference_xy, size, cues, model, timing, pose, arm_model=None):
     """Decode and suppress peaks within each camera shot, preserving native source times."""
     view = np.asarray(cues["main_view"], dtype=bool)
+    if arm_model is not None and (pose is None or timing != "visual"):
+        raise ValueError("Learned arm fusion requires pose data and visual source-frame timing")
     if pose is not None:
         pose_clock = np.asarray(pose["times"])
         if pose_clock.shape != times.shape or not np.allclose(times, pose_clock, atol=.001, rtol=0):
@@ -37,9 +40,23 @@ def _main_view_contacts(times, raw_xy, inference_xy, size, cues, model, timing, 
         local_times = times[run]
         local_xy = inference_xy[run]
         local_extra = {key: values[run] for key, values in extra.items()}
-        local = rally.detect(local_times, local_xy, size, model=model, timing=timing, **local_extra)
+        if arm_model is None:
+            local = rally.detect(local_times, local_xy, size, model=model, timing=timing, **local_extra)
+        else:
+            preds = rally.score_track(local_times, local_xy, size, model)
+            local_pose = {key: pose[key][run] for key in ("times", "xy", "quality", "height")}
+            geometry, motion, gate, anchors = hit_arm_motion.forward_motion(
+                local_times, local_xy, local_pose, view[run])
+            boost = hit_arm_motion.residual_boost(
+                preds, geometry, motion, gate, anchors, arm_model["networks"], strength=arm_model["strength"])
+            scores = rally.composite_scores(preds, extra_boost=boost,
+                                           **{k: float(model[k]) for k in ("bounce_weight", "live_weight", "serve_boost")})
+            local = rally.decode_events(local_times, scores, preds,
+                                        **{k: float(model[k]) for k in ("score_cutoff", "separation_s", "offset_gain")})
+            local = rally.align_visual_contacts(local_times, preds["clean_seen"], local)
         if pose is not None:
-            scores = rally.score_track(local_times, local_xy, size, model)["p_hit"]
+            scores = (rally.score_track(local_times, local_xy, size, model)["p_hit"]
+                      if arm_model is None else preds["p_hit"])
             local_pose = {key: pose[key][run] for key in ("times", "xy", "quality", "height")}
             local = hit_wrist.rescue_events(
                 local_times, raw_xy[run], view[run], local_pose, local, network_hit_scores=scores)
@@ -50,7 +67,7 @@ def _main_view_contacts(times, raw_xy, inference_xy, size, cues, model, timing, 
 
 
 def predict_video(video, output, *, cache_dir=None, device="auto", model_path=DEFAULT_MODEL,
-                  checkpoint_dir=DEFAULT_DIR, timing="visual", mode="track"):
+                  checkpoint_dir=DEFAULT_DIR, timing="visual", mode="track", arm_model_path=None):
     video, output, model_path = Path(video), Path(output), Path(model_path)
     if output.suffix.lower() != ".json":
         raise ValueError("Choose a .json file for the hit predictions")
@@ -58,6 +75,9 @@ def predict_video(video, output, *, cache_dir=None, device="auto", model_path=DE
         cache_dir = DEFAULT_DIR.parent.parent / "hit_detection" / digest(video)
     cache_dir = Path(cache_dir)
     protected = [video, model_path, DEFAULT_CALIBRATION]
+    if arm_model_path is not None:
+        arm_model_path = Path(arm_model_path)
+        protected.append(arm_model_path)
     protected.extend(cache_dir / name for name in (
         "shuttle.json", "shuttle.csv", "shuttle-heatmaps.npz",
         "player_swing_cues.json", "player_swing_cues.npz",
@@ -71,6 +91,8 @@ def predict_video(video, output, *, cache_dir=None, device="auto", model_path=DE
         raise ValueError("Expected mode='track', 'heatmap', 'multimodal', or 'pose'")
     if mode == "pose" and timing != "visual":
         raise ValueError("Pose-supported contacts use visual source-frame timing")
+    if arm_model_path is not None and mode != "pose":
+        raise ValueError("Learned arm fusion requires mode='pose'")
 
     model_sha = digest(model_path)
     with np.load(model_path, allow_pickle=False) as archive:
@@ -88,9 +110,23 @@ def predict_video(video, output, *, cache_dir=None, device="auto", model_path=DE
     model = rally.load_model(model_path, device=model_device) if native_clock else load_model(model_path)
     if digest(model_path) != model_sha:
         raise ValueError("Contact model changed during loading")
+    arm_model = None
+    arm_sha = None
+    if arm_model_path is not None:
+        arm_sha = digest(arm_model_path)
+        arm_model = hit_arm_motion.load_model(arm_model_path, expected_base_sha256=model_sha, device=model_device)
+        if digest(arm_model_path) != arm_sha:
+            raise ValueError("Arm model changed during loading")
     meta = detect_shuttle(video, cache_dir, device=device, checkpoint_dir=checkpoint_dir)
     cues = None
     provenance = {}
+    if arm_model is not None:
+        provenance["arm_fusion"] = dict(model_sha256=arm_sha, base_model_sha256=model_sha,
+                                       mode=arm_model["mode"], strength=arm_model["strength"],
+                                       feature_version=arm_model["motion_version"],
+                                       training_plan_sha256=arm_model["training_plan_sha256"],
+                                       training_epoch=arm_model["training_epoch"],
+                                       ensemble_size=len(arm_model["networks"]))
     if mode in ("multimodal", "pose"):
         multimodal.extract_player_and_swing_cues(video, cache_dir=cache_dir)
         cues, provenance["player_cues_sha256"] = multimodal.read_player_cue_cache(
@@ -136,7 +172,8 @@ def predict_video(video, output, *, cache_dir=None, device="auto", model_path=DE
         if cues is None:
             events = rally.detect(times, inference_xy, size, model=model, timing=timing)
         else:
-            events = _main_view_contacts(times, raw_for_inference, inference_xy, size, cues, model, timing, pose)
+            events = _main_view_contacts(times, raw_for_inference, inference_xy, size, cues, model, timing, pose,
+                                         arm_model=arm_model)
             provenance["excluded_camera_frames"] = int((~cues["main_view"].astype(bool)).sum())
     else:
         events = detect(times, xy, size, model=model)
@@ -179,6 +216,8 @@ def main():
     parser.add_argument("--device", default="auto")
     parser.add_argument("--checkpoint-dir", type=Path, default=DEFAULT_DIR)
     parser.add_argument("--model", type=Path, default=DEFAULT_MODEL)
+    parser.add_argument("--arm-model", type=Path,
+                        help="Optional learned arm residual archive bound to --model; requires --mode pose")
     parser.add_argument("--mode", choices=["track", "heatmap", "multimodal", "pose"], default="track",
                         help="Use coordinates, heatmaps, player cues, or flight-supported wrist contacts")
     parser.add_argument("--timing", choices=["peak", "visual"], default="visual",
@@ -186,7 +225,7 @@ def main():
     args = parser.parse_args()
     report = predict_video(args.video, args.output, cache_dir=args.cache_dir, device=args.device,
                            model_path=args.model, checkpoint_dir=args.checkpoint_dir, timing=args.timing,
-                           mode=args.mode)
+                           mode=args.mode, arm_model_path=args.arm_model)
     print(f"{report['status']} | {report['event_count']} hits | "
           f"{report['visible_shuttle_frames']}/{report['source_frames']} frames with shuttle | {args.output}")
 

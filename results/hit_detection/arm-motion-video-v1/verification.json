@@ -1,0 +1,587 @@
+{
+  "scope": "Public MP4 entry using verified cached pixel observations; 15 training clips only, no independent test or fresh tracker extraction.",
+  "base_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+  "selection_plan_sha256": "1c76a0e4faa1f15a5b2226cc57bbd8bf832fef79e5d24c59304610cf56092e75",
+  "casefile_sha256": "f23ad903e49ab8819c9434ac61c6039ed87191aca85b99053223960b53de0b13",
+  "code": {
+    "source_lf_sha256": {
+      "badminton/event_scores.py": "e52ba3dfd450d3a297c18f9523b768f795f1ab46655c4ae8079e972d0ae9133e",
+      "badminton/hit_detector.py": "9d03e8685f68268969111f981252d9bd2263564cc8624e30ebd8b4863c238be2",
+      "badminton/hit_flight.py": "9c3322d77cd5dd910462d5a58e1daee5e73047e0c89371417d277f78a1a710b6",
+      "badminton/hit_kinematics.py": "1d6518a17248e7d50c451d44d364eb9a3acb9c44619ffb851d7d58e2d72712f6",
+      "badminton/hit_multimodal.py": "650c9e851980006c7b6efa455a8109050c81264f8b622c968cca0ded4e33e197",
+      "badminton/hit_rally_model.py": "5f3d976b6d255bb6e75fcd294500ed8307fa89e0d7514bb8181fcf69d302cd01",
+      "badminton/hit_tcn.py": "34d75cdd555d9ed8d474c9947ec1ce2598b990f3d595587a5d8d732460d5ff24",
+      "badminton/hit_timing.py": "b38660044659e3c391b43639a383c4af4d4328c98aabb161b4ed324094382b46",
+      "badminton/hit_video.py": "89bce0af67f8ccbb85f25d8c6fa8652a93fd0cc4c5e0642d5e908319ba92ba98",
+      "badminton/hit_wrist.py": "2d3a008c0f369685cdbe4cba32a1ba50b29cbd257a3d5eb83605e72d48bff848",
+      "badminton/reconstruct.py": "aa8024c0fcac7875e7899cd57afd7e34a97ad5b0c9a3037de02748ce6e1baca4",
+      "badminton/video_players.py": "91eaf29c05655d28c69c95860770b53ee280736b4203663a7a89f89043f71b64",
+      "badminton/video_rally.py": "8f11096758ae290c46fb47c44cdf76b0022f7aeb53cd8c5e470e241e4d5bac88",
+      "badminton/video_shuttle.py": "4a5c82b8f1dcc16eccc6f4794b5279e3d79a986f5311754277ef294849543c97",
+      "results/hit_detection/raw-timing-calibration.json": "b649a58476643d6daa5146230fc3e990230c76f40833b5e9837c0421c781eeeb",
+      "scripts/evaluate_hit_native.py": "ccfbbd5eccf66ffb72dff5c3d811fc21cf6fdfbcacccc999efb42bcc12257300",
+      "scripts/evaluate_hit_timing.py": "12576526edbe3c8aa2eaa446ddcd006fc330491dd7fcdef07ef54934f63633d4",
+      "scripts/stage7_fetch_tracknet.py": "c883c3f3162556fa18833f8a09638c55c8d350b600682f9b95486294eca80437",
+      "scripts/stage75_real.py": "4177526471e33a7234edca72550957416d9a4c11077e909b1857c39784f29d5d"
+    },
+    "code_sha256": "937e7b4d3ab9d8dfdd0e3a712564fa3f0d7c2ce5e3355388726eb3405baa29ea"
+  },
+  "source_sha256": {
+    "badminton/hit_arm_fusion.py": "c54bd8a144515d2a2c114b92505872ab8edeb0dc6b1a6e36617c95daabc8e835",
+    "badminton/hit_arm_motion.py": "09a3f7f4e5114af5887186f8911f35581278f181f9a6224022fe47156b48d028",
+    "badminton/hit_video.py": "89bce0af67f8ccbb85f25d8c6fa8652a93fd0cc4c5e0642d5e908319ba92ba98",
+    "scripts/validate_hit_arm_archive.py": "ed91691459c4adcc7699468811fe1684096566ca09b152e454999041287bcabf"
+  },
+  "models": {
+    "motion_geometry": {
+      "exported_sha256": "d928d62db8ae2fc3ee8ed611be5937652b43396586f61250815bcdc1781631d8",
+      "source_checkpoint_sha256": "586a2b9377607948938e40f3aa6a84dd21075bf1bd3a1b205fe64a14895ab9be",
+      "strength": 0.5,
+      "epoch": 51,
+      "all_weights_roundtrip_exact": true
+    },
+    "static_geometry": {
+      "exported_sha256": "663926ab02f0a830c99473e7b953f3cb17983aaff8adf5d2dd79bd0727fb8a64",
+      "source_checkpoint_sha256": "28eeabcf6f923343638338c1f2a96d147552318db6662e427cfe67ded80b0011",
+      "strength": 1.0,
+      "epoch": 51,
+      "all_weights_roundtrip_exact": true
+    },
+    "head_context_control": {
+      "exported_sha256": "6377293b7e3628ba2e15fdbd817c531adf4e1b4fa6b3ba26160086392ba6be93",
+      "source_checkpoint_sha256": "9259228deb223f8b38fb7735766921b3324caf0395d0a090a6905cb99e0a698c",
+      "strength": 1.0,
+      "epoch": 55,
+      "all_weights_roundtrip_exact": true
+    }
+  },
+  "raw_api": [
+    {
+      "id": "1_03_02",
+      "mode": "base",
+      "events": 16,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "4df53d1f6021ef52479c146aee2ffed10ebaefda4446b25bd670d217426a9819"
+    },
+    {
+      "id": "1_03_02",
+      "mode": "motion_geometry",
+      "events": 16,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "249448216bdf3ce33acff80902877c074902ac5b9303980aa32ac7d02759c359"
+    },
+    {
+      "id": "1_03_02",
+      "mode": "static_geometry",
+      "events": 16,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "4da3ee8dd096662f5dcd6b3494b4374ad70c4ac3e15a402227a3e6c2b458a870"
+    },
+    {
+      "id": "1_03_02",
+      "mode": "head_context_control",
+      "events": 16,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "9ca7559f644972c1eab4d05bf98827c7433aa649ffaadfef73ec1d678777d867"
+    },
+    {
+      "id": "2_02_05",
+      "mode": "base",
+      "events": 18,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "390ba908a2c7e5dcec6ca0441092c4edef76b8ac33633bde96924b0243e9123b"
+    },
+    {
+      "id": "2_02_05",
+      "mode": "motion_geometry",
+      "events": 18,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "c986f0904815b57e1a70fc0fb77aa43f8c6acf889540d77dc4190250cbfc20df"
+    },
+    {
+      "id": "2_02_05",
+      "mode": "static_geometry",
+      "events": 18,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "624aadfe482c3a7eab0cbaff7fcd374696c41d8255a9284e8a471bd734545543"
+    },
+    {
+      "id": "2_02_05",
+      "mode": "head_context_control",
+      "events": 18,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "1376b7381b9a0dff0f2ecf56606013cdecbeb8b7df87e4dd2d4286010b787ef0"
+    },
+    {
+      "id": "3_18_17",
+      "mode": "base",
+      "events": 24,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "3934368b8718a6ad9d7f789bd91cdc1e65da11fc48877a8c85323ffd00f53c40"
+    },
+    {
+      "id": "3_18_17",
+      "mode": "motion_geometry",
+      "events": 24,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "c8f4706bf37cb7b73a66bca69b48f8b982ecf9eaedc3c34738264e3ef07d2254"
+    },
+    {
+      "id": "3_18_17",
+      "mode": "static_geometry",
+      "events": 24,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "c938dc862873081582c13eab25166ed8d5c6731d1ac851155e52daf51159f708"
+    },
+    {
+      "id": "3_18_17",
+      "mode": "head_context_control",
+      "events": 24,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "a44dc3211db58b57c9be7047b8554064246e44223d4bf4017dfb74b9f857281b"
+    },
+    {
+      "id": "match1_1_01_00",
+      "mode": "base",
+      "events": 10,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "fdb368d2dc6730f083f97eada578e32e6eb5701b15545a552997c9b73c76112e"
+    },
+    {
+      "id": "match1_1_01_00",
+      "mode": "motion_geometry",
+      "events": 10,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "c00d3e6d3dc0be1fdd422f21ed5b5b772323b9ff40dc9cc37462380f2c980d7e"
+    },
+    {
+      "id": "match1_1_01_00",
+      "mode": "static_geometry",
+      "events": 10,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "baf4a5ec966ac79180e0593bc7d8e2bd6f2ea533abdf43f4267d20c55725af4a"
+    },
+    {
+      "id": "match1_1_01_00",
+      "mode": "head_context_control",
+      "events": 10,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "16d0dc055d4164562d4ad68e1543ae209fed0b22d22e41037230f776340999b5"
+    },
+    {
+      "id": "match1_1_02_00",
+      "mode": "base",
+      "events": 18,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "21aaedc5fb5ea243485dcbda89075f37047558065de61e1538e54c51cb265d16"
+    },
+    {
+      "id": "match1_1_02_00",
+      "mode": "motion_geometry",
+      "events": 18,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "7966357d938c78504ccdcc8a9f96101b2bf73209d52758afade0f07da3f69126"
+    },
+    {
+      "id": "match1_1_02_00",
+      "mode": "static_geometry",
+      "events": 18,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "e7225d6e5adf3113e67da5fcd633079f7a1e67fd5602ae9c93c183189ec073b8"
+    },
+    {
+      "id": "match1_1_02_00",
+      "mode": "head_context_control",
+      "events": 18,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "39a7a34b7ced2404a971ad1c4dbc59f685523836e740d631ac350631998f2a83"
+    },
+    {
+      "id": "fuzhou_3_02_00",
+      "mode": "base",
+      "events": 13,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "c595841cb8ba151fe044f90c74f513b7fe5c8ba6830932b3237384357229b7f7"
+    },
+    {
+      "id": "fuzhou_3_02_00",
+      "mode": "motion_geometry",
+      "events": 13,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "9cc00ba03e9f0eb23f859c3e1ee514c1615126dc7899dbff18fbb07826fec991"
+    },
+    {
+      "id": "fuzhou_3_02_00",
+      "mode": "static_geometry",
+      "events": 13,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "2eac0403db20c58083b2126eb6849aaa667660fcfaf0287ec579a3daae4580ad"
+    },
+    {
+      "id": "fuzhou_3_02_00",
+      "mode": "head_context_control",
+      "events": 13,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "92b9726a8c1cb9311b7dd5f6d698feb9c00c2d3a3129f2dea76f35ab6d7abc4b"
+    },
+    {
+      "id": "fuzhou_3_07_05",
+      "mode": "base",
+      "events": 5,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "b436ea9bef1e4f6809128f8ffc9a7e34d50c549853b658f97b918dad1f53d88d"
+    },
+    {
+      "id": "fuzhou_3_07_05",
+      "mode": "motion_geometry",
+      "events": 5,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "b686a18a55c90d40a82dbc361591fac3a0ad78489428041955e4b0a29d085727"
+    },
+    {
+      "id": "fuzhou_3_07_05",
+      "mode": "static_geometry",
+      "events": 5,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "c9569cb1577cd0ec0ca3fc83b26eeaf529629907fd79161c19a37ea87fe86ca2"
+    },
+    {
+      "id": "fuzhou_3_07_05",
+      "mode": "head_context_control",
+      "events": 5,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "dbc6d6f455ac27ac45c0981aaa05c40278ae771f27e03f03a06ff77c71d21c49"
+    },
+    {
+      "id": "bangkok_1_02_00",
+      "mode": "base",
+      "events": 22,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "68a3a85cbb5087870d8f9b6878221a93f1c867477c6f8382e06ca2dee6353ef3"
+    },
+    {
+      "id": "bangkok_1_02_00",
+      "mode": "motion_geometry",
+      "events": 22,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "d506f10ec9dae2a48086e2b4f4d354e578eae3337742aadc7f981316cf1e4988"
+    },
+    {
+      "id": "bangkok_1_02_00",
+      "mode": "static_geometry",
+      "events": 22,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "d16be3843c474c29f5d263bc67a572417c8c884438bed7cb50db97090362e4b4"
+    },
+    {
+      "id": "bangkok_1_02_00",
+      "mode": "head_context_control",
+      "events": 22,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "a12f2841828b299466a992a6260d7b1f8b0cf262506e224bd6c8f6b631aa593b"
+    },
+    {
+      "id": "bangkok_1_05_02",
+      "mode": "base",
+      "events": 27,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "74e0c01f0c1ddf3b32e9c2ed401645314b48d07ae36ea2b82c54065b829f4b95"
+    },
+    {
+      "id": "bangkok_1_05_02",
+      "mode": "motion_geometry",
+      "events": 26,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "dd5ae3e6cd6beb01bbdfd0aefb09c4269169ac20c73dd8d77c1b5fd01ef2a968"
+    },
+    {
+      "id": "bangkok_1_05_02",
+      "mode": "static_geometry",
+      "events": 26,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "851cfeacdc506a2582ad38d61d8d0d3daa4840d24b9cf2fa0a181383599be3f8"
+    },
+    {
+      "id": "bangkok_1_05_02",
+      "mode": "head_context_control",
+      "events": 27,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "5c732abff3e79336c0e38b2837d109b1490cc44b77883a7d1f2f6767052e023e"
+    },
+    {
+      "id": "professional_match3_1_01_00",
+      "mode": "base",
+      "events": 13,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "82d55eafdb8aaae8b9500ead938ad5614fb01574ef15de1598b3177ae4a4d3af"
+    },
+    {
+      "id": "professional_match3_1_01_00",
+      "mode": "motion_geometry",
+      "events": 13,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "b156f8a3d172ba91ba57ee95a9590911cab9119f0d95ee9a4237c73e39b67689"
+    },
+    {
+      "id": "professional_match3_1_01_00",
+      "mode": "static_geometry",
+      "events": 13,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "7d32ca110b1fbe2c394fb8a746d3dc6f7f391784a9dddb94a3890fbaddf80c0d"
+    },
+    {
+      "id": "professional_match3_1_01_00",
+      "mode": "head_context_control",
+      "events": 13,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "01f0c12c8f0b1619421ab26c30c63d42bc9cfe2b6e7c556a557985734d6043c7"
+    },
+    {
+      "id": "professional_match3_1_08_10",
+      "mode": "base",
+      "events": 3,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "a292cfee0f181bd59589aab9bbe93a574b0260bf4618661565b2e0930ef375fe"
+    },
+    {
+      "id": "professional_match3_1_08_10",
+      "mode": "motion_geometry",
+      "events": 3,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "0aec628dfd8e35b850dc9cae4d918696d3ab6fc08fdacc8c63772c78e0fe854f"
+    },
+    {
+      "id": "professional_match3_1_08_10",
+      "mode": "static_geometry",
+      "events": 3,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "83ff963a30242829783df6e0ba094e716dcf3de1551e075aedd28d240b98a9a9"
+    },
+    {
+      "id": "professional_match3_1_08_10",
+      "mode": "head_context_control",
+      "events": 3,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "ccd9cf3c42f8ba618d0ac7cde2d6e22f8ee4788ba8b1cff33d3dfbcf3dedbc8c"
+    },
+    {
+      "id": "professional_match3_1_12_17",
+      "mode": "base",
+      "events": 8,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "1f39f4a525e7129dfd1e1ab3a5d238e1e4e9bf802a57cbc3470835f1342f1962"
+    },
+    {
+      "id": "professional_match3_1_12_17",
+      "mode": "motion_geometry",
+      "events": 8,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "a5f659e4665cb8b47992c6a7a786c4eb649847cc4f311792600ba59763f1016f"
+    },
+    {
+      "id": "professional_match3_1_12_17",
+      "mode": "static_geometry",
+      "events": 8,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "1af7e3d46f01761d75bb9f3914961ce2f2084a793ab35fca75b87513534c3d96"
+    },
+    {
+      "id": "professional_match3_1_12_17",
+      "mode": "head_context_control",
+      "events": 8,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "a948752553442083a116c69a0fade72dbd70c9167d480f55f21ef670d83c6030"
+    },
+    {
+      "id": "professional_match4_1_15_10",
+      "mode": "base",
+      "events": 17,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "244b06b17b8fcc66ed222adba4f943b29bbacb9aa8e7dd852125a2ed1c2be8b2"
+    },
+    {
+      "id": "professional_match4_1_15_10",
+      "mode": "motion_geometry",
+      "events": 17,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "ec28b2d521f37501e27e4e48592bda207905e1707a3fb6d5116536370205b3e2"
+    },
+    {
+      "id": "professional_match4_1_15_10",
+      "mode": "static_geometry",
+      "events": 17,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "9a183cd231340675a1e6776018eb934d98503adae39d654e464344941ca26c21"
+    },
+    {
+      "id": "professional_match4_1_15_10",
+      "mode": "head_context_control",
+      "events": 17,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "792f6522deb69e3d8a79841f5c6afaaea81cc1a730e33b3e60ea9859477c2e2f"
+    },
+    {
+      "id": "professional_match4_2_05_07",
+      "mode": "base",
+      "events": 14,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "5dd5c53522057f430a4c21e0f444b56fcf2dbf07f54714a12b1ee8ec023c866d"
+    },
+    {
+      "id": "professional_match4_2_05_07",
+      "mode": "motion_geometry",
+      "events": 14,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "82ef8429f263d9d79648958a9de9448a5f3dc33da8312ca38dfa135ecd549972"
+    },
+    {
+      "id": "professional_match4_2_05_07",
+      "mode": "static_geometry",
+      "events": 14,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "73a18fb0de6f04adea2d522747ef93251a73d46ef71e1c468d0cb1d07ace883e"
+    },
+    {
+      "id": "professional_match4_2_05_07",
+      "mode": "head_context_control",
+      "events": 13,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "a1715b533d3b2453fcf21f91ce08ef3a366eb08b6a03f1e64e1bf270aebfad2f"
+    },
+    {
+      "id": "professional_match4_2_14_17",
+      "mode": "base",
+      "events": 8,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "2c9d4dae3009985f27d626ac156f8f1f4391ade17d4bd6c5bd3644364223fb8f"
+    },
+    {
+      "id": "professional_match4_2_14_17",
+      "mode": "motion_geometry",
+      "events": 8,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "d12b9542e7ad133d117e44744853ff902d6fb0f004d5bd3f31aeee5175733b6d"
+    },
+    {
+      "id": "professional_match4_2_14_17",
+      "mode": "static_geometry",
+      "events": 8,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "0d327162161f439b6cf0f245c505b7d9bfb092de19186066b4528a0023408941"
+    },
+    {
+      "id": "professional_match4_2_14_17",
+      "mode": "head_context_control",
+      "events": 8,
+      "all_event_objects_exact": true,
+      "prediction_sha256": "1a59b40cf555a3ca14199e69d9948ad048d7af80892708d022da4fdc6986f559"
+    }
+  ],
+  "cli": [
+    {
+      "id": "bangkok_1_05_02",
+      "mode": "static_geometry",
+      "entire_report_equals_api": true,
+      "command": [
+        "D:\\Users\\hp\\anaconda3\\python.exe",
+        "-m",
+        "badminton.hit_video",
+        "F:\\Personal\\Code\\badminton\\data\\raw\\monotrack\\TrackNetV2\\Test\\match3\\video\\1_05_02.mp4",
+        "--output",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_arm_video_v1\\bangkok_1_05_02--cli-two-threads.json",
+        "--cache-dir",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_cut_validation\\bangkok_1_05_02",
+        "--device",
+        "cpu",
+        "--checkpoint-dir",
+        "F:\\Personal\\Code\\badminton\\data\\work\\stage7\\official_tracknet",
+        "--model",
+        "F:\\Personal\\Code\\badminton\\results\\hit_detection\\native-backend-boundary-development\\boundary\\rally_hit_native_boundary.npz",
+        "--arm-model",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_arm_video_v1\\static_geometry.npz",
+        "--mode",
+        "pose",
+        "--timing",
+        "visual"
+      ],
+      "native_returncode": 0,
+      "elapsed_seconds": 5.630168300005607,
+      "environment_overrides": {
+        "OMP_NUM_THREADS": "2",
+        "MKL_NUM_THREADS": "2"
+      }
+    },
+    {
+      "id": "professional_match4_1_15_10",
+      "mode": "motion_geometry",
+      "entire_report_equals_api": true,
+      "command": [
+        "D:\\Users\\hp\\anaconda3\\python.exe",
+        "-m",
+        "badminton.hit_video",
+        "F:\\Personal\\Code\\badminton\\data\\raw\\tracknetv3\\Professional\\match4\\video\\1_15_10.mp4",
+        "--output",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_arm_video_v1\\professional_match4_1_15_10--cli-two-threads.json",
+        "--cache-dir",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_native_v2_frozen\\01f29220088f5f31ee10aa7bd9fa7097b0c8cb7fcc9c2be2e7f3274f24ba2004",
+        "--device",
+        "cpu",
+        "--checkpoint-dir",
+        "F:\\Personal\\Code\\badminton\\data\\work\\stage7\\official_tracknet",
+        "--model",
+        "F:\\Personal\\Code\\badminton\\results\\hit_detection\\native-backend-boundary-development\\boundary\\rally_hit_native_boundary.npz",
+        "--arm-model",
+        "F:\\Personal\\Code\\badminton\\data\\work\\hit_arm_video_v1\\motion_geometry.npz",
+        "--mode",
+        "pose",
+        "--timing",
+        "visual"
+      ],
+      "native_returncode": 0,
+      "elapsed_seconds": 4.17951200006064,
+      "environment_overrides": {
+        "OMP_NUM_THREADS": "2",
+        "MKL_NUM_THREADS": "2"
+      }
+    }
+  ],
+  "existing_regression": {
+    "command": [
+      "D:\\Users\\hp\\anaconda3\\python.exe",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "scripts",
+      "-p",
+      "validate_hit_*.py"
+    ],
+    "tests": 130,
+    "native_exit_code": 0,
+    "test_elapsed_seconds": 3.617,
+    "evidence": "Observed exec_command output before public API verification; regression was not repeated."
+  },
+  "runtime": {
+    "python": "3.12.9 | packaged by Anaconda, Inc. | (main, Feb  6 2025, 18:49:16) [MSC v.1929 64 bit (AMD64)]",
+    "torch": "2.11.0+cu128",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "api_threads": 2
+  },
+  "default_thread_comparison": {
+    "initial_verifier_native_exit_code": 1,
+    "initial_cli_native_exit_code": 0,
+    "reason": "Initial verifier required byte-equal float scores across API and CLI with different CPU thread counts. All 60 API event objects matched frozen results. Default CLI event frames/times and every other report field equal API; only floating-point scores differ.",
+    "api_threads": 2,
+    "cli_default_threads": 20,
+    "maximum_score_absolute_difference": 6.217901216132304e-08,
+    "source_verifier_sha256": "bf0473bec80d99ad42a416d89e2d0d3c85365bfb7d5845ad26b97b0611689881",
+    "default_cli_report_sha256": "bc489f0a51754e575826d4cee7d786992cad730b0293beeab50ddab0549b48ee",
+    "completed_API_outputs_retained": true,
+    "no_model_reference_or_detector_changes": true
+  },
+  "completed_raw_api_calls": 60,
+  "all_15_arm_disabled_explicit_base_event_objects_unchanged": true,
+  "all_45_selected_residual_event_objects_equal_frozen_evaluation": true,
+  "matched_thread_cli_reports_exact": true
+}
