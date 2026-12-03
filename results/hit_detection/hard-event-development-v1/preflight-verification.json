@@ -1,0 +1,31 @@
+{
+  "all_checks_passed": true,
+  "synthetic_inputs": true,
+  "checks": [
+    {
+      "objective": "mean_control",
+      "mean_scale": 1.0,
+      "tail_scale": 0.0,
+      "members": 2,
+      "updates_finite": true,
+      "repeated_gpu_step_exact": true
+    },
+    {
+      "objective": "mean_double",
+      "mean_scale": 2.0,
+      "tail_scale": 0.0,
+      "members": 2,
+      "updates_finite": true,
+      "repeated_gpu_step_exact": true
+    },
+    {
+      "objective": "tail_mix",
+      "mean_scale": 1.0,
+      "tail_scale": 1.0,
+      "members": 2,
+      "updates_finite": true,
+      "repeated_gpu_step_exact": true
+    }
+  ],
+  "gpu": "NVIDIA GeForce RTX 4060 Ti"
+}

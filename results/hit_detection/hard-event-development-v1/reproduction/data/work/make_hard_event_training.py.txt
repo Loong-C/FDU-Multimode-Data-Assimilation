@@ -1,0 +1,45 @@
+"""Make loss-only adapters; all generated files are frozen before execution."""
+from pathlib import Path
+folder=Path(__file__).resolve().parent
+specs={
+    'train_hard_event_training.py':('train_supervision_revision.py',[
+        ('prepare_supervision_revision','prepare_hard_event_training'),
+        ('from scripts.hit_event_training import weighted_peak_bce','from scripts.hit_event_training import weighted_peak_bce\nfrom scripts.hit_event_tail_loss import weighted_tail_peak_bce'),
+        ("previous['histories']['control']['row_permutation_sha256']","previous['histories']['revised_control']['row_permutation_sha256']"),
+        ('losses=[];bg_losses=[];rank_losses=[];epoch_orders=[]','losses=[];bg_losses=[];rank_losses=[];tail_losses=[];epoch_orders=[]'),
+        ('total=bg_total=rank_total=0.;denom=0','total=bg_total=rank_total=tail_total=0.;denom=0'),
+        ("loss=loss+.5*weighted_peak_bce(logits,bm,torch.full((len(choice),),label,device=device),bw)",
+         "targets=torch.full((len(choice),),label,device=device)\n                            mean_loss=weighted_peak_bce(logits,bm,targets,bw)\n                            loss=loss+(.5*config['mean_scale'])*mean_loss\n                            if config['tail_scale']:\n                                tail_loss=weighted_tail_peak_bce(logits,bm,targets,bw,fraction=plan['tail_fraction'])\n                                loss=loss+(.5*config['tail_scale'])*tail_loss\n                                tail_total+=.5*float(tail_loss.detach())*len(ids)"),
+        ('epoch_draws.append(sampling.hexdigest());epoch_uniforms.append(uniform.hexdigest())',
+         "tail_losses.append(tail_total/denom if config['tail_scale'] else None)\n                    epoch_draws.append(sampling.hexdigest());epoch_uniforms.append(uniform.hexdigest())"),
+        ('local_ranking_losses=rank_losses,old_replay_exact=', 'local_ranking_losses=rank_losses,tail_event_losses=tail_losses,old_replay_exact='),
+        ('both_original_control_replays_exact_all_epochs=True','mean_control_replay_exact_all_epochs=True'),
+        ('Completed confirmed supervision comparison','Completed hard-event comparison')]),
+    'evaluate_hard_event_training.py':('evaluate_supervision_revision.py',[('prepare_supervision_revision','prepare_hard_event_training')]),
+    'preflight_hard_event_training.py':('preflight_supervision_revision.py',[
+        ('prepare_supervision_revision','prepare_hard_event_training'),
+        ('from scripts.hit_event_training import weighted_peak_bce','from scripts.hit_event_training import weighted_peak_bce\nfrom scripts.hit_event_tail_loss import weighted_tail_peak_bce'),
+        ('if coefficient:loss=loss+coefficient*weighted_local_rank_loss(positive,mask,negative,mask,weights)',
+         "loss=config['mean_scale']*loss\n            if config['tail_scale']:\n                loss=loss+config['tail_scale']*(.5*weighted_tail_peak_bce(positive,mask,torch.ones(4,device='cuda'),weights,fraction=plan['tail_fraction'])+.5*weighted_tail_peak_bce(negative,mask,torch.zeros(4,device='cuda'),weights,fraction=plan['tail_fraction']))"),
+        ('coefficient=coefficient,members=2','mean_scale=config[\'mean_scale\'],tail_scale=config[\'tail_scale\'],members=2'),
+        ('All eight initialized members','All six initialized members')]),
+    'run_hard_event_training.py':('run_supervision_revision.py',[
+        ('hit_supervision_revision_v1','hit_hard_event_training_v1'),('verify_supervision_revision_data','verify_hard_event_data'),
+        ('supervision_revision','hard_event_training')]),
+    'check_hard_event_windows.py':('check_supervision_revision_windows.py',[
+        ('prepare_supervision_revision','prepare_hard_event_training'),('hit_supervision_revision_windows','hit_hard_event_windows'),
+        ("('supervision_revision',CALIBRATION)","('hard_event',CALIBRATION)")]),
+    'check_hard_event_intervals.py':('check_supervision_revision_intervals.py',[
+        ('hit_supervision_revision_intervals','hit_hard_event_intervals'),
+        ("('supervision_revision',ROOT/'data/work/hit_supervision_revision_v1/evaluation.json',('old_control','old_ranking','revised_control','revised_ranking'))",
+         "('hard_event',ROOT/'data/work/hit_hard_event_training_v1/evaluation.json',('mean_control','mean_double','tail_mix'))")]),
+    'check_hard_event_fit.py':('check_supervision_revision_fit.py',[('prepare_supervision_revision','prepare_hard_event_training')]),
+    'run_hard_event_diagnostic.py':('run_supervision_revision_diagnostic.py',[
+        ('hit_supervision_revision_v1','hit_hard_event_training_v1'),
+        ("scripts=dict(windows='check_supervision_revision_windows.py',intervals='check_supervision_revision_intervals.py',\n    fit='check_supervision_revision_fit.py',targets='check_supervision_revision_targets.py',verify='verify_supervision_revision.py')",
+         "scripts=dict(windows='check_hard_event_windows.py',intervals='check_hard_event_intervals.py',fit='check_hard_event_fit.py',verify='verify_hard_event_training.py')")])}
+for target,(source,replacements) in specs.items():
+    path=folder/target;assert not path.exists();text=(folder/source).read_text(encoding='utf-8')
+    for old,new in replacements:assert old in text,(source,old);text=text.replace(old,new)
+    path.write_text(text,encoding='utf-8',newline='\n')
+print('Prepared',len(specs),'loss-only training and diagnostic adapters')

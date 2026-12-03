@@ -1,0 +1,25 @@
+from pathlib import Path
+folder=Path(__file__).resolve().parent;path=folder/'verify_hard_event_training.py';assert not path.exists()
+text=(folder/'verify_supervision_revision.py').read_text(encoding='utf-8')
+changes=[('prepare_supervision_revision','prepare_hard_event_training'),('evaluate_supervision_revision','evaluate_hard_event_training'),
+    ('Ran 254 tests','Ran 262 tests'),('regression_tests=254','regression_tests=262'),
+    ('results/hit_detection/local-event-ranking-development-v1/all-checkpoint-hashes.json','results/hit_detection/confirmed-supervision-development-v1/all-checkpoint-hashes.json'),
+    ("prior['histories']['control']['row_permutation_sha256']","prior['histories']['revised_control']['row_permutation_sha256']"),
+    ('orders=uniforms=None','orders=uniforms=draws=None'),
+    ("uniforms=history['uniform_draw_sha256']","uniforms=history['uniform_draw_sha256'];draws=history['all_sampling_draws_sha256']"),
+    ("else:assert history['row_permutation_sha256']==orders and history['uniform_draw_sha256']==uniforms",
+     "else:assert history['row_permutation_sha256']==orders and history['uniform_draw_sha256']==uniforms and history['all_sampling_draws_sha256']==draws"),
+    ("else:assert all(v is None for v in epoch['local_ranking_losses'])",
+     "else:assert all(v is None for v in epoch['local_ranking_losses'])\n        if config['tail_scale']:assert np.isfinite(epoch['tail_event_losses']).all()\n        else:assert all(v is None for v in epoch['tail_event_losses'])"),
+    ('entries==2132 and len(hashes)==164 and initial_arrays==96 and len(replay_checkpoints)==82',
+     'entries==1599 and len(hashes)==123 and initial_arrays==72 and len(replay_checkpoints)==41'),
+    ('assert len(checks)==136','assert len(checks)==102'),
+    ("assert {k:v for k,v in row.items() if k!='revised_supervision'}==prior_row","assert row==prior_row"),
+    ("'windows','intervals','fit','targets'","'windows','intervals','fit'"),
+    ('hit_supervision_revision_windows','hit_hard_event_windows'),('hit_supervision_revision_intervals','hit_hard_event_intervals'),
+    ("targets=read(WORK/'revision-targets.json');assert len(targets['models'])==9\nassert all(len(m['individual_contacts'])==4 and len(m['new_positive_groups'])==8 for m in targets['models'].values())",
+     "assert (WORK/'data.json').read_bytes()==(PREVIOUS/'data.json').read_bytes()\nassert read(ROOT/'data/work/hit_objective_alignment_v1/verification.json')['all_checks_passed']"),
+    ('revised_mapped_sampling_indices_can_differ=True','all_mapped_sampling_draw_hashes_exact=True')]
+for old,new in changes:assert old in text,old;text=text.replace(old,new)
+path.write_text(text,encoding='utf-8',newline='\n')
+print('Prepared final checkpoint and independent event verifier')

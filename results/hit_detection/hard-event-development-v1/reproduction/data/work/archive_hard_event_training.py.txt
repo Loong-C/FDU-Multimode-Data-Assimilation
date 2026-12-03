@@ -1,0 +1,124 @@
+"""Archive the objective audit, all training outcomes and loss-only controls."""
+from pathlib import Path
+import gzip,shutil,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+from prepare_hard_event_training import WORK,read,write,digest
+ARCHIVE=ROOT/'results/hit_detection/hard-event-development-v1'
+AUDIT=ROOT/'data/work/hit_objective_alignment_v1'
+assert not ARCHIVE.exists()
+assert read(WORK/'verification.json')['all_checks_passed'] and read(WORK/'verify-process.json')['native_returncode']==0
+audit_verification=read(AUDIT/'verification.json');assert audit_verification['all_checks_passed']
+assert digest(ROOT/'data/work/verify_hit_objective_alignment.py')==audit_verification['script_sha256']
+assert digest(AUDIT/'results.json')==audit_verification['report_sha256']
+assert read(AUDIT/'audit-process.json')['native_returncode']==0
+decision=(WORK/'decision.md').read_text(encoding='utf-8')
+plan=read(WORK/'plan.json');selection=read(WORK/'selection.json');evaluation=read(WORK/'evaluation.json')
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+ARCHIVE.mkdir();compression={}
+
+def copy(source,relative):
+    target=ARCHIVE/relative;target.parent.mkdir(parents=True,exist_ok=True)
+    if source.suffix=='.json' and source.stat().st_size>300000:
+        target=target.with_suffix(target.suffix+'.gz');raw=source.read_bytes();target.write_bytes(gzip.compress(raw,compresslevel=9,mtime=0))
+        assert gzip.decompress(target.read_bytes())==raw
+        compression[target.relative_to(ARCHIVE).as_posix()]=dict(uncompressed_name=relative,uncompressed_sha256=digest(source),uncompressed_bytes=len(raw))
+    else:shutil.copyfile(source,target);assert digest(source)==digest(target)
+
+for source in WORK.iterdir():
+    if source.is_file() and not source.name.endswith('-progress.json'):copy(source,source.name)
+for directory,dest in ((WORK/'training-fit','training-fit'),(ROOT/'data/work/hit_hard_event_windows','camera-windows'),
+                       (ROOT/'data/work/hit_hard_event_intervals','pixel-intervals'),(AUDIT,'objective-audit')):
+    for source in directory.iterdir():
+        if source.is_file():copy(source,dest+'/'+source.name)
+best=read(WORK/'best-nonzero-diagnostic.json');kept=set()
+for objective,row in selection['selected'].items():
+    kept.update((row['path'],f'models/{objective}-epoch-00.npz',f'models/{objective}-epoch-40.npz',f"models/{objective}-epoch-{best[objective]['epoch']:02d}.npz"))
+ledger=read(WORK/'all-checkpoint-hashes.json')
+for relative in sorted(kept):assert digest(WORK/relative)==ledger[relative];copy(WORK/relative,relative)
+reproduction=[ROOT/p for p in plan['source_files_sha256'] if p.endswith('.py')]
+reproduction.extend(ROOT/'data/work'/name for name in ('verify_hit_objective_alignment.py','check_hard_event_windows.py','check_hard_event_intervals.py',
+    'check_hard_event_fit.py','run_hard_event_diagnostic.py','make_hard_event_verifier.py','verify_hard_event_training.py','archive_hard_event_training.py'))
+for source in reproduction:copy(source,'reproduction/'+source.relative_to(ROOT).as_posix()+'.txt')
+write(ARCHIVE/'compression.json',compression)
+
+def counts(row):return ' / '.join(str(row[k]) for k in ('tp','fp','fn'))
+table=['| 损失 | 轮次 / 阈值 | BFMD ±100 ms | BFMD ±50 ms | 原片 ±100 ms | 原片 ±50 ms |','|---|---|---|---|---|---|']
+for name,item in evaluation['models'].items():
+    raw={ms:{k:sum(c['scores'][ms]['all_confirmed'][k] for c in item['raw_clips'].values()) for k in ('tp','fp','fn')} for ms in ('100ms','50ms')}
+    chosen=item['selected'];table.append('| '+name+f" | {chosen['epoch']} / {chosen['score_cutoff']} | "+' | '.join(counts(s) for s in (item['bfmd_global']['100ms'],item['bfmd_global']['50ms'],raw['100ms'],raw['50ms']))+' |')
+windows=read(ROOT/'data/work/hit_hard_event_windows/results.json')
+window_table=['| 损失 | 原轨迹窗口 ±100 ms | 原轨迹窗口 ±50 ms | 增强窗口 ±100 ms | 增强窗口 ±50 ms |','|---|---|---|---|---|']
+for name in plan['objectives']:
+    item=windows['models']['hard_event/'+name]
+    window_table.append('| '+name+' | '+' | '.join(counts(item[v]['totals'][ms]) for v in ('raw','enhanced') for ms in ('100','50'))+' |')
+fit=read(WORK/'training-fit/results.json');fit_table=['| 末轮，原阈值 0.65 | 五场训练 ±100 ms | 五场训练 ±50 ms |','|---|---|---|']
+for name in plan['objectives']:
+    scores=fit['models']['last_fixed/'+name]['scores'];fit_table.append('| '+name+' | '+counts(scores['100ms'])+' | '+counts(scores['50ms'])+' |')
+audit=read(AUDIT/'results.json');audit_table=['| 固定模型，阈值 0.65 | 训练 ±100 ms | 训练额外预测中已属负组 | 开发 ±100 ms | 开发漏检：两个成员均未命中 / 仅一成员命中 / 两成员命中 |','|---|---|---|---|---|']
+for name,item in audit['models'].items():
+    train=item['totals']['training']['100ms'];dev=item['totals']['development']['100ms'];support=dev['missed_member_support']
+    audit_table.append('| '+name+' | '+counts(train['ensemble'])+' | '+str(train['extra_peak_supervision'].get('negative_group',0))+' | '+counts(dev['ensemble'])+' | '+' / '.join(str(support.get(str(i),0)) for i in (0,1,2))+' |')
+training=read(WORK/'train-process.json')
+text=f'''# 困难事件损失与整体梯度强度对照
+
+已有监督修复找回了训练原片中的区间击球，但 BFMD 上仍有漏检和误报。本轮先核对损失目标、两个成员的输出及最终解码，再比较原均值损失、整体加强损失、集中处理最难事件的损失。没有修改推理结构、输入特征或事件规则。
+
+## 冻结模型的目标对齐诊断
+
+诊断方案 `{digest(AUDIT/'plan.json')}` 覆盖原背景模型，以及上一轮旧/新监督排序模型的第 40 轮，统一阈值 0.65。五场训练与两场反复使用的开发比赛各完整解码；两个单独成员只作为固定诊断，不选择部署。表内为命中 / 额外预测 / 漏检。
+
+{chr(10).join(audit_table)}
+
+背景模型的 96 个开发漏检中，86 个两个成员均未命中，8 个仅一成员命中，2 个两成员分别命中而合并后遗漏；移除模型平均不能解释绝大多数漏检。训练 179 个额外预测中，173 个峰已经落在旧明确负例组，另 6 个在未知监督、仅有教师约束的区域。背景训练 194 个漏检有 193 个具备原正组，其中只有 10 个正组最大分数已达阈值；没有正组的参考仍保留在分母。
+
+正例组最大值的 BCE 导数也并非忽略难例：背景模型两个成员在 ±100 ms 漏检组上的正 logit 梯度量分别占全部正组的 39.33% 和 35.34%。这是固定参数、完整候选 CPU 输入下的解析 logit 导数，不能解释成小批优化器的实际梯度或网络参数梯度范数。全部 31,758 个成员/正组的导数经原损失函数自动求导复核，最大 float32 误差 {audit_verification['maximum_float32_gradient_error']:.9g}；126 组完整事件/容差计数分别由 Hungarian 和贪心算法核对，匹配时刻、唯一性和原时钟另行检查。
+
+时间容差也存在差异：背景模型训练 ±50 ms 的 393 个额外预测中，199 个峰位于原已监督但无明确事件目标的区域，13 个位于正组；164 个正组最高分的孤立投影超出 ±50 ms，却都在 ±100 ms 内。这些是既有目标与时间输出的可观察差异，不能把较严容差下的所有额外预测直接改成新负例。
+
+完整诊断和逐组证据位于 `objective-audit/`。三组模型下的明确负组最高分也有部分投影距参考在 50–100 ms，其梯度不等同于最终错误事件数。原参考、监督和两条相邻马来西亚参考都保留。本轮据此测试能否通过训练进一步区分已经标明的难例，而非先更改模型平均或推理间隔。
+
+## 冻结的三组训练
+
+训练方案 `{digest(WORK/'plan.json')}`，在运行前冻结：
+
+- `mean_control`：原正组、负组最大 logit 的加权均值 BCE 各 0.5，精确复现上一轮 `revised_control`。
+- `mean_double`：将两个均值事件损失整体乘二，用于区分更强事件梯度和困难样本选择的作用。
+- `tail_mix`：保留原均值损失，再给正/负各加入 0.5 倍困难四分之一组的加权 BCE。每类每步原采样 64 组，新增项只取其中 BCE 最大的 16 组；按未加来源权重的损失排序，平局保留采样顺序，再对所选组应用原来源权重。
+
+新增损失仅参与训练，保留全部原均值项；没有制造正负标签，也不用于推理选择事件。填充候选不产生梯度，排序索引断开梯度，分数相同按稳定顺序选择。八项新回归涵盖正负难例、最大候选梯度、填充值、来源权重、平局、非法输入及完整比例时与旧损失逐值逐梯度一致。
+
+三个目标使用相同背景校准 epoch 33 两成员初始化、种子 8649/18649、40 轮 AdamW、学习率 0.0003、权重衰减 0.0001。残差平方约束 0.005、原背景教师约束 0.05、原片权重 4 均不变。本轮不使用局部排序损失，但仍消费其原抽样，以精确保持旧对照。
+
+数据清单逐字节复制上一轮已独立枚举核验的修正监督：165901 个原约束行、23 个此前新增的正例行、5721 个正组、21486 个负组、23089 个教师行。23 个正例仍只进入事件监督。所有组成员、旧数组、参考及原有数据创建方案散列均保留；新的训练方案另行绑定整份清单的字节散列。
+
+三组的逐轮行排列、均匀随机数以及映射后的实际组索引全部相同。对照所有 41 轮参数数组和阈值成绩与父提交中绑定的上轮记录精确复现。选择仍为两场 BFMD 开发 F1@100、F1@50、接近 0.65、较早轮次和较小阈值，共 1599 项，不使用原片或窗口选择权重。
+
+## 完整输出结果
+
+15 段原片都是训练来源，所有本轮结果均为开发诊断。
+
+{chr(10).join(table)}
+
+{chr(10).join(window_table)}
+
+{decision}
+
+## 训练拟合与核验
+
+统一末轮、原阈值 0.65，避免不同阈值混淆训练收益：
+
+{chr(10).join(fit_table)}
+
+262 项回归通过；六个真实初始 GPU 成员在合成输入上重复更新完全一致，17 组起始完整事件对象精确复现。123 个检查点、72 个零轮参数数组、全部 1599 项选择和 102 组主评估独立匹配通过。41 份对照权重另与父提交中的上轮散列清单及所有参数数组核对；没有因新目标失败或不利结果删除记录。
+
+102 个固定裁切窗口及 58 个既有像素接触区间沿用原协议；窗口原基座完整事件对象精确复现。最近区间、代表帧和最坏端点评分分别保留，不能用区间兼容性零错替代准确时刻。所有原输入、生产权重和首次独立报告散列复核未变，没有在已开盲六段 v3 视频上进行新推理。首次报告 ±100 ms 仍为 97/2/1，±50 ms 为 96/3/2；上游 TrackNet 可能见过原片的限制保留。目标尚未达到 100%。
+
+训练耗时 {training['elapsed_seconds']:.3f} 秒，峰值 GPU 分配 {selection['peak_gpu_allocated_bytes']/1024**3:.3f} GiB。保留零轮、选定、末轮与最好非零检查点的并集，共 {len(kept)} 份；全部 123 份检查点散列仍可核对。训练、评估及各包装诊断的 stdout/stderr 和退出记录归档。自动求导复核另保存完整核验结果与脚本散列。
+
+`reproduction/` 保存源码快照。恢复路径及按散列校验的本地缓存，先执行 `audit_hit_objective_alignment.py freeze`、`run_hit_objective_alignment.py`、`verify_hit_objective_alignment.py`，再冻结 `prepare_hard_event_training.py freeze`，依次执行 `run_hard_event_training.py prepare/train/evaluate` 及窗口、训练拟合、区间、最终核验。已有输出不可覆盖。大型 JSON 使用固定时间戳 gzip，`compression.json` 记录解压后的散列与字节数；`integrity.json` 覆盖除自身外所有归档文件。
+'''
+(ARCHIVE/'README.md').write_text(text,encoding='utf-8',newline='\n')
+files={p.relative_to(ARCHIVE).as_posix():digest(p) for p in sorted(ARCHIVE.rglob('*')) if p.is_file() and p.name!='integrity.json'}
+write(ARCHIVE/'integrity.json',dict(files_sha256=files))
+print('Archived',len(files),'files and',len(kept),'weights',flush=True)

@@ -1,0 +1,60 @@
+{
+  "experiment": "hit-objective-alignment-audit-v1",
+  "frozen_utc": "2026-12-03T18:30:08.869608+00:00",
+  "git_head": "a2ef0aaceef2918bd06aa927a4e539724fdaccee",
+  "models": {
+    "background": {
+      "path": "results/hit_detection/guarded-event-development-v1/models/background-epoch-33.npz",
+      "sha256": "977fbde75059a1259478793761daa9ed912d0d4929074fb8dd51239afd35e368",
+      "fit_key": "frozen_background"
+    },
+    "old_ranking": {
+      "path": "data/work/hit_supervision_revision_v1/models/old_ranking-epoch-40.npz",
+      "sha256": "e2f15659258da79aab572c70487b4ffa2435e2c8cb69ac38da30c4dc363f02ab",
+      "fit_key": "last_fixed/old_ranking"
+    },
+    "revised_ranking": {
+      "path": "data/work/hit_supervision_revision_v1/models/revised_ranking-epoch-40.npz",
+      "sha256": "77d6f0bd77f2d8e9d510092fff154da7d84b65abf4ec9fc0214f2aab3d9a90c4",
+      "fit_key": "last_fixed/revised_ranking"
+    }
+  },
+  "score_cutoff": 0.65,
+  "scope": "Five training and two repeatedly used BFMD development matches only; no raw video or independent-test inference, no model/label changes or new selection.",
+  "hypothesis": "Per-member maximum-positive losses need not produce a high ensemble local peak. Quantify actual ensemble misses, per-member detections, positive maximum timing, and the existing supervision category of extra event peaks before choosing another training objective.",
+  "member_scope": "Single members are fixed diagnostic interventions, not selected deployable alternatives. Their complete false predictions remain counted. Member detections matching a reference do not establish physical ground truth beyond the existing publisher references.",
+  "gradients": "Analytic frozen-parameter BCE gradient magnitude at each member positive/negative group maximum, with complete-candidate CPU inference. These are diagnostic logit derivatives, not a replay of minibatch optimizer gradients or a parameter-gradient norm. All BFMD record weights are 1.",
+  "supervision": "Only original BFMD bags and masks, which were unchanged by the preceding raw revision. No new positive/negative labels inferred. A peak in a positive group may still be a mistimed or duplicate event; a loss_mask=False peak is unknown supervision, not automatically a true negative.",
+  "source_files_sha256": {
+    "badminton/hit_rally_model.py": "fa8013d859adf9278a80cde2de65c0cf039415438deefea71cbcdfc2e20ea954",
+    "badminton/hit_temporal_calibration.py": "1b97edf3b9f52bfcd149a685ecbabc42dd99512c3d6c6242312f4ff6497e9c02",
+    "badminton/hit_trajectory_fusion.py": "b2b182bc717abfeb9c731f864c746dd5c48096c86baaef9d59e57120bc1fcab2",
+    "data/work/audit_background_candidate_stages.py": "af6d8d2e950068d38ae98de720adf582afe1a927615ad0febdba8cb4666afc9e",
+    "data/work/audit_hit_objective_alignment.py": "b27d655b35c801fe9dfd50b70b8fc2e66fffddf2402926895087a2d41c4eabda",
+    "data/work/evaluate_guarded_events.py": "f0761e2e290746a462eee685c6261ea7cd6c485dd3906d70c06321e84ace253f",
+    "data/work/hit_background_candidate_stages_v1/results.json": "e372609bfd0b43eaa302adaddbb699679113ab7027279029968891a9607958e4",
+    "data/work/hit_primary_events_v1/projections/00.npz": "de68cc0bb6b49ada125cb304da8c1cbc6eb12d9bde99b762241dca8dd2fd8349",
+    "data/work/hit_primary_events_v1/projections/01.npz": "eddf4f865e4c6788da4c82287d2c052afc4e2f3e1311fb744bed1d811e77c35a",
+    "data/work/hit_primary_events_v1/projections/02.npz": "0c2ee1a9ff877f660a4da65831faec97cc08d090aa0d3ad807b7fda9e9dfec03",
+    "data/work/hit_primary_events_v1/projections/03.npz": "d78bb78b3666c708c3224149e1a17139cce3171705413eb9e695b586aa047e05",
+    "data/work/hit_primary_events_v1/projections/04.npz": "fc27f8d91d4e8652d4d76f70a796f0f84b7ca5e3abde61c322314c9f013995d7",
+    "data/work/hit_supervision_revision_v1/data.json": "e78898066447c0aa6e402a62a3d05efc533089aa59c2b6889e8f8b7df4808075",
+    "data/work/hit_supervision_revision_v1/models/old_ranking-epoch-40.npz": "e2f15659258da79aab572c70487b4ffa2435e2c8cb69ac38da30c4dc363f02ab",
+    "data/work/hit_supervision_revision_v1/models/revised_ranking-epoch-40.npz": "77d6f0bd77f2d8e9d510092fff154da7d84b65abf4ec9fc0214f2aab3d9a90c4",
+    "data/work/hit_supervision_revision_v1/selection.json": "b103443fd19b7c123bffc06fc064e996b771e1ebbc59406a72b86061243a7485",
+    "data/work/hit_supervision_revision_v1/training-fit/results.json": "14ac72ccd9fe515b96c152627f2f246cced300cd3b47f003b9c12ff948d89eb6",
+    "data/work/hit_trajectory_fusion_v1/cache/bfmd-train-china_shi_wang.npz": "dd659d9923edb3bb3169c79fbef5a1c7620c67e291ea0b99f2ece9f440226e31",
+    "data/work/hit_trajectory_fusion_v1/cache/bfmd-train-indonesia_chen_vitidsarn.npz": "19b0dc0e4b868e08f20e70968a88f0ab1d8d3b92daac4514d354eb6909e10e5a",
+    "data/work/hit_trajectory_fusion_v1/cache/bfmd-train-indonesia_shi_antonsen.npz": "d7f25582980f9de0b8a71d73d042f6f3840d1063f01ebfec7aec6de81d86d987",
+    "data/work/hit_trajectory_fusion_v1/cache/bfmd-train-malaysia.npz": "e78a93a4a3ee222f4b62581fe88b4ad531dcfbbb88afc4ce9bc2945800536afb",
+    "data/work/hit_trajectory_fusion_v1/cache/bfmd-train-malaysia_shi_li.npz": "10ac7c99dcde19307153a65b1547124f3ff5810105b2969893845a33b58cc7bc",
+    "data/work/hit_trajectory_fusion_v1/cache/bfmd-validation-china_wang_antonsen.npz": "0ced1b32e4a09be0748b602c46296b3b5b0e514208e715f0af5e7159049166fd",
+    "data/work/hit_trajectory_fusion_v1/cache/bfmd-validation-malaysia_shi_antonsen.npz": "4e6a73285eb878668e4929fb2d1b57aa9c894c29b735bec1cf9b857f192fdd6b",
+    "data/work/run_hit_objective_alignment.py": "35d5d87d660cc228eea754958d58d5c1de4ab4c13cb42bbd9e650f2e52e863ac",
+    "results/hit_detection/guarded-event-development-v1/models/background-epoch-33.npz": "977fbde75059a1259478793761daa9ed912d0d4929074fb8dd51239afd35e368",
+    "results/hit_detection/trajectory-fusion-video-v1/background.npz": "db043b6c0d9de6c0bbc551e9002e9089e083c7a8c9927decd8039f6cbc5f4c36",
+    "results/hit_detection/unseen-matches-v3-first/first-report.json": "a02a2d9378f23fe284c2d1340e7fbef04b171970bd0726a2565a3e03218cf401",
+    "scripts/hit_event_ranking.py": "0bbdc45822609894d7ca65baf4a159a1c12a6c241dec48cc3e7db6277d6e3a14",
+    "scripts/hit_event_training.py": "1a6006711e3ea7732bf94f84560b9b9c8f774076970b84f1f1c716a191849408"
+  }
+}

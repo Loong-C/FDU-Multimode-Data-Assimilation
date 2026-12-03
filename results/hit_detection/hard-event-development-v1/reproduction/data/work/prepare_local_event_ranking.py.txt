@@ -1,0 +1,79 @@
+"""Freeze paired local-ranking losses without changing original supervision."""
+from pathlib import Path
+from hashlib import sha256
+import datetime,json,subprocess,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from scripts.hit_event_ranking import local_event_pairs
+from prepare_ordered_context import OLD,BASE,BASE_SHA,CASEFILE,SOURCE,START,START_SHA
+from evaluate_guarded_events import cached,load_networks
+WORK=ROOT/'data/work/hit_local_event_ranking_v2'
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+def write(p,v):Path(p).write_text(json.dumps(v,indent=2,allow_nan=False)+'\n',encoding='utf-8',newline='\n')
+def start_networks():
+    assert digest(START)==START_SHA
+    return load_networks(START)
+
+def freeze():
+    assert not WORK.exists();WORK.mkdir()
+    previous=read(ROOT/'data/work/hit_fixed_base_context_v1/plan.json')
+    paths=set(previous['source_files_sha256'])|set((
+        'scripts/hit_event_ranking.py','scripts/validate_hit_event_ranking.py','scripts/hit_event_negatives.py',
+        'scripts/hit_event_projection.py','data/work/prepare_local_event_ranking.py','data/work/train_local_event_ranking.py',
+        'data/work/evaluate_local_event_ranking.py','data/work/verify_local_ranking_data.py','data/work/run_local_event_ranking.py',
+        'data/work/preflight_local_event_ranking.py','data/work/evaluate_guarded_events.py','data/work/train_guarded_events.py',
+        'results/hit_detection/background-candidate-stages-v1/plan.json',
+        'results/hit_detection/background-candidate-stages-v1/results.json.gz',
+        'results/hit_detection/background-candidate-stages-v1/evidence-review.json',
+        START.relative_to(ROOT).as_posix()))
+    failed=ROOT/'data/work/hit_local_event_ranking_v1'
+    paths.update(p.relative_to(ROOT).as_posix() for p in failed.rglob('*') if p.is_file())
+    plan=dict(experiment='local-event-ranking-v1',frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        preparation_revision=2,previous_preparation_plan_sha256=digest(failed/'plan.json'),
+        preparation_correction='Initial preparation stopped before training because original raw positive-bag anchors use departure frames but output references use visual frames. Use only the existing source_departure/source_visual per-event mapping, subtract source_start_frame, and preserve positive memberships. Keep initial failure records and exact changed-source snapshots.',
+        git_head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),base_sha256=BASE_SHA,start_sha256=START_SHA,
+        start_epoch=33,start_cutoff=.65,objectives=dict(control=0.,rank_quarter=.25,rank_half=.5),
+        guard_s=.1,radius_s=.35,rank_margin=1.,rank_pairs_per_step=64,rank_rng_seed_offset=700000,
+        seeds=[8649,18649],epochs=40,batch_size=2048,bags_per_class_per_step=64,background_per_step=512,
+        background_penalty=.05,learning_rate=.0003,weight_decay=.0001,residual_square_penalty=.005,
+        threads=2,training_device='cuda',evaluation_device='cpu',deterministic=True,tf32=False,cublas_workspace_config=':4096:8',
+        cutoffs=[round(float(x),2) for x in np.arange(.35,.951,.05)],
+        hypothesis='Most current misses have an insufficient or displaced local peak. Add a relative localization penalty between the unchanged positive bag and nearby safe negative competitors, rather than relaxing inference spacing.',
+        architecture='No new parameters or inference features. Continue training both original trajectory_arm members from selected background epoch33. Restart AdamW identically in all three objectives.',
+        supervision='All original 39 records,165901 supervised rows,5715 positive bags,21486 legacy negative bags,23089 original background teacher rows and raw weight4 stay fixed. Additional comparisons only use existing guarded negatives in the same known contiguous run, projected <=.35s from this reference and >.1s from ALL references, with nearest-reference ownership and earlier-on-1ns-tie. Missing local comparisons are reported, never removed from original positives or evaluation.',
+        ranking='Weighted softplus(1 + max local-safe-negative logit - max original-positive logit). Add coefficient 0/.25/.5 to unchanged event max-BCE and residual/background terms. Independent rank RNG is drawn in every mode; zero coefficient does not execute the extra forward pass. Pair row/positive/negative/background draws across modes.',
+        selection='Two existing BFMD development matches only: F1@100ms, F1@50ms, cutoff closest .65, earlier epoch, smaller cutoff. All 3*41*13=1599 entries. Preserve original references including adjacent development labels; no inference on opened v3 or new sealed matches.',
+        source_files_sha256={p:digest(ROOT/p) for p in sorted(paths)})
+    write(WORK/'plan.json',plan);print('Frozen',digest(WORK/'plan.json'),flush=True)
+
+def build():
+    plan=read(WORK/'plan.json');assert not (WORK/'data.json').exists()
+    for rel,h in plan['source_files_sha256'].items():assert digest(ROOT/rel)==h,rel
+    old=read(OLD/'data.json');result=dict(old,training=[],plan_sha256=digest(WORK/'plan.json'),previous_data_sha256=digest(OLD/'data.json'))
+    count=missing=mapped=0
+    for row in old['training']:
+        z=cached(row);projection=ROOT/row['projection']['path'];assert digest(projection)==row['projection']['sha256']
+        with np.load(projection,allow_pickle=False) as src:frames=src['frames']
+        if row['kind']=='bfmd':
+            mapping={f:f for f in row['output_reference_frames']}
+        else:
+            mapping={};start=row['source_start_frame']
+            for run in row['conversions']:
+                assert len(run['source_departure'])==len(run['source_visual'])
+                for departure,visual in zip(run['source_departure'],run['source_visual']):
+                    key,value=departure-start,visual-start
+                    assert key not in mapping or mapping[key]==value
+                    mapping[key]=value
+        anchors=np.array([mapping[b['reference_frame']] for b in row['positive_bags']],int)
+        mapped+=sum(int(f)!=b['reference_frame'] for f,b in zip(anchors,row['positive_bags']))
+        groups=local_event_pairs(z['times'],np.asarray(row['output_reference_frames'],int),z['candidates'],z['loss_mask'],row['positive_bags'],frames,
+            guard_s=plan['guard_s'],radius_s=plan['radius_s'],positive_output_frames=anchors)
+        result['training'].append(dict(row,local_ranking=groups));count+=len(groups['pairs']);missing+=len(groups['without_local_negative'])
+        print(row['id'],len(groups['pairs']),'pairs;',len(groups['without_local_negative']),'without local negative',flush=True)
+    assert count+missing==5715
+    result.update(local_ranking_pairs=count,positive_bags_without_local_negative=missing,mapped_departure_to_visual_positive_anchors=int(mapped))
+    write(WORK/'data.json',result)
+
+if __name__=='__main__':{'freeze':freeze,'build':build}[sys.argv[1]]()

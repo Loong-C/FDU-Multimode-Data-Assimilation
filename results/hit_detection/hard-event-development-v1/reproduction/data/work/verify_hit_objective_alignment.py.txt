@@ -1,0 +1,61 @@
+"""Check loss derivatives by autograd and validate all archived event assignments."""
+from pathlib import Path
+import json,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np,torch
+from scripts.hit_event_training import weighted_peak_bce
+from badminton import hit_temporal_calibration as context
+from evaluate_guarded_events import cached,load_networks,policy
+from audit_hit_objective_alignment import WORK,SOURCE,read,write,digest
+
+plan=read(WORK/'plan.json');report=read(WORK/'results.json');data=read(SOURCE/'data.json')
+assert not (WORK/'verification.json').exists()
+assert read(WORK/'audit-process.json')['native_returncode']==0
+assert report['verification']['independent_hungarian_count_checks']==126
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+torch.set_num_threads(2);derivatives=0;assignments=0;max_error=0.
+rows={r['id']:r for r in data['training'] if r['kind']=='bfmd'};rows.update({r['id']:r for r in data['validation']})
+for name,model in report['models'].items():
+    nets=load_networks(ROOT/plan['models'][name]['path'])
+    for tag,record in model['records'].items():
+        row=rows[tag];z=cached(row);t=z['times'];refs=t[row['references']]
+        for item in [dict(events=record['events'],assignments=record['assignments']),*record['members']]:
+            det=np.array([e['time_s'] for e in item['events']]);assert all(t[e['frame']]==e['time_s'] for e in item['events'])
+            assert np.all(np.diff(det)>0)
+            for ms,assignment in item['assignments'].items():
+                pairs=assignment['pairs'];tol=float(ms[:-2])/1000
+                ri=[i for i,j in pairs];di=[j for i,j in pairs]
+                assert len(ri)==len(set(ri)) and len(di)==len(set(di))
+                errors=abs(refs[ri]-det[di]);assert (errors<=tol+1e-12).all()
+                assert np.isclose(errors.sum(),assignment['matched_absolute_error_sum_s'],rtol=0,atol=1e-10)
+                assert assignment['missed']==[i for i in range(len(refs)) if i not in set(ri)]
+                assert assignment['extras']==[j for j in range(len(det)) if j not in set(di)]
+                assert (len(ri),len(det)-len(di),len(refs)-len(ri))==tuple(assignment['scores'][k] for k in ('tp','fp','fn'))
+                assignments+=1
+        if record['split']!='training':continue
+        bags=row['positive_bags'];width=max(len(b['frames']) for b in bags)
+        idx=np.zeros((len(bags),width),int);valid=np.zeros_like(idx,bool)
+        for i,b in enumerate(bags):idx[i,:len(b['frames'])]=b['frames'];valid[i,:len(b['frames'])]=True
+        assert [b['reference_frame'] for b in bags]==[b['reference_frame'] for b in record['positive_groups']]
+        ids=np.flatnonzero(z['candidates']);base,_=context.base_logits(z,policy())
+        args=[torch.from_numpy(v[ids]) for v in (z['fusion_x'],z['pose_features'],z['gate'])]
+        for member,net in enumerate(nets):
+            residual=np.zeros(len(t),np.float32)
+            with torch.inference_mode():residual[ids]=net(*args).numpy()
+            logits=torch.tensor(base[idx].astype(np.float32)+residual[idx],requires_grad=True)
+            loss=weighted_peak_bce(logits,torch.from_numpy(valid),torch.ones(len(bags)),torch.ones(len(bags)))
+            gradient=torch.autograd.grad(loss,logits)[0].detach().numpy()*len(bags)
+            assert not gradient[~valid].any() and (gradient<=0).all()
+            actual=-gradient.sum(axis=1)
+            expected=np.array([b['members'][member]['logit_gradient_magnitude'] for b in record['positive_groups']])
+            np.testing.assert_allclose(actual,expected,rtol=2e-6,atol=2e-7)
+            assert np.isclose(float(loss.detach()),np.mean([b['members'][member]['bce'] for b in record['positive_groups']]),rtol=2e-6,atol=2e-7)
+            max_error=max(max_error,float(np.max(abs(actual-expected))));derivatives+=len(bags)
+assert derivatives==31758 and assignments==126
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+write(WORK/'verification.json',dict(all_checks_passed=True,script_sha256=digest(Path(__file__)),report_sha256=digest(WORK/'results.json'),
+    validated_complete_assignments=assignments,positive_bag_member_derivatives_checked_by_autograd=derivatives,
+    maximum_float32_gradient_error=max_error,all_padded_gradients_zero=True,original_sources_unchanged=True,
+    no_new_independent_inference=True))
+print('Verified',assignments,'assignments and',derivatives,'positive logit derivatives; maximum float32 error',max_error,flush=True)

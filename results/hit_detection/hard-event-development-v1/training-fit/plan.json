@@ -1,0 +1,84 @@
+{
+  "scope": "Post-hoc fit diagnosis, five BFMD training matches only. Selected policy and final epoch at both fixed .65 and selected cutoff, full strength. No selection change or independent test.",
+  "evidence": "Full-clock greedy counts independently checked by Hungarian; store unmatched source frames and SHA256 of canonical complete event objects, not duplicate full event lists.",
+  "training_rows": {
+    "indonesia_chen_vitidsarn": "19b0dc0e4b868e08f20e70968a88f0ab1d8d3b92daac4514d354eb6909e10e5a",
+    "indonesia_shi_antonsen": "d7f25582980f9de0b8a71d73d042f6f3840d1063f01ebfec7aec6de81d86d987",
+    "malaysia": "e78a93a4a3ee222f4b62581fe88b4ad531dcfbbb88afc4ce9bc2945800536afb",
+    "malaysia_shi_li": "10ac7c99dcde19307153a65b1547124f3ff5810105b2969893845a33b58cc7bc",
+    "china_shi_wang": "dd659d9923edb3bb3169c79fbef5a1c7620c67e291ea0b99f2ece9f440226e31"
+  },
+  "models": {
+    "frozen_background": {
+      "path": null,
+      "strength": 1.0,
+      "score_cutoff": 0.65
+    },
+    "selected/mean_control": {
+      "path": "models/mean_control-epoch-06.npz",
+      "sha256": "fe7235b092e0043db6d25babc143296d6a064a7b0abe61a3601f5e7bf143969e",
+      "strength": 1.0,
+      "epoch": 6,
+      "score_cutoff": 0.7
+    },
+    "last_fixed/mean_control": {
+      "path": "models/mean_control-epoch-40.npz",
+      "sha256": "800b24f079f1d0adfc1da7bc076a1446396991f5b6bc8cc736359e242379768e",
+      "strength": 1.0,
+      "epoch": 40,
+      "score_cutoff": 0.65
+    },
+    "last_selected_cutoff/mean_control": {
+      "path": "models/mean_control-epoch-40.npz",
+      "sha256": "800b24f079f1d0adfc1da7bc076a1446396991f5b6bc8cc736359e242379768e",
+      "strength": 1.0,
+      "epoch": 40,
+      "score_cutoff": 0.7
+    },
+    "selected/mean_double": {
+      "path": "models/mean_double-epoch-24.npz",
+      "sha256": "8977d08571c4de57e844a2a723a2d3c44c7c90e579f59299c28163018949da8b",
+      "strength": 1.0,
+      "epoch": 24,
+      "score_cutoff": 0.75
+    },
+    "last_fixed/mean_double": {
+      "path": "models/mean_double-epoch-40.npz",
+      "sha256": "f245cfe2554042bc9ee5c4c845372dcb4e698bf0a86a54a03405f8dd07656c11",
+      "strength": 1.0,
+      "epoch": 40,
+      "score_cutoff": 0.65
+    },
+    "last_selected_cutoff/mean_double": {
+      "path": "models/mean_double-epoch-40.npz",
+      "sha256": "f245cfe2554042bc9ee5c4c845372dcb4e698bf0a86a54a03405f8dd07656c11",
+      "strength": 1.0,
+      "epoch": 40,
+      "score_cutoff": 0.75
+    },
+    "selected/tail_mix": {
+      "path": "models/tail_mix-epoch-33.npz",
+      "sha256": "ede4816f001e7a5e1f44b7612e9a4a08a8d3b13f65901fda35b7d465540eff0d",
+      "strength": 1.0,
+      "epoch": 33,
+      "score_cutoff": 0.7
+    },
+    "last_fixed/tail_mix": {
+      "path": "models/tail_mix-epoch-40.npz",
+      "sha256": "962e9afea2c7f3fea2b2b65fbba952c9663cad26a69b39157fde67f601971588",
+      "strength": 1.0,
+      "epoch": 40,
+      "score_cutoff": 0.65
+    },
+    "last_selected_cutoff/tail_mix": {
+      "path": "models/tail_mix-epoch-40.npz",
+      "sha256": "962e9afea2c7f3fea2b2b65fbba952c9663cad26a69b39157fde67f601971588",
+      "strength": 1.0,
+      "epoch": 40,
+      "score_cutoff": 0.7
+    }
+  },
+  "selection_sha256": "1c78b2be17cd00a40b7eb9768e4e2dcf829fb7edc86e4bf0a46708e3d7d9324a",
+  "data_sha256": "e78898066447c0aa6e402a62a3d05efc533089aa59c2b6889e8f8b7df4808075",
+  "script_sha256": "34546cdde3d28215cdcd54b41c9b88cd8ab288a8614086e6989d503d88568741"
+}

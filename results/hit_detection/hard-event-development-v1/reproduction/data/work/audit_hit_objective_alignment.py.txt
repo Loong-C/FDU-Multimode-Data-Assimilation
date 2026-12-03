@@ -1,0 +1,163 @@
+"""Frozen-model audit of event losses, member pooling and decoded BFMD errors."""
+from pathlib import Path
+from hashlib import sha256
+import collections,datetime,json,subprocess,sys,time
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np,torch
+from badminton import hit_trajectory_fusion as fusion,hit_temporal_calibration as context
+from evaluate_guarded_events import cached,load_networks,decode,policy,fast_counts,summarize_counts
+from audit_background_candidate_stages import minimum_cost_pairs,peaks_and_kept,canonical
+from prepare_supervision_revision import START,START_SHA
+
+WORK=ROOT/'data/work/hit_objective_alignment_v1'
+SOURCE=ROOT/'data/work/hit_supervision_revision_v1'
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+def write(p,v):
+    with Path(p).open('x',encoding='utf-8',newline='\n') as f:json.dump(v,f,indent=2,allow_nan=False);f.write('\n')
+
+def freeze():
+    assert not WORK.exists();WORK.mkdir()
+    data=read(SOURCE/'data.json');models={'background':dict(path=START.relative_to(ROOT).as_posix(),sha256=START_SHA,fit_key='frozen_background')}
+    for mode in ('old_ranking','revised_ranking'):
+        path=SOURCE/'models'/f'{mode}-epoch-40.npz'
+        models[mode]=dict(path=path.relative_to(ROOT).as_posix(),sha256=digest(path),fit_key='last_fixed/'+mode)
+    paths=[Path(__file__),ROOT/'data/work/run_hit_objective_alignment.py',SOURCE/'data.json',SOURCE/'selection.json',SOURCE/'training-fit/results.json',
+        ROOT/'data/work/hit_background_candidate_stages_v1/results.json',ROOT/'data/work/audit_background_candidate_stages.py',
+        ROOT/'data/work/evaluate_guarded_events.py',ROOT/'badminton/hit_trajectory_fusion.py',ROOT/'badminton/hit_temporal_calibration.py',
+        ROOT/'badminton/hit_rally_model.py',ROOT/'scripts/hit_event_training.py',ROOT/'scripts/hit_event_ranking.py',
+        ROOT/'results/hit_detection/unseen-matches-v3-first/first-report.json',ROOT/'results/hit_detection/trajectory-fusion-video-v1/background.npz']
+    paths.extend(ROOT/s['path'] for s in models.values())
+    for row in [r for r in data['training'] if r['kind']=='bfmd']+data['validation']:
+        paths.append(ROOT/row['path'])
+        if 'projection' in row:paths.append(ROOT/row['projection']['path'])
+    write(WORK/'plan.json',dict(experiment='hit-objective-alignment-audit-v1',frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        git_head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),models=models,score_cutoff=.65,
+        scope='Five training and two repeatedly used BFMD development matches only; no raw video or independent-test inference, no model/label changes or new selection.',
+        hypothesis='Per-member maximum-positive losses need not produce a high ensemble local peak. Quantify actual ensemble misses, per-member detections, positive maximum timing, and the existing supervision category of extra event peaks before choosing another training objective.',
+        member_scope='Single members are fixed diagnostic interventions, not selected deployable alternatives. Their complete false predictions remain counted. Member detections matching a reference do not establish physical ground truth beyond the existing publisher references.',
+        gradients='Analytic frozen-parameter BCE gradient magnitude at each member positive/negative group maximum, with complete-candidate CPU inference. These are diagnostic logit derivatives, not a replay of minibatch optimizer gradients or a parameter-gradient norm. All BFMD record weights are 1.',
+        supervision='Only original BFMD bags and masks, which were unchanged by the preceding raw revision. No new positive/negative labels inferred. A peak in a positive group may still be a mistimed or duplicate event; a loss_mask=False peak is unknown supervision, not automatically a true negative.',
+        source_files_sha256={p.relative_to(ROOT).as_posix():digest(p) for p in sorted(set(paths))}))
+    print('Frozen',digest(WORK/'plan.json'),flush=True)
+
+def assignments(refs,events):
+    det=np.asarray([e['time_s'] for e in events]);result={}
+    for ms in (100,50):
+        pairs=minimum_cost_pairs(refs,det,ms/1000);counts=fast_counts(refs,det,ms/1000)
+        assert len(pairs)==counts['tp']
+        result[str(ms)+'ms']=dict(scores=counts,pairs=pairs,
+            missed=[i for i in range(len(refs)) if i not in {i for i,j in pairs}],
+            extras=[j for j in range(len(det)) if j not in {j for i,j in pairs}],
+            matched_absolute_error_sum_s=float(sum(abs(refs[i]-det[j]) for i,j in pairs)))
+    return result
+
+def run():
+    plan=read(WORK/'plan.json');assert not (WORK/'results.json').exists()
+    for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+    torch.set_num_threads(2);data=read(SOURCE/'data.json');fit=read(SOURCE/'training-fit/results.json')
+    baseline=read(ROOT/'data/work/hit_background_candidate_stages_v1/results.json')
+    rows=[('training',r,cached(r)) for r in data['training'] if r['kind']=='bfmd']+[('development',r,cached(r)) for r in data['validation']]
+    report=dict(plan_sha256=digest(WORK/'plan.json'),models={});started=time.perf_counter();checked=0
+    for name,spec in plan['models'].items():
+        nets=load_networks(ROOT/spec['path']);p=dict(policy(),score_cutoff=plan['score_cutoff']);records={}
+        for split,row,z in rows:
+            t=z['times'];frames=np.asarray(row['references'],int);refs=t[frames];ids=np.flatnonzero(z['candidates'])
+            scores,preds=fusion.calibrated_scores(z,z['fusion_x'],z['pose_features'],z['gate'],z['candidates'],nets,p,strength=1.)
+            events=decode(z,p,nets,1.);scored=assignments(refs,events);checked+=2
+            if split=='training':assert canonical(events)==fit['models'][spec['fit_key']]['matches'][row['id']]['events_sha256']
+            if name=='background':assert events==baseline['matches'][row['id']]['events']
+            if split=='development' and name!='background':
+                chosen=next(v for v in read(SOURCE/'selection.json')['histories'][name]['epochs'][40]['validation'] if v['score_cutoff']==.65)
+                # Per-match counts are checked below against the frozen global grid.
+            peaks,kept,runs,suppressed=peaks_and_kept(t,scores,preds,p);assert kept.tolist()==[e['peak_frame'] for e in events]
+            members=[];residuals=[]
+            with torch.inference_mode():
+                args=[torch.from_numpy(v[ids]) for v in (z['fusion_x'],z['pose_features'],z['gate'])]
+                for net in nets:
+                    residual=np.zeros(len(t),np.float32);residual[ids]=net(*args).numpy();residuals.append(residual)
+                    member_events=decode(z,p,[net],1.);member_scored=assignments(refs,member_events);checked+=2
+                    members.append(dict(events=member_events,assignments=member_scored))
+            base,_=context.base_logits(z,p)
+            rebuilt=np.where(z['candidates'],1/(1+np.exp(-np.clip(base+np.mean(residuals,axis=0),-30,30))),0.)
+            np.testing.assert_array_equal(scores,rebuilt)
+            item=dict(split=split,events=events,assignments=scored,members=members,miss_member_support={},positive_groups=[],negative_gradient={},extra_peak_supervision={})
+            for ms in ('100ms','50ms'):
+                by_ref=[]
+                for i in scored[ms]['missed']:
+                    hits=[i not in m['assignments'][ms]['missed'] for m in members]
+                    by_ref.append(dict(reference_frame=int(frames[i]),members_matching=hits))
+                item['miss_member_support'][ms]=by_ref
+            if split=='training':
+                assert row['weight']==1. and row['revised_supervision']['positive_groups']==row['positive_bags']
+                assert row['revised_supervision']['negative_groups']==row['negative_bags']['legacy']
+                with np.load(ROOT/row['projection']['path'],allow_pickle=False) as src:projection=src['frames']
+                occupied=np.zeros(len(t),np.int8)
+                for b in row['positive_bags']:occupied[b['frames']]=1
+                for b in row['negative_bags']['legacy']:assert not occupied[b].any();occupied[b]=2
+                reference_index={f:i for i,f in enumerate(frames)};peak_set=set(peaks.tolist());kept_set=set(kept.tolist())
+                for bag in row['positive_bags']:
+                    ref=bag['reference_frame'];ri=reference_index[ref];bi=np.asarray(bag['frames'],int)
+                    strongest=int(bi[np.argmax(scores[bi])]);dest=int(projection[strongest])
+                    member=[]
+                    for residual in residuals:
+                        logits=base[bi].astype(np.float32)+residual[bi];local=int(np.argmax(logits));logit=float(logits[local]);prob=float(1/(1+np.exp(-np.clip(logit,-30,30))))
+                        member.append(dict(strongest_frame=int(bi[local]),peak_probability=prob,bce=float(np.logaddexp(0,-logit)),logit_gradient_magnitude=1-prob))
+                    item['positive_groups'].append(dict(reference_frame=int(ref),ensemble_peak_frame=strongest,ensemble_peak_score=float(scores[strongest]),
+                        projected_frame=dest,projected_error_ms=None if dest<0 else float((t[dest]-t[ref])*1000),
+                        is_local_peak=strongest in peak_set,is_retained_peak=strongest in kept_set,
+                        actual_matched={ms:ri not in scored[ms]['missed'] for ms in ('100ms','50ms')},members=member))
+                for member,residual in enumerate(residuals):
+                    total=collections.Counter()
+                    for bag in row['negative_bags']['legacy']:
+                        bi=np.asarray(bag,int);logits=base[bi].astype(np.float32)+residual[bi];local=int(np.argmax(logits));logit=float(logits[local]);prob=float(1/(1+np.exp(-np.clip(logit,-30,30))))
+                        peak=int(bi[local]);dest=int(projection[peak]);near=float(np.min(abs(refs-t[dest]))) if dest>=0 else None
+                        category='unprojectable' if near is None else 'within_50ms' if near<=.05+1e-12 else 'within_100ms' if near<=.1+1e-12 else 'outside_100ms'
+                        total[category+'_groups']+=1;total[category+'_logit_gradient_sum']+=prob;total['groups']+=1;total['logit_gradient_sum']+=prob
+                    item['negative_gradient'][str(member)]=dict(total)
+                labels={0:'known_without_event_target',1:'positive_group',2:'negative_group'}
+                for ms in ('100ms','50ms'):
+                    extra=[]
+                    for j in scored[ms]['extras']:
+                        e=events[j];peak=e['peak_frame'];category=labels[int(occupied[peak])] if z['loss_mask'][peak] else 'unknown_teacher_background'
+                        extra.append(dict(event=e,supervision=category,nearest_reference_frame=int(frames[np.argmin(abs(refs-e['time_s']))])))
+                    item['extra_peak_supervision'][ms]=extra
+                item['references_without_positive_group']=sorted(set(frames.tolist())-{b['reference_frame'] for b in row['positive_bags']})
+            records[row['id']]=item
+            print(name,split,row['id'],scored['100ms']['scores'],flush=True)
+        totals={}
+        for split in ('training','development'):
+            group=[r for r in records.values() if r['split']==split];summary={}
+            for ms in ('100ms','50ms'):
+                summary[ms]=dict(ensemble=summarize_counts([r['assignments'][ms]['scores'] for r in group]),
+                    member=[summarize_counts([r['members'][m]['assignments'][ms]['scores'] for r in group]) for m in (0,1)],
+                    missed_member_support=dict(collections.Counter(str(sum(e['members_matching'])) for r in group for e in r['miss_member_support'][ms])),
+                    extra_peak_supervision=dict(collections.Counter(e['supervision'] for r in group for e in r['extra_peak_supervision'].get(ms,[]))))
+                if split=='training':
+                    bags=[b for r in group for b in r['positive_groups']]
+                    gradient=[]
+                    for m in (0,1):
+                        all_g=sum(b['members'][m]['logit_gradient_magnitude'] for b in bags)
+                        miss_g=sum(b['members'][m]['logit_gradient_magnitude'] for b in bags if not b['actual_matched'][ms])
+                        gradient.append(dict(all_positive_logit_gradient_sum=all_g,missed_positive_logit_gradient_sum=miss_g,missed_share=miss_g/all_g))
+                    missed=[b for b in bags if not b['actual_matched'][ms]]
+                    summary[ms]['positive_group_audit']=dict(groups=len(bags),missed_groups=len(missed),gradient=gradient,
+                        all_member_max_above_cutoff_ensemble_max_below=sum(all(m['peak_probability']>=.65 for m in b['members']) and b['ensemble_peak_score']<.65 for b in bags),
+                        missed_but_max_above_cutoff=sum(b['ensemble_peak_score']>=.65 for b in missed),
+                        missed_but_max_is_local_peak=sum(b['is_local_peak'] for b in missed),
+                        missed_but_max_is_retained_peak=sum(b['is_retained_peak'] for b in missed),
+                        strongest_projection_outside_tolerance=sum(b['projected_error_ms'] is None or abs(b['projected_error_ms'])>float(ms[:-2])+1e-8 for b in bags))
+            totals[split]=summary
+        if name!='background':assert {ms:totals['development'][ms]['ensemble'] for ms in ('100ms','50ms')}==chosen['scores']
+        else:assert all(totals['development'][ms]['ensemble']==baseline['totals']['development'][ms]['stages']['actual_events'] for ms in ('100ms','50ms'))
+        report['models'][name]=dict(records=records,totals=totals)
+    for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+    report['verification']=dict(all_inputs_unchanged=True,all_ensemble_scores_exactly_reconstructed=True,
+        all_original_training_event_hashes_exact=True,background_all_seven_event_lists_exact=True,independent_hungarian_count_checks=checked,
+        no_new_independent_inference=True,elapsed_seconds=time.perf_counter()-started)
+    assert checked==126
+    write(WORK/'results.json',report)
+    print('Finished',checked,'independent assignments',flush=True)
+
+if __name__=='__main__':{'freeze':freeze,'run':run}[sys.argv[1]]()

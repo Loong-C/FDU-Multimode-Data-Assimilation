@@ -1,0 +1,126 @@
+"""Audit the paired revision experiment and independently match selected outputs."""
+from pathlib import Path
+from hashlib import sha256
+import json,subprocess,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from scipy.optimize import linear_sum_assignment
+from prepare_hard_event_training import WORK,PREVIOUS,START,START_SHA,read,write,digest
+from evaluate_hard_event_training import fast_counts
+
+plan=read(WORK/'plan.json');selection=read(WORK/'selection.json');evaluation=read(WORK/'evaluation.json');data=read(WORK/'data.json')
+assert not (WORK/'verification.json').exists()
+for rel,h in plan['source_files_sha256'].items():assert digest(ROOT/rel)==h,rel
+assert read(WORK/'data-verification.json')['all_checks_passed']
+assert len(read(WORK/'baseline-verification.json')['checks'])==17
+assert read(WORK/'preflight-verification.json')['all_checks_passed']
+assert 'Ran 262 tests' in (WORK/'regression.stderr.bin').read_text()
+assert selection['original_regularized_rows']==165901 and selection['total_tensor_rows']==165924 and selection['background_rows']==23089
+assert selection['group_counts']==dict(original=dict(positive=5715,negative=21486,rank_positive=5694,rank_negative=5694),
+    revised=dict(positive=5721,negative=21486,rank_positive=5692,rank_negative=5692))
+assert data['revision_totals']==dict(positive_groups=5721,negative_groups=21486,ranking_pairs=5692,added_supervised_candidate_frames=23,touched_records=6)
+
+# Bind the historical replay weights to the already committed ledger, rather
+# than trusting mutable work files as the sole reference.
+ledger_rel='results/hit_detection/confirmed-supervision-development-v1/all-checkpoint-hashes.json'
+ledger_bytes=subprocess.check_output(['git','show',plan['git_head']+':'+ledger_rel],cwd=ROOT)
+assert ledger_bytes==(ROOT/ledger_rel).read_bytes()
+ledger=json.loads(ledger_bytes);prior=read(PREVIOUS/'selection.json')
+hashes={};entries=0;orders=uniforms=draws=None;best_nonzero={};initial_arrays=0;replay_checkpoints=[]
+assert digest(START)==START_SHA
+with np.load(START,allow_pickle=False) as src:initial={k:src[k].copy() for k in src.files if k.startswith(('m0_','m1_'))}
+for objective,config in plan['objectives'].items():
+    history=selection['histories'][objective];epochs=history['epochs'];assert len(epochs)==41
+    assert history['row_permutation_sha256']==prior['histories']['revised_control']['row_permutation_sha256']
+    if orders is None:orders=history['row_permutation_sha256'];uniforms=history['uniform_draw_sha256'];draws=history['all_sampling_draws_sha256']
+    else:assert history['row_permutation_sha256']==orders and history['uniform_draw_sha256']==uniforms and history['all_sampling_draws_sha256']==draws
+    if config['replay']:assert history['all_sampling_draws_sha256']==prior['histories'][config['replay']]['all_sampling_draws_sha256']
+    candidates=[]
+    for number,epoch in enumerate(epochs):
+        assert epoch['epoch']==number and epoch['old_replay_exact']==bool(config['replay'])
+        assert [v['score_cutoff'] for v in epoch['validation']]==plan['cutoffs']
+        assert np.isfinite(epoch['member_losses']).all() and np.isfinite(epoch['background_square_errors']).all()
+        if config['rank_coefficient']:assert np.isfinite(epoch['local_ranking_losses']).all()
+        else:assert all(v is None for v in epoch['local_ranking_losses'])
+        if config['tail_scale']:assert np.isfinite(epoch['tail_event_losses']).all()
+        else:assert all(v is None for v in epoch['tail_event_losses'])
+        path=WORK/'models'/f'{objective}-epoch-{number:02d}.npz'
+        with np.load(path,allow_pickle=False) as src:
+            assert str(src['plan_sha256'])==digest(WORK/'plan.json') and int(src['epoch'])==number and str(src['objective'])==objective
+            assert set(k for k in src.files if k.startswith(('m0_','m1_')))==set(initial)
+            for k in initial:
+                assert src[k].dtype==np.float32 and np.isfinite(src[k]).all()
+                if number==0:assert src[k].tobytes()==initial[k].tobytes();initial_arrays+=1
+            if config['replay']:
+                relative=f"models/{config['replay']}-epoch-{number:02d}.npz";old_path=PREVIOUS/relative
+                assert digest(old_path)==ledger[relative]
+                with np.load(old_path,allow_pickle=False) as old:
+                    assert all(src[k].tobytes()==old[k].tobytes() for k in initial)
+                assert epoch['validation']==prior['histories'][config['replay']]['epochs'][number]['validation']
+                replay_checkpoints.append(dict(objective=objective,epoch=number,reference_path=relative,reference_sha256=ledger[relative],parameter_arrays=len(initial)))
+        hashes[path.relative_to(WORK).as_posix()]=digest(path);candidates.extend(epoch['validation']);entries+=len(epoch['validation'])
+    rank=lambda v:(v['scores']['100ms']['f1'],v['scores']['50ms']['f1'],-abs(v['score_cutoff']-.65),-v['epoch'],-v['score_cutoff'])
+    best=max(candidates,key=rank);chosen=selection['selected'][objective]
+    assert all(chosen[k]==best[k] for k in best) and digest(WORK/chosen['path'])==chosen['sha256']
+    best_nonzero[objective]=max((v for v in candidates if v['epoch']>0),key=rank)
+assert entries==1599 and len(hashes)==123 and initial_arrays==72 and len(replay_checkpoints)==41
+
+def match(cost,tol):
+    if not cost.shape[0] or not cost.shape[1]:return []
+    dummy=1+(cost.shape[0]+1)*tol
+    ri,di=linear_sum_assignment(np.column_stack((np.where(cost<=tol+1e-12,cost,2*dummy),np.full((cost.shape[0],cost.shape[0]),dummy))))
+    return [(int(i),int(j)) for i,j in zip(ri,di) if j<cost.shape[1]]
+
+clocks={};checks=[]
+for row in data['validation']+data['raw_evaluation']:
+    with np.load(ROOT/row['path'],allow_pickle=False) as src:clocks[row['id']]=src['times']
+for objective,model in evaluation['models'].items():
+    assert model['selected']==selection['selected'][objective]
+    assert model['bfmd_global']==model['selected']['scores']
+    for row in data['validation']:
+        t=clocks[row['id']];refs=t[row['references']];det=np.array([e['time_s'] for e in model['bfmd_events'][row['id']]])
+        for ms in (100,50):
+            cost=abs(refs[:,None]-det[None,:]);pairs=match(cost,ms/1000)
+            official=next(v for v in model['independent_matcher_checks'] if v['id']==row['id'] and v['tolerance_ms']==ms)
+            assert len(pairs)==official['tp']==fast_counts(refs,det,ms/1000)['tp']
+            assert np.isclose(sum(cost[i,j] for i,j in pairs),sum(abs(v) for v in official['signed_error_s']),rtol=0,atol=1e-9)
+            checks.append(dict(objective=objective,id=row['id'],tolerance_ms=ms,kind='bfmd'))
+    for tag,clip in model['raw_clips'].items():
+        t=clocks[tag];reference=clip['reference'];refs=t[[c['frame'] for c in reference['contacts']]]
+        events=clip['events'];det=np.array([e['time_s'] for e in events]);assert all(t[e['frame']]==e['time_s'] for e in events)
+        for ms in (100,50):
+            tol=ms/1000;cost=abs(refs[:,None]-det[None,:]);pairs=match(cost,tol);scores=clip['scores'][str(ms)+'ms']
+            assert len(pairs)==scores['tp']
+            assert np.isclose(sum(cost[i,j] for i,j in pairs)*1000,sum(abs(e['error_ms']) for e in scores['point_matches']))
+            remaining=[j for j in range(len(det)) if j not in {j for _,j in pairs}];intervals=reference.get('interval_only_contacts',[])
+            if intervals:
+                bounds=np.array([t[r['range_inclusive']] for r in intervals]);distance=np.maximum(0,np.maximum(bounds[:,0,None]-det[remaining],det[remaining]-bounds[:,1,None]));extra=len(match(distance,tol))
+            else:extra=0
+            tp=len(pairs)+extra
+            assert (tp,len(det)-tp,len(refs)+len(intervals)-tp)==tuple(scores['all_confirmed'][k] for k in ('tp','fp','fn'))
+            checks.append(dict(objective=objective,id=tag,tolerance_ms=ms,kind='raw'))
+assert len(checks)==102
+old=read(PREVIOUS/'data.json')
+for group in ('training','validation','raw_evaluation'):
+    assert len(data[group])==len(old[group])
+    for row,prior_row in zip(data[group],old[group]):
+        assert row==prior_row
+        assert digest(ROOT/row['path'])==row['sha256']
+        if group=='training':assert digest(ROOT/row['projection']['path'])==row['projection']['sha256']
+for label in ('regression','build','verify_data','baseline','preflight','train','evaluate','windows','intervals','fit'):
+    assert read(WORK/(label+'-process.json'))['native_returncode']==0
+windows=read(ROOT/'data/work/hit_hard_event_windows/results.json');assert windows['base_exactly_reproduces_original_windows']
+assert read(ROOT/'data/work/hit_hard_event_intervals/results.json')['models']
+assert read(WORK/'training-fit/results.json')['models']
+assert (WORK/'data.json').read_bytes()==(PREVIOUS/'data.json').read_bytes()
+assert read(ROOT/'data/work/hit_objective_alignment_v1/verification.json')['all_checks_passed']
+write(WORK/'all-checkpoint-hashes.json',hashes);write(WORK/'best-nonzero-diagnostic.json',best_nonzero)
+write(WORK/'old-replay-verification.json',dict(committed_reference=plan['git_head'],ledger_path=ledger_rel,ledger_sha256=sha256(ledger_bytes).hexdigest(),checks=replay_checkpoints))
+write(WORK/'verification.json',dict(all_checks_passed=True,plan_sha256=digest(WORK/'plan.json'),
+    checkpoint_hashes=len(hashes),selection_entries=entries,initial_arrays_exact=initial_arrays,independent_matcher_checks=checks,
+    old_replay_checkpoints_exact=len(replay_checkpoints),original_records_arrays_and_evaluation_references_unchanged=True,
+    original_row_orders_and_uniform_draw_hashes_exact=True,old_mapped_sampling_draw_hashes_exact=True,
+    all_mapped_sampling_draw_hashes_exact=True,added_positive_only_rows=23,regression_tests=262,
+    production_default_and_first_test_unchanged=True,new_independent_inference=False))
+print('Verified',len(hashes),'checkpoints,',entries,'selection entries,',len(checks),'independent assignments and',len(replay_checkpoints),'committed old replays',flush=True)

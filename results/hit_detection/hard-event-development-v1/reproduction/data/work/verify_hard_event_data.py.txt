@@ -1,0 +1,22 @@
+"""Bind the already enumerated corrected data to this loss-only experiment."""
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+from prepare_hard_event_training import WORK,PREVIOUS,OLD,read,write,digest
+plan=read(WORK/'plan.json');data=read(WORK/'data.json');assert not (WORK/'data-verification.json').exists()
+assert (WORK/'data.json').read_bytes()==(PREVIOUS/'data.json').read_bytes()
+assert digest(WORK/'data.json')==plan['data_sha256']
+prior=read(PREVIOUS/'data-verification.json');assert prior['all_checks_passed'] and prior['independent_enumeration']
+checks=[]
+for group in ('training','validation','raw_evaluation'):
+    for row in data[group]:
+        assert digest(ROOT/row['path'])==row['sha256']
+        if 'projection' in row:assert digest(ROOT/row['projection']['path'])==row['projection']['sha256']
+        if 'background' in row:assert digest(OLD/row['background']['path'])==row['background']['sha256']
+        checks.append(dict(group=group,id=row['id'],arrays_unchanged=True))
+for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+write(WORK/'data-verification.json',dict(all_checks_passed=True,data_ledger_byte_identical=True,
+    previous_independent_enumeration_sha256=digest(PREVIOUS/'data-verification.json'),checks=checks,
+    no_new_labels_masks_groups_or_features=True))
+print('Verified',len(checks),'unchanged data records',flush=True)

@@ -1,0 +1,47 @@
+"""Freeze mean-loss strength versus concentration on hard labeled event groups."""
+from pathlib import Path
+from hashlib import sha256
+import datetime,json,shutil,subprocess,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+from prepare_supervision_revision import OLD,BASE,BASE_SHA,CASEFILE,SOURCE,START,START_SHA,start_networks
+PREVIOUS=ROOT/'data/work/hit_supervision_revision_v1'
+WORK=ROOT/'data/work/hit_hard_event_training_v1'
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+def write(p,v):Path(p).write_text(json.dumps(v,indent=2,allow_nan=False)+'\n',encoding='utf-8',newline='\n')
+
+def freeze():
+    assert not WORK.exists();WORK.mkdir()
+    previous=read(PREVIOUS/'plan.json');paths=set(previous['source_files_sha256'])|set((
+        'scripts/hit_event_tail_loss.py','scripts/validate_hit_event_tail_loss.py','data/work/prepare_hard_event_training.py',
+        'data/work/make_hard_event_training.py','data/work/train_hard_event_training.py','data/work/verify_hard_event_data.py',
+        'data/work/evaluate_hard_event_training.py','data/work/preflight_hard_event_training.py','data/work/run_hard_event_training.py',
+        'data/work/hit_supervision_revision_v1/data.json','data/work/hit_supervision_revision_v1/selection.json',
+        'data/work/hit_supervision_revision_v1/data-verification.json',
+        'results/hit_detection/confirmed-supervision-development-v1/all-checkpoint-hashes.json',
+        'data/work/hit_objective_alignment_v1/plan.json','data/work/hit_objective_alignment_v1/results.json',
+        'data/work/audit_hit_objective_alignment.py','data/work/run_hit_objective_alignment.py'))
+    configs={name:dict(supervision='revised',rank_coefficient=0.,replay=replay,mean_scale=mean,tail_scale=tail)
+        for name,mean,tail,replay in (('mean_control',1.,0.,'revised_control'),('mean_double',2.,0.,None),('tail_mix',1.,1.,None))}
+    plan=dict(previous,experiment='hard-event-training-v1',frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        git_head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),objectives=configs,
+        previous_plan_sha256=digest(PREVIOUS/'plan.json'),previous_selection_sha256=digest(PREVIOUS/'selection.json'),
+        data_sha256=digest(PREVIOUS/'data.json'),tail_fraction=.25,
+        hypothesis='Most residual training false predictions already lie in negative groups, and most development misses are absent from both ensemble members. Compare stronger mean BCE with extra hardest-quarter BCE before changing inference architecture or labels.',
+        objective_definition='mean_control: .5 positive mean BCE + .5 negative mean BCE. mean_double: twice those mean terms. tail_mix: mean_control plus .5 positive and .5 negative BCE on the hardest ceil(.25*64)=16 sampled groups of each class. Rank groups by unweighted BCE, keep earlier sample index on exact ties, then apply original source weights within the chosen groups. Tail selection is detached; padded candidates never receive gradients. Original mean terms remain present.',
+        supervision='Byte-identical preceding corrected-supervision data ledger, 165901 original regularized rows plus 23 positive-only rows, 5721 positives,21486 negatives,23089 teacher-background rows. No local ranking loss in any objective; consume its original RNG draws for exact mean_control replay. No new labels, membership, candidates or reference changes.',
+        matching='Same initial members, row permutations, uniform AND mapped group/background/rank draws across all three objectives. mean_control must reproduce all 41 previous revised_control parameter arrays and all cutoff entries exactly. mean_double distinguishes stronger overall event gradients from an emphasis on difficult groups.',
+        selection='Original two repeatedly used BFMD development matches, F1@100 then F1@50, cutoff nearest .65, earlier epoch, smaller cutoff. 3*41*13=1599 entries. Full raw/window/interval/training results remain diagnostics; no new independent inference.',
+        limitations='Hard emphasis may amplify imperfect publisher labels or reduce generalization; it is an experiment, not an assumed improvement. The copied data ledger carries its original creation-plan hash; this separate plan binds its exact bytes.',
+        source_files_sha256={p:digest(ROOT/p) for p in sorted(paths)})
+    for field in ('amendments','positive_radius_s','negative_guard_s'):plan.pop(field,None)
+    write(WORK/'plan.json',plan);print('Frozen',digest(WORK/'plan.json'),flush=True)
+
+def build():
+    plan=read(WORK/'plan.json');assert not (WORK/'data.json').exists()
+    for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+    shutil.copyfile(PREVIOUS/'data.json',WORK/'data.json');assert digest(WORK/'data.json')==plan['data_sha256']
+    print('Copied unchanged revised-supervision ledger',plan['data_sha256'],flush=True)
+
+if __name__=='__main__':{'freeze':freeze,'build':build}[sys.argv[1]]()

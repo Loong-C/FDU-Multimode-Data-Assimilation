@@ -1,0 +1,35 @@
+{
+  "protocol": "Reuse the exact nine-source 60-frame grid 15+40*k and original window references. No fixed wrist rescue, for comparability with the original temporal-only diagnostic. This is cached-input development analysis, not a fresh pixel extraction or independent test.",
+  "base_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+  "models": {
+    "hard_event/mean_control": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_hard_event_training_v1\\models\\mean_control-epoch-06.npz",
+      "sha256": "fe7235b092e0043db6d25babc143296d6a064a7b0abe61a3601f5e7bf143969e",
+      "strength": 1.0,
+      "mode": "mean_control",
+      "score_cutoff": 0.7
+    },
+    "hard_event/mean_double": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_hard_event_training_v1\\models\\mean_double-epoch-24.npz",
+      "sha256": "8977d08571c4de57e844a2a723a2d3c44c7c90e579f59299c28163018949da8b",
+      "strength": 1.0,
+      "mode": "mean_double",
+      "score_cutoff": 0.75
+    },
+    "hard_event/tail_mix": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_hard_event_training_v1\\models\\tail_mix-epoch-33.npz",
+      "sha256": "ede4816f001e7a5e1f44b7612e9a4a08a8d3b13f65901fda35b7d465540eff0d",
+      "strength": 1.0,
+      "mode": "tail_mix",
+      "score_cutoff": 0.7
+    }
+  },
+  "source_sha256": {
+    "data\\work\\check_hard_event_windows.py": "f1502df3f84b73cf4d3758b90a246f2d652352fc53213639558a8bad75e1a000",
+    "scripts\\probe_hit_camera_windows.py": "bd310b44c6f850874424d5983ce22ace656b3a63e63e7a11838427217fcdd2af",
+    "badminton\\hit_trajectory_fusion.py": "b2b182bc717abfeb9c731f864c746dd5c48096c86baaef9d59e57120bc1fcab2",
+    "badminton\\hit_temporal_calibration.py": "1b97edf3b9f52bfcd149a685ecbabc42dd99512c3d6c6242312f4ff6497e9c02",
+    "badminton\\hit_arm_motion.py": "09a3f7f4e5114af5887186f8911f35581278f181f9a6224022fe47156b48d028"
+  },
+  "corrections_sha256": "bec39a265262321c8b9b183ee77eac0daf74549cf36589985810e6795a6c7faa"
+}
