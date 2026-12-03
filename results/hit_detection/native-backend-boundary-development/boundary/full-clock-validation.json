@@ -1,0 +1,3698 @@
+{
+  "model_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+  "contact_model_family": "RallyHitNet",
+  "split": "validation",
+  "protocol": "Run once per continuous publisher track. One-to-one matching inside each annotated rally. Report all detections outside annotated rallies separately, without assuming those frames have exhaustive hit labels. Supplemental global matching counts all predictions against all known references and includes outside-window detections. Global exact_rallies counts complete matches, not individual rallies. Timing uses the BFMD departure-frame convention without visual calibration.",
+  "overall": {
+    "50ms": {
+      "tp": 1199,
+      "fp": 137,
+      "fn": 199,
+      "exact_rallies": 41,
+      "rallies": 140,
+      "first_hits": 140,
+      "first_hits_found": 74,
+      "abs_error_frames": 393,
+      "precision": 0.8974550898203593,
+      "recall": 0.857653791130186,
+      "f1": 0.8771031455742502,
+      "mae_ms": 10.925771476230192
+    },
+    "100ms": {
+      "tp": 1275,
+      "fp": 61,
+      "fn": 123,
+      "exact_rallies": 67,
+      "rallies": 140,
+      "first_hits": 140,
+      "first_hits_found": 103,
+      "abs_error_frames": 561,
+      "precision": 0.9543413173652695,
+      "recall": 0.9120171673819742,
+      "f1": 0.9326993416239941,
+      "mae_ms": 14.666666666666666
+    }
+  },
+  "global_with_outside": {
+    "50ms": {
+      "tp": 1199,
+      "fp": 141,
+      "fn": 199,
+      "exact_rallies": 0,
+      "rallies": 2,
+      "first_hits": 2,
+      "first_hits_found": 1,
+      "abs_error_frames": 393,
+      "precision": 0.8947761194029851,
+      "recall": 0.857653791130186,
+      "f1": 0.8758217677136596,
+      "mae_ms": 10.925771476230192
+    },
+    "100ms": {
+      "tp": 1276,
+      "fp": 64,
+      "fn": 122,
+      "exact_rallies": 0,
+      "rallies": 2,
+      "first_hits": 2,
+      "first_hits_found": 2,
+      "abs_error_frames": 563,
+      "precision": 0.9522388059701492,
+      "recall": 0.9127324749642346,
+      "f1": 0.9320672023374726,
+      "mae_ms": 14.707419017763845
+    }
+  },
+  "matches": [
+    {
+      "match": "malaysia_shi_antonsen",
+      "fps": 30.0,
+      "source_frames": 81436,
+      "annotated_frames": 22003,
+      "visible_frames": 21054,
+      "visible_frames_outside": 0,
+      "detections_inside": 700,
+      "detections_outside": 2,
+      "global_with_outside": {
+        "50ms": {
+          "tp": 658,
+          "fp": 44,
+          "fn": 60,
+          "exact_rallies": 0,
+          "rallies": 1,
+          "first_hits": 1,
+          "first_hits_found": 0,
+          "abs_error_frames": 213
+        },
+        "100ms": {
+          "tp": 688,
+          "fp": 14,
+          "fn": 30,
+          "exact_rallies": 0,
+          "rallies": 1,
+          "first_hits": 1,
+          "first_hits_found": 1,
+          "abs_error_frames": 276
+        }
+      },
+      "metrics": {
+        "50ms": {
+          "tp": 658,
+          "fp": 42,
+          "fn": 60,
+          "exact_rallies": 26,
+          "rallies": 65,
+          "first_hits": 65,
+          "first_hits_found": 38,
+          "abs_error_frames": 213,
+          "precision": 0.94,
+          "recall": 0.9164345403899722,
+          "f1": 0.9280677009873061,
+          "mae_ms": 10.790273556231003
+        },
+        "100ms": {
+          "tp": 687,
+          "fp": 13,
+          "fn": 31,
+          "exact_rallies": 40,
+          "rallies": 65,
+          "first_hits": 65,
+          "first_hits_found": 53,
+          "abs_error_frames": 274,
+          "precision": 0.9814285714285714,
+          "recall": 0.9568245125348189,
+          "f1": 0.9689703808180536,
+          "mae_ms": 13.29451722464823
+        }
+      },
+      "per_rally": [
+        {
+          "id": "malaysia_shi_antonsen/000",
+          "scores": {
+            "50ms": {
+              "tp": 2,
+              "fp": 2,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 0,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/001",
+          "scores": {
+            "50ms": {
+              "tp": 13,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            },
+            "100ms": {
+              "tp": 13,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/002",
+          "scores": {
+            "50ms": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/003",
+          "scores": {
+            "50ms": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/004",
+          "scores": {
+            "50ms": {
+              "tp": 17,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            },
+            "100ms": {
+              "tp": 17,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/005",
+          "scores": {
+            "50ms": {
+              "tp": 13,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 14,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/006",
+          "scores": {
+            "50ms": {
+              "tp": 5,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 5
+            },
+            "100ms": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 7
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/007",
+          "scores": {
+            "50ms": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/008",
+          "scores": {
+            "50ms": {
+              "tp": 9,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 9,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/009",
+          "scores": {
+            "50ms": {
+              "tp": 13,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 5
+            },
+            "100ms": {
+              "tp": 13,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 5
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/010",
+          "scores": {
+            "50ms": {
+              "tp": 8,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 9,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/011",
+          "scores": {
+            "50ms": {
+              "tp": 13,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 14,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 5
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/012",
+          "scores": {
+            "50ms": {
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/013",
+          "scores": {
+            "50ms": {
+              "tp": 24,
+              "fp": 1,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 6
+            },
+            "100ms": {
+              "tp": 25,
+              "fp": 0,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 8
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/014",
+          "scores": {
+            "50ms": {
+              "tp": 12,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 12,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/015",
+          "scores": {
+            "50ms": {
+              "tp": 15,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            },
+            "100ms": {
+              "tp": 15,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/016",
+          "scores": {
+            "50ms": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/017",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/018",
+          "scores": {
+            "50ms": {
+              "tp": 15,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            },
+            "100ms": {
+              "tp": 15,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/019",
+          "scores": {
+            "50ms": {
+              "tp": 26,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 27,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 5
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/020",
+          "scores": {
+            "50ms": {
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            },
+            "100ms": {
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/021",
+          "scores": {
+            "50ms": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 0
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/022",
+          "scores": {
+            "50ms": {
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/023",
+          "scores": {
+            "50ms": {
+              "tp": 1,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/024",
+          "scores": {
+            "50ms": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/025",
+          "scores": {
+            "50ms": {
+              "tp": 7,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 8,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/026",
+          "scores": {
+            "50ms": {
+              "tp": 9,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            },
+            "100ms": {
+              "tp": 9,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/027",
+          "scores": {
+            "50ms": {
+              "tp": 9,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 5
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/028",
+          "scores": {
+            "50ms": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/029",
+          "scores": {
+            "50ms": {
+              "tp": 24,
+              "fp": 2,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 6
+            },
+            "100ms": {
+              "tp": 26,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 10
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/030",
+          "scores": {
+            "50ms": {
+              "tp": 4,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/031",
+          "scores": {
+            "50ms": {
+              "tp": 11,
+              "fp": 5,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 13,
+              "fp": 3,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 5
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/032",
+          "scores": {
+            "50ms": {
+              "tp": 16,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 8
+            },
+            "100ms": {
+              "tp": 16,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 8
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/033",
+          "scores": {
+            "50ms": {
+              "tp": 11,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 11,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/034",
+          "scores": {
+            "50ms": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/035",
+          "scores": {
+            "50ms": {
+              "tp": 12,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 5
+            },
+            "100ms": {
+              "tp": 12,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 5
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/036",
+          "scores": {
+            "50ms": {
+              "tp": 25,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 10
+            },
+            "100ms": {
+              "tp": 27,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 14
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/037",
+          "scores": {
+            "50ms": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/038",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 0
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/039",
+          "scores": {
+            "50ms": {
+              "tp": 23,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 7
+            },
+            "100ms": {
+              "tp": 23,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 7
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/040",
+          "scores": {
+            "50ms": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/041",
+          "scores": {
+            "50ms": {
+              "tp": 12,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 6
+            },
+            "100ms": {
+              "tp": 12,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 6
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/042",
+          "scores": {
+            "50ms": {
+              "tp": 16,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 6
+            },
+            "100ms": {
+              "tp": 17,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 8
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/043",
+          "scores": {
+            "50ms": {
+              "tp": 32,
+              "fp": 1,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 11
+            },
+            "100ms": {
+              "tp": 33,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 13
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/044",
+          "scores": {
+            "50ms": {
+              "tp": 6,
+              "fp": 1,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/045",
+          "scores": {
+            "50ms": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/046",
+          "scores": {
+            "50ms": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 0
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/047",
+          "scores": {
+            "50ms": {
+              "tp": 23,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 7
+            },
+            "100ms": {
+              "tp": 23,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 7
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/048",
+          "scores": {
+            "50ms": {
+              "tp": 21,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 8
+            },
+            "100ms": {
+              "tp": 22,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 10
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/049",
+          "scores": {
+            "50ms": {
+              "tp": 18,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 18,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/050",
+          "scores": {
+            "50ms": {
+              "tp": 24,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 8
+            },
+            "100ms": {
+              "tp": 24,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 8
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/051",
+          "scores": {
+            "50ms": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/052",
+          "scores": {
+            "50ms": {
+              "tp": 1,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/053",
+          "scores": {
+            "50ms": {
+              "tp": 5,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 5,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/054",
+          "scores": {
+            "50ms": {
+              "tp": 5,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 5
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/055",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/056",
+          "scores": {
+            "50ms": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/057",
+          "scores": {
+            "50ms": {
+              "tp": 11,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            },
+            "100ms": {
+              "tp": 11,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/058",
+          "scores": {
+            "50ms": {
+              "tp": 0,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/059",
+          "scores": {
+            "50ms": {
+              "tp": 21,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 8
+            },
+            "100ms": {
+              "tp": 21,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 8
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/060",
+          "scores": {
+            "50ms": {
+              "tp": 7,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 8,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/061",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/062",
+          "scores": {
+            "50ms": {
+              "tp": 7,
+              "fp": 6,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 4
+            },
+            "100ms": {
+              "tp": 9,
+              "fp": 4,
+              "fn": 0,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 8
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/063",
+          "scores": {
+            "50ms": {
+              "tp": 21,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 12
+            },
+            "100ms": {
+              "tp": 21,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 12
+            }
+          }
+        },
+        {
+          "id": "malaysia_shi_antonsen/064",
+          "scores": {
+            "50ms": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "match": "china_wang_antonsen",
+      "fps": 30.0,
+      "source_frames": 104407,
+      "annotated_frames": 19171,
+      "visible_frames": 18183,
+      "visible_frames_outside": 0,
+      "detections_inside": 636,
+      "detections_outside": 2,
+      "global_with_outside": {
+        "50ms": {
+          "tp": 541,
+          "fp": 97,
+          "fn": 139,
+          "exact_rallies": 0,
+          "rallies": 1,
+          "first_hits": 1,
+          "first_hits_found": 1,
+          "abs_error_frames": 180
+        },
+        "100ms": {
+          "tp": 588,
+          "fp": 50,
+          "fn": 92,
+          "exact_rallies": 0,
+          "rallies": 1,
+          "first_hits": 1,
+          "first_hits_found": 1,
+          "abs_error_frames": 287
+        }
+      },
+      "metrics": {
+        "50ms": {
+          "tp": 541,
+          "fp": 95,
+          "fn": 139,
+          "exact_rallies": 15,
+          "rallies": 75,
+          "first_hits": 75,
+          "first_hits_found": 36,
+          "abs_error_frames": 180,
+          "precision": 0.85062893081761,
+          "recall": 0.7955882352941176,
+          "f1": 0.8221884498480243,
+          "mae_ms": 11.090573012939002
+        },
+        "100ms": {
+          "tp": 588,
+          "fp": 48,
+          "fn": 92,
+          "exact_rallies": 27,
+          "rallies": 75,
+          "first_hits": 75,
+          "first_hits_found": 50,
+          "abs_error_frames": 287,
+          "precision": 0.9245283018867925,
+          "recall": 0.8647058823529412,
+          "f1": 0.8936170212765957,
+          "mae_ms": 16.26984126984127
+        }
+      },
+      "per_rally": [
+        {
+          "id": "china_wang_antonsen/000",
+          "scores": {
+            "50ms": {
+              "tp": 18,
+              "fp": 3,
+              "fn": 5,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 7
+            },
+            "100ms": {
+              "tp": 19,
+              "fp": 2,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 9
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/001",
+          "scores": {
+            "50ms": {
+              "tp": 10,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 11,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 5
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/002",
+          "scores": {
+            "50ms": {
+              "tp": 6,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 6,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/003",
+          "scores": {
+            "50ms": {
+              "tp": 9,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 9,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/004",
+          "scores": {
+            "50ms": {
+              "tp": 4,
+              "fp": 3,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 6,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/005",
+          "scores": {
+            "50ms": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/006",
+          "scores": {
+            "50ms": {
+              "tp": 7,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 9,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 8
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/007",
+          "scores": {
+            "50ms": {
+              "tp": 9,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            },
+            "100ms": {
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/008",
+          "scores": {
+            "50ms": {
+              "tp": 8,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 8,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/009",
+          "scores": {
+            "50ms": {
+              "tp": 6,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/010",
+          "scores": {
+            "50ms": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/011",
+          "scores": {
+            "50ms": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 0
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/012",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/013",
+          "scores": {
+            "50ms": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/014",
+          "scores": {
+            "50ms": {
+              "tp": 17,
+              "fp": 4,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 6
+            },
+            "100ms": {
+              "tp": 19,
+              "fp": 2,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 12
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/015",
+          "scores": {
+            "50ms": {
+              "tp": 20,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 8
+            },
+            "100ms": {
+              "tp": 22,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 12
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/016",
+          "scores": {
+            "50ms": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 0
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/017",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/018",
+          "scores": {
+            "50ms": {
+              "tp": 14,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 7
+            },
+            "100ms": {
+              "tp": 14,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 7
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/019",
+          "scores": {
+            "50ms": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/020",
+          "scores": {
+            "50ms": {
+              "tp": 6,
+              "fp": 2,
+              "fn": 0,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 6,
+              "fp": 2,
+              "fn": 0,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/021",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 0
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/022",
+          "scores": {
+            "50ms": {
+              "tp": 7,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            },
+            "100ms": {
+              "tp": 8,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/023",
+          "scores": {
+            "50ms": {
+              "tp": 1,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 1,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/024",
+          "scores": {
+            "50ms": {
+              "tp": 8,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 9,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 5
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/025",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/026",
+          "scores": {
+            "50ms": {
+              "tp": 16,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 7
+            },
+            "100ms": {
+              "tp": 16,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 7
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/027",
+          "scores": {
+            "50ms": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/028",
+          "scores": {
+            "50ms": {
+              "tp": 5,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/029",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/030",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/031",
+          "scores": {
+            "50ms": {
+              "tp": 6,
+              "fp": 2,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 8,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 5
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/032",
+          "scores": {
+            "50ms": {
+              "tp": 7,
+              "fp": 3,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 9,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 5
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/033",
+          "scores": {
+            "50ms": {
+              "tp": 13,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 14,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/034",
+          "scores": {
+            "50ms": {
+              "tp": 6,
+              "fp": 3,
+              "fn": 8,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 6,
+              "fp": 3,
+              "fn": 8,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/035",
+          "scores": {
+            "50ms": {
+              "tp": 26,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 6
+            },
+            "100ms": {
+              "tp": 26,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 6
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/036",
+          "scores": {
+            "50ms": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/037",
+          "scores": {
+            "50ms": {
+              "tp": 8,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 9,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 5
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/038",
+          "scores": {
+            "50ms": {
+              "tp": 12,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            },
+            "100ms": {
+              "tp": 12,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/039",
+          "scores": {
+            "50ms": {
+              "tp": 4,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/040",
+          "scores": {
+            "50ms": {
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/041",
+          "scores": {
+            "50ms": {
+              "tp": 1,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/042",
+          "scores": {
+            "50ms": {
+              "tp": 10,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            },
+            "100ms": {
+              "tp": 11,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/043",
+          "scores": {
+            "50ms": {
+              "tp": 13,
+              "fp": 3,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 5
+            },
+            "100ms": {
+              "tp": 14,
+              "fp": 2,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 7
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/044",
+          "scores": {
+            "50ms": {
+              "tp": 10,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            },
+            "100ms": {
+              "tp": 11,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 8
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/045",
+          "scores": {
+            "50ms": {
+              "tp": 8,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 8,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/046",
+          "scores": {
+            "50ms": {
+              "tp": 0,
+              "fp": 2,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/047",
+          "scores": {
+            "50ms": {
+              "tp": 6,
+              "fp": 2,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 6,
+              "fp": 2,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/048",
+          "scores": {
+            "50ms": {
+              "tp": 4,
+              "fp": 1,
+              "fn": 8,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 4,
+              "fp": 1,
+              "fn": 8,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/049",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 5
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/050",
+          "scores": {
+            "50ms": {
+              "tp": 1,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 1,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/051",
+          "scores": {
+            "50ms": {
+              "tp": 9,
+              "fp": 2,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 10,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/052",
+          "scores": {
+            "50ms": {
+              "tp": 8,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 4
+            },
+            "100ms": {
+              "tp": 8,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/053",
+          "scores": {
+            "50ms": {
+              "tp": 1,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/054",
+          "scores": {
+            "50ms": {
+              "tp": 0,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 0,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/055",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/056",
+          "scores": {
+            "50ms": {
+              "tp": 1,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/057",
+          "scores": {
+            "50ms": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/058",
+          "scores": {
+            "50ms": {
+              "tp": 15,
+              "fp": 2,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 9
+            },
+            "100ms": {
+              "tp": 17,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 14
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/059",
+          "scores": {
+            "50ms": {
+              "tp": 23,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            },
+            "100ms": {
+              "tp": 23,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/060",
+          "scores": {
+            "50ms": {
+              "tp": 4,
+              "fp": 3,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 5,
+              "fp": 2,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/061",
+          "scores": {
+            "50ms": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/062",
+          "scores": {
+            "50ms": {
+              "tp": 5,
+              "fp": 3,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 7,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 5
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/063",
+          "scores": {
+            "50ms": {
+              "tp": 16,
+              "fp": 4,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 6
+            },
+            "100ms": {
+              "tp": 17,
+              "fp": 3,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 8
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/064",
+          "scores": {
+            "50ms": {
+              "tp": 7,
+              "fp": 3,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 5
+            },
+            "100ms": {
+              "tp": 7,
+              "fp": 3,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 5
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/065",
+          "scores": {
+            "50ms": {
+              "tp": 12,
+              "fp": 3,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 13,
+              "fp": 2,
+              "fn": 3,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/066",
+          "scores": {
+            "50ms": {
+              "tp": 7,
+              "fp": 2,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            },
+            "100ms": {
+              "tp": 7,
+              "fp": 2,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/067",
+          "scores": {
+            "50ms": {
+              "tp": 0,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/068",
+          "scores": {
+            "50ms": {
+              "tp": 14,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 4
+            },
+            "100ms": {
+              "tp": 14,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 4
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/069",
+          "scores": {
+            "50ms": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/070",
+          "scores": {
+            "50ms": {
+              "tp": 2,
+              "fp": 3,
+              "fn": 9,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 2,
+              "fn": 8,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 3
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/071",
+          "scores": {
+            "50ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "exact_rallies": 1,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 2
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/072",
+          "scores": {
+            "50ms": {
+              "tp": 8,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            },
+            "100ms": {
+              "tp": 8,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 1
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/073",
+          "scores": {
+            "50ms": {
+              "tp": 4,
+              "fp": 5,
+              "fn": 4,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 0
+            },
+            "100ms": {
+              "tp": 6,
+              "fp": 3,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 5
+            }
+          }
+        },
+        {
+          "id": "china_wang_antonsen/074",
+          "scores": {
+            "50ms": {
+              "tp": 14,
+              "fp": 1,
+              "fn": 2,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 0,
+              "abs_error_frames": 2
+            },
+            "100ms": {
+              "tp": 15,
+              "fp": 0,
+              "fn": 1,
+              "exact_rallies": 0,
+              "rallies": 1,
+              "first_hits": 1,
+              "first_hits_found": 1,
+              "abs_error_frames": 4
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "temporal_model_version": 3,
+  "norm_scope": "frame"
+}

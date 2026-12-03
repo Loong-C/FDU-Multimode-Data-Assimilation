@@ -1,0 +1,33 @@
+"""Supplementary frozen-reference sensitivity over saved training-clip predictions."""
+from pathlib import Path
+import contextlib
+import importlib.util
+import json
+import hashlib
+import sys
+
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT))
+source=ROOT/'results/hit_detection/fuzhou-reference-sensitivity/score_model_sensitivity.py'
+spec=importlib.util.spec_from_file_location('frozen_interval_sensitivity',source)
+module=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+plan=json.loads((ROOT/'data/work/hit_native_backend_pair/invocation.json').read_bytes())
+module.MODELS={name:(Path(row['work']).name,
+    (Path(row['work'])/'development.json').relative_to(ROOT).as_posix(),
+    hashlib.sha256(Path(row['model']).read_bytes()).hexdigest()) for name,row in plan['runs'].items()}
+module.OUT=ROOT/'data/work/hit_native_backend_pair/interval-sensitivity'
+module.OUT.mkdir(exist_ok=True)
+with (module.OUT/'run.log').open('w',encoding='utf-8') as log,contextlib.redirect_stdout(log):
+    module.main()
+path=module.OUT/'model-sensitivity.json'
+report=json.loads(path.read_bytes())
+report['validation']['actual_scores_checked_with_assignment_oracle']=24*len(module.MODELS)
+report['command']='python data/work/native_pair_interval_sensitivity.py'
+report['adapter_lf_sha256']=hashlib.sha256(Path(__file__).read_bytes().replace(b'\r\n',b'\n')).hexdigest()
+report['methods']['independence']=('Supplementary diagnostic added after the native baseline original-reference results were seen. '
+    'All three clips are training sources. Non-blind pixel-review intervals were frozen before these models were trained; '
+    'neither model uses that proposal in training. No detector was rerun or model selected here. '
+    'Original scores and source proposal remain unchanged. This is post-hoc sensitivity, not independent accuracy validation.')
+path.write_text(json.dumps(report,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+print(json.dumps({k:v['summaries'] for k,v in report['models'].items()},indent=2))

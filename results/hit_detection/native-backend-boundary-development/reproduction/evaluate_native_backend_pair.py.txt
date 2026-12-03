@@ -1,0 +1,45 @@
+"""Capture exit status and exact streams of the fixed downstream checks."""
+from datetime import datetime, timezone
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+ROOT=Path(__file__).resolve().parents[2]
+plan=json.loads((ROOT/'data/work/hit_native_backend_pair/invocation.json').read_bytes())
+name=sys.argv[1]; action=sys.argv[2]
+item=plan['runs'][name]; work=Path(item['work']); model=Path(item['model'])
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+if action=='clips':
+    template=ROOT/'data/work/hit_promoted_frame_adaptation/evaluate_training_clips.py'
+    source=template.read_text(encoding='utf-8').replace('rally_hit_promoted_frame.npz',model.name)
+    evaluator=work/'evaluate_training_clips.py'
+    evaluator.write_text(source,encoding='utf-8')
+    command=[sys.executable,'-u',str(evaluator)]
+elif action=='windows':
+    command=[sys.executable,'-u','-m','scripts.probe_hit_camera_windows','--model',str(model),
+             '--output',str(work/'camera-windows.json'),'--threads','2']
+elif action=='bfmd':
+    command=[sys.executable,'-u','-m','scripts.evaluate_hit_bfmd','--model',str(model),
+             '--expect-sha256',digest(model),'--split','validation','--output',str(work/'full-clock-validation.json')]
+elif action=='verify':
+    command=[sys.executable,'-u',str(ROOT/'data/work/verify_native_backend_pair.py'),name]
+else:
+    raise ValueError(action)
+expected=digest(model)
+started=time.perf_counter(); when=datetime.now(timezone.utc).isoformat()
+with (work/(action+'.stdout.bin')).open('wb') as out, (work/(action+'.stderr.bin')).open('wb') as err:
+    child=subprocess.Popen(command,cwd=ROOT,stdout=out,stderr=err,
+                           creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+    code=child.wait()
+result=dict(command=command,started_utc=when,elapsed_s=time.perf_counter()-started,
+            native_returncode=code,model_sha256=expected,model_unchanged=digest(model)==expected,
+            stdout_sha256=digest(work/(action+'.stdout.bin')),stderr_sha256=digest(work/(action+'.stderr.bin')))
+(work/(action+'-process.json')).write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
+print(json.dumps(result),flush=True)
+if code:
+    print((work/(action+'.stderr.bin')).read_bytes().decode(errors='replace'),flush=True)
+    raise SystemExit(1)
+assert result['model_unchanged']

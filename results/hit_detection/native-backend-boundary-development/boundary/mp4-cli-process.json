@@ -1,0 +1,30 @@
+{
+  "command": [
+    "D:\\Users\\hp\\anaconda3\\python.exe",
+    "-m",
+    "badminton.hit_video",
+    "F:\\Personal\\Code\\badminton\\data\\raw\\tracknetv3\\Professional\\match4\\video\\1_03_02.mp4",
+    "--model",
+    "F:\\Personal\\Code\\badminton\\data\\work\\hit_native_backend_boundary\\rally_hit_native_boundary.npz",
+    "--cache-dir",
+    "F:\\Personal\\Code\\badminton\\data\\work\\hit_cut_validation\\1_03_02",
+    "--checkpoint-dir",
+    "F:\\Personal\\Code\\badminton\\data\\work\\stage7\\official_tracknet",
+    "--device",
+    "cpu",
+    "--mode",
+    "pose",
+    "--timing",
+    "visual",
+    "--output",
+    "F:\\Personal\\Code\\badminton\\data\\work\\hit_native_backend_boundary\\mp4-cli.json"
+  ],
+  "native_returncode": 0,
+  "elapsed_s": 4.221286399988458,
+  "model_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+  "video_sha256": "a1a98a4a7a0a07f1b63ed3bbbdb4a7e812743ce3852415af0a261d2ae253e304",
+  "cache_used": true,
+  "scope": "Public MP4 CLI check on the first fixed development clip using verified cached pixel observations; no fresh pixel tracker or independent test.",
+  "stdout_sha256": "0b7ba7229de7b3bd633144b18ada5db3cb26b3fb5a1f46049bea7908c4d07041",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

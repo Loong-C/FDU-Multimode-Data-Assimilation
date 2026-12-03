@@ -1,0 +1,65 @@
+"""Compare all prespecified development measures; preserve regressions and edge TPs."""
+from hashlib import sha256
+import json
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[2]
+WORK=ROOT/'data/work/hit_native_backend_pair'
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+plan=read(WORK/'invocation.json')
+rows={}; raw={}
+for name,item in plan['runs'].items():
+    work=Path(item['work']); model=Path(item['model'])
+    inputs={n:work/n for n in ('development.json','camera-windows.json','full-clock-validation.json',
+                             'execution-verification.json','training-process.json')}
+    for action in ('clips','windows','bfmd','verify'):
+        inputs[action+'-process.json']=work/(action+'-process.json')
+        assert read(inputs[action+'-process.json'])['native_returncode']==0
+    validation=read(model.with_suffix('.validation.json'))
+    dev,windows,bfmd=(read(inputs[n]) for n in ('development.json','camera-windows.json','full-clock-validation.json'))
+    actual=digest(model)
+    assert validation['model_sha256']==dev['model_sha256']==bfmd['model_sha256']==actual
+    assert windows['windows']==102
+    w=windows['models'][actual]['variants']
+    summary={k:{t:s['all_confirmed'] for t,s in v.items()} for k,v in dev['summaries'].items()}
+    rows[name]=dict(model_sha256=actual,training_exit=read(inputs['training-process.json'])['native_returncode'],
+        members=[dict(seed=m['seed'],epoch=m['selected_epoch']) for m in validation['members']],
+        selected_policy=validation['selected_policy'],dataset=validation['dataset'],
+        training_clips=summary,full_bfmd_global=bfmd['global_with_outside'],
+        full_bfmd_inside=bfmd['overall'],camera_windows={k:v['totals'] for k,v in w.items()},
+        input_sha256={n:digest(p) for n,p in inputs.items()})
+    raw[name]=dict(dev=dev,windows=windows,w=w)
+before,after=raw['baseline'],raw['boundary']
+assert before['dev']['case_selection_sha256']==after['dev']['case_selection_sha256']
+assert before['windows']['sources']==after['windows']['sources']
+clip_changes=[]
+for tag,old in before['dev']['clips'].items():
+    new=after['dev']['clips'][tag]
+    assert old['reference']==new['reference']
+    if old['frames']!=new['frames']:
+        clip_changes.append(dict(clip=tag,cohort=old['cohort'],before=old['frames'],after=new['frames'],
+            removed=sorted(set(old['frames'])-set(new['frames'])),added=sorted(set(new['frames'])-set(old['frames'])),
+            scores_before=old['scores'],scores_after=new['scores']))
+window_changes={}
+for variant in ('raw','enhanced'):
+    changes=[]
+    for old,new in zip(before['w'][variant]['rows'],after['w'][variant]['rows'],strict=True):
+        assert all(old[k]==new[k] for k in ('clip','window','references'))
+        left=[e['frame'] for e in old['events']]; right=[e['frame'] for e in new['events']]
+        if left!=right:
+            changes.append(dict(clip=old['clip'],window=old['window'],references=old['references'],
+                before=left,after=right,scores_before=old['scores'],scores_after=new['scores']))
+    window_changes[variant]=changes
+report=dict(scope=plan['comparison'],pair_plan_sha256=digest(WORK/'invocation.json'),
+            evaluation_plan_sha256=digest(WORK/'evaluation-plan.json'),models=rows,
+            optimization_scope=read(WORK/'optimization-scope.json'),
+            changed_training_clip_frames=clip_changes,changed_camera_window_frames=window_changes,
+            inference_has_no_new_deletion_rule=True,new_independent_test_opened=False,
+            script_sha256=digest(Path(__file__)))
+(WORK/'comparison.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+compact={name:dict(sha=row['model_sha256'],members=row['members'],
+    clips={k:{t:{m:v[m] for m in ('tp','fp','fn')} for t,v in values.items()} for k,values in row['training_clips'].items()},
+    bfmd={t:{m:v[m] for m in ('tp','fp','fn','f1')} for t,v in row['full_bfmd_global'].items()},
+    windows=row['camera_windows']) for name,row in rows.items()}
+print(json.dumps(compact,indent=2))

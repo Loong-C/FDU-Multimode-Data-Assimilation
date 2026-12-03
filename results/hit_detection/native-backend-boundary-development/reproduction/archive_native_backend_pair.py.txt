@@ -1,0 +1,47 @@
+"""Archive the completed pair only after all prescribed processes succeed."""
+from hashlib import sha256
+import json
+from pathlib import Path
+import shutil
+
+ROOT=Path(__file__).resolve().parents[2]
+WORK=ROOT/'data/work/hit_native_backend_pair'
+DEST=ROOT/'results/hit_detection/native-backend-boundary-development'
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+plan=read(WORK/'invocation.json')
+comparison=read(WORK/'comparison.json')
+assert not DEST.exists(), 'Preserve an existing archive'
+for name,item in plan['runs'].items():
+    work=Path(item['work'])
+    assert read(work/'training-process.json')['native_returncode']==0
+    for action in ('clips','windows','bfmd','verify'):
+        assert read(work/(action+'-process.json'))['native_returncode']==0
+    assert read(work/'mp4-cli-verification.json')['api_event_objects_exactly_equal']
+    assert digest(item['model'])==comparison['models'][name]['model_sha256']
+DEST.mkdir(parents=True)
+def copy(source,relative):
+    target=DEST/relative
+    target.parent.mkdir(parents=True,exist_ok=True)
+    shutil.copyfile(source,target)
+for name in ('invocation.json','evaluation-plan.json','optimization-scope.json','comparison.json'):
+    copy(WORK/name,Path(name))
+for name in ('run_native_boundary_pair.py','evaluate_native_backend_pair.py','verify_native_backend_pair.py',
+             'compare_native_backend_pair.py','trace_training_exit.py','archive_native_backend_pair.py',
+             'native_pair_interval_sensitivity.py','verify_native_pair_mp4_cli.py'):
+    copy(ROOT/'data/work'/name,Path('reproduction')/(name+'.txt'))
+for source in (WORK/'interval-sensitivity').rglob('*'):
+    if source.is_file():
+        copy(source,source.relative_to(WORK))
+for name,item in plan['runs'].items():
+    work=Path(item['work'])
+    for source in sorted(work.rglob('*')):
+        if source.is_file() and source.suffix in ('.json','.jsonl','.npz','.bin','.py'):
+            relative=Path(name)/source.relative_to(work)
+            if source.suffix=='.py':
+                relative=relative.with_name(relative.name+'.txt')
+            copy(source,relative)
+files={p.relative_to(DEST).as_posix():digest(p) for p in sorted(DEST.rglob('*')) if p.is_file()}
+(DEST/'integrity.json').write_text(json.dumps(dict(files_sha256=files,
+    scope='Native backend baseline and boundary-negative augmentation; development data only. All native training and evaluation process return codes are preserved. No held-out predictions.'),indent=2)+'\n',encoding='utf-8')
+print(json.dumps(dict(files=len(files),bytes=sum(p.stat().st_size for p in DEST.rglob('*') if p.is_file()))))

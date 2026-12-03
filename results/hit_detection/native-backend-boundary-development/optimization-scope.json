@@ -1,0 +1,17 @@
+{
+  "runs": {
+    "baseline": {
+      "sequences": 3957,
+      "batches_per_epoch": 124,
+      "updates_per_member": 744,
+      "members": 2
+    },
+    "boundary": {
+      "sequences": 4408,
+      "batches_per_epoch": 138,
+      "updates_per_member": 828,
+      "members": 2
+    }
+  },
+  "scope": "Six epochs and the same learning-rate schedule per epoch; adding 451 sequences also changes minibatch grouping/order and increases optimizer updates from 744 to 828 per member. The paired experiment measures the full augmentation recipe, not negative sample content at a fixed optimizer-step budget. Original encoded feature/target prefix equality was audited separately."
+}

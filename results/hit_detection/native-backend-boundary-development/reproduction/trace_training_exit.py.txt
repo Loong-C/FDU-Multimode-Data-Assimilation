@@ -1,0 +1,46 @@
+"""Record interpreter control flow without suppressing or changing failures."""
+import atexit
+from datetime import datetime, timezone
+import faulthandler
+import json
+import os
+from pathlib import Path
+import runpy
+import sys
+import threading
+import traceback
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+destination = Path(sys.argv[1]).resolve()
+destination.parent.mkdir(parents=True, exist_ok=True)
+log = destination.open('a', encoding='utf-8', buffering=1)
+faulthandler.enable(file=log, all_threads=True)
+
+def record(kind, **data):
+    log.write(json.dumps(dict(time=datetime.now(timezone.utc).isoformat(), kind=kind,
+                              pid=os.getpid(), **data), ensure_ascii=False) + '\n')
+    log.flush()
+    os.fsync(log.fileno())
+
+original_unraisable = sys.unraisablehook
+def unraisable(event):
+    record('unraisable', exception=repr(event.exc_value), object=repr(event.object))
+    original_unraisable(event)
+sys.unraisablehook = unraisable
+
+@atexit.register
+def final_callback():
+    record('atexit_callback', finalizing=sys.is_finalizing(),
+           threads=[dict(name=t.name, daemon=t.daemon, alive=t.is_alive()) for t in threading.enumerate()])
+
+sys.argv = ['scripts.train_hit_raw_adaptation'] + sys.argv[2:]
+record('begin', argv=sys.argv)
+try:
+    runpy.run_module('scripts.train_hit_raw_adaptation', run_name='__main__')
+except BaseException as exc:
+    record('runpy_exception', exception=repr(exc), traceback=traceback.format_exc())
+    raise
+else:
+    record('runpy_returned_normally')
+    print('Training module returned normally; interpreter exit still pending.', flush=True)

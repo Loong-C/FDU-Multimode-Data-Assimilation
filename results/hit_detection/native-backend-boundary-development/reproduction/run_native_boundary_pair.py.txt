@@ -1,0 +1,88 @@
+"""Freeze and run a controlled native-GRU baseline / boundary augmentation pair."""
+from datetime import datetime, timezone
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+PARENT = ROOT / 'results/hit_detection/rally_hit_raw.npz'
+EXPECTED = '6c77beb994cc273145c2cbc872846a7e3fa5b29b6afa8c5c2cc2650181c4fed4'
+PLAN = ROOT / 'data/work/hit_native_backend_pair/invocation.json'
+
+def digest(path, lf=False):
+    raw = Path(path).read_bytes()
+    return sha256(raw.replace(b'\r\n', b'\n') if lf else raw).hexdigest()
+
+def stamp():
+    return datetime.now(timezone.utc).isoformat()
+
+def write(path, value):
+    path.write_text(json.dumps(value, indent=2, allow_nan=False)+'\n', encoding='utf-8')
+
+def prepare():
+    from scripts.evaluate_hit_native import code_provenance
+    assert digest(PARENT) == EXPECTED
+    files = ('scripts/train_hit_raw_adaptation.py', 'scripts/train_hit_rally.py',
+             'scripts/train_hit_detector.py', 'scripts/hit_training_data.py',
+             'scripts/hit_exposed_training.py', 'scripts/hit_boundary_training.py',
+             'data/work/trace_training_exit.py', 'data/work/run_native_boundary_pair.py')
+    plan = dict(created_utc=stamp(), start_revision=subprocess.check_output(
+        ['git','rev-parse','HEAD'], cwd=ROOT, text=True).strip(),
+        parent_model_sha256=EXPECTED, code=code_provenance(),
+        training_source_lf_sha256={p:digest(ROOT/p,lf=True) for p in files},
+        comparison='Same native GRU training backend, raw parent, seeds, six epochs, learning rate, frame normalization and fifteen exposed raw clips. Only boundary-negative-views changes 0 to 1; added examples use only the five BFMD training matches. No Fuzhou review overlay. Validation selects checkpoints and decoder policies. No sealed v3, BFMD test or legacy predictions.',
+        historical_cudnn_model_sha256='e47cc193db24db4fe33c5e75f96bd01ba600ad3236e46dac8eead45e69ca8038',
+        historical_control_scope='Diagnostic only: CUDA GRU training backend differs, including numerical/random execution.',
+        downstream_checks=['15 complete training clips on native clocks', '102 fixed overlapping camera windows',
+                           '2 BFMD validation matches on complete source clocks', 'independent archive and source-clock recomputation'], runs={})
+    for name, count in (('baseline',0),('boundary',1)):
+        work = ROOT / ('data/work/hit_native_backend_' + name)
+        model = work / ('rally_hit_native_' + name + '.npz')
+        command = [sys.executable,'-u',str(ROOT/'data/work/trace_training_exit.py'),str(work/'trace.jsonl'),
+            '--model',str(PARENT),'--output',str(model),'--epochs','6','--learning-rate','0.0001',
+            '--camera-views','1','--camera-target-policy','visible-events-v2','--include-exposed-v2',
+            '--threads','2','--device','cuda','--norm-scope','frame','--gru-training-backend','auto',
+            '--boundary-negative-views',str(count)]
+        plan['runs'][name] = dict(work=str(work), model=str(model), command=command,
+                                 expected_dataset_size=3957+451*count, boundary_negative_views=count)
+    PLAN.parent.mkdir(parents=True,exist_ok=True)
+    assert not PLAN.exists(), 'Preserve the frozen pair plan'
+    write(PLAN,plan)
+    print('Frozen pair',digest(PLAN),flush=True)
+
+def run(name):
+    plan=json.loads(PLAN.read_bytes())
+    for path,value in {**plan['code']['source_lf_sha256'],**plan['training_source_lf_sha256']}.items():
+        assert digest(ROOT/path,lf=True)==value,path
+    assert digest(PARENT)==EXPECTED
+    item=plan['runs'][name]
+    work=Path(item['work']); work.mkdir(parents=True,exist_ok=True)
+    assert not (work/'trace.jsonl').exists(), 'Do not overwrite a started run'
+    write(work/'invocation.json',dict(plan, selected_run=name, pair_plan_sha256=digest(PLAN)))
+    started=time.perf_counter(); start=stamp()
+    with (work/'training.stdout.bin').open('wb') as log, (work/'training.stderr.bin').open('wb') as err:
+        child=subprocess.Popen(item['command'],cwd=ROOT,stdout=subprocess.PIPE,stderr=err,
+                               creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+        for line in iter(child.stdout.readline,b''):
+            log.write(line); log.flush()
+            print(line.decode('utf-8',errors='replace').rstrip(),flush=True)
+        returncode=child.wait()
+    result=dict(started_utc=start,finished_utc=stamp(),elapsed_s=time.perf_counter()-started,
+                command=item['command'],native_returncode=returncode,native_returncode_hex=hex(returncode&0xffffffff),
+                pair_plan_sha256=digest(PLAN),stdout_sha256=digest(work/'training.stdout.bin'),
+                stderr_sha256=digest(work/'training.stderr.bin'))
+    write(work/'training-process.json',result)
+    print('Native training process:',json.dumps(result),flush=True)
+    if returncode:
+        raise SystemExit(1)
+
+if __name__=='__main__':
+    if sys.argv[1]=='freeze':
+        prepare()
+    else:
+        assert sys.argv[1] in ('baseline','boundary')
+        run(sys.argv[1])
