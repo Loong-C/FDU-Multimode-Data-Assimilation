@@ -136,5 +136,68 @@ class NativeScoreTests(unittest.TestCase):
                 self.assertEqual(detector.call_count, 1)
 
 
+class NativeFusionFreezeTests(unittest.TestCase):
+    def setUp(self):
+        temporary = TemporaryDirectory(); self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.video = self.root / 'source.avi'
+        writer = cv2.VideoWriter(str(self.video), cv2.VideoWriter_fourcc(*'MJPG'), 25, (32, 24))
+        self.assertTrue(writer.isOpened())
+        for i in range(12): writer.write(np.full((24, 32, 3), 10*i, np.uint8))
+        writer.release()
+        self.base = self.root / 'base.npz'; self.base.write_bytes(b'base fixture')
+        self.fusion = self.root / 'fusion.npz'; self.fusion.write_bytes(b'fusion fixture')
+        self.clock = np.arange(12)/25
+        self.reference = dict(clip_at(self.clock, points=(4,)), video=str(self.video), video_sha256=digest(self.video))
+        self.manifest = self.root / 'references.json'
+        self.manifest.write_text(json.dumps(dict(clips=[self.reference])), encoding='utf-8')
+        self.args = Namespace(manifest=self.manifest, model=self.base, mode='pose', output=self.root/'scores.json',
+            cache_root=self.root/'cache', device='cpu', expect_code_sha256=None,
+            expect_model_sha256=digest(self.base), expect_manifest_sha256=digest(self.manifest),
+            fusion_model=self.fusion, expect_fusion_model_sha256=digest(self.fusion))
+        self.prediction = dict(predictions(self.clock, [4]), video_sha256=digest(self.video),
+            temporal_model_sha256=digest(self.base), mode='pose', timing='visual',
+            trajectory_fusion=dict(model_sha256=digest(self.fusion), base_model_sha256=digest(self.base)))
+
+    def test_fusion_and_arm_bindings_dispatched_and_recorded(self):
+        for name, key in [('fusion', 'trajectory_fusion'), ('arm', 'arm_fusion')]:
+            args = Namespace(**(vars(self.args) | dict(fusion_model=None, expect_fusion_model_sha256=None)
+                | {name+'_model': self.fusion, 'expect_'+name+'_model_sha256': digest(self.fusion)}))
+            prediction = dict(self.prediction); prediction[key] = prediction.pop('trajectory_fusion')
+            with patch.object(native, 'predict_video', return_value=prediction) as detector, \
+                 patch.object(native, 'read_clock', return_value=self.clock):
+                report = native.evaluate(args)
+            self.assertEqual(detector.call_args.kwargs[name+'_model_path'], self.fusion)
+            self.assertEqual(report['freeze'][name+'_model_sha256'], digest(self.fusion))
+            self.assertTrue(report['summary']['100ms']['all_confirmed']['exact'])
+            self.assertEqual(report, json.loads(args.output.read_bytes()))
+
+    def test_bad_hash_or_orphan_hash_or_wrong_mode_rejected_before_prediction(self):
+        protected = self.root/'fusion.json'; protected.write_bytes(b'protected weights')
+        cases = [dict(expect_fusion_model_sha256=None), dict(fusion_model=None),
+                 dict(expect_fusion_model_sha256='0'*64), dict(mode='track'),
+                 dict(arm_model=self.fusion, expect_arm_model_sha256=digest(self.fusion)),
+                 dict(output=protected, fusion_model=protected, expect_fusion_model_sha256=digest(protected))]
+        with patch.object(native, 'predict_video') as detector:
+            for changes in cases:
+                with self.subTest(changes=changes), self.assertRaises(ValueError):
+                    native.evaluate(Namespace(**(vars(self.args) | changes)))
+            detector.assert_not_called()
+
+    def test_prediction_binding_must_match_and_mutation_cannot_publish_report(self):
+        for binding in ({}, dict(model_sha256='0'*64, base_model_sha256=digest(self.base)),
+                        dict(model_sha256=digest(self.fusion), base_model_sha256='0'*64)):
+            with patch.object(native, 'predict_video', return_value=dict(self.prediction, trajectory_fusion=binding)), \
+                 patch.object(native, 'read_clock', return_value=self.clock):
+                with self.assertRaisesRegex(ValueError, 'provenance'): native.evaluate(self.args)
+            self.assertFalse(self.args.output.exists())
+        def mutate(*args, **kwargs):
+            self.fusion.write_bytes(b'changed during prediction')
+            return self.prediction
+        with patch.object(native, 'predict_video', side_effect=mutate), patch.object(native, 'read_clock', return_value=self.clock):
+            with self.assertRaisesRegex(ValueError, 'changed during'): native.evaluate(self.args)
+        self.assertFalse(self.args.output.exists())
+
+
 if __name__ == "__main__":
     unittest.main()

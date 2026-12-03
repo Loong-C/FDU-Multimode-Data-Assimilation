@@ -1,0 +1,50 @@
+"""Independently locate actual reliable observations on sampled native frames."""
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from badminton import hit_future_arm as future
+from prepare_future_arm import WORK,OLD,read,write,digest
+from evaluate_guarded_events import cached
+
+assert not (WORK/'data-verification.json').exists()
+data=read(WORK/'data.json');previous=read(OLD/'data.json');rng=np.random.default_rng(7319);checks=[];observations=0
+for group in ('training','validation','raw_evaluation'):
+    assert len(data[group])==len(previous[group])
+    for row,old in zip(data[group],previous[group]):
+        assert {k:v for k,v in row.items() if k!='future_arm'}==old
+        z=cached(row);t=z['times'];view=z.get('main_view',np.ones(len(t),bool))
+        info=row['future_arm'];path=ROOT/info['path'];source=ROOT/info['free_arm_source']['path']
+        assert digest(path)==info['sha256'] and digest(source)==info['free_arm_source']['sha256']
+        with np.load(path,allow_pickle=False) as a:values=a['observations'];reliable=a['observation_gate'];indices=a['source_indices']
+        with np.load(source,allow_pickle=False) as a:arms=a['free_arm'];gate=a['free_gate']
+        assert values.shape==(len(t),future.TOKENS,future.TOKEN_WIDTH) and values.dtype==np.float32 and np.isfinite(values).all()
+        np.testing.assert_array_equal(reliable,indices>=0);assert not values[~reliable].any()
+        assert not reliable[~view].any()
+        frames=rng.choice(len(t),min(100,len(t)),replace=False);token_checks=0
+        for f in frames:
+            expected=np.full((4,4),-1,np.int64)
+            if view[f]:
+                stop=int(f)
+                while stop+1<len(t) and view[stop+1] and t[stop+1]-t[stop]<=.050000001 and t[stop+1]-t[f]<=.8+1e-9:stop+=1
+                for hand in range(4):
+                    if gate[f,hand]:expected[0,hand]=f
+                    for slot,(lo,hi) in enumerate(zip(future.HORIZONS_S[:-1],future.HORIZONS_S[1:]),1):
+                        possible=[i for i in range(int(f)+1,stop+1) if gate[i,hand] and t[i]>=t[f]+lo+1e-9 and t[i]<=t[f]+hi+1e-9]
+                        if possible:expected[slot,hand]=possible[0]
+            np.testing.assert_array_equal(indices[f],expected.ravel(),err_msg=row['id']+'/'+str(f))
+            for token,source_frame in enumerate(expected.ravel()):
+                if source_frame<0:continue
+                np.testing.assert_array_equal(values[f,token,:-1],arms[source_frame,token%4])
+                assert values[f,token,-1]==np.float32((t[source_frame]-t[f])/.8)
+                token_checks+=1
+        if 'background' in row:assert digest(OLD/row['background']['path'])==row['background']['sha256']
+        observations+=token_checks
+        checks.append(dict(group=group,id=row['id'],source_frames=len(t),independently_enumerated_rows=len(frames),actual_observations_checked=token_checks))
+        print('Verified source identities and real observation values:',group,row['id'],flush=True)
+assert {r['id'] for r in data['training'] if r['kind']=='bfmd'}.isdisjoint(r['id'] for r in data['validation'])
+write(WORK/'data-verification.json',dict(all_checks_passed=True,all_original_record_metadata_and_source_hashes_unchanged=True,
+    original_array_checks=data['original_array_checks'],checks=checks,
+    independently_enumerated_rows=sum(r['independently_enumerated_rows'] for r in checks),
+    actual_observations_checked=observations,no_independent_test=True,script_sha256=digest(Path(__file__))))

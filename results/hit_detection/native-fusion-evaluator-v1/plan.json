@@ -1,0 +1,48 @@
+{
+  "scope": "Two training-video replays only. Existing automatic pixel caches are copied and hash-verified; no new tracker extraction, no independent-test predictions.",
+  "base_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+  "manifest_sha256": "7294a4329f3f5b9136133d5528e72102f3465775ddae3063d0a60d5c28093695",
+  "code": {
+    "source_lf_sha256": {
+      "badminton/event_scores.py": "e52ba3dfd450d3a297c18f9523b768f795f1ab46655c4ae8079e972d0ae9133e",
+      "badminton/hit_arm_fusion.py": "c54bd8a144515d2a2c114b92505872ab8edeb0dc6b1a6e36617c95daabc8e835",
+      "badminton/hit_arm_motion.py": "09a3f7f4e5114af5887186f8911f35581278f181f9a6224022fe47156b48d028",
+      "badminton/hit_detector.py": "9d03e8685f68268969111f981252d9bd2263564cc8624e30ebd8b4863c238be2",
+      "badminton/hit_flight.py": "9c3322d77cd5dd910462d5a58e1daee5e73047e0c89371417d277f78a1a710b6",
+      "badminton/hit_kinematics.py": "1d6518a17248e7d50c451d44d364eb9a3acb9c44619ffb851d7d58e2d72712f6",
+      "badminton/hit_multimodal.py": "650c9e851980006c7b6efa455a8109050c81264f8b622c968cca0ded4e33e197",
+      "badminton/hit_rally_model.py": "5f3d976b6d255bb6e75fcd294500ed8307fa89e0d7514bb8181fcf69d302cd01",
+      "badminton/hit_tcn.py": "34d75cdd555d9ed8d474c9947ec1ce2598b990f3d595587a5d8d732460d5ff24",
+      "badminton/hit_timing.py": "b38660044659e3c391b43639a383c4af4d4328c98aabb161b4ed324094382b46",
+      "badminton/hit_temporal_calibration.py": "1b97edf3b9f52bfcd149a685ecbabc42dd99512c3d6c6242312f4ff6497e9c02",
+      "badminton/hit_trajectory_fusion.py": "b2b182bc717abfeb9c731f864c746dd5c48096c86baaef9d59e57120bc1fcab2",
+      "badminton/hit_trajectory_package.py": "597696888aebb0d759092e83c726eeaba62dcd268a2a112d7fe53e324d4cbbb6",
+      "badminton/hit_video.py": "f3e3e05b88945b1d9f7d413895ddd436b0eece7e53838ffb64d6f1aafc19b5a5",
+      "badminton/hit_wrist.py": "2d3a008c0f369685cdbe4cba32a1ba50b29cbd257a3d5eb83605e72d48bff848",
+      "badminton/reconstruct.py": "aa8024c0fcac7875e7899cd57afd7e34a97ad5b0c9a3037de02748ce6e1baca4",
+      "badminton/video_players.py": "91eaf29c05655d28c69c95860770b53ee280736b4203663a7a89f89043f71b64",
+      "badminton/video_rally.py": "8f11096758ae290c46fb47c44cdf76b0022f7aeb53cd8c5e470e241e4d5bac88",
+      "badminton/video_shuttle.py": "4a5c82b8f1dcc16eccc6f4794b5279e3d79a986f5311754277ef294849543c97",
+      "results/hit_detection/raw-timing-calibration.json": "b649a58476643d6daa5146230fc3e990230c76f40833b5e9837c0421c781eeeb",
+      "scripts/evaluate_hit_native.py": "c39c75b74e2817218a02d95609defdb6f82f4c30e054572e9833dcfbc3ab7073",
+      "scripts/evaluate_hit_timing.py": "12576526edbe3c8aa2eaa446ddcd006fc330491dd7fcdef07ef54934f63633d4",
+      "scripts/stage7_fetch_tracknet.py": "c883c3f3162556fa18833f8a09638c55c8d350b600682f9b95486294eca80437",
+      "scripts/stage75_real.py": "4177526471e33a7234edca72550957416d9a4c11077e909b1857c39784f29d5d"
+    },
+    "code_sha256": "d524d291651dd74047c63fc2f5a4cc44248693c87675214ded01fed12bc1f625"
+  },
+  "models": {
+    "fusion": {
+      "path": "results/hit_detection/trajectory-fusion-video-v1/background.npz",
+      "sha256": "db043b6c0d9de6c0bbc551e9002e9089e083c7a8c9927decd8039f6cbc5f4c36",
+      "expected_evaluation_sha256": "59400e523a63dc050040b5b5e6892b2189fc82dc7238c88c129a6dc303fabc7d"
+    },
+    "arm": {
+      "path": "results/hit_detection/arm-motion-video-v1/static_geometry.npz",
+      "sha256": "663926ab02f0a830c99473e7b953f3cb17983aaff8adf5d2dd79bd0727fb8a64",
+      "expected_evaluation_sha256": "523b6b89240e756d1dd7b72d033df96f10f9c741501037ac471a00b7cc686064"
+    }
+  },
+  "script_sha256": "b50a1e7ceaa483208932a76287ec71e5c1e80925f7fbf48dcc3058cde016723a",
+  "test_source_sha256": "645ebb5b238284a3ed31d1fd92cc02d47b0d352e853eba1691aba53e6d95ab9a"
+}

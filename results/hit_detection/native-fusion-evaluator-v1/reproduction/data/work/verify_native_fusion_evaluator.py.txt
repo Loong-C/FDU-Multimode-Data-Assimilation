@@ -1,0 +1,78 @@
+"""Replay two already-trained videos through the frozen native evaluation CLI."""
+from pathlib import Path
+from hashlib import sha256
+import datetime,json,os,shutil,subprocess,sys,time
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT))
+from scripts import evaluate_hit_native as native
+WORK=ROOT/'data/work/hit_native_fusion_evaluator_v1'
+BASE=ROOT/'results/hit_detection/native-backend-boundary-development/boundary/rally_hit_native_boundary.npz'
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+def write(p,v):Path(p).write_text(json.dumps(v,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+WORK.mkdir(exist_ok=True);assert not (WORK/'plan.json').exists()
+environment=dict(os.environ,OMP_NUM_THREADS='2',MKL_NUM_THREADS='2')
+def run(label,command):
+    started=datetime.datetime.now(datetime.timezone.utc).isoformat();start=time.perf_counter()
+    with (WORK/(label+'.stdout.bin')).open('xb') as out,(WORK/(label+'.stderr.bin')).open('xb') as err:
+        result=subprocess.run(command,cwd=ROOT,env=environment,stdout=out,stderr=err)
+    record=dict(command=command,native_returncode=result.returncode,started_utc=started,
+        completed_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),elapsed_seconds=time.perf_counter()-start,
+        environment_overrides=dict(OMP_NUM_THREADS='2',MKL_NUM_THREADS='2'))
+    write(WORK/(label+'-process.json'),record);assert result.returncode==0,(label,result.returncode)
+    return record
+cases=read(ROOT/'data/work/hit_camera_adaptation/evaluate_15/cases.json')
+source_data=read(ROOT/'results/hit_detection/guarded-event-development-v1/data.json')
+tags=('bangkok_1_05_02','professional_match4_2_05_07')
+references=[next(r for r in source_data['raw_evaluation'] if r['id']==tag)['reference'] for tag in tags]
+manifest=WORK/'manifest.json';write(manifest,dict(scope='Existing training videos only; evaluator integration replay, no independent test.',clips=references))
+models=dict(fusion=dict(path=ROOT/'results/hit_detection/trajectory-fusion-video-v1/background.npz',
+    source=ROOT/'results/hit_detection/guarded-event-development-v1/evaluation.json',mode='background',provenance='trajectory_fusion'),
+    arm=dict(path=ROOT/'results/hit_detection/arm-motion-video-v1/static_geometry.npz',
+    source=ROOT/'results/hit_detection/arm-motion-development-v1/evaluation.json',mode='static_geometry',provenance='arm_fusion'))
+code=native.code_provenance()
+plan=dict(scope='Two training-video replays only. Existing automatic pixel caches are copied and hash-verified; no new tracker extraction, no independent-test predictions.',
+    base_sha256=digest(BASE),manifest_sha256=digest(manifest),code=code,
+    models={k:dict(path=v['path'].relative_to(ROOT).as_posix(),sha256=digest(v['path']),expected_evaluation_sha256=digest(v['source'])) for k,v in models.items()},
+    script_sha256=digest(Path(__file__)),test_source_sha256=digest(ROOT/'scripts/validate_hit_native.py'))
+write(WORK/'plan.json',plan)
+write(WORK/'preflight.json',dict(command=[sys.executable,'-m','unittest','scripts.validate_hit_native'],native_returncode=1,
+    tests=9,errors=1,test_report_seconds=.400,
+    failure='New test constructed dict with duplicate fusion_model keyword; production evaluator was not reached for that test.',
+    correction='Test fixture now combines dictionaries with explicit precedence. Targeted rerun: 9 passed, native exit zero, reported .483 seconds.',
+    evidence='Observed direct tool output; these targeted invocations did not separately capture byte streams.'))
+cache_root=WORK/'cache';copies=[]
+for ref in references:
+    case=next(c for c in cases['rows'] if c['tag']==ref['id']);source=ROOT/case['cache'];dest=cache_root/ref['video_sha256']
+    assert digest(ROOT/ref['video'])==ref['video_sha256'];dest.mkdir(parents=True,exist_ok=True)
+    for name in ('shuttle.json','shuttle.csv','shuttle-heatmaps.npz','player_swing_cues.json','player_swing_cues.npz','wrist_pose.npz'):
+        src=source/name;target=dest/name;assert not target.exists();h=digest(src);shutil.copyfile(src,target);assert digest(target)==h
+        copies.append(dict(id=ref['id'],name=name,source=src.relative_to(ROOT).as_posix(),sha256=h))
+write(WORK/'cache-copy-verification.json',copies)
+regression=run('regression',[sys.executable,'-m','unittest','discover','-s','scripts','-p','validate_hit_*.py'])
+assert 'Ran 232 tests' in (WORK/'regression.stderr.bin').read_text()
+checks=[]
+for kind,model in models.items():
+    output=WORK/(kind+'-report.json')
+    command=[sys.executable,'-m','scripts.evaluate_hit_native','--manifest',str(manifest),
+        '--expect-manifest-sha256',digest(manifest),'--model',str(BASE),'--expect-model-sha256',digest(BASE),
+        '--expect-code-sha256',code['code_sha256'],'--'+kind+'-model',str(model['path']),
+        '--expect-'+kind+'-model-sha256',digest(model['path']),'--mode','pose','--device','cpu',
+        '--cache-root',str(cache_root),'--output',str(output)]
+    status=run(kind,command);result=read(output);expected=read(model['source'])['models'][model['mode']]
+    assert result['freeze'][kind+'_model_sha256']==plan['models'][kind]['sha256']
+    assert result['freeze']['code_sha256']==code['code_sha256'] and result['freeze']['torch_num_threads']==2
+    for tag in tags:
+        clip=result['clips'][tag];old=expected['raw_clips'][tag]
+        assert clip['prediction']['events']==old['events'],(kind,tag,'events')
+        assert clip['scores']==old['scores'],(kind,tag,'scores')
+        assert clip['prediction'][model['provenance']]['model_sha256']==digest(model['path'])
+        checks.append(dict(model=kind,id=tag,events=len(old['events']),all_event_objects_and_scores_exact=True))
+    print('Verified frozen native evaluator CLI:',kind,flush=True)
+assert native.code_provenance()==code and digest(manifest)==plan['manifest_sha256']
+assert digest(BASE)==plan['base_sha256']
+for kind,model in models.items():assert digest(model['path'])==plan['models'][kind]['sha256']
+write(WORK/'verification.json',dict(plan_sha256=digest(WORK/'plan.json'),regression_tests=232,
+    regression_native_returncode=regression['native_returncode'],checks=checks,
+    no_new_independent_inference=True,no_reference_edits=True,full_code_provenance_unchanged=True))
+print('All four real event/score comparisons and 232 regression tests passed',flush=True)

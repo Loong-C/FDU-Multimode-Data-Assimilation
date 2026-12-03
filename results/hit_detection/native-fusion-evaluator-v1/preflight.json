@@ -1,0 +1,15 @@
+{
+  "command": [
+    "D:\\Users\\hp\\anaconda3\\python.exe",
+    "-m",
+    "unittest",
+    "scripts.validate_hit_native"
+  ],
+  "native_returncode": 1,
+  "tests": 9,
+  "errors": 1,
+  "test_report_seconds": 0.4,
+  "failure": "New test constructed dict with duplicate fusion_model keyword; production evaluator was not reached for that test.",
+  "correction": "Test fixture now combines dictionaries with explicit precedence. Targeted rerun: 9 passed, native exit zero, reported .483 seconds.",
+  "evidence": "Observed direct tool output; these targeted invocations did not separately capture byte streams."
+}

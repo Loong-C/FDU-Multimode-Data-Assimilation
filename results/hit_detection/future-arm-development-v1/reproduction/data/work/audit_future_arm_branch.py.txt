@@ -1,0 +1,58 @@
+"""Post-hoc last-epoch diagnostics: learned parameters and new-branch influence."""
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+import torch
+from scipy.optimize import linear_sum_assignment
+from badminton import hit_future_arm as future,hit_trajectory_fusion as trajectory,hit_rally_model as rally
+from prepare_future_arm import WORK,read,write,digest,start_networks
+from evaluate_future_arm import cached,load_networks,policy,scored,fast_counts,summarize_counts
+
+dest=WORK/'branch-influence.json';assert not dest.exists();torch.set_num_threads(2)
+data=read(WORK/'data.json');p=dict(policy(),score_cutoff=.65)
+report=dict(scope='Post-hoc diagnosis of epoch 40, not selected weights and not an independent test. Does not change model selection.',
+    method='Compare full trained model, its co-trained base component alone, and the full model with only the new 18 pose values erased while preserving observed delays/gates. Existing base pose branch stays intact. Ablations are out-of-distribution diagnostics, not replacement detectors.',
+    script_sha256=digest(Path(__file__)),models={})
+for mode in future.MODES:
+    path=WORK/'models'/f'{mode}-epoch-40.npz';nets=load_networks(path);initial=start_networks(mode)
+    parameters=[]
+    for net,start in zip(nets,initial):
+        changes={}
+        for prefix in ('base.','encoder.','correction.'):
+            deltas=[(value.detach()-dict(start.named_parameters())[name].detach()).flatten().numpy()
+                    for name,value in net.named_parameters() if name.startswith(prefix)]
+            flat=np.concatenate(deltas)
+            changes[prefix]=dict(changed_values=int(np.count_nonzero(flat)),l2=float(np.linalg.norm(flat)),maximum_absolute=float(abs(flat).max()))
+        parameters.append(changes)
+    totals={kind:{50:[],100:[]} for kind in ('actual','co_trained_base_only','new_pose_erased')};matches={}
+    for row in data['validation']:
+        z=cached(row);actual,preds=scored(z,p,nets)
+        base,_=trajectory.calibrated_scores(z,z['fusion_x'],z['pose_features'],z['gate'],z['candidates'],[n.base for n in nets],p,strength=1.)
+        erased=z['observations'].copy();erased[:,:,:-1]=0
+        no_pose,_=future.calibrated_scores(z,z['fusion_x'],z['pose_features'],z['gate'],z['candidates'],erased,z['observation_gate'],nets,p)
+        if mode=='future_head':np.testing.assert_array_equal(actual,no_pose)
+        refs=z['times'][row['references']];first={r['hits'][0] for r in row['rallies'] if r['hits']}
+        runs={};events_by_kind={}
+        for kind,scores in (('actual',actual),('co_trained_base_only',base),('new_pose_erased',no_pose)):
+            events=rally.decode_events(z['times'],scores,preds,**{k:p[k] for k in ('score_cutoff','separation_s','offset_gain')})
+            events_by_kind[kind]=[(e['frame'],e['peak_frame']) for e in events]
+            detections=np.array([e['time_s'] for e in events]);cost=abs(refs[:,None]-detections[None,:]);counts={}
+            for ms in (50,100):
+                c=fast_counts(refs,detections,ms/1000);okay=cost<=ms/1000+1e-12
+                ri,di=linear_sum_assignment(np.where(okay,cost,1e6));matched=set(ri[okay[ri,di]])
+                assert len(matched)==c['tp'];totals[kind][ms].append(c)
+                counts[str(ms)+'ms']=dict(c,missed_first_hits=sum(f in first and i not in matched for i,f in enumerate(row['references'])))
+            runs[kind]=counts
+        effects={}
+        for kind,scores in (('co_trained_base_only',base),('new_pose_erased',no_pose)):
+            change=abs(actual[z['candidates']]-scores[z['candidates']])
+            effects[kind]=dict(candidate_rows=len(change),changed_probability_rows=int(np.count_nonzero(change)),
+                mean_absolute_probability_change=float(change.mean()),quantiles_0_50_90_99_100=np.quantile(change,[0,.5,.9,.99,1]).tolist(),
+                changed_frame_peak_pairs=len(set(events_by_kind['actual'])^set(events_by_kind[kind])))
+        matches[row['id']]=dict(scores=runs,effects=effects)
+    summary={kind:{str(ms)+'ms':summarize_counts(v) for ms,v in tolerances.items()} for kind,tolerances in totals.items()}
+    report['models'][mode]=dict(checkpoint_sha256=digest(path),parameter_changes_from_start=parameters,summary=summary,matches=matches)
+    print(mode,{k:v['100ms'] for k,v in summary.items()},flush=True)
+write(dest,report)

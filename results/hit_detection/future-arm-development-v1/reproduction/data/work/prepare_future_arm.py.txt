@@ -1,0 +1,92 @@
+"""Freeze actual-observation arm context with paired information/availability controls."""
+from pathlib import Path
+from hashlib import sha256
+import json,subprocess,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+import torch
+from badminton import hit_future_arm as future,hit_free_arm as free
+from evaluate_guarded_events import cached as old_cached,load_networks as old_networks
+from prepare_guarded_events import WORK as OLD,BASE,BASE_SHA,CASEFILE
+WORK=ROOT/'data/work/hit_future_arm_v1'
+ARMS=ROOT/'data/work/hit_free_arm_v1'
+SOURCE=ROOT/'results/hit_detection/guarded-event-development-v1'
+START=SOURCE/'models/background-epoch-33.npz'
+START_SHA='977fbde75059a1259478793761daa9ed912d0d4929074fb8dd51239afd35e368'
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+def write(p,v):Path(p).write_text(json.dumps(v,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+
+def start_networks(mode):
+    assert digest(START)==START_SHA
+    nets=[]
+    for seed,original in zip((8649,18649),old_networks(START)):
+        torch.manual_seed(seed+400000)
+        net=future.FutureArmFusion(mode);net.base.load_state_dict(original.state_dict(),strict=True)
+        nets.append(net.eval())
+    return nets
+
+def freeze():
+    WORK.mkdir(exist_ok=True);assert not (WORK/'plan.json').exists()
+    plan=dict(version=future.VERSION,free_arm_version=free.VERSION,git_head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+        base_sha256=BASE_SHA,start_sha256=START_SHA,start_epoch=33,start_cutoff=.65,modes=list(future.MODES),
+        horizons_s=list(future.HORIZONS_S),seeds=[8649,18649],epochs=40,batch_size=2048,bags_per_class_per_step=64,
+        background_per_step=512,background_penalty=.05,learning_rate=.0003,weight_decay=.0001,
+        residual_square_penalty=.005,threads=2,device='cpu',cutoffs=[round(float(x),2) for x in np.arange(.35,.951,.05)],
+        motivation='Previous exposed development audit: of 31 missed first hits, current any-arm motion exists for 8 and actual later observations within .2/.4/.8 seconds for 11/16/25. These observations may be opponents or next contacts; coverage is not evidence of contact accuracy.',
+        inputs='Current and earliest reliable observation of each of four arms in (0,.2],(.2,.4],(.4,.8]s bins. Copy its 18 existing actual pose/motion values and relative delay/.8. No interpolation, inferred contact pose, labels, manual boundaries or candidate expansion. Split camera exclusions and >50ms clock gaps; each source gate already validates its 80-120ms motion window.',
+        architecture='Original selected trajectory_arm model remains trainable. Additional shared 19->32->16 SiLU observation encoder, masked maximum over available tokens, concatenate the 16 pooled values with original 244 inputs, then 260->64->32->1 correction with zero final layer. Output zero without an available token. No fixed player/hand ID or absolute time input.',
+        controls='Identical architecture/parameter count and paired seed+400000 initialization. current_motion uses only current tokens. future_motion uses all values; future_static zeroes 12 new motion values; future_head zeroes all 18 new pose values but retains actual observation delays. The three future modes have identical gates/ages; current differs in allowed evidence by design. Original base pose branch is unchanged in every control.',
+        supervision='Preserve all original 165901 supervised rows, 5715 source-clock positive bags, 21486 legacy negative bags, raw weight 4, 23089 BFMD training background rows and their original warm-start teacher. New AdamW state. Joint training with same event max-BCE, .005 total residual L2 and .05 teacher consistency.',
+        selection='Existing repeatedly used BFMD validation only: F1@100ms, F1@50ms, cutoff closest .65, earlier epoch, smaller cutoff. 4*41*13=2132 entries. Full 15 raw training videos and fixed windows are diagnostics; no independent test or reference changes.',
+        limitations='No assumption that an observed arm is the hitter. Future arm data may belong to a later contact. Publisher pose availability is rally-limited, so shared availability/age control and automatic raw-video evaluation are required. This tests actual future evidence with event training, not a standalone effect of one feature relative to older frozen/focal experiments.',
+        source_files_sha256={p:digest(ROOT/p) for p in (
+            'badminton/hit_future_arm.py','scripts/validate_hit_future_arm.py','badminton/hit_free_arm.py',
+            'badminton/hit_trajectory_fusion.py','badminton/hit_temporal_calibration.py','badminton/hit_rally_model.py',
+            'scripts/hit_event_training.py','data/work/prepare_future_arm.py','data/work/train_future_arm.py',
+            'data/work/evaluate_future_arm.py','data/work/hit_guarded_events_v1/data.json',
+            'data/work/hit_guarded_events_v1/selection.json','data/work/hit_free_arm_v1/data.json',
+            'results/hit_detection/pooled-context-development-v1/future-arm-support.json',
+            'results/hit_detection/guarded-event-development-v1/evaluation.json')})
+    write(WORK/'plan.json',plan);print('Frozen',digest(WORK/'plan.json'),flush=True)
+
+def build():
+    plan=read(WORK/'plan.json');assert not (WORK/'data.json').exists()
+    for rel,h in plan['source_files_sha256'].items():assert digest(ROOT/rel)==h,rel
+    original=read(OLD/'data.json');old_arms=read(ARMS/'data.json')
+    result={k:v for k,v in original.items() if k not in ('training','validation','raw_evaluation','plan_sha256')}
+    result.update(plan_sha256=digest(WORK/'plan.json'),previous_data_sha256=digest(OLD/'data.json'),
+                  previous_arm_data_sha256=digest(ARMS/'data.json'))
+    (WORK/'observations').mkdir(exist_ok=True)
+    original_arrays=0
+    for group in ('training','validation','raw_evaluation'):
+        result[group]=[]
+        for i,row in enumerate(original[group]):
+            arm_row=next(r for r in old_arms[group] if r['id']==row['id']);source=ARMS/arm_row['path']
+            assert digest(source)==arm_row['sha256'];z=old_cached(row)
+            with np.load(source,allow_pickle=False) as arm_cache:
+                # Original native inputs/targets in the pose cache must match
+                # the source now used by primary-event training, not just IDs.
+                with np.load(ROOT/row['path'],allow_pickle=False) as original_cache:
+                    for key in original_cache.files:
+                        np.testing.assert_array_equal(arm_cache[key],original_cache[key],err_msg=row['id']+'/'+key)
+                        original_arrays+=1
+                arms=arm_cache['free_arm'];gate=arm_cache['free_gate']
+            view=z.get('main_view',np.ones(len(z['times']),bool))
+            values,reliable,indices=future.observed_context(z['times'],arms,gate,view)
+            dest=WORK/'observations'/f'{group}-{i:02d}.npz';assert not dest.exists()
+            np.savez_compressed(dest,observations=values,observation_gate=reliable,source_indices=indices)
+            info=dict(path=dest.relative_to(ROOT).as_posix(),sha256=digest(dest),
+                free_arm_source=dict(path=source.relative_to(ROOT).as_posix(),sha256=digest(source),pose_source=arm_row['pose_source']),
+                current_available_rows=int(reliable[:,:4].any(axis=1).sum()),future_available_rows=int(reliable.any(axis=1).sum()))
+            if 'loss_mask' in z:
+                keep=z['loss_mask']&z['candidates']
+                info.update(current_supervised_rows=int((keep&reliable[:,:4].any(axis=1)).sum()),
+                            future_supervised_rows=int((keep&reliable.any(axis=1)).sum()))
+            result[group].append(dict(row,future_arm=info))
+            print(group,row['id'],info['current_available_rows'],info['future_available_rows'],flush=True)
+    result['original_array_checks']=original_arrays
+    write(WORK/'data.json',result)
+
+if __name__=='__main__':{'freeze':freeze,'build':build}[sys.argv[1]]()

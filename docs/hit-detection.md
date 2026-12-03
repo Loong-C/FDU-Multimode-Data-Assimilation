@@ -94,6 +94,8 @@ python -m badminton.hit_video "比赛片段.mp4" --device cpu --model results/hi
 python -m badminton.hit_video "比赛片段.mp4" --device cpu --model results/hit_detection/native-backend-boundary-development/boundary/rally_hit_native_boundary.npz --mode pose --fusion-model results/hit_detection/trajectory-fusion-video-v1/background.npz --output hits-fusion.json
 ```
 
+原时钟评分入口 `scripts.evaluate_hit_native` 同样支持 `--fusion-model` 或 `--arm-model`，需提供对应 `--expect-fusion-model-sha256` 或 `--expect-arm-model-sha256`，与原基座及代码哈希分别冻结。232 项回归和四组训练视频 CLI 事件/评分对照通过。[冻结参数、来源核验与评估示例](../results/hit_detection/native-fusion-evaluator-v1/README.md)
+
 ```powershell
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_v2.npz --mode multimodal --output hits-v2.json
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_raw.npz --mode pose --output hits-pose.json

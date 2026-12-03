@@ -1,0 +1,987 @@
+{
+  "scope": "Post-hoc diagnosis of epoch 40, not selected weights and not an independent test. Does not change model selection.",
+  "method": "Compare full trained model, its co-trained base component alone, and the full model with only the new 18 pose values erased while preserving observed delays/gates. Existing base pose branch stays intact. Ablations are out-of-distribution diagnostics, not replacement detectors.",
+  "script_sha256": "6957dff08926900b9491af953c2427a0e80f7c677553a66609cd37ef45a9ddc7",
+  "models": {
+    "current_motion": {
+      "checkpoint_sha256": "ff4ef1df28bd4009021110d741bbe56c73e8613ac8586d903227dd4641973717",
+      "parameter_changes_from_start": [
+        {
+          "base.": {
+            "changed_values": 47554,
+            "l2": 6.082345008850098,
+            "maximum_absolute": 0.5089848637580872
+          },
+          "encoder.": {
+            "changed_values": 1168,
+            "l2": 4.338817119598389,
+            "maximum_absolute": 0.3695054054260254
+          },
+          "correction.": {
+            "changed_values": 18817,
+            "l2": 5.486148834228516,
+            "maximum_absolute": 0.316651314496994
+          }
+        },
+        {
+          "base.": {
+            "changed_values": 47554,
+            "l2": 6.447506904602051,
+            "maximum_absolute": 0.4530400037765503
+          },
+          "encoder.": {
+            "changed_values": 1168,
+            "l2": 4.060361385345459,
+            "maximum_absolute": 0.3560771346092224
+          },
+          "correction.": {
+            "changed_values": 18817,
+            "l2": 5.252401828765869,
+            "maximum_absolute": 0.3911820650100708
+          }
+        }
+      ],
+      "summary": {
+        "actual": {
+          "50ms": {
+            "tp": 1212,
+            "fp": 183,
+            "fn": 186,
+            "precision": 0.8688172043010752,
+            "recall": 0.8669527896995708,
+            "f1": 0.8678839957035446
+          },
+          "100ms": {
+            "tp": 1308,
+            "fp": 87,
+            "fn": 90,
+            "precision": 0.9376344086021505,
+            "recall": 0.9356223175965666,
+            "f1": 0.9366272824919442
+          }
+        },
+        "co_trained_base_only": {
+          "50ms": {
+            "tp": 1210,
+            "fp": 183,
+            "fn": 188,
+            "precision": 0.8686288585786073,
+            "recall": 0.8655221745350501,
+            "f1": 0.8670727337871731
+          },
+          "100ms": {
+            "tp": 1306,
+            "fp": 87,
+            "fn": 92,
+            "precision": 0.9375448671931084,
+            "recall": 0.9341917024320457,
+            "f1": 0.9358652812611967
+          }
+        },
+        "new_pose_erased": {
+          "50ms": {
+            "tp": 1212,
+            "fp": 182,
+            "fn": 186,
+            "precision": 0.8694404591104734,
+            "recall": 0.8669527896995708,
+            "f1": 0.8681948424068768
+          },
+          "100ms": {
+            "tp": 1308,
+            "fp": 86,
+            "fn": 90,
+            "precision": 0.9383070301291249,
+            "recall": 0.9356223175965666,
+            "f1": 0.9369627507163324
+          }
+        }
+      },
+      "matches": {
+        "malaysia_shi_antonsen": {
+          "scores": {
+            "actual": {
+              "50ms": {
+                "tp": 666,
+                "fp": 53,
+                "fn": 52,
+                "missed_first_hits": 23
+              },
+              "100ms": {
+                "tp": 698,
+                "fp": 21,
+                "fn": 20,
+                "missed_first_hits": 8
+              }
+            },
+            "co_trained_base_only": {
+              "50ms": {
+                "tp": 665,
+                "fp": 54,
+                "fn": 53,
+                "missed_first_hits": 24
+              },
+              "100ms": {
+                "tp": 698,
+                "fp": 21,
+                "fn": 20,
+                "missed_first_hits": 8
+              }
+            },
+            "new_pose_erased": {
+              "50ms": {
+                "tp": 666,
+                "fp": 53,
+                "fn": 52,
+                "missed_first_hits": 23
+              },
+              "100ms": {
+                "tp": 698,
+                "fp": 21,
+                "fn": 20,
+                "missed_first_hits": 8
+              }
+            }
+          },
+          "effects": {
+            "co_trained_base_only": {
+              "candidate_rows": 25126,
+              "changed_probability_rows": 21446,
+              "mean_absolute_probability_change": 0.0033016926694957247,
+              "quantiles_0_50_90_99_100": [
+                0.0,
+                0.0009795054477497876,
+                0.006308843743436061,
+                0.041882836653929736,
+                0.23328801030902424
+              ],
+              "changed_frame_peak_pairs": 10
+            },
+            "new_pose_erased": {
+              "candidate_rows": 25126,
+              "changed_probability_rows": 21446,
+              "mean_absolute_probability_change": 0.0008177205539214509,
+              "quantiles_0_50_90_99_100": [
+                0.0,
+                0.00014581982544547602,
+                0.0010315535436908902,
+                0.013305580865925204,
+                0.1311945830626825
+              ],
+              "changed_frame_peak_pairs": 4
+            }
+          }
+        },
+        "china_wang_antonsen": {
+          "scores": {
+            "actual": {
+              "50ms": {
+                "tp": 546,
+                "fp": 130,
+                "fn": 134,
+                "missed_first_hits": 45
+              },
+              "100ms": {
+                "tp": 610,
+                "fp": 66,
+                "fn": 70,
+                "missed_first_hits": 24
+              }
+            },
+            "co_trained_base_only": {
+              "50ms": {
+                "tp": 545,
+                "fp": 129,
+                "fn": 135,
+                "missed_first_hits": 45
+              },
+              "100ms": {
+                "tp": 608,
+                "fp": 66,
+                "fn": 72,
+                "missed_first_hits": 24
+              }
+            },
+            "new_pose_erased": {
+              "50ms": {
+                "tp": 546,
+                "fp": 129,
+                "fn": 134,
+                "missed_first_hits": 45
+              },
+              "100ms": {
+                "tp": 610,
+                "fp": 65,
+                "fn": 70,
+                "missed_first_hits": 24
+              }
+            }
+          },
+          "effects": {
+            "co_trained_base_only": {
+              "candidate_rows": 22890,
+              "changed_probability_rows": 17111,
+              "mean_absolute_probability_change": 0.0038612674980544773,
+              "quantiles_0_50_90_99_100": [
+                0.0,
+                0.0009498238015317084,
+                0.010033995285803092,
+                0.042125481859886356,
+                0.3324484204043769
+              ],
+              "changed_frame_peak_pairs": 10
+            },
+            "new_pose_erased": {
+              "candidate_rows": 22890,
+              "changed_probability_rows": 17111,
+              "mean_absolute_probability_change": 0.0008284177873664799,
+              "quantiles_0_50_90_99_100": [
+                0.0,
+                0.0001242274823880082,
+                0.0015968957820989718,
+                0.012326308691099457,
+                0.12468662438740091
+              ],
+              "changed_frame_peak_pairs": 5
+            }
+          }
+        }
+      }
+    },
+    "future_motion": {
+      "checkpoint_sha256": "d38e3976e30244842f11b70bd3e203d64313b7355b85cb8bac47e3eb659ab787",
+      "parameter_changes_from_start": [
+        {
+          "base.": {
+            "changed_values": 47554,
+            "l2": 6.113178730010986,
+            "maximum_absolute": 0.49970054626464844
+          },
+          "encoder.": {
+            "changed_values": 1168,
+            "l2": 3.5626935958862305,
+            "maximum_absolute": 0.2714152932167053
+          },
+          "correction.": {
+            "changed_values": 18817,
+            "l2": 4.036868095397949,
+            "maximum_absolute": 0.279744029045105
+          }
+        },
+        {
+          "base.": {
+            "changed_values": 47554,
+            "l2": 6.4870991706848145,
+            "maximum_absolute": 0.45798438787460327
+          },
+          "encoder.": {
+            "changed_values": 1168,
+            "l2": 0.47642698884010315,
+            "maximum_absolute": 0.05329066514968872
+          },
+          "correction.": {
+            "changed_values": 18817,
+            "l2": 1.910145878791809,
+            "maximum_absolute": 0.12426193058490753
+          }
+        }
+      ],
+      "summary": {
+        "actual": {
+          "50ms": {
+            "tp": 1212,
+            "fp": 186,
+            "fn": 186,
+            "precision": 0.8669527896995708,
+            "recall": 0.8669527896995708,
+            "f1": 0.8669527896995708
+          },
+          "100ms": {
+            "tp": 1309,
+            "fp": 89,
+            "fn": 89,
+            "precision": 0.9363376251788269,
+            "recall": 0.9363376251788269,
+            "f1": 0.9363376251788269
+          }
+        },
+        "co_trained_base_only": {
+          "50ms": {
+            "tp": 1212,
+            "fp": 187,
+            "fn": 186,
+            "precision": 0.8663330950679057,
+            "recall": 0.8669527896995708,
+            "f1": 0.8666428316052914
+          },
+          "100ms": {
+            "tp": 1309,
+            "fp": 90,
+            "fn": 89,
+            "precision": 0.9356683345246605,
+            "recall": 0.9363376251788269,
+            "f1": 0.936002860207365
+          }
+        },
+        "new_pose_erased": {
+          "50ms": {
+            "tp": 1212,
+            "fp": 186,
+            "fn": 186,
+            "precision": 0.8669527896995708,
+            "recall": 0.8669527896995708,
+            "f1": 0.8669527896995708
+          },
+          "100ms": {
+            "tp": 1309,
+            "fp": 89,
+            "fn": 89,
+            "precision": 0.9363376251788269,
+            "recall": 0.9363376251788269,
+            "f1": 0.9363376251788269
+          }
+        }
+      },
+      "matches": {
+        "malaysia_shi_antonsen": {
+          "scores": {
+            "actual": {
+              "50ms": {
+                "tp": 665,
+                "fp": 55,
+                "fn": 53,
+                "missed_first_hits": 24
+              },
+              "100ms": {
+                "tp": 698,
+                "fp": 22,
+                "fn": 20,
+                "missed_first_hits": 8
+              }
+            },
+            "co_trained_base_only": {
+              "50ms": {
+                "tp": 665,
+                "fp": 54,
+                "fn": 53,
+                "missed_first_hits": 24
+              },
+              "100ms": {
+                "tp": 698,
+                "fp": 21,
+                "fn": 20,
+                "missed_first_hits": 8
+              }
+            },
+            "new_pose_erased": {
+              "50ms": {
+                "tp": 665,
+                "fp": 55,
+                "fn": 53,
+                "missed_first_hits": 24
+              },
+              "100ms": {
+                "tp": 698,
+                "fp": 22,
+                "fn": 20,
+                "missed_first_hits": 8
+              }
+            }
+          },
+          "effects": {
+            "co_trained_base_only": {
+              "candidate_rows": 25126,
+              "changed_probability_rows": 23176,
+              "mean_absolute_probability_change": 0.0008486104049946359,
+              "quantiles_0_50_90_99_100": [
+                0.0,
+                0.0002761156756785478,
+                0.0019203107422873095,
+                0.010095313192335226,
+                0.041833031396519504
+              ],
+              "changed_frame_peak_pairs": 1
+            },
+            "new_pose_erased": {
+              "candidate_rows": 25126,
+              "changed_probability_rows": 23176,
+              "mean_absolute_probability_change": 0.00023504828976396772,
+              "quantiles_0_50_90_99_100": [
+                0.0,
+                8.128747972775859e-05,
+                0.00047539915745451605,
+                0.0029471623673680697,
+                0.013858727954182193
+              ],
+              "changed_frame_peak_pairs": 0
+            }
+          }
+        },
+        "china_wang_antonsen": {
+          "scores": {
+            "actual": {
+              "50ms": {
+                "tp": 547,
+                "fp": 131,
+                "fn": 133,
+                "missed_first_hits": 45
+              },
+              "100ms": {
+                "tp": 611,
+                "fp": 67,
+                "fn": 69,
+                "missed_first_hits": 24
+              }
+            },
+            "co_trained_base_only": {
+              "50ms": {
+                "tp": 547,
+                "fp": 133,
+                "fn": 133,
+                "missed_first_hits": 45
+              },
+              "100ms": {
+                "tp": 611,
+                "fp": 69,
+                "fn": 69,
+                "missed_first_hits": 24
+              }
+            },
+            "new_pose_erased": {
+              "50ms": {
+                "tp": 547,
+                "fp": 131,
+                "fn": 133,
+                "missed_first_hits": 45
+              },
+              "100ms": {
+                "tp": 611,
+                "fp": 67,
+                "fn": 69,
+                "missed_first_hits": 24
+              }
+            }
+          },
+          "effects": {
+            "co_trained_base_only": {
+              "candidate_rows": 22890,
+              "changed_probability_rows": 18993,
+              "mean_absolute_probability_change": 0.001278617154166276,
+              "quantiles_0_50_90_99_100": [
+                0.0,
+                0.00029570411776700225,
+                0.0034288098517146794,
+                0.01159968307289211,
+                0.12285591289556635
+              ],
+              "changed_frame_peak_pairs": 2
+            },
+            "new_pose_erased": {
+              "candidate_rows": 22890,
+              "changed_probability_rows": 18993,
+              "mean_absolute_probability_change": 0.00037476249428651683,
+              "quantiles_0_50_90_99_100": [
+                0.0,
+                7.596738245194481e-05,
+                0.0008592892668459696,
+                0.004976218247177688,
+                0.03713659366137123
+              ],
+              "changed_frame_peak_pairs": 0
+            }
+          }
+        }
+      }
+    },
+    "future_static": {
+      "checkpoint_sha256": "7b89147f9647d05b66693823d914e5de1b9f8b6dd8432cc3706b008e21fe82db",
+      "parameter_changes_from_start": [
+        {
+          "base.": {
+            "changed_values": 47554,
+            "l2": 6.116663455963135,
+            "maximum_absolute": 0.49912601709365845
+          },
+          "encoder.": {
+            "changed_values": 1168,
+            "l2": 0.762926459312439,
+            "maximum_absolute": 0.11372877657413483
+          },
+          "correction.": {
+            "changed_values": 18817,
+            "l2": 3.192134380340576,
+            "maximum_absolute": 0.19643238186836243
+          }
+        },
+        {
+          "base.": {
+            "changed_values": 47554,
+            "l2": 6.4871392250061035,
+            "maximum_absolute": 0.4580122232437134
+          },
+          "encoder.": {
+            "changed_values": 1168,
+            "l2": 0.19926096498966217,
+            "maximum_absolute": 0.028104018419981003
+          },
+          "correction.": {
+            "changed_values": 18817,
+            "l2": 1.8860883712768555,
+            "maximum_absolute": 0.1257081925868988
+          }
+        }
+      ],
+      "summary": {
+        "actual": {
+          "50ms": {
+            "tp": 1212,
+            "fp": 186,
+            "fn": 186,
+            "precision": 0.8669527896995708,
+            "recall": 0.8669527896995708,
+            "f1": 0.8669527896995708
+          },
+          "100ms": {
+            "tp": 1309,
+            "fp": 89,
+            "fn": 89,
+            "precision": 0.9363376251788269,
+            "recall": 0.9363376251788269,
+            "f1": 0.9363376251788269
+          }
+        },
+        "co_trained_base_only": {
+          "50ms": {
+            "tp": 1212,
+            "fp": 188,
+            "fn": 186,
+            "precision": 0.8657142857142858,
+            "recall": 0.8669527896995708,
+            "f1": 0.8663330950679057
+          },
+          "100ms": {
+            "tp": 1309,
+            "fp": 91,
+            "fn": 89,
+            "precision": 0.935,
+            "recall": 0.9363376251788269,
+            "f1": 0.9356683345246605
+          }
+        },
+        "new_pose_erased": {
+          "50ms": {
+            "tp": 1212,
+            "fp": 186,
+            "fn": 186,
+            "precision": 0.8669527896995708,
+            "recall": 0.8669527896995708,
+            "f1": 0.8669527896995708
+          },
+          "100ms": {
+            "tp": 1309,
+            "fp": 89,
+            "fn": 89,
+            "precision": 0.9363376251788269,
+            "recall": 0.9363376251788269,
+            "f1": 0.9363376251788269
+          }
+        }
+      },
+      "matches": {
+        "malaysia_shi_antonsen": {
+          "scores": {
+            "actual": {
+              "50ms": {
+                "tp": 665,
+                "fp": 55,
+                "fn": 53,
+                "missed_first_hits": 24
+              },
+              "100ms": {
+                "tp": 698,
+                "fp": 22,
+                "fn": 20,
+                "missed_first_hits": 8
+              }
+            },
+            "co_trained_base_only": {
+              "50ms": {
+                "tp": 665,
+                "fp": 55,
+                "fn": 53,
+                "missed_first_hits": 24
+              },
+              "100ms": {
+                "tp": 698,
+                "fp": 22,
+                "fn": 20,
+                "missed_first_hits": 8
+              }
+            },
+            "new_pose_erased": {
+              "50ms": {
+                "tp": 665,
+                "fp": 55,
+                "fn": 53,
+                "missed_first_hits": 24
+              },
+              "100ms": {
+                "tp": 698,
+                "fp": 22,
+                "fn": 20,
+                "missed_first_hits": 8
+              }
+            }
+          },
+          "effects": {
+            "co_trained_base_only": {
+              "candidate_rows": 25126,
+              "changed_probability_rows": 23176,
+              "mean_absolute_probability_change": 0.0005836623907629656,
+              "quantiles_0_50_90_99_100": [
+                0.0,
+                0.0001908046898182296,
+                0.0013095786272068373,
+                0.006919990828679751,
+                0.03612797953111824
+              ],
+              "changed_frame_peak_pairs": 0
+            },
+            "new_pose_erased": {
+              "candidate_rows": 25126,
+              "changed_probability_rows": 23176,
+              "mean_absolute_probability_change": 6.676466613715593e-07,
+              "quantiles_0_50_90_99_100": [
+                0.0,
+                2.885054409809337e-07,
+                1.3630887468647768e-06,
+                7.3419309449263e-06,
+                2.487016347926807e-05
+              ],
+              "changed_frame_peak_pairs": 0
+            }
+          }
+        },
+        "china_wang_antonsen": {
+          "scores": {
+            "actual": {
+              "50ms": {
+                "tp": 547,
+                "fp": 131,
+                "fn": 133,
+                "missed_first_hits": 45
+              },
+              "100ms": {
+                "tp": 611,
+                "fp": 67,
+                "fn": 69,
+                "missed_first_hits": 24
+              }
+            },
+            "co_trained_base_only": {
+              "50ms": {
+                "tp": 547,
+                "fp": 133,
+                "fn": 133,
+                "missed_first_hits": 45
+              },
+              "100ms": {
+                "tp": 611,
+                "fp": 69,
+                "fn": 69,
+                "missed_first_hits": 24
+              }
+            },
+            "new_pose_erased": {
+              "50ms": {
+                "tp": 547,
+                "fp": 131,
+                "fn": 133,
+                "missed_first_hits": 45
+              },
+              "100ms": {
+                "tp": 611,
+                "fp": 67,
+                "fn": 69,
+                "missed_first_hits": 24
+              }
+            }
+          },
+          "effects": {
+            "co_trained_base_only": {
+              "candidate_rows": 22890,
+              "changed_probability_rows": 18993,
+              "mean_absolute_probability_change": 0.0009498638499775849,
+              "quantiles_0_50_90_99_100": [
+                0.0,
+                0.00020593283337435936,
+                0.0024494178459560896,
+                0.008282004132686932,
+                0.11063923091713085
+              ],
+              "changed_frame_peak_pairs": 2
+            },
+            "new_pose_erased": {
+              "candidate_rows": 22890,
+              "changed_probability_rows": 18992,
+              "mean_absolute_probability_change": 1.0409138347156931e-06,
+              "quantiles_0_50_90_99_100": [
+                0.0,
+                2.612436834515536e-07,
+                2.446668667102639e-06,
+                1.3981149939505111e-05,
+                5.3626397538586446e-05
+              ],
+              "changed_frame_peak_pairs": 0
+            }
+          }
+        }
+      }
+    },
+    "future_head": {
+      "checkpoint_sha256": "047731714ee5bf6e74e9aaba95b2953207e1a1bae666fdf3b217bda7d7944ded",
+      "parameter_changes_from_start": [
+        {
+          "base.": {
+            "changed_values": 47554,
+            "l2": 6.11568546295166,
+            "maximum_absolute": 0.4986259937286377
+          },
+          "encoder.": {
+            "changed_values": 1168,
+            "l2": 0.49681439995765686,
+            "maximum_absolute": 0.05361795425415039
+          },
+          "correction.": {
+            "changed_values": 18817,
+            "l2": 3.1865758895874023,
+            "maximum_absolute": 0.1959632933139801
+          }
+        },
+        {
+          "base.": {
+            "changed_values": 47554,
+            "l2": 6.487139701843262,
+            "maximum_absolute": 0.45801204442977905
+          },
+          "encoder.": {
+            "changed_values": 1168,
+            "l2": 0.17244507372379303,
+            "maximum_absolute": 0.027231629937887192
+          },
+          "correction.": {
+            "changed_values": 18817,
+            "l2": 1.8860881328582764,
+            "maximum_absolute": 0.12599371373653412
+          }
+        }
+      ],
+      "summary": {
+        "actual": {
+          "50ms": {
+            "tp": 1212,
+            "fp": 186,
+            "fn": 186,
+            "precision": 0.8669527896995708,
+            "recall": 0.8669527896995708,
+            "f1": 0.8669527896995708
+          },
+          "100ms": {
+            "tp": 1309,
+            "fp": 89,
+            "fn": 89,
+            "precision": 0.9363376251788269,
+            "recall": 0.9363376251788269,
+            "f1": 0.9363376251788269
+          }
+        },
+        "co_trained_base_only": {
+          "50ms": {
+            "tp": 1212,
+            "fp": 188,
+            "fn": 186,
+            "precision": 0.8657142857142858,
+            "recall": 0.8669527896995708,
+            "f1": 0.8663330950679057
+          },
+          "100ms": {
+            "tp": 1309,
+            "fp": 91,
+            "fn": 89,
+            "precision": 0.935,
+            "recall": 0.9363376251788269,
+            "f1": 0.9356683345246605
+          }
+        },
+        "new_pose_erased": {
+          "50ms": {
+            "tp": 1212,
+            "fp": 186,
+            "fn": 186,
+            "precision": 0.8669527896995708,
+            "recall": 0.8669527896995708,
+            "f1": 0.8669527896995708
+          },
+          "100ms": {
+            "tp": 1309,
+            "fp": 89,
+            "fn": 89,
+            "precision": 0.9363376251788269,
+            "recall": 0.9363376251788269,
+            "f1": 0.9363376251788269
+          }
+        }
+      },
+      "matches": {
+        "malaysia_shi_antonsen": {
+          "scores": {
+            "actual": {
+              "50ms": {
+                "tp": 665,
+                "fp": 55,
+                "fn": 53,
+                "missed_first_hits": 24
+              },
+              "100ms": {
+                "tp": 698,
+                "fp": 22,
+                "fn": 20,
+                "missed_first_hits": 8
+              }
+            },
+            "co_trained_base_only": {
+              "50ms": {
+                "tp": 665,
+                "fp": 55,
+                "fn": 53,
+                "missed_first_hits": 24
+              },
+              "100ms": {
+                "tp": 698,
+                "fp": 22,
+                "fn": 20,
+                "missed_first_hits": 8
+              }
+            },
+            "new_pose_erased": {
+              "50ms": {
+                "tp": 665,
+                "fp": 55,
+                "fn": 53,
+                "missed_first_hits": 24
+              },
+              "100ms": {
+                "tp": 698,
+                "fp": 22,
+                "fn": 20,
+                "missed_first_hits": 8
+              }
+            }
+          },
+          "effects": {
+            "co_trained_base_only": {
+              "candidate_rows": 25126,
+              "changed_probability_rows": 23176,
+              "mean_absolute_probability_change": 0.0005857229595087101,
+              "quantiles_0_50_90_99_100": [
+                0.0,
+                0.00019178916816502828,
+                0.0013154100313646222,
+                0.006940360252884983,
+                0.03561813784816731
+              ],
+              "changed_frame_peak_pairs": 0
+            },
+            "new_pose_erased": {
+              "candidate_rows": 25126,
+              "changed_probability_rows": 0,
+              "mean_absolute_probability_change": 0.0,
+              "quantiles_0_50_90_99_100": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "changed_frame_peak_pairs": 0
+            }
+          }
+        },
+        "china_wang_antonsen": {
+          "scores": {
+            "actual": {
+              "50ms": {
+                "tp": 547,
+                "fp": 131,
+                "fn": 133,
+                "missed_first_hits": 45
+              },
+              "100ms": {
+                "tp": 611,
+                "fp": 67,
+                "fn": 69,
+                "missed_first_hits": 24
+              }
+            },
+            "co_trained_base_only": {
+              "50ms": {
+                "tp": 547,
+                "fp": 133,
+                "fn": 133,
+                "missed_first_hits": 45
+              },
+              "100ms": {
+                "tp": 611,
+                "fp": 69,
+                "fn": 69,
+                "missed_first_hits": 24
+              }
+            },
+            "new_pose_erased": {
+              "50ms": {
+                "tp": 547,
+                "fp": 131,
+                "fn": 133,
+                "missed_first_hits": 45
+              },
+              "100ms": {
+                "tp": 611,
+                "fp": 67,
+                "fn": 69,
+                "missed_first_hits": 24
+              }
+            }
+          },
+          "effects": {
+            "co_trained_base_only": {
+              "candidate_rows": 22890,
+              "changed_probability_rows": 18993,
+              "mean_absolute_probability_change": 0.0009498114223440036,
+              "quantiles_0_50_90_99_100": [
+                0.0,
+                0.00020659881186299665,
+                0.0024533384322419174,
+                0.00831659782224019,
+                0.11114908454936007
+              ],
+              "changed_frame_peak_pairs": 4
+            },
+            "new_pose_erased": {
+              "candidate_rows": 22890,
+              "changed_probability_rows": 0,
+              "mean_absolute_probability_change": 0.0,
+              "quantiles_0_50_90_99_100": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "changed_frame_peak_pairs": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

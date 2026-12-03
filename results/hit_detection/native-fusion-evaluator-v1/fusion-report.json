@@ -1,0 +1,1584 @@
+{
+  "freeze": {
+    "source_lf_sha256": {
+      "badminton/event_scores.py": "e52ba3dfd450d3a297c18f9523b768f795f1ab46655c4ae8079e972d0ae9133e",
+      "badminton/hit_arm_fusion.py": "c54bd8a144515d2a2c114b92505872ab8edeb0dc6b1a6e36617c95daabc8e835",
+      "badminton/hit_arm_motion.py": "09a3f7f4e5114af5887186f8911f35581278f181f9a6224022fe47156b48d028",
+      "badminton/hit_detector.py": "9d03e8685f68268969111f981252d9bd2263564cc8624e30ebd8b4863c238be2",
+      "badminton/hit_flight.py": "9c3322d77cd5dd910462d5a58e1daee5e73047e0c89371417d277f78a1a710b6",
+      "badminton/hit_kinematics.py": "1d6518a17248e7d50c451d44d364eb9a3acb9c44619ffb851d7d58e2d72712f6",
+      "badminton/hit_multimodal.py": "650c9e851980006c7b6efa455a8109050c81264f8b622c968cca0ded4e33e197",
+      "badminton/hit_rally_model.py": "5f3d976b6d255bb6e75fcd294500ed8307fa89e0d7514bb8181fcf69d302cd01",
+      "badminton/hit_tcn.py": "34d75cdd555d9ed8d474c9947ec1ce2598b990f3d595587a5d8d732460d5ff24",
+      "badminton/hit_timing.py": "b38660044659e3c391b43639a383c4af4d4328c98aabb161b4ed324094382b46",
+      "badminton/hit_temporal_calibration.py": "1b97edf3b9f52bfcd149a685ecbabc42dd99512c3d6c6242312f4ff6497e9c02",
+      "badminton/hit_trajectory_fusion.py": "b2b182bc717abfeb9c731f864c746dd5c48096c86baaef9d59e57120bc1fcab2",
+      "badminton/hit_trajectory_package.py": "597696888aebb0d759092e83c726eeaba62dcd268a2a112d7fe53e324d4cbbb6",
+      "badminton/hit_video.py": "f3e3e05b88945b1d9f7d413895ddd436b0eece7e53838ffb64d6f1aafc19b5a5",
+      "badminton/hit_wrist.py": "2d3a008c0f369685cdbe4cba32a1ba50b29cbd257a3d5eb83605e72d48bff848",
+      "badminton/reconstruct.py": "aa8024c0fcac7875e7899cd57afd7e34a97ad5b0c9a3037de02748ce6e1baca4",
+      "badminton/video_players.py": "91eaf29c05655d28c69c95860770b53ee280736b4203663a7a89f89043f71b64",
+      "badminton/video_rally.py": "8f11096758ae290c46fb47c44cdf76b0022f7aeb53cd8c5e470e241e4d5bac88",
+      "badminton/video_shuttle.py": "4a5c82b8f1dcc16eccc6f4794b5279e3d79a986f5311754277ef294849543c97",
+      "results/hit_detection/raw-timing-calibration.json": "b649a58476643d6daa5146230fc3e990230c76f40833b5e9837c0421c781eeeb",
+      "scripts/evaluate_hit_native.py": "c39c75b74e2817218a02d95609defdb6f82f4c30e054572e9833dcfbc3ab7073",
+      "scripts/evaluate_hit_timing.py": "12576526edbe3c8aa2eaa446ddcd006fc330491dd7fcdef07ef54934f63633d4",
+      "scripts/stage7_fetch_tracknet.py": "c883c3f3162556fa18833f8a09638c55c8d350b600682f9b95486294eca80437",
+      "scripts/stage75_real.py": "4177526471e33a7234edca72550957416d9a4c11077e909b1857c39784f29d5d"
+    },
+    "code_sha256": "d524d291651dd74047c63fc2f5a4cc44248693c87675214ded01fed12bc1f625",
+    "git_head": "46c0ee60f77453d85dc4b7d486199402ccc15ec1",
+    "manifest": "F:\\Personal\\Code\\badminton\\data\\work\\hit_native_fusion_evaluator_v1\\manifest.json",
+    "manifest_sha256": "7294a4329f3f5b9136133d5528e72102f3465775ddae3063d0a60d5c28093695",
+    "manifest_lf_sha256": "2bf370b2ce8ce79d7ef489464593e516da4d98b2592b90214a50d6233eb37a16",
+    "model": "F:\\Personal\\Code\\badminton\\results\\hit_detection\\native-backend-boundary-development\\boundary\\rally_hit_native_boundary.npz",
+    "model_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+    "mode": "pose",
+    "timing": "visual",
+    "expected_code_sha256": "d524d291651dd74047c63fc2f5a4cc44248693c87675214ded01fed12bc1f625",
+    "expected_manifest_sha256": "7294a4329f3f5b9136133d5528e72102f3465775ddae3063d0a60d5c28093695",
+    "device": "cpu",
+    "python": "3.12.9",
+    "opencv": "5.0.0",
+    "libraries": {
+      "numpy": "2.0.2",
+      "scipy": "1.17.1",
+      "torch": "2.11.0+cu128",
+      "torchvision": "0.26.0+cu128",
+      "Pillow": "10.4.0"
+    },
+    "torch_num_threads": 2,
+    "fusion_model": "F:\\Personal\\Code\\badminton\\results\\hit_detection\\trajectory-fusion-video-v1\\background.npz",
+    "fusion_model_sha256": "db043b6c0d9de6c0bbc551e9002e9089e083c7a8c9927decd8039f6cbc5f4c36"
+  },
+  "clips": {
+    "bangkok_1_05_02": {
+      "reference": {
+        "id": "bangkok_1_05_02",
+        "video": "data\\raw\\monotrack\\TrackNetV2\\Test\\match3\\video\\1_05_02.mp4",
+        "video_sha256": "b7bdf045d61c147fa430cf6f5694515dd31f549a3eb4590b30b517cb5618d4e1",
+        "decoded_frames": 779,
+        "fps": 30,
+        "contacts": [
+          {
+            "frame": 1
+          },
+          {
+            "frame": 66
+          },
+          {
+            "frame": 79
+          },
+          {
+            "frame": 101
+          },
+          {
+            "frame": 130
+          },
+          {
+            "frame": 161
+          },
+          {
+            "frame": 174
+          },
+          {
+            "frame": 200
+          },
+          {
+            "frame": 219
+          },
+          {
+            "frame": 245
+          },
+          {
+            "frame": 284
+          },
+          {
+            "frame": 312
+          },
+          {
+            "frame": 347
+          },
+          {
+            "frame": 373
+          },
+          {
+            "frame": 403
+          },
+          {
+            "frame": 442
+          },
+          {
+            "frame": 468
+          },
+          {
+            "frame": 497
+          },
+          {
+            "frame": 537
+          },
+          {
+            "frame": 550
+          },
+          {
+            "frame": 573
+          },
+          {
+            "frame": 592
+          },
+          {
+            "frame": 618
+          },
+          {
+            "frame": 654
+          },
+          {
+            "frame": 683
+          },
+          {
+            "frame": 701
+          }
+        ]
+      },
+      "prediction": {
+        "status": "ok",
+        "source": "1_05_02.mp4",
+        "video_sha256": "b7bdf045d61c147fa430cf6f5694515dd31f549a3eb4590b30b517cb5618d4e1",
+        "time_source": "decoded PTS relative to first frame",
+        "frame_index_origin": 0,
+        "fps": 30.0,
+        "source_frames": 779,
+        "visible_shuttle_frames": 697,
+        "image_size": [
+          1280,
+          720
+        ],
+        "detector": "automatic_raw_TrackNetV3",
+        "shuttle_csv_sha256": "3dd18dd8365bad2b490c72f7e679ec3389013a52648861bdc71ea4322c8fd92d",
+        "temporal_model_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+        "temporal_model_version": 3,
+        "timing": "visual",
+        "event_count": 26,
+        "events": [
+          {
+            "frame": 1,
+            "time_s": 0.03333333333333333,
+            "score": 0.9959973926622205,
+            "peak_frame": 2,
+            "peak_time_s": 0.06666666666666667
+          },
+          {
+            "frame": 66,
+            "time_s": 2.2,
+            "score": 0.9966413873222109,
+            "peak_frame": 67,
+            "peak_time_s": 2.2333333333333334
+          },
+          {
+            "frame": 79,
+            "time_s": 2.6333333333333333,
+            "score": 0.9688269992402189,
+            "peak_frame": 80,
+            "peak_time_s": 2.6666666666666665
+          },
+          {
+            "frame": 101,
+            "time_s": 3.3666666666666667,
+            "score": 0.997504406846083,
+            "peak_frame": 102,
+            "peak_time_s": 3.4
+          },
+          {
+            "frame": 130,
+            "time_s": 4.333333333333333,
+            "score": 0.9994961721634253,
+            "peak_frame": 131,
+            "peak_time_s": 4.366666666666666
+          },
+          {
+            "frame": 161,
+            "time_s": 5.366666666666666,
+            "score": 0.9838406604733685,
+            "peak_frame": 162,
+            "peak_time_s": 5.4
+          },
+          {
+            "frame": 174,
+            "time_s": 5.8,
+            "score": 0.9859130418991359,
+            "peak_frame": 175,
+            "peak_time_s": 5.833333333333333
+          },
+          {
+            "frame": 200,
+            "time_s": 6.666666666666667,
+            "score": 0.9771033535373843,
+            "peak_frame": 201,
+            "peak_time_s": 6.7
+          },
+          {
+            "frame": 221,
+            "time_s": 7.366666666666666,
+            "score": 0.9047913296238971,
+            "peak_frame": 222,
+            "peak_time_s": 7.3999999999999995
+          },
+          {
+            "frame": 245,
+            "time_s": 8.166666666666666,
+            "score": 0.9988393116618587,
+            "peak_frame": 246,
+            "peak_time_s": 8.2
+          },
+          {
+            "frame": 284,
+            "time_s": 9.466666666666667,
+            "score": 0.9879675667348362,
+            "peak_frame": 285,
+            "peak_time_s": 9.5
+          },
+          {
+            "frame": 312,
+            "time_s": 10.4,
+            "score": 0.9965999248306943,
+            "peak_frame": 313,
+            "peak_time_s": 10.433333333333334
+          },
+          {
+            "frame": 347,
+            "time_s": 11.566666666666666,
+            "score": 0.9938760491489241,
+            "peak_frame": 348,
+            "peak_time_s": 11.6
+          },
+          {
+            "frame": 373,
+            "time_s": 12.433333333333334,
+            "score": 0.9952047539586404,
+            "peak_frame": 374,
+            "peak_time_s": 12.466666666666667
+          },
+          {
+            "frame": 403,
+            "time_s": 13.433333333333334,
+            "score": 0.9882075697586229,
+            "peak_frame": 404,
+            "peak_time_s": 13.466666666666667
+          },
+          {
+            "frame": 443,
+            "time_s": 14.766666666666666,
+            "score": 0.9950484267091468,
+            "peak_frame": 444,
+            "peak_time_s": 14.799999999999999
+          },
+          {
+            "frame": 468,
+            "time_s": 15.6,
+            "score": 0.9934177169791718,
+            "peak_frame": 469,
+            "peak_time_s": 15.633333333333333
+          },
+          {
+            "frame": 498,
+            "time_s": 16.6,
+            "score": 0.9755721972175375,
+            "peak_frame": 499,
+            "peak_time_s": 16.633333333333333
+          },
+          {
+            "frame": 537,
+            "time_s": 17.9,
+            "score": 0.9964532981000284,
+            "peak_frame": 538,
+            "peak_time_s": 17.933333333333334
+          },
+          {
+            "frame": 550,
+            "time_s": 18.333333333333332,
+            "score": 0.9825217861789712,
+            "peak_frame": 551,
+            "peak_time_s": 18.366666666666667
+          },
+          {
+            "frame": 573,
+            "time_s": 19.1,
+            "score": 0.9937862667452634,
+            "peak_frame": 574,
+            "peak_time_s": 19.133333333333333
+          },
+          {
+            "frame": 592,
+            "time_s": 19.733333333333334,
+            "score": 0.9968034864092057,
+            "peak_frame": 593,
+            "peak_time_s": 19.766666666666666
+          },
+          {
+            "frame": 618,
+            "time_s": 20.6,
+            "score": 0.9871427285039618,
+            "peak_frame": 619,
+            "peak_time_s": 20.633333333333333
+          },
+          {
+            "frame": 654,
+            "time_s": 21.8,
+            "score": 0.9956297062399481,
+            "peak_frame": 655,
+            "peak_time_s": 21.833333333333332
+          },
+          {
+            "frame": 684,
+            "time_s": 22.8,
+            "score": 0.9953920691837769,
+            "peak_frame": 685,
+            "peak_time_s": 22.833333333333332
+          },
+          {
+            "frame": 701,
+            "time_s": 23.366666666666667,
+            "score": 0.9941536912641933,
+            "peak_frame": 702,
+            "peak_time_s": 23.4
+          }
+        ],
+        "contact_model_family": "RallyHitNet",
+        "mode": "pose",
+        "trajectory_fusion": {
+          "model_sha256": "db043b6c0d9de6c0bbc551e9002e9089e083c7a8c9927decd8039f6cbc5f4c36",
+          "base_model_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+          "mode": "trajectory_arm",
+          "strength": 1.0,
+          "score_cutoff": 0.65,
+          "training_plan_sha256": "f01495c18fc06a1ebc26a45e3f3ecd139bc03985b3eacb0cc8e66741fb5884aa",
+          "training_epoch": 33,
+          "fusion_version": "trajectory-arm-calibration-v1",
+          "context_version": "trajectory-head-context-v1",
+          "motion_version": "forward-arm-motion-v1",
+          "ensemble_size": 2
+        },
+        "player_cues_sha256": "985ac6298dc1f347039b4248efcbf5c670e7e9bc82c6d086bd24a2d67996f74f",
+        "heatmap_sha256": "1f41e745a7f38f7906d8e3e7945571c242c3a5d7ea5d6445c8218ebca631bce1",
+        "recovered_shuttle_frames": 14,
+        "stationary_flight_filter": {
+          "enabled": true,
+          "rule_version": "top-flight-stationary-v1",
+          "rejected_frames": [],
+          "evidence": []
+        },
+        "wrist_pose": {
+          "version": 1,
+          "video_sha256": "b7bdf045d61c147fa430cf6f5694515dd31f549a3eb4590b30b517cb5618d4e1",
+          "pose_sha256": "9d89c599319a18fb7d2e28451a883476164543182bafca5f09eb2cf767ed2f3f",
+          "frames": 779,
+          "player_cues_sha256": "985ac6298dc1f347039b4248efcbf5c670e7e9bc82c6d086bd24a2d67996f74f",
+          "input_boxes_and_view_sha256": "a0f7dae5bce40cfc4e3634ea4470956d7401e31e7662dbaac247772300c37928",
+          "joint_order": [
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        "excluded_camera_frames": 0,
+        "norm_scope": "frame"
+      },
+      "native_clock": {
+        "first_time_s": 0.0,
+        "last_time_s": 25.933333333333334,
+        "little_endian_float64_seconds_sha256": "211ce05be9037756391d3fb38d1ea6c8a7962608823efd842e96d6edf563c94b"
+      },
+      "scores": {
+        "50ms": {
+          "tp": 25,
+          "fp": 1,
+          "fn": 1,
+          "mae_ms": 4.000000000000128,
+          "bias_ms": 4.000000000000128,
+          "point_matches": [
+            {
+              "reference_frame": 1,
+              "detected_frame": 1,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 66,
+              "detected_frame": 66,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 79,
+              "detected_frame": 79,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 101,
+              "detected_frame": 101,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 130,
+              "detected_frame": 130,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 161,
+              "detected_frame": 161,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 174,
+              "detected_frame": 174,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 200,
+              "detected_frame": 200,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 245,
+              "detected_frame": 245,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 284,
+              "detected_frame": 284,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 312,
+              "detected_frame": 312,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 347,
+              "detected_frame": 347,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 373,
+              "detected_frame": 373,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 403,
+              "detected_frame": 403,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 442,
+              "detected_frame": 443,
+              "error_ms": 33.333333333333215
+            },
+            {
+              "reference_frame": 468,
+              "detected_frame": 468,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 497,
+              "detected_frame": 498,
+              "error_ms": 33.33333333333499
+            },
+            {
+              "reference_frame": 537,
+              "detected_frame": 537,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 550,
+              "detected_frame": 550,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 573,
+              "detected_frame": 573,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 592,
+              "detected_frame": 592,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 618,
+              "detected_frame": 618,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 654,
+              "detected_frame": 654,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 683,
+              "detected_frame": 684,
+              "error_ms": 33.33333333333499
+            },
+            {
+              "reference_frame": 701,
+              "detected_frame": 701,
+              "error_ms": 0.0
+            }
+          ],
+          "missed_point_frames": [
+            219
+          ],
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "interval_only_missed": 0,
+          "interval_matches": [],
+          "missed_intervals": [],
+          "extra_detected_frames": [
+            221
+          ],
+          "all_confirmed": {
+            "tp": 25,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.9615384615384616,
+            "recall": 0.9615384615384616,
+            "f1": 0.9615384615384616,
+            "exact": false
+          }
+        },
+        "100ms": {
+          "tp": 26,
+          "fp": 0,
+          "fn": 0,
+          "mae_ms": 6.410256410256524,
+          "bias_ms": 6.410256410256524,
+          "point_matches": [
+            {
+              "reference_frame": 1,
+              "detected_frame": 1,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 66,
+              "detected_frame": 66,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 79,
+              "detected_frame": 79,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 101,
+              "detected_frame": 101,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 130,
+              "detected_frame": 130,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 161,
+              "detected_frame": 161,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 174,
+              "detected_frame": 174,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 200,
+              "detected_frame": 200,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 219,
+              "detected_frame": 221,
+              "error_ms": 66.66666666666643
+            },
+            {
+              "reference_frame": 245,
+              "detected_frame": 245,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 284,
+              "detected_frame": 284,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 312,
+              "detected_frame": 312,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 347,
+              "detected_frame": 347,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 373,
+              "detected_frame": 373,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 403,
+              "detected_frame": 403,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 442,
+              "detected_frame": 443,
+              "error_ms": 33.333333333333215
+            },
+            {
+              "reference_frame": 468,
+              "detected_frame": 468,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 497,
+              "detected_frame": 498,
+              "error_ms": 33.33333333333499
+            },
+            {
+              "reference_frame": 537,
+              "detected_frame": 537,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 550,
+              "detected_frame": 550,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 573,
+              "detected_frame": 573,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 592,
+              "detected_frame": 592,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 618,
+              "detected_frame": 618,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 654,
+              "detected_frame": 654,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 683,
+              "detected_frame": 684,
+              "error_ms": 33.33333333333499
+            },
+            {
+              "reference_frame": 701,
+              "detected_frame": 701,
+              "error_ms": 0.0
+            }
+          ],
+          "missed_point_frames": [],
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "interval_only_missed": 0,
+          "interval_matches": [],
+          "missed_intervals": [],
+          "extra_detected_frames": [],
+          "all_confirmed": {
+            "tp": 26,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact": true
+          }
+        }
+      },
+      "reviewed_windows": {}
+    },
+    "professional_match4_2_05_07": {
+      "reference": {
+        "video": "data/raw/tracknetv3/Professional/match4/video/2_05_07.mp4",
+        "video_sha256": "e9e034131d0e33291a064c20c976a60cca0356c865b09b1c7fcbf6d65841ae72",
+        "fps": 25.0,
+        "decoded_clock": "data/work/blind_raw_v2_review/match4_2_05_07/source.json",
+        "reviewed_sheets": [
+          "data/work/blind_raw_v2_review/match4_2_05_07/boundary-ending-00.jpg",
+          "data/work/blind_raw_v2_review/match4_2_05_07/close-contact-00.jpg",
+          "data/work/blind_raw_v2_review/match4_2_05_07/contacts-00.jpg",
+          "data/work/blind_raw_v2_review/match4_2_05_07/contacts-01.jpg",
+          "data/work/blind_raw_v2_review/match4_2_05_07/contacts-02.jpg",
+          "data/work/blind_raw_v2_review/match4_2_05_07/ending-00.jpg",
+          "data/work/blind_raw_v2_review/match4_2_05_07/ending-01.jpg",
+          "data/work/blind_raw_v2_review/match4_2_05_07/last-flight-00.jpg",
+          "data/work/blind_raw_v2_review/match4_2_05_07/live-00.jpg",
+          "data/work/blind_raw_v2_review/match4_2_05_07/live-01.jpg",
+          "data/work/blind_raw_v2_review/match4_2_05_07/live-02.jpg",
+          "data/work/blind_raw_v2_review/match4_2_05_07/live-03.jpg",
+          "data/work/blind_raw_v2_review/match4_2_05_07/live-04.jpg",
+          "data/work/blind_raw_v2_review/match4_2_05_07/live-05.jpg",
+          "data/work/blind_raw_v2_review/match4_2_05_07/overview-00.jpg",
+          "data/work/blind_raw_v2_review/match4_2_05_07/overview-01.jpg",
+          "data/work/blind_raw_v2_review/match4_2_05_07/overview-02.jpg"
+        ],
+        "left_truncated": true,
+        "camera_cuts": [
+          {
+            "range_inclusive": [
+              276,
+              315
+            ],
+            "kind": "near_player_closeup",
+            "evidence": "Director switches to the near player waiting below the high lift at frame 276; full court resumes at frame 316 after the overhead stroke."
+          }
+        ],
+        "contacts": [
+          {
+            "frame": 20,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Far rear-court overhead stroke redirects the descending shuttle up-left; the extended racket and departing shuttle are visible.",
+            "range_inclusive": [
+              20,
+              21
+            ]
+          },
+          {
+            "frame": 51,
+            "side": "near",
+            "confidence": "medium",
+            "evidence": "Near player jumps into a rear-court overhead. Contact is briefly obscured, with a clear forward racket swing followed by the far player receiving the shot.",
+            "range_inclusive": [
+              50,
+              52
+            ]
+          },
+          {
+            "frame": 64,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Far player dives to the right with racket low; the shuttle meets the outstretched racket and then rises in the defensive return.",
+            "range_inclusive": [
+              63,
+              65
+            ]
+          },
+          {
+            "frame": 94,
+            "side": "near",
+            "confidence": "high",
+            "evidence": "Near player reaches in the right forecourt and lifts the low incoming shuttle steeply upward.",
+            "range_inclusive": [
+              93,
+              95
+            ]
+          },
+          {
+            "frame": 126,
+            "side": "far",
+            "confidence": "medium",
+            "evidence": "Far rear-court overhead action meets the descending lift and sends a controlled drop toward the near right.",
+            "range_inclusive": [
+              125,
+              127
+            ]
+          },
+          {
+            "frame": 144,
+            "side": "near",
+            "confidence": "high",
+            "evidence": "Near forehand reach on the right redirects the descending shuttle sharply up-left.",
+            "range_inclusive": [
+              144,
+              145
+            ]
+          },
+          {
+            "frame": 159,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Far player intercepts at shoulder height on the left. The visible shuttle reverses its leftward motion and travels right.",
+            "range_inclusive": [
+              159,
+              160
+            ]
+          },
+          {
+            "frame": 194,
+            "side": "near",
+            "confidence": "medium",
+            "evidence": "Near player lets the shuttle drop to forehand height in the right rear court and sweeps the racket forward; the outgoing shuttle reappears rising by frame 196.",
+            "range_inclusive": [
+              193,
+              195
+            ]
+          },
+          {
+            "frame": 215,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Far player makes a compact forehand block in front of the body. Incoming descent changes to a slow rising short flight.",
+            "range_inclusive": [
+              214,
+              216
+            ]
+          },
+          {
+            "frame": 240,
+            "side": "near",
+            "confidence": "high",
+            "evidence": "Near player lunges in the right forecourt and plays the low incoming shuttle upward.",
+            "range_inclusive": [
+              239,
+              241
+            ]
+          },
+          {
+            "frame": 264,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Far player reaches under the shuttle at the front right and lifts it steeply above the frame.",
+            "range_inclusive": [
+              264,
+              265
+            ]
+          },
+          {
+            "frame": 338,
+            "side": "far",
+            "confidence": "high",
+            "evidence": "Far player lunges to the left front and takes the dropping shot with the racket extended; the shuttle rises after contact.",
+            "range_inclusive": [
+              338,
+              339
+            ]
+          },
+          {
+            "frame": 362,
+            "side": "near",
+            "confidence": "medium",
+            "evidence": "Near player reaches very low in the left forecourt. The racket sweeps under the shuttle and the outgoing shot rises rightward toward the net by frame 364.",
+            "range_inclusive": [
+              361,
+              363
+            ]
+          }
+        ],
+        "interval_only_contacts": [
+          {
+            "range_inclusive": [
+              314,
+              316
+            ],
+            "side": "near",
+            "evidence": "Confirmed near-player overhead after the far high lift. A close camera view shows the swing reaching full extension at frame 315, but the shuttle is outside that view. Frame 316 returns to the full court during follow-through and the outgoing shot reaches the far front. Contact existence is clear; a unique source contact frame is not directly observable."
+          }
+        ],
+        "confirmed_no_contact_windows": [
+          {
+            "kind": "between_contacts",
+            "start_frame": 0,
+            "end_frame_exclusive": 16,
+            "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+          },
+          {
+            "kind": "between_contacts",
+            "start_frame": 26,
+            "end_frame_exclusive": 44,
+            "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+          },
+          {
+            "kind": "between_contacts",
+            "start_frame": 102,
+            "end_frame_exclusive": 119,
+            "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+          },
+          {
+            "kind": "between_contacts",
+            "start_frame": 170,
+            "end_frame_exclusive": 185,
+            "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+          },
+          {
+            "kind": "between_contacts",
+            "start_frame": 276,
+            "end_frame_exclusive": 305,
+            "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+          },
+          {
+            "kind": "terminal_flight_and_post_rally",
+            "start_frame": 366,
+            "end_frame_exclusive": 405,
+            "evidence": "Final flight, missed reach or net/floor interaction, and post-point movements were reviewed. No additional competitive racket contact occurs."
+          }
+        ],
+        "non_contact_events": [
+          {
+            "frame": 366,
+            "kind": "net_collision",
+            "evidence": "The last near-player return reaches the net, loses forward/upward motion and falls back into the near court. The far player watches without a racket contact.",
+            "range_inclusive": [
+              365,
+              367
+            ]
+          },
+          {
+            "frame": 379,
+            "kind": "ground_bounce",
+            "evidence": "The shuttle falls into the near forecourt and rebounds slightly while both players have stopped rally movement.",
+            "range_inclusive": [
+              378,
+              380
+            ]
+          }
+        ],
+        "review_status": "complete",
+        "boundary_notes": "Frame 0 begins in an already rising high flight from a preceding near-side stroke outside this clip. The clip contains the terminal net error and subsequent floor bounce.",
+        "id": "professional_match4_2_05_07",
+        "decoded_frames": 405,
+        "evaluation_group": "unseen_clips_from_training_match",
+        "scene_identity": "Professional/match4 is the Fuzhou MOMOTA / CHOU T.C. broadcast. Nine existing raw training clips include this same match. These are unseen clips from a training match, not independent-match validation.",
+        "ball_csv": "data/raw/tracknetv3/Professional/match4/csv/2_05_07_ball.csv",
+        "ball_csv_sha256": "9ef062a168cc48d88c62a328886647e785ad6680f3faa6712f93c967ce9e12e6",
+        "visible_csv_frames": 315,
+        "max_abs_timestamp_error_s": 3.552713678800501e-15,
+        "uncertain_contacts": [],
+        "uncertain_windows": []
+      },
+      "prediction": {
+        "status": "ok",
+        "source": "2_05_07.mp4",
+        "video_sha256": "e9e034131d0e33291a064c20c976a60cca0356c865b09b1c7fcbf6d65841ae72",
+        "time_source": "decoded PTS relative to first frame",
+        "frame_index_origin": 0,
+        "fps": 25.0,
+        "source_frames": 405,
+        "visible_shuttle_frames": 333,
+        "image_size": [
+          1280,
+          720
+        ],
+        "detector": "automatic_raw_TrackNetV3",
+        "shuttle_csv_sha256": "036e5934a7e3ac201feabd989f6e0985b864835f404593d4853f42de24cfbe3c",
+        "temporal_model_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+        "temporal_model_version": 3,
+        "timing": "visual",
+        "event_count": 14,
+        "events": [
+          {
+            "frame": 20,
+            "time_s": 0.8,
+            "score": 0.9904771349416575,
+            "peak_frame": 21,
+            "peak_time_s": 0.84
+          },
+          {
+            "frame": 51,
+            "time_s": 2.04,
+            "score": 0.9766466455554682,
+            "peak_frame": 51,
+            "peak_time_s": 2.04
+          },
+          {
+            "frame": 64,
+            "time_s": 2.56,
+            "score": 0.9861138915591672,
+            "peak_frame": 65,
+            "peak_time_s": 2.6
+          },
+          {
+            "frame": 94,
+            "time_s": 3.7600000000000007,
+            "score": 0.9952855450907506,
+            "peak_frame": 95,
+            "peak_time_s": 3.8000000000000003
+          },
+          {
+            "frame": 126,
+            "time_s": 5.04,
+            "score": 0.8101591839971379,
+            "peak_frame": 127,
+            "peak_time_s": 5.08
+          },
+          {
+            "frame": 144,
+            "time_s": 5.76,
+            "score": 0.9971978929550214,
+            "peak_frame": 145,
+            "peak_time_s": 5.8
+          },
+          {
+            "frame": 159,
+            "time_s": 6.36,
+            "score": 0.9961767497545868,
+            "peak_frame": 160,
+            "peak_time_s": 6.4
+          },
+          {
+            "frame": 194,
+            "time_s": 7.76,
+            "score": 0.9956438270822076,
+            "peak_frame": 194,
+            "peak_time_s": 7.76
+          },
+          {
+            "frame": 215,
+            "time_s": 8.6,
+            "score": 0.9983550835765014,
+            "peak_frame": 216,
+            "peak_time_s": 8.64
+          },
+          {
+            "frame": 240,
+            "time_s": 9.6,
+            "score": 0.9978710769961499,
+            "peak_frame": 241,
+            "peak_time_s": 9.64
+          },
+          {
+            "frame": 264,
+            "time_s": 10.56,
+            "score": 0.9962852012751183,
+            "peak_frame": 265,
+            "peak_time_s": 10.6
+          },
+          {
+            "frame": 317,
+            "time_s": 12.68,
+            "score": 0.8060891618801564,
+            "peak_frame": 317,
+            "peak_time_s": 12.68
+          },
+          {
+            "frame": 338,
+            "time_s": 13.52,
+            "score": 0.9987579075585995,
+            "peak_frame": 339,
+            "peak_time_s": 13.56
+          },
+          {
+            "frame": 362,
+            "time_s": 14.48,
+            "score": 0.9758914987643912,
+            "peak_frame": 362,
+            "peak_time_s": 14.48
+          }
+        ],
+        "contact_model_family": "RallyHitNet",
+        "mode": "pose",
+        "trajectory_fusion": {
+          "model_sha256": "db043b6c0d9de6c0bbc551e9002e9089e083c7a8c9927decd8039f6cbc5f4c36",
+          "base_model_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+          "mode": "trajectory_arm",
+          "strength": 1.0,
+          "score_cutoff": 0.65,
+          "training_plan_sha256": "f01495c18fc06a1ebc26a45e3f3ecd139bc03985b3eacb0cc8e66741fb5884aa",
+          "training_epoch": 33,
+          "fusion_version": "trajectory-arm-calibration-v1",
+          "context_version": "trajectory-head-context-v1",
+          "motion_version": "forward-arm-motion-v1",
+          "ensemble_size": 2
+        },
+        "player_cues_sha256": "7d296cef4e620b41e0f76816e3864ca6974c0117eb2a5ae4d299a66f491d300c",
+        "heatmap_sha256": "4fb8ebe8ab2326741798e46a2e0df93750a3eedd7f275eb53d7e33636ddb003c",
+        "recovered_shuttle_frames": 8,
+        "stationary_flight_filter": {
+          "enabled": true,
+          "rule_version": "top-flight-stationary-v1",
+          "rejected_frames": [],
+          "evidence": []
+        },
+        "wrist_pose": {
+          "version": 1,
+          "video_sha256": "e9e034131d0e33291a064c20c976a60cca0356c865b09b1c7fcbf6d65841ae72",
+          "pose_sha256": "9d89c599319a18fb7d2e28451a883476164543182bafca5f09eb2cf767ed2f3f",
+          "frames": 405,
+          "player_cues_sha256": "7d296cef4e620b41e0f76816e3864ca6974c0117eb2a5ae4d299a66f491d300c",
+          "input_boxes_and_view_sha256": "16e87263c0b857023ddbae1d8229835084225c4376819db4efd744f69498b0b6",
+          "joint_order": [
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        "excluded_camera_frames": 40,
+        "norm_scope": "frame"
+      },
+      "native_clock": {
+        "first_time_s": 0.0,
+        "last_time_s": 16.16,
+        "little_endian_float64_seconds_sha256": "27bfc7d1f3b09f59e341c4656884ab12863dec9e9c62616a23331983fe2139c7"
+      },
+      "scores": {
+        "50ms": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 0,
+          "mae_ms": 0.0,
+          "bias_ms": 0.0,
+          "point_matches": [
+            {
+              "reference_frame": 20,
+              "detected_frame": 20,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 51,
+              "detected_frame": 51,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 64,
+              "detected_frame": 64,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 94,
+              "detected_frame": 94,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 126,
+              "detected_frame": 126,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 144,
+              "detected_frame": 144,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 159,
+              "detected_frame": 159,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 194,
+              "detected_frame": 194,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 215,
+              "detected_frame": 215,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 240,
+              "detected_frame": 240,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 264,
+              "detected_frame": 264,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 338,
+              "detected_frame": 338,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 362,
+              "detected_frame": 362,
+              "error_ms": 0.0
+            }
+          ],
+          "missed_point_frames": [],
+          "interval_only_found": 1,
+          "interval_only_total": 1,
+          "interval_only_missed": 0,
+          "interval_matches": [
+            {
+              "range_inclusive": [
+                314,
+                316
+              ],
+              "detected_frame": 317
+            }
+          ],
+          "missed_intervals": [],
+          "extra_detected_frames": [],
+          "all_confirmed": {
+            "tp": 14,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact": true
+          }
+        },
+        "100ms": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 0,
+          "mae_ms": 0.0,
+          "bias_ms": 0.0,
+          "point_matches": [
+            {
+              "reference_frame": 20,
+              "detected_frame": 20,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 51,
+              "detected_frame": 51,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 64,
+              "detected_frame": 64,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 94,
+              "detected_frame": 94,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 126,
+              "detected_frame": 126,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 144,
+              "detected_frame": 144,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 159,
+              "detected_frame": 159,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 194,
+              "detected_frame": 194,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 215,
+              "detected_frame": 215,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 240,
+              "detected_frame": 240,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 264,
+              "detected_frame": 264,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 338,
+              "detected_frame": 338,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 362,
+              "detected_frame": 362,
+              "error_ms": 0.0
+            }
+          ],
+          "missed_point_frames": [],
+          "interval_only_found": 1,
+          "interval_only_total": 1,
+          "interval_only_missed": 0,
+          "interval_matches": [
+            {
+              "range_inclusive": [
+                314,
+                316
+              ],
+              "detected_frame": 317
+            }
+          ],
+          "missed_intervals": [],
+          "extra_detected_frames": [],
+          "all_confirmed": {
+            "tp": 14,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact": true
+          }
+        }
+      },
+      "reviewed_windows": {
+        "confirmed_no_contact_windows": [
+          {
+            "reference": {
+              "kind": "between_contacts",
+              "start_frame": 0,
+              "end_frame_exclusive": 16,
+              "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+            },
+            "detected_frames": [],
+            "false_positive_frames": {
+              "50ms": [],
+              "100ms": []
+            }
+          },
+          {
+            "reference": {
+              "kind": "between_contacts",
+              "start_frame": 26,
+              "end_frame_exclusive": 44,
+              "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+            },
+            "detected_frames": [],
+            "false_positive_frames": {
+              "50ms": [],
+              "100ms": []
+            }
+          },
+          {
+            "reference": {
+              "kind": "between_contacts",
+              "start_frame": 102,
+              "end_frame_exclusive": 119,
+              "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+            },
+            "detected_frames": [],
+            "false_positive_frames": {
+              "50ms": [],
+              "100ms": []
+            }
+          },
+          {
+            "reference": {
+              "kind": "between_contacts",
+              "start_frame": 170,
+              "end_frame_exclusive": 185,
+              "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+            },
+            "detected_frames": [],
+            "false_positive_frames": {
+              "50ms": [],
+              "100ms": []
+            }
+          },
+          {
+            "reference": {
+              "kind": "between_contacts",
+              "start_frame": 276,
+              "end_frame_exclusive": 305,
+              "evidence": "Source pixels show flight and player preparation/recovery between the neighboring confirmed contacts, without an intervening racket strike."
+            },
+            "detected_frames": [],
+            "false_positive_frames": {
+              "50ms": [],
+              "100ms": []
+            }
+          },
+          {
+            "reference": {
+              "kind": "terminal_flight_and_post_rally",
+              "start_frame": 366,
+              "end_frame_exclusive": 405,
+              "evidence": "Final flight, missed reach or net/floor interaction, and post-point movements were reviewed. No additional competitive racket contact occurs."
+            },
+            "detected_frames": [],
+            "false_positive_frames": {
+              "50ms": [],
+              "100ms": []
+            }
+          }
+        ],
+        "uncertain_contacts": [],
+        "uncertain_windows": []
+      }
+    }
+  },
+  "scoring": "Prioritize one-to-one point contacts. Match remaining peaks to confirmed intervals within the same closed tolerance. All-confirmed counts include missed intervals. MAE and bias use point references only. Uncertain observations are listed and grant no prediction credit.",
+  "summary": {
+    "50ms": {
+      "all_confirmed": {
+        "tp": 39,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.975,
+        "recall": 0.975,
+        "f1": 0.975,
+        "exact": false
+      },
+      "point_timing": {
+        "tp": 38,
+        "fp": 1,
+        "fn": 1,
+        "f1": 0.9743589743589743,
+        "mae_ms": 2.631578947368505,
+        "interval_only_found": 1,
+        "interval_only_total": 1,
+        "exact_clips": 1
+      },
+      "interval_only": {
+        "found": 1,
+        "missed": 0,
+        "total": 1
+      },
+      "exact_clips": 1,
+      "total_clips": 2
+    },
+    "100ms": {
+      "all_confirmed": {
+        "tp": 40,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact": true
+      },
+      "point_timing": {
+        "tp": 39,
+        "fp": 0,
+        "fn": 0,
+        "f1": 1.0,
+        "mae_ms": 4.27350427350435,
+        "interval_only_found": 1,
+        "interval_only_total": 1,
+        "exact_clips": 2
+      },
+      "interval_only": {
+        "found": 1,
+        "missed": 0,
+        "total": 1
+      },
+      "exact_clips": 2,
+      "total_clips": 2
+    }
+  },
+  "summary_by_evaluation_group": {
+    "unspecified": {
+      "50ms": {
+        "all_confirmed": {
+          "tp": 25,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.9615384615384616,
+          "recall": 0.9615384615384616,
+          "f1": 0.9615384615384616,
+          "exact": false
+        },
+        "point_timing": {
+          "tp": 25,
+          "fp": 1,
+          "fn": 1,
+          "f1": 0.9615384615384616,
+          "mae_ms": 4.000000000000128,
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "exact_clips": 0
+        },
+        "interval_only": {
+          "found": 0,
+          "missed": 0,
+          "total": 0
+        },
+        "exact_clips": 0,
+        "total_clips": 1
+      },
+      "100ms": {
+        "all_confirmed": {
+          "tp": 26,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "exact": true
+        },
+        "point_timing": {
+          "tp": 26,
+          "fp": 0,
+          "fn": 0,
+          "f1": 1.0,
+          "mae_ms": 6.410256410256524,
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "exact_clips": 1
+        },
+        "interval_only": {
+          "found": 0,
+          "missed": 0,
+          "total": 0
+        },
+        "exact_clips": 1,
+        "total_clips": 1
+      }
+    },
+    "unseen_clips_from_training_match": {
+      "50ms": {
+        "all_confirmed": {
+          "tp": 14,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "exact": true
+        },
+        "point_timing": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 0,
+          "f1": 1.0,
+          "mae_ms": 0.0,
+          "interval_only_found": 1,
+          "interval_only_total": 1,
+          "exact_clips": 1
+        },
+        "interval_only": {
+          "found": 1,
+          "missed": 0,
+          "total": 1
+        },
+        "exact_clips": 1,
+        "total_clips": 1
+      },
+      "100ms": {
+        "all_confirmed": {
+          "tp": 14,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "exact": true
+        },
+        "point_timing": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 0,
+          "f1": 1.0,
+          "mae_ms": 0.0,
+          "interval_only_found": 1,
+          "interval_only_total": 1,
+          "exact_clips": 1
+        },
+        "interval_only": {
+          "found": 1,
+          "missed": 0,
+          "total": 1
+        },
+        "exact_clips": 1,
+        "total_clips": 1
+      }
+    }
+  }
+}

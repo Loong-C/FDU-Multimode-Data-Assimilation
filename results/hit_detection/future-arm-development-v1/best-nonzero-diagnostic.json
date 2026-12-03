@@ -1,0 +1,101 @@
+{
+  "scope": "Post-hoc development curve diagnosis, excluding zero epoch only for comparison; does not override the original selection.",
+  "models": {
+    "current_motion": {
+      "epoch": 6,
+      "score_cutoff": 0.7,
+      "scores": {
+        "50ms": {
+          "tp": 1210,
+          "fp": 155,
+          "fn": 188,
+          "precision": 0.8864468864468864,
+          "recall": 0.8655221745350501,
+          "f1": 0.8758595729279768
+        },
+        "100ms": {
+          "tp": 1299,
+          "fp": 66,
+          "fn": 99,
+          "precision": 0.9516483516483516,
+          "recall": 0.9291845493562232,
+          "f1": 0.9402823018458197
+        }
+      },
+      "path": "models/current_motion-epoch-06.npz",
+      "sha256": "4965236746847cdac452d846a0bf04f4aa6d33479518eca096aeb91f84b04b25"
+    },
+    "future_motion": {
+      "epoch": 6,
+      "score_cutoff": 0.7,
+      "scores": {
+        "50ms": {
+          "tp": 1210,
+          "fp": 155,
+          "fn": 188,
+          "precision": 0.8864468864468864,
+          "recall": 0.8655221745350501,
+          "f1": 0.8758595729279768
+        },
+        "100ms": {
+          "tp": 1299,
+          "fp": 66,
+          "fn": 99,
+          "precision": 0.9516483516483516,
+          "recall": 0.9291845493562232,
+          "f1": 0.9402823018458197
+        }
+      },
+      "path": "models/future_motion-epoch-06.npz",
+      "sha256": "2a0e27ebf5d25527549afa9b4d383d0c9bf451f1c8211cffd8d1089d32f1f217"
+    },
+    "future_static": {
+      "epoch": 6,
+      "score_cutoff": 0.7,
+      "scores": {
+        "50ms": {
+          "tp": 1210,
+          "fp": 155,
+          "fn": 188,
+          "precision": 0.8864468864468864,
+          "recall": 0.8655221745350501,
+          "f1": 0.8758595729279768
+        },
+        "100ms": {
+          "tp": 1299,
+          "fp": 66,
+          "fn": 99,
+          "precision": 0.9516483516483516,
+          "recall": 0.9291845493562232,
+          "f1": 0.9402823018458197
+        }
+      },
+      "path": "models/future_static-epoch-06.npz",
+      "sha256": "c8a8d414e048e6042131e28b9ca912495d903f00bf7a3b6c3f7de8b23ba70b40"
+    },
+    "future_head": {
+      "epoch": 6,
+      "score_cutoff": 0.7,
+      "scores": {
+        "50ms": {
+          "tp": 1210,
+          "fp": 155,
+          "fn": 188,
+          "precision": 0.8864468864468864,
+          "recall": 0.8655221745350501,
+          "f1": 0.8758595729279768
+        },
+        "100ms": {
+          "tp": 1299,
+          "fp": 66,
+          "fn": 99,
+          "precision": 0.9516483516483516,
+          "recall": 0.9291845493562232,
+          "f1": 0.9402823018458197
+        }
+      },
+      "path": "models/future_head-epoch-06.npz",
+      "sha256": "2bc54030c13985c66e934b70d9c87ec29f6bdbbe48d99146ec5bdaa26f47e4ed"
+    }
+  }
+}

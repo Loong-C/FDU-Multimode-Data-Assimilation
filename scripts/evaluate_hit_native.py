@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 
 import cv2
 import numpy as np
+import torch
 from filelock import FileLock
 from scipy.optimize import linear_sum_assignment
 
@@ -26,6 +27,8 @@ from scripts.stage75_real import text_digest
 TOLERANCES = (50, 100)
 SOURCE_FILES = (
     "badminton/event_scores.py",
+    "badminton/hit_arm_fusion.py",
+    "badminton/hit_arm_motion.py",
     "badminton/hit_detector.py",
     "badminton/hit_flight.py",
     "badminton/hit_kinematics.py",
@@ -33,6 +36,9 @@ SOURCE_FILES = (
     "badminton/hit_rally_model.py",
     "badminton/hit_tcn.py",
     "badminton/hit_timing.py",
+    "badminton/hit_temporal_calibration.py",
+    "badminton/hit_trajectory_fusion.py",
+    "badminton/hit_trajectory_package.py",
     "badminton/hit_video.py",
     "badminton/hit_wrist.py",
     "badminton/reconstruct.py",
@@ -241,6 +247,21 @@ def evaluate(args):
         raise ValueError("Manifest differs from its frozen SHA256")
     if digest(args.model) != args.expect_model_sha256:
         raise ValueError("Model differs from its frozen SHA256")
+    residuals = {}
+    for name in ("arm", "fusion"):
+        path = getattr(args, name + "_model", None)
+        expected = getattr(args, "expect_" + name + "_model_sha256", None)
+        if (path is None) != (expected is None):
+            raise ValueError(f"Supply both --{name}-model and --expect-{name}-model-sha256")
+        if path is not None:
+            path = Path(path)
+            if digest(path) != expected:
+                raise ValueError(f"{name.capitalize()} model differs from its frozen SHA256")
+            residuals[name] = (path, expected)
+    if len(residuals) > 1:
+        raise ValueError("Choose either an arm model or a trajectory fusion model")
+    if residuals and args.mode != "pose":
+        raise ValueError("Learned fusion evaluation requires mode='pose'")
     manifest = json.loads(manifest_bytes.decode("utf-8-sig"))
     clips = manifest["clips"]
     if not clips or len({c["id"] for c in clips}) != len(clips):
@@ -248,6 +269,7 @@ def evaluate(args):
     if len({c["video_sha256"] for c in clips}) != len(clips):
         raise ValueError("Manifest contains duplicate source videos")
     protected = {args.manifest.resolve(), args.model.resolve()}
+    protected.update(path.resolve() for path, _ in residuals.values())
     for clip in clips:
         reference_frames(clip)
         video = ROOT / clip["video"]
@@ -285,7 +307,11 @@ def evaluate(args):
         python=platform.python_version(),
         opencv=cv2.__version__,
         libraries={name: version(name) for name in ("numpy", "scipy", "torch", "torchvision", "Pillow")},
+        torch_num_threads=torch.get_num_threads(),
     )
+    for name, (path, expected) in residuals.items():
+        freeze[name + "_model"] = str(path)
+        freeze[name + "_model_sha256"] = expected
     report = dict(
         freeze=freeze,
         clips={},
@@ -306,6 +332,7 @@ def evaluate(args):
                 model_path=args.model,
                 device=args.device,
                 timing="visual",
+                **{name + "_model_path": path for name, (path, _) in residuals.items()},
             )
             if (
                 prediction["video_sha256"] != clip["video_sha256"]
@@ -314,6 +341,12 @@ def evaluate(args):
                 or prediction["timing"] != "visual"
             ):
                 raise ValueError(f"Prediction provenance differs from freeze for {clip['id']}")
+            for name, (_, expected) in residuals.items():
+                key = "trajectory_fusion" if name == "fusion" else "arm_fusion"
+                binding = prediction.get(key, {})
+                if (binding.get("model_sha256") != expected
+                        or binding.get("base_model_sha256") != args.expect_model_sha256):
+                    raise ValueError(f"{name.capitalize()} prediction provenance differs from freeze for {clip['id']}")
             report["clips"][clip["id"]] = score_clip(clip, prediction, read_clock(cache, prediction))
     report["summary"] = aggregate(list(report["clips"].values()))
     groups = {}
@@ -325,6 +358,7 @@ def evaluate(args):
         code_provenance() != code
         or args.manifest.read_bytes() != manifest_bytes
         or digest(args.model) != args.expect_model_sha256
+        or any(digest(path) != expected for path, expected in residuals.values())
     ):
         raise ValueError("Frozen inputs changed during evaluation")
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -343,6 +377,11 @@ def main():
     )
     parser.add_argument("--model", required=True, type=Path)
     parser.add_argument("--expect-model-sha256", required=True)
+    residuals = parser.add_mutually_exclusive_group()
+    residuals.add_argument("--arm-model", type=Path, help="Optional arm residual; requires its expected SHA256 and --mode pose")
+    residuals.add_argument("--fusion-model", type=Path, help="Optional trajectory fusion; requires its expected SHA256 and --mode pose")
+    parser.add_argument("--expect-arm-model-sha256")
+    parser.add_argument("--expect-fusion-model-sha256")
     parser.add_argument("--expect-code-sha256", help="Optional code_provenance()['code_sha256'] from the seal")
     parser.add_argument("--mode", choices=("track", "heatmap", "multimodal", "pose"), required=True)
     parser.add_argument("--output", required=True, type=Path)

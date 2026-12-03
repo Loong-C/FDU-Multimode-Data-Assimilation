@@ -1,0 +1,37 @@
+{
+  "command": [
+    "D:\\Users\\hp\\anaconda3\\python.exe",
+    "-m",
+    "scripts.evaluate_hit_native",
+    "--manifest",
+    "F:\\Personal\\Code\\badminton\\data\\work\\hit_native_fusion_evaluator_v1\\manifest.json",
+    "--expect-manifest-sha256",
+    "7294a4329f3f5b9136133d5528e72102f3465775ddae3063d0a60d5c28093695",
+    "--model",
+    "F:\\Personal\\Code\\badminton\\results\\hit_detection\\native-backend-boundary-development\\boundary\\rally_hit_native_boundary.npz",
+    "--expect-model-sha256",
+    "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+    "--expect-code-sha256",
+    "d524d291651dd74047c63fc2f5a4cc44248693c87675214ded01fed12bc1f625",
+    "--arm-model",
+    "F:\\Personal\\Code\\badminton\\results\\hit_detection\\arm-motion-video-v1\\static_geometry.npz",
+    "--expect-arm-model-sha256",
+    "663926ab02f0a830c99473e7b953f3cb17983aaff8adf5d2dd79bd0727fb8a64",
+    "--mode",
+    "pose",
+    "--device",
+    "cpu",
+    "--cache-root",
+    "F:\\Personal\\Code\\badminton\\data\\work\\hit_native_fusion_evaluator_v1\\cache",
+    "--output",
+    "F:\\Personal\\Code\\badminton\\data\\work\\hit_native_fusion_evaluator_v1\\arm-report.json"
+  ],
+  "native_returncode": 0,
+  "started_utc": "2026-12-03T16:02:31.870174+00:00",
+  "completed_utc": "2026-12-03T16:02:40.619101+00:00",
+  "elapsed_seconds": 8.748297200072557,
+  "environment_overrides": {
+    "OMP_NUM_THREADS": "2",
+    "MKL_NUM_THREADS": "2"
+  }
+}

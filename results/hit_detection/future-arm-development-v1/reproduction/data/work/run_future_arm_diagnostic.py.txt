@@ -1,0 +1,16 @@
+"""Preserve native diagnostic status and streams separately from training."""
+import datetime,json,subprocess,sys,time
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2];WORK=ROOT/'data/work/hit_future_arm_v1'
+stage=sys.argv[1]
+script={'windows':'check_future_arm_windows.py','intervals':'check_future_arm_intervals.py',
+        'fit':'check_future_arm_fit.py','errors':'audit_future_arm_errors.py','branch':'audit_future_arm_branch.py'}[stage]
+dest=WORK/(stage+'-process.json');assert not dest.exists()
+command=[sys.executable,str(ROOT/'data/work'/script)]
+started=datetime.datetime.now(datetime.timezone.utc).isoformat();start=time.perf_counter()
+with (WORK/(stage+'.stdout.bin')).open('xb') as out,(WORK/(stage+'.stderr.bin')).open('xb') as err:
+    process=subprocess.run(command,cwd=ROOT,stdout=out,stderr=err)
+status=dict(command=command,native_returncode=process.returncode,started_utc=started,
+    completed_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),elapsed_seconds=time.perf_counter()-start)
+dest.write_text(json.dumps(status,indent=2)+'\n',encoding='utf-8');print(json.dumps(status),flush=True)
+raise SystemExit(process.returncode)
