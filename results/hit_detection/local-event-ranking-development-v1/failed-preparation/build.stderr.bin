@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "F:\Personal\Code\badminton\data\work\prepare_local_event_ranking.py", line 63, in <module>
+    if __name__=='__main__':{'freeze':freeze,'build':build}[sys.argv[1]]()
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "F:\Personal\Code\badminton\data\work\prepare_local_event_ranking.py", line 55, in build
+    groups=local_event_pairs(z['times'],np.asarray(row['output_reference_frames'],int),z['candidates'],z['loss_mask'],row['positive_bags'],frames,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "F:\Personal\Code\badminton\scripts\hit_event_ranking.py", line 48, in local_event_pairs
+    raise ValueError('Expected one original positive bag per reference in a single known run')
+ValueError: Expected one original positive bag per reference in a single known run

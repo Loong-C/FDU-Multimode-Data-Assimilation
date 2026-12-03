@@ -1,0 +1,2959 @@
+{
+  "models": {
+    "frozen_background": {
+      "spec": {
+        "path": "F:\\Personal\\Code\\badminton\\results\\hit_detection\\guarded-event-development-v1\\models\\background-epoch-33.npz",
+        "sha256": "977fbde75059a1259478793761daa9ed912d0d4929074fb8dd51239afd35e368"
+      },
+      "groups": {
+        "bfmd": {
+          "pairs": 5293,
+          "positive_not_above_competitor": 137,
+          "positive_below_unit_margin": 222,
+          "weighted_softplus_sum": 579.5822480838277,
+          "weight_sum": 5293.0,
+          "strongest_positive_output_outside_50ms": 164,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0,
+          "weighted_mean_rank_loss": 0.10949976347701261
+        },
+        "raw": {
+          "pairs": 401,
+          "positive_not_above_competitor": 2,
+          "positive_below_unit_margin": 10,
+          "weighted_softplus_sum": 67.11647495287322,
+          "weight_sum": 1604.0,
+          "strongest_positive_output_outside_50ms": 24,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0,
+          "weighted_mean_rank_loss": 0.04184318887336236
+        }
+      },
+      "records": {
+        "indonesia_chen_vitidsarn": {
+          "pairs": 1001,
+          "positive_not_above_competitor": 33,
+          "positive_below_unit_margin": 50,
+          "weighted_softplus_sum": 124.84799042520316,
+          "weight_sum": 1001.0,
+          "strongest_positive_output_outside_50ms": 28,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "indonesia_shi_antonsen": {
+          "pairs": 1069,
+          "positive_not_above_competitor": 38,
+          "positive_below_unit_margin": 64,
+          "weighted_softplus_sum": 179.89762704730165,
+          "weight_sum": 1069.0,
+          "strongest_positive_output_outside_50ms": 56,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "malaysia": {
+          "pairs": 1158,
+          "positive_not_above_competitor": 4,
+          "positive_below_unit_margin": 6,
+          "weighted_softplus_sum": 28.355981765043744,
+          "weight_sum": 1158.0,
+          "strongest_positive_output_outside_50ms": 19,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "malaysia_shi_li": {
+          "pairs": 1137,
+          "positive_not_above_competitor": 11,
+          "positive_below_unit_margin": 18,
+          "weighted_softplus_sum": 55.38245638059924,
+          "weight_sum": 1137.0,
+          "strongest_positive_output_outside_50ms": 23,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "china_shi_wang": {
+          "pairs": 928,
+          "positive_not_above_competitor": 51,
+          "positive_below_unit_margin": 84,
+          "weighted_softplus_sum": 191.0981924656799,
+          "weight_sum": 928.0,
+          "strongest_positive_output_outside_50ms": 38,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "1_03_02/track": {
+          "pairs": 16,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 1,
+          "weighted_softplus_sum": 5.837659815323733,
+          "weight_sum": 64.0,
+          "strongest_positive_output_outside_50ms": 2,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "1_03_02/enhanced": {
+          "pairs": 16,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 1,
+          "weighted_softplus_sum": 4.73002171509029,
+          "weight_sum": 64.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "2_02_05/track": {
+          "pairs": 18,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 1,
+          "weighted_softplus_sum": 7.537195739051086,
+          "weight_sum": 72.0,
+          "strongest_positive_output_outside_50ms": 3,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "2_02_05/enhanced": {
+          "pairs": 18,
+          "positive_not_above_competitor": 1,
+          "positive_below_unit_margin": 2,
+          "weighted_softplus_sum": 16.191716983182936,
+          "weight_sum": 72.0,
+          "strongest_positive_output_outside_50ms": 4,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "3_18_17/track": {
+          "pairs": 23,
+          "positive_not_above_competitor": 1,
+          "positive_below_unit_margin": 2,
+          "weighted_softplus_sum": 13.392317552099152,
+          "weight_sum": 92.0,
+          "strongest_positive_output_outside_50ms": 6,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "3_18_17/enhanced": {
+          "pairs": 23,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 1,
+          "weighted_softplus_sum": 5.8889583036935695,
+          "weight_sum": 92.0,
+          "strongest_positive_output_outside_50ms": 2,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "match1_1_01_00/track": {
+          "pairs": 9,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.01482635698235467,
+          "weight_sum": 36.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "match1_1_01_00/enhanced": {
+          "pairs": 9,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.016877405429731034,
+          "weight_sum": 36.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "match1_1_02_00/track": {
+          "pairs": 18,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.10037770962971597,
+          "weight_sum": 72.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "match1_1_02_00/enhanced": {
+          "pairs": 18,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.09027830597808618,
+          "weight_sum": 72.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "fuzhou_3_02_00/track": {
+          "pairs": 13,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 1,
+          "weighted_softplus_sum": 3.524366770378554,
+          "weight_sum": 52.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "fuzhou_3_02_00/enhanced": {
+          "pairs": 13,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 2.389481566203098,
+          "weight_sum": 52.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "fuzhou_3_07_05/track": {
+          "pairs": 5,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 1,
+          "weighted_softplus_sum": 3.9939878718363953,
+          "weight_sum": 20.0,
+          "strongest_positive_output_outside_50ms": 2,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "fuzhou_3_07_05/enhanced": {
+          "pairs": 5,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 2.7394926320476,
+          "weight_sum": 20.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "bangkok_1_02_00/track": {
+          "pairs": 22,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.07315814195859899,
+          "weight_sum": 88.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "bangkok_1_02_00/enhanced": {
+          "pairs": 22,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.15196089094353388,
+          "weight_sum": 88.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "bangkok_1_05_02/track": {
+          "pairs": 26,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.10576824655456434,
+          "weight_sum": 104.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "bangkok_1_05_02/enhanced": {
+          "pairs": 26,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.07582695588360762,
+          "weight_sum": 104.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_01_00/0-453/track": {
+          "pairs": 13,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.016099783750931594,
+          "weight_sum": 52.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_01_00/0-453/enhanced": {
+          "pairs": 13,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.01829756814154709,
+          "weight_sum": 52.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_08_10/0-140/track": {
+          "pairs": 2,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0010092111059682484,
+          "weight_sum": 8.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_08_10/0-140/enhanced": {
+          "pairs": 2,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0009415520859241218,
+          "weight_sum": 8.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_12_17/0-348/track": {
+          "pairs": 8,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.022247787332053647,
+          "weight_sum": 32.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_12_17/0-348/enhanced": {
+          "pairs": 8,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.034944722964840025,
+          "weight_sum": 32.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_1_15_10/0-202/track": {
+          "pairs": 7,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.006138499053931475,
+          "weight_sum": 28.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_1_15_10/0-202/enhanced": {
+          "pairs": 7,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.028106960681164916,
+          "weight_sum": 28.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_1_15_10/247-402/track": {
+          "pairs": 5,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.00819091545378861,
+          "weight_sum": 20.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_1_15_10/247-402/enhanced": {
+          "pairs": 5,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.008796860774876344,
+          "weight_sum": 20.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_05_07/0-276/track": {
+          "pairs": 8,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.039473993261792975,
+          "weight_sum": 32.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_05_07/0-276/enhanced": {
+          "pairs": 9,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.06654791650239757,
+          "weight_sum": 36.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_05_07/316-405/track": {
+          "pairs": 1,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0033890038317454384,
+          "weight_sum": 4.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_05_07/316-405/enhanced": {
+          "pairs": 1,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0032832749086871486,
+          "weight_sum": 4.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_14_17/0-197/track": {
+          "pairs": 6,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.002335902586744409,
+          "weight_sum": 24.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_14_17/0-197/enhanced": {
+          "pairs": 6,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.002398038170220055,
+          "weight_sum": 24.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        }
+      }
+    },
+    "selected/control": {
+      "spec": {
+        "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_local_event_ranking_v2\\models\\control-epoch-00.npz",
+        "sha256": "be9f0a1239e3d64a4f133bfc1e19a3a6c5a4ed6f8d84ae0956d35589240e14d9"
+      },
+      "groups": {
+        "bfmd": {
+          "pairs": 5293,
+          "positive_not_above_competitor": 137,
+          "positive_below_unit_margin": 222,
+          "weighted_softplus_sum": 579.5822480838277,
+          "weight_sum": 5293.0,
+          "strongest_positive_output_outside_50ms": 164,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0,
+          "weighted_mean_rank_loss": 0.10949976347701261
+        },
+        "raw": {
+          "pairs": 401,
+          "positive_not_above_competitor": 2,
+          "positive_below_unit_margin": 10,
+          "weighted_softplus_sum": 67.11647495287322,
+          "weight_sum": 1604.0,
+          "strongest_positive_output_outside_50ms": 24,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0,
+          "weighted_mean_rank_loss": 0.04184318887336236
+        }
+      },
+      "records": {
+        "indonesia_chen_vitidsarn": {
+          "pairs": 1001,
+          "positive_not_above_competitor": 33,
+          "positive_below_unit_margin": 50,
+          "weighted_softplus_sum": 124.84799042520316,
+          "weight_sum": 1001.0,
+          "strongest_positive_output_outside_50ms": 28,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "indonesia_shi_antonsen": {
+          "pairs": 1069,
+          "positive_not_above_competitor": 38,
+          "positive_below_unit_margin": 64,
+          "weighted_softplus_sum": 179.89762704730165,
+          "weight_sum": 1069.0,
+          "strongest_positive_output_outside_50ms": 56,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "malaysia": {
+          "pairs": 1158,
+          "positive_not_above_competitor": 4,
+          "positive_below_unit_margin": 6,
+          "weighted_softplus_sum": 28.355981765043744,
+          "weight_sum": 1158.0,
+          "strongest_positive_output_outside_50ms": 19,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "malaysia_shi_li": {
+          "pairs": 1137,
+          "positive_not_above_competitor": 11,
+          "positive_below_unit_margin": 18,
+          "weighted_softplus_sum": 55.38245638059924,
+          "weight_sum": 1137.0,
+          "strongest_positive_output_outside_50ms": 23,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "china_shi_wang": {
+          "pairs": 928,
+          "positive_not_above_competitor": 51,
+          "positive_below_unit_margin": 84,
+          "weighted_softplus_sum": 191.0981924656799,
+          "weight_sum": 928.0,
+          "strongest_positive_output_outside_50ms": 38,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "1_03_02/track": {
+          "pairs": 16,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 1,
+          "weighted_softplus_sum": 5.837659815323733,
+          "weight_sum": 64.0,
+          "strongest_positive_output_outside_50ms": 2,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "1_03_02/enhanced": {
+          "pairs": 16,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 1,
+          "weighted_softplus_sum": 4.73002171509029,
+          "weight_sum": 64.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "2_02_05/track": {
+          "pairs": 18,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 1,
+          "weighted_softplus_sum": 7.537195739051086,
+          "weight_sum": 72.0,
+          "strongest_positive_output_outside_50ms": 3,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "2_02_05/enhanced": {
+          "pairs": 18,
+          "positive_not_above_competitor": 1,
+          "positive_below_unit_margin": 2,
+          "weighted_softplus_sum": 16.191716983182936,
+          "weight_sum": 72.0,
+          "strongest_positive_output_outside_50ms": 4,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "3_18_17/track": {
+          "pairs": 23,
+          "positive_not_above_competitor": 1,
+          "positive_below_unit_margin": 2,
+          "weighted_softplus_sum": 13.392317552099152,
+          "weight_sum": 92.0,
+          "strongest_positive_output_outside_50ms": 6,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "3_18_17/enhanced": {
+          "pairs": 23,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 1,
+          "weighted_softplus_sum": 5.8889583036935695,
+          "weight_sum": 92.0,
+          "strongest_positive_output_outside_50ms": 2,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "match1_1_01_00/track": {
+          "pairs": 9,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.01482635698235467,
+          "weight_sum": 36.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "match1_1_01_00/enhanced": {
+          "pairs": 9,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.016877405429731034,
+          "weight_sum": 36.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "match1_1_02_00/track": {
+          "pairs": 18,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.10037770962971597,
+          "weight_sum": 72.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "match1_1_02_00/enhanced": {
+          "pairs": 18,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.09027830597808618,
+          "weight_sum": 72.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "fuzhou_3_02_00/track": {
+          "pairs": 13,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 1,
+          "weighted_softplus_sum": 3.524366770378554,
+          "weight_sum": 52.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "fuzhou_3_02_00/enhanced": {
+          "pairs": 13,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 2.389481566203098,
+          "weight_sum": 52.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "fuzhou_3_07_05/track": {
+          "pairs": 5,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 1,
+          "weighted_softplus_sum": 3.9939878718363953,
+          "weight_sum": 20.0,
+          "strongest_positive_output_outside_50ms": 2,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "fuzhou_3_07_05/enhanced": {
+          "pairs": 5,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 2.7394926320476,
+          "weight_sum": 20.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "bangkok_1_02_00/track": {
+          "pairs": 22,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.07315814195859899,
+          "weight_sum": 88.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "bangkok_1_02_00/enhanced": {
+          "pairs": 22,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.15196089094353388,
+          "weight_sum": 88.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "bangkok_1_05_02/track": {
+          "pairs": 26,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.10576824655456434,
+          "weight_sum": 104.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "bangkok_1_05_02/enhanced": {
+          "pairs": 26,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.07582695588360762,
+          "weight_sum": 104.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_01_00/0-453/track": {
+          "pairs": 13,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.016099783750931594,
+          "weight_sum": 52.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_01_00/0-453/enhanced": {
+          "pairs": 13,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.01829756814154709,
+          "weight_sum": 52.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_08_10/0-140/track": {
+          "pairs": 2,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0010092111059682484,
+          "weight_sum": 8.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_08_10/0-140/enhanced": {
+          "pairs": 2,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0009415520859241218,
+          "weight_sum": 8.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_12_17/0-348/track": {
+          "pairs": 8,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.022247787332053647,
+          "weight_sum": 32.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_12_17/0-348/enhanced": {
+          "pairs": 8,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.034944722964840025,
+          "weight_sum": 32.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_1_15_10/0-202/track": {
+          "pairs": 7,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.006138499053931475,
+          "weight_sum": 28.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_1_15_10/0-202/enhanced": {
+          "pairs": 7,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.028106960681164916,
+          "weight_sum": 28.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_1_15_10/247-402/track": {
+          "pairs": 5,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.00819091545378861,
+          "weight_sum": 20.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_1_15_10/247-402/enhanced": {
+          "pairs": 5,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.008796860774876344,
+          "weight_sum": 20.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_05_07/0-276/track": {
+          "pairs": 8,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.039473993261792975,
+          "weight_sum": 32.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_05_07/0-276/enhanced": {
+          "pairs": 9,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.06654791650239757,
+          "weight_sum": 36.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_05_07/316-405/track": {
+          "pairs": 1,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0033890038317454384,
+          "weight_sum": 4.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_05_07/316-405/enhanced": {
+          "pairs": 1,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0032832749086871486,
+          "weight_sum": 4.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_14_17/0-197/track": {
+          "pairs": 6,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.002335902586744409,
+          "weight_sum": 24.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_14_17/0-197/enhanced": {
+          "pairs": 6,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.002398038170220055,
+          "weight_sum": 24.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        }
+      }
+    },
+    "last/control": {
+      "spec": {
+        "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_local_event_ranking_v2\\models\\control-epoch-40.npz",
+        "sha256": "907910b5d55e59fc9485d67a15d2bbf772b89bf13bf30589bf67ac817140d366"
+      },
+      "groups": {
+        "bfmd": {
+          "pairs": 5293,
+          "positive_not_above_competitor": 108,
+          "positive_below_unit_margin": 163,
+          "weighted_softplus_sum": 472.21341714510686,
+          "weight_sum": 5293.0,
+          "strongest_positive_output_outside_50ms": 165,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0,
+          "weighted_mean_rank_loss": 0.08921470189780972
+        },
+        "raw": {
+          "pairs": 401,
+          "positive_not_above_competitor": 1,
+          "positive_below_unit_margin": 3,
+          "weighted_softplus_sum": 32.88272180901846,
+          "weight_sum": 1604.0,
+          "strongest_positive_output_outside_50ms": 24,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0,
+          "weighted_mean_rank_loss": 0.02050045000562248
+        }
+      },
+      "records": {
+        "indonesia_chen_vitidsarn": {
+          "pairs": 1001,
+          "positive_not_above_competitor": 24,
+          "positive_below_unit_margin": 36,
+          "weighted_softplus_sum": 101.8149517274575,
+          "weight_sum": 1001.0,
+          "strongest_positive_output_outside_50ms": 28,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "indonesia_shi_antonsen": {
+          "pairs": 1069,
+          "positive_not_above_competitor": 32,
+          "positive_below_unit_margin": 51,
+          "weighted_softplus_sum": 153.31117689516054,
+          "weight_sum": 1069.0,
+          "strongest_positive_output_outside_50ms": 57,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "malaysia": {
+          "pairs": 1158,
+          "positive_not_above_competitor": 5,
+          "positive_below_unit_margin": 7,
+          "weighted_softplus_sum": 24.862248522303005,
+          "weight_sum": 1158.0,
+          "strongest_positive_output_outside_50ms": 19,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "malaysia_shi_li": {
+          "pairs": 1137,
+          "positive_not_above_competitor": 11,
+          "positive_below_unit_margin": 15,
+          "weighted_softplus_sum": 49.59194803679841,
+          "weight_sum": 1137.0,
+          "strongest_positive_output_outside_50ms": 23,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "china_shi_wang": {
+          "pairs": 928,
+          "positive_not_above_competitor": 36,
+          "positive_below_unit_margin": 54,
+          "weighted_softplus_sum": 142.63309196338741,
+          "weight_sum": 928.0,
+          "strongest_positive_output_outside_50ms": 38,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "1_03_02/track": {
+          "pairs": 16,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 2.760831931320618,
+          "weight_sum": 64.0,
+          "strongest_positive_output_outside_50ms": 2,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "1_03_02/enhanced": {
+          "pairs": 16,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 2.1282099623337563,
+          "weight_sum": 64.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "2_02_05/track": {
+          "pairs": 18,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 1,
+          "weighted_softplus_sum": 4.120304287992932,
+          "weight_sum": 72.0,
+          "strongest_positive_output_outside_50ms": 3,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "2_02_05/enhanced": {
+          "pairs": 18,
+          "positive_not_above_competitor": 1,
+          "positive_below_unit_margin": 2,
+          "weighted_softplus_sum": 14.290516263123843,
+          "weight_sum": 72.0,
+          "strongest_positive_output_outside_50ms": 4,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "3_18_17/track": {
+          "pairs": 23,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 3.6159844536711527,
+          "weight_sum": 92.0,
+          "strongest_positive_output_outside_50ms": 6,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "3_18_17/enhanced": {
+          "pairs": 23,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 1.7707295183604277,
+          "weight_sum": 92.0,
+          "strongest_positive_output_outside_50ms": 2,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "match1_1_01_00/track": {
+          "pairs": 9,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0050748163650435815,
+          "weight_sum": 36.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "match1_1_01_00/enhanced": {
+          "pairs": 9,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.004636609893811039,
+          "weight_sum": 36.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "match1_1_02_00/track": {
+          "pairs": 18,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.035186478941853214,
+          "weight_sum": 72.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "match1_1_02_00/enhanced": {
+          "pairs": 18,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.03298890163633029,
+          "weight_sum": 72.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "fuzhou_3_02_00/track": {
+          "pairs": 13,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 1.6065971208200853,
+          "weight_sum": 52.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "fuzhou_3_02_00/enhanced": {
+          "pairs": 13,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.8608624876962993,
+          "weight_sum": 52.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "fuzhou_3_07_05/track": {
+          "pairs": 5,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.9216492901086484,
+          "weight_sum": 20.0,
+          "strongest_positive_output_outside_50ms": 2,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "fuzhou_3_07_05/enhanced": {
+          "pairs": 5,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.47490053548251304,
+          "weight_sum": 20.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "bangkok_1_02_00/track": {
+          "pairs": 22,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.022834707489066203,
+          "weight_sum": 88.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "bangkok_1_02_00/enhanced": {
+          "pairs": 22,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.05270969617884247,
+          "weight_sum": 88.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "bangkok_1_05_02/track": {
+          "pairs": 26,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.047129372636155846,
+          "weight_sum": 104.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "bangkok_1_05_02/enhanced": {
+          "pairs": 26,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.026555045636492542,
+          "weight_sum": 104.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_01_00/0-453/track": {
+          "pairs": 13,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.005517855856238463,
+          "weight_sum": 52.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_01_00/0-453/enhanced": {
+          "pairs": 13,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.007074442647194212,
+          "weight_sum": 52.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_08_10/0-140/track": {
+          "pairs": 2,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0002878914721007697,
+          "weight_sum": 8.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_08_10/0-140/enhanced": {
+          "pairs": 2,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.00027061924912247443,
+          "weight_sum": 8.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_12_17/0-348/track": {
+          "pairs": 8,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.008092705891090773,
+          "weight_sum": 32.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_12_17/0-348/enhanced": {
+          "pairs": 8,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.00753447630215201,
+          "weight_sum": 32.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_1_15_10/0-202/track": {
+          "pairs": 7,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.004777486471522025,
+          "weight_sum": 28.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_1_15_10/0-202/enhanced": {
+          "pairs": 7,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.020824593641529457,
+          "weight_sum": 28.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_1_15_10/247-402/track": {
+          "pairs": 5,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.00809709920481132,
+          "weight_sum": 20.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_1_15_10/247-402/enhanced": {
+          "pairs": 5,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0060576424791771956,
+          "weight_sum": 20.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_05_07/0-276/track": {
+          "pairs": 8,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.009320911665975564,
+          "weight_sum": 32.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_05_07/0-276/enhanced": {
+          "pairs": 9,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.017730440361091716,
+          "weight_sum": 36.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_05_07/316-405/track": {
+          "pairs": 1,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.003084934859421201,
+          "weight_sum": 4.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_05_07/316-405/enhanced": {
+          "pairs": 1,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0034999918674645083,
+          "weight_sum": 4.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_14_17/0-197/track": {
+          "pairs": 6,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0012988010097974608,
+          "weight_sum": 24.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_14_17/0-197/enhanced": {
+          "pairs": 6,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.001550436351903223,
+          "weight_sum": 24.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        }
+      }
+    },
+    "selected/rank_quarter": {
+      "spec": {
+        "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_local_event_ranking_v2\\models\\rank_quarter-epoch-29.npz",
+        "sha256": "27895b40e1bb5fbb2c935f10c503e5ec40a793ef4690a7b181aff4187df99954"
+      },
+      "groups": {
+        "bfmd": {
+          "pairs": 5293,
+          "positive_not_above_competitor": 92,
+          "positive_below_unit_margin": 144,
+          "weighted_softplus_sum": 401.21665582470854,
+          "weight_sum": 5293.0,
+          "strongest_positive_output_outside_50ms": 164,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0,
+          "weighted_mean_rank_loss": 0.07580137083406548
+        },
+        "raw": {
+          "pairs": 401,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 12.057956613579348,
+          "weight_sum": 1604.0,
+          "strongest_positive_output_outside_50ms": 21,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0,
+          "weighted_mean_rank_loss": 0.007517429310211564
+        }
+      },
+      "records": {
+        "indonesia_chen_vitidsarn": {
+          "pairs": 1001,
+          "positive_not_above_competitor": 19,
+          "positive_below_unit_margin": 35,
+          "weighted_softplus_sum": 90.79658242173699,
+          "weight_sum": 1001.0,
+          "strongest_positive_output_outside_50ms": 28,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "indonesia_shi_antonsen": {
+          "pairs": 1069,
+          "positive_not_above_competitor": 30,
+          "positive_below_unit_margin": 42,
+          "weighted_softplus_sum": 131.22673657571394,
+          "weight_sum": 1069.0,
+          "strongest_positive_output_outside_50ms": 56,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "malaysia": {
+          "pairs": 1158,
+          "positive_not_above_competitor": 4,
+          "positive_below_unit_margin": 6,
+          "weighted_softplus_sum": 21.712659202730443,
+          "weight_sum": 1158.0,
+          "strongest_positive_output_outside_50ms": 19,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "malaysia_shi_li": {
+          "pairs": 1137,
+          "positive_not_above_competitor": 10,
+          "positive_below_unit_margin": 14,
+          "weighted_softplus_sum": 41.633125338978694,
+          "weight_sum": 1137.0,
+          "strongest_positive_output_outside_50ms": 23,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "china_shi_wang": {
+          "pairs": 928,
+          "positive_not_above_competitor": 29,
+          "positive_below_unit_margin": 47,
+          "weighted_softplus_sum": 115.8475522855485,
+          "weight_sum": 928.0,
+          "strongest_positive_output_outside_50ms": 38,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "1_03_02/track": {
+          "pairs": 16,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 1.1718377709152736,
+          "weight_sum": 64.0,
+          "strongest_positive_output_outside_50ms": 2,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "1_03_02/enhanced": {
+          "pairs": 16,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.8866799002145507,
+          "weight_sum": 64.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "2_02_05/track": {
+          "pairs": 18,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 1.856853220144611,
+          "weight_sum": 72.0,
+          "strongest_positive_output_outside_50ms": 3,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "2_02_05/enhanced": {
+          "pairs": 18,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 3.941557304240951,
+          "weight_sum": 72.0,
+          "strongest_positive_output_outside_50ms": 3,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "3_18_17/track": {
+          "pairs": 23,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.5691901421019924,
+          "weight_sum": 92.0,
+          "strongest_positive_output_outside_50ms": 4,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "3_18_17/enhanced": {
+          "pairs": 23,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.6501773918065847,
+          "weight_sum": 92.0,
+          "strongest_positive_output_outside_50ms": 2,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "match1_1_01_00/track": {
+          "pairs": 9,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.004700425040356107,
+          "weight_sum": 36.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "match1_1_01_00/enhanced": {
+          "pairs": 9,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.004572329879526809,
+          "weight_sum": 36.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "match1_1_02_00/track": {
+          "pairs": 18,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.03916253974468087,
+          "weight_sum": 72.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "match1_1_02_00/enhanced": {
+          "pairs": 18,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.04393041659952274,
+          "weight_sum": 72.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "fuzhou_3_02_00/track": {
+          "pairs": 13,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.5973945497797187,
+          "weight_sum": 52.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "fuzhou_3_02_00/enhanced": {
+          "pairs": 13,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.335993669590054,
+          "weight_sum": 52.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "fuzhou_3_07_05/track": {
+          "pairs": 5,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.9588008006275851,
+          "weight_sum": 20.0,
+          "strongest_positive_output_outside_50ms": 2,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "fuzhou_3_07_05/enhanced": {
+          "pairs": 5,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.5838726616870958,
+          "weight_sum": 20.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "bangkok_1_02_00/track": {
+          "pairs": 22,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.07231421581244372,
+          "weight_sum": 88.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "bangkok_1_02_00/enhanced": {
+          "pairs": 22,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.04947766660635746,
+          "weight_sum": 88.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "bangkok_1_05_02/track": {
+          "pairs": 26,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.09339282418144612,
+          "weight_sum": 104.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "bangkok_1_05_02/enhanced": {
+          "pairs": 26,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.05448795487200581,
+          "weight_sum": 104.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_01_00/0-453/track": {
+          "pairs": 13,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.008805674948719346,
+          "weight_sum": 52.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_01_00/0-453/enhanced": {
+          "pairs": 13,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.009744927218403757,
+          "weight_sum": 52.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_08_10/0-140/track": {
+          "pairs": 2,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.001054596225910236,
+          "weight_sum": 8.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_08_10/0-140/enhanced": {
+          "pairs": 2,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0010105952910026534,
+          "weight_sum": 8.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_12_17/0-348/track": {
+          "pairs": 8,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.008431839166150508,
+          "weight_sum": 32.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_12_17/0-348/enhanced": {
+          "pairs": 8,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.012697972501479807,
+          "weight_sum": 32.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_1_15_10/0-202/track": {
+          "pairs": 7,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.004205335039143424,
+          "weight_sum": 28.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_1_15_10/0-202/enhanced": {
+          "pairs": 7,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.011430733426803886,
+          "weight_sum": 28.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_1_15_10/247-402/track": {
+          "pairs": 5,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.009129909934998508,
+          "weight_sum": 20.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_1_15_10/247-402/enhanced": {
+          "pairs": 5,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.006932710253345259,
+          "weight_sum": 20.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_05_07/0-276/track": {
+          "pairs": 8,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.02014378771814123,
+          "weight_sum": 32.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_05_07/0-276/enhanced": {
+          "pairs": 9,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.03876092145986483,
+          "weight_sum": 36.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_05_07/316-405/track": {
+          "pairs": 1,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.003728604706659477,
+          "weight_sum": 4.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_05_07/316-405/enhanced": {
+          "pairs": 1,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0032761109802616198,
+          "weight_sum": 4.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_14_17/0-197/track": {
+          "pairs": 6,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0018102553453761073,
+          "weight_sum": 24.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_14_17/0-197/enhanced": {
+          "pairs": 6,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0023968555183347543,
+          "weight_sum": 24.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        }
+      }
+    },
+    "last/rank_quarter": {
+      "spec": {
+        "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_local_event_ranking_v2\\models\\rank_quarter-epoch-40.npz",
+        "sha256": "11a187869ac72e7248b924e1ae23bdbf01e3b1218d501b705238cb1faab45e7c"
+      },
+      "groups": {
+        "bfmd": {
+          "pairs": 5293,
+          "positive_not_above_competitor": 80,
+          "positive_below_unit_margin": 129,
+          "weighted_softplus_sum": 356.34498973440975,
+          "weight_sum": 5293.0,
+          "strongest_positive_output_outside_50ms": 162,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0,
+          "weighted_mean_rank_loss": 0.0673238219789174
+        },
+        "raw": {
+          "pairs": 401,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 7.060894886867035,
+          "weight_sum": 1604.0,
+          "strongest_positive_output_outside_50ms": 21,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0,
+          "weighted_mean_rank_loss": 0.004402054168869723
+        }
+      },
+      "records": {
+        "indonesia_chen_vitidsarn": {
+          "pairs": 1001,
+          "positive_not_above_competitor": 19,
+          "positive_below_unit_margin": 30,
+          "weighted_softplus_sum": 81.2706507208735,
+          "weight_sum": 1001.0,
+          "strongest_positive_output_outside_50ms": 28,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "indonesia_shi_antonsen": {
+          "pairs": 1069,
+          "positive_not_above_competitor": 25,
+          "positive_below_unit_margin": 39,
+          "weighted_softplus_sum": 117.14647134517604,
+          "weight_sum": 1069.0,
+          "strongest_positive_output_outside_50ms": 54,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "malaysia": {
+          "pairs": 1158,
+          "positive_not_above_competitor": 2,
+          "positive_below_unit_margin": 7,
+          "weighted_softplus_sum": 18.653603691869073,
+          "weight_sum": 1158.0,
+          "strongest_positive_output_outside_50ms": 19,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "malaysia_shi_li": {
+          "pairs": 1137,
+          "positive_not_above_competitor": 9,
+          "positive_below_unit_margin": 13,
+          "weighted_softplus_sum": 39.29909682194881,
+          "weight_sum": 1137.0,
+          "strongest_positive_output_outside_50ms": 23,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "china_shi_wang": {
+          "pairs": 928,
+          "positive_not_above_competitor": 25,
+          "positive_below_unit_margin": 40,
+          "weighted_softplus_sum": 99.97516715454229,
+          "weight_sum": 928.0,
+          "strongest_positive_output_outside_50ms": 38,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "1_03_02/track": {
+          "pairs": 16,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.7268214993761671,
+          "weight_sum": 64.0,
+          "strongest_positive_output_outside_50ms": 2,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "1_03_02/enhanced": {
+          "pairs": 16,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.5472819026493914,
+          "weight_sum": 64.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "2_02_05/track": {
+          "pairs": 18,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 1.034476028298156,
+          "weight_sum": 72.0,
+          "strongest_positive_output_outside_50ms": 3,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "2_02_05/enhanced": {
+          "pairs": 18,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 3.0939279180052965,
+          "weight_sum": 72.0,
+          "strongest_positive_output_outside_50ms": 3,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "3_18_17/track": {
+          "pairs": 23,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.22271316193884697,
+          "weight_sum": 92.0,
+          "strongest_positive_output_outside_50ms": 4,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "3_18_17/enhanced": {
+          "pairs": 23,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.14297118596594155,
+          "weight_sum": 92.0,
+          "strongest_positive_output_outside_50ms": 2,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "match1_1_01_00/track": {
+          "pairs": 9,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.004724876289290746,
+          "weight_sum": 36.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "match1_1_01_00/enhanced": {
+          "pairs": 9,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0045000082689242325,
+          "weight_sum": 36.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "match1_1_02_00/track": {
+          "pairs": 18,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.036380436295817505,
+          "weight_sum": 72.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "match1_1_02_00/enhanced": {
+          "pairs": 18,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.03782857083097534,
+          "weight_sum": 72.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "fuzhou_3_02_00/track": {
+          "pairs": 13,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.4940596234437594,
+          "weight_sum": 52.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "fuzhou_3_02_00/enhanced": {
+          "pairs": 13,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.269106706234013,
+          "weight_sum": 52.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "fuzhou_3_07_05/track": {
+          "pairs": 5,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.10752417671867426,
+          "weight_sum": 20.0,
+          "strongest_positive_output_outside_50ms": 2,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "fuzhou_3_07_05/enhanced": {
+          "pairs": 5,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.07988948134824804,
+          "weight_sum": 20.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "bangkok_1_02_00/track": {
+          "pairs": 22,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.02873571958999667,
+          "weight_sum": 88.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "bangkok_1_02_00/enhanced": {
+          "pairs": 22,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.04806955308238281,
+          "weight_sum": 88.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "bangkok_1_05_02/track": {
+          "pairs": 26,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.05176637802120151,
+          "weight_sum": 104.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "bangkok_1_05_02/enhanced": {
+          "pairs": 26,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.03195918042981571,
+          "weight_sum": 104.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_01_00/0-453/track": {
+          "pairs": 13,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.006547327876779656,
+          "weight_sum": 52.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_01_00/0-453/enhanced": {
+          "pairs": 13,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.007741759934664423,
+          "weight_sum": 52.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_08_10/0-140/track": {
+          "pairs": 2,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.00044302903361093343,
+          "weight_sum": 8.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_08_10/0-140/enhanced": {
+          "pairs": 2,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0004217769011204748,
+          "weight_sum": 8.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_12_17/0-348/track": {
+          "pairs": 8,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.005623397711166974,
+          "weight_sum": 32.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_12_17/0-348/enhanced": {
+          "pairs": 8,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0056991199391265915,
+          "weight_sum": 32.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_1_15_10/0-202/track": {
+          "pairs": 7,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.004267922697318078,
+          "weight_sum": 28.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_1_15_10/0-202/enhanced": {
+          "pairs": 7,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.009666687967597565,
+          "weight_sum": 28.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_1_15_10/247-402/track": {
+          "pairs": 5,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.010958437541648637,
+          "weight_sum": 20.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_1_15_10/247-402/enhanced": {
+          "pairs": 5,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.006637108694609899,
+          "weight_sum": 20.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_05_07/0-276/track": {
+          "pairs": 8,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.010208998719947987,
+          "weight_sum": 32.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_05_07/0-276/enhanced": {
+          "pairs": 9,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.02001478089505662,
+          "weight_sum": 36.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_05_07/316-405/track": {
+          "pairs": 1,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.003044388807513785,
+          "weight_sum": 4.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_05_07/316-405/enhanced": {
+          "pairs": 1,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0037949022679593363,
+          "weight_sum": 4.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_14_17/0-197/track": {
+          "pairs": 6,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0014161264561222474,
+          "weight_sum": 24.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_14_17/0-197/enhanced": {
+          "pairs": 6,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0016727146358929833,
+          "weight_sum": 24.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        }
+      }
+    },
+    "selected/rank_half": {
+      "spec": {
+        "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_local_event_ranking_v2\\models\\rank_half-epoch-24.npz",
+        "sha256": "60f1347e8520c9425f24d271bacf3457261fdb25085bb750a49e9548ecf55999"
+      },
+      "groups": {
+        "bfmd": {
+          "pairs": 5293,
+          "positive_not_above_competitor": 89,
+          "positive_below_unit_margin": 140,
+          "weighted_softplus_sum": 386.56916649310557,
+          "weight_sum": 5293.0,
+          "strongest_positive_output_outside_50ms": 166,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0,
+          "weighted_mean_rank_loss": 0.07303403863463169
+        },
+        "raw": {
+          "pairs": 401,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 10.424824607483199,
+          "weight_sum": 1604.0,
+          "strongest_positive_output_outside_50ms": 20,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0,
+          "weighted_mean_rank_loss": 0.006499267211647879
+        }
+      },
+      "records": {
+        "indonesia_chen_vitidsarn": {
+          "pairs": 1001,
+          "positive_not_above_competitor": 20,
+          "positive_below_unit_margin": 30,
+          "weighted_softplus_sum": 85.92690741053391,
+          "weight_sum": 1001.0,
+          "strongest_positive_output_outside_50ms": 28,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "indonesia_shi_antonsen": {
+          "pairs": 1069,
+          "positive_not_above_competitor": 28,
+          "positive_below_unit_margin": 42,
+          "weighted_softplus_sum": 128.66963117883017,
+          "weight_sum": 1069.0,
+          "strongest_positive_output_outside_50ms": 58,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "malaysia": {
+          "pairs": 1158,
+          "positive_not_above_competitor": 3,
+          "positive_below_unit_margin": 7,
+          "weighted_softplus_sum": 20.196037108924557,
+          "weight_sum": 1158.0,
+          "strongest_positive_output_outside_50ms": 19,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "malaysia_shi_li": {
+          "pairs": 1137,
+          "positive_not_above_competitor": 10,
+          "positive_below_unit_margin": 14,
+          "weighted_softplus_sum": 39.500040475187774,
+          "weight_sum": 1137.0,
+          "strongest_positive_output_outside_50ms": 23,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "china_shi_wang": {
+          "pairs": 928,
+          "positive_not_above_competitor": 28,
+          "positive_below_unit_margin": 47,
+          "weighted_softplus_sum": 112.27655031962918,
+          "weight_sum": 928.0,
+          "strongest_positive_output_outside_50ms": 38,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "1_03_02/track": {
+          "pairs": 16,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 1.1087930522217988,
+          "weight_sum": 64.0,
+          "strongest_positive_output_outside_50ms": 2,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "1_03_02/enhanced": {
+          "pairs": 16,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.8366001472085831,
+          "weight_sum": 64.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "2_02_05/track": {
+          "pairs": 18,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 1.7301054470854782,
+          "weight_sum": 72.0,
+          "strongest_positive_output_outside_50ms": 3,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "2_02_05/enhanced": {
+          "pairs": 18,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 3.282372527163048,
+          "weight_sum": 72.0,
+          "strongest_positive_output_outside_50ms": 3,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "3_18_17/track": {
+          "pairs": 23,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.38096520831403097,
+          "weight_sum": 92.0,
+          "strongest_positive_output_outside_50ms": 4,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "3_18_17/enhanced": {
+          "pairs": 23,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.5734221397839434,
+          "weight_sum": 92.0,
+          "strongest_positive_output_outside_50ms": 2,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "match1_1_01_00/track": {
+          "pairs": 9,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.007366440762360982,
+          "weight_sum": 36.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "match1_1_01_00/enhanced": {
+          "pairs": 9,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.006925961365440496,
+          "weight_sum": 36.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "match1_1_02_00/track": {
+          "pairs": 18,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.05889178797991389,
+          "weight_sum": 72.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "match1_1_02_00/enhanced": {
+          "pairs": 18,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.06000963909440702,
+          "weight_sum": 72.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "fuzhou_3_02_00/track": {
+          "pairs": 13,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.7607488468052103,
+          "weight_sum": 52.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "fuzhou_3_02_00/enhanced": {
+          "pairs": 13,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.4393953018457744,
+          "weight_sum": 52.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "fuzhou_3_07_05/track": {
+          "pairs": 5,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.43939874870519147,
+          "weight_sum": 20.0,
+          "strongest_positive_output_outside_50ms": 2,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "fuzhou_3_07_05/enhanced": {
+          "pairs": 5,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.2834215999999766,
+          "weight_sum": 20.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "bangkok_1_02_00/track": {
+          "pairs": 22,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.049485796545252925,
+          "weight_sum": 88.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "bangkok_1_02_00/enhanced": {
+          "pairs": 22,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.08576276264122602,
+          "weight_sum": 88.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "bangkok_1_05_02/track": {
+          "pairs": 26,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.09707306792440719,
+          "weight_sum": 104.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "bangkok_1_05_02/enhanced": {
+          "pairs": 26,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.061324281890616936,
+          "weight_sum": 104.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_01_00/0-453/track": {
+          "pairs": 13,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.01110681992007121,
+          "weight_sum": 52.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_01_00/0-453/enhanced": {
+          "pairs": 13,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.011991096111878843,
+          "weight_sum": 52.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_08_10/0-140/track": {
+          "pairs": 2,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0006402329575893757,
+          "weight_sum": 8.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_08_10/0-140/enhanced": {
+          "pairs": 2,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0006117522030978763,
+          "weight_sum": 8.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_12_17/0-348/track": {
+          "pairs": 8,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.009599807340722365,
+          "weight_sum": 32.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_12_17/0-348/enhanced": {
+          "pairs": 8,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.014018574406526419,
+          "weight_sum": 32.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_1_15_10/0-202/track": {
+          "pairs": 7,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.006022507841131826,
+          "weight_sum": 28.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_1_15_10/0-202/enhanced": {
+          "pairs": 7,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.01621776566244563,
+          "weight_sum": 28.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_1_15_10/247-402/track": {
+          "pairs": 5,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.010096468883040737,
+          "weight_sum": 20.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_1_15_10/247-402/enhanced": {
+          "pairs": 5,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.008118509007645882,
+          "weight_sum": 20.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_05_07/0-276/track": {
+          "pairs": 8,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.021069033374339186,
+          "weight_sum": 32.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_05_07/0-276/enhanced": {
+          "pairs": 9,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.03872914992931202,
+          "weight_sum": 36.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_05_07/316-405/track": {
+          "pairs": 1,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.005848349053745147,
+          "weight_sum": 4.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_05_07/316-405/enhanced": {
+          "pairs": 1,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0050454087874105295,
+          "weight_sum": 4.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_14_17/0-197/track": {
+          "pairs": 6,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0016173766848285955,
+          "weight_sum": 24.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_14_17/0-197/enhanced": {
+          "pairs": 6,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.002028997982752306,
+          "weight_sum": 24.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        }
+      }
+    },
+    "last/rank_half": {
+      "spec": {
+        "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_local_event_ranking_v2\\models\\rank_half-epoch-40.npz",
+        "sha256": "83b8a471037c1b2c3224c212dec0cad598b3c9c23823acdaa01ddc7334b63013"
+      },
+      "groups": {
+        "bfmd": {
+          "pairs": 5293,
+          "positive_not_above_competitor": 69,
+          "positive_below_unit_margin": 113,
+          "weighted_softplus_sum": 309.21029332387025,
+          "weight_sum": 5293.0,
+          "strongest_positive_output_outside_50ms": 161,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0,
+          "weighted_mean_rank_loss": 0.05841872158017575
+        },
+        "raw": {
+          "pairs": 401,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 4.113632582249706,
+          "weight_sum": 1604.0,
+          "strongest_positive_output_outside_50ms": 21,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0,
+          "weighted_mean_rank_loss": 0.0025646088418015624
+        }
+      },
+      "records": {
+        "indonesia_chen_vitidsarn": {
+          "pairs": 1001,
+          "positive_not_above_competitor": 16,
+          "positive_below_unit_margin": 28,
+          "weighted_softplus_sum": 72.83690074475636,
+          "weight_sum": 1001.0,
+          "strongest_positive_output_outside_50ms": 28,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "indonesia_shi_antonsen": {
+          "pairs": 1069,
+          "positive_not_above_competitor": 22,
+          "positive_below_unit_margin": 34,
+          "weighted_softplus_sum": 102.71998807714726,
+          "weight_sum": 1069.0,
+          "strongest_positive_output_outside_50ms": 54,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "malaysia": {
+          "pairs": 1158,
+          "positive_not_above_competitor": 2,
+          "positive_below_unit_margin": 7,
+          "weighted_softplus_sum": 15.237543969993071,
+          "weight_sum": 1158.0,
+          "strongest_positive_output_outside_50ms": 19,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "malaysia_shi_li": {
+          "pairs": 1137,
+          "positive_not_above_competitor": 9,
+          "positive_below_unit_margin": 12,
+          "weighted_softplus_sum": 34.70198434195407,
+          "weight_sum": 1137.0,
+          "strongest_positive_output_outside_50ms": 23,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "china_shi_wang": {
+          "pairs": 928,
+          "positive_not_above_competitor": 20,
+          "positive_below_unit_margin": 32,
+          "weighted_softplus_sum": 83.7138761900195,
+          "weight_sum": 928.0,
+          "strongest_positive_output_outside_50ms": 37,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "1_03_02/track": {
+          "pairs": 16,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.4004987225735497,
+          "weight_sum": 64.0,
+          "strongest_positive_output_outside_50ms": 2,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "1_03_02/enhanced": {
+          "pairs": 16,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.3189246515994001,
+          "weight_sum": 64.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "2_02_05/track": {
+          "pairs": 18,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.6766191310056042,
+          "weight_sum": 72.0,
+          "strongest_positive_output_outside_50ms": 3,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "2_02_05/enhanced": {
+          "pairs": 18,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 1.5550461932283954,
+          "weight_sum": 72.0,
+          "strongest_positive_output_outside_50ms": 3,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "3_18_17/track": {
+          "pairs": 23,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.11883688263140903,
+          "weight_sum": 92.0,
+          "strongest_positive_output_outside_50ms": 4,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "3_18_17/enhanced": {
+          "pairs": 23,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0833248219318085,
+          "weight_sum": 92.0,
+          "strongest_positive_output_outside_50ms": 2,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "match1_1_01_00/track": {
+          "pairs": 9,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.004417574290892979,
+          "weight_sum": 36.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "match1_1_01_00/enhanced": {
+          "pairs": 9,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.004386382216203952,
+          "weight_sum": 36.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "match1_1_02_00/track": {
+          "pairs": 18,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0335433652451677,
+          "weight_sum": 72.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "match1_1_02_00/enhanced": {
+          "pairs": 18,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.038379758802403664,
+          "weight_sum": 72.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "fuzhou_3_02_00/track": {
+          "pairs": 13,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.27619422022792783,
+          "weight_sum": 52.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "fuzhou_3_02_00/enhanced": {
+          "pairs": 13,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.15463010657696746,
+          "weight_sum": 52.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "fuzhou_3_07_05/track": {
+          "pairs": 5,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.09651554391955547,
+          "weight_sum": 20.0,
+          "strongest_positive_output_outside_50ms": 2,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "fuzhou_3_07_05/enhanced": {
+          "pairs": 5,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.08504201968187636,
+          "weight_sum": 20.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "bangkok_1_02_00/track": {
+          "pairs": 22,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0362014052771337,
+          "weight_sum": 88.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "bangkok_1_02_00/enhanced": {
+          "pairs": 22,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.046652575655404656,
+          "weight_sum": 88.0,
+          "strongest_positive_output_outside_50ms": 1,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "bangkok_1_05_02/track": {
+          "pairs": 26,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.05525009051253046,
+          "weight_sum": 104.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "bangkok_1_05_02/enhanced": {
+          "pairs": 26,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.03626770689457962,
+          "weight_sum": 104.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_01_00/0-453/track": {
+          "pairs": 13,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.006756958717225016,
+          "weight_sum": 52.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_01_00/0-453/enhanced": {
+          "pairs": 13,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.00749591033978375,
+          "weight_sum": 52.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_08_10/0-140/track": {
+          "pairs": 2,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0005242482200437965,
+          "weight_sum": 8.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_08_10/0-140/enhanced": {
+          "pairs": 2,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0005040295800338403,
+          "weight_sum": 8.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_12_17/0-348/track": {
+          "pairs": 8,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.006206925599076799,
+          "weight_sum": 32.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match3_1_12_17/0-348/enhanced": {
+          "pairs": 8,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.006172628463380272,
+          "weight_sum": 32.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_1_15_10/0-202/track": {
+          "pairs": 7,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0036727774420302487,
+          "weight_sum": 28.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_1_15_10/0-202/enhanced": {
+          "pairs": 7,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.006951284773633564,
+          "weight_sum": 28.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_1_15_10/247-402/track": {
+          "pairs": 5,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.010496474235892693,
+          "weight_sum": 20.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_1_15_10/247-402/enhanced": {
+          "pairs": 5,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.006238259320661984,
+          "weight_sum": 20.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_05_07/0-276/track": {
+          "pairs": 8,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.009938860547591745,
+          "weight_sum": 32.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_05_07/0-276/enhanced": {
+          "pairs": 9,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.019197108774560302,
+          "weight_sum": 36.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_05_07/316-405/track": {
+          "pairs": 1,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0024611722876186353,
+          "weight_sum": 4.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_05_07/316-405/enhanced": {
+          "pairs": 1,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.003258684323644257,
+          "weight_sum": 4.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_14_17/0-197/track": {
+          "pairs": 6,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0013600501001906798,
+          "weight_sum": 24.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        },
+        "professional_match4_2_14_17/0-197/enhanced": {
+          "pairs": 6,
+          "positive_not_above_competitor": 0,
+          "positive_below_unit_margin": 0,
+          "weighted_softplus_sum": 0.0016660572535273708,
+          "weight_sum": 24.0,
+          "strongest_positive_output_outside_50ms": 0,
+          "strongest_positive_output_outside_100ms": 0,
+          "unprojectable_strongest_positive": 0
+        }
+      }
+    }
+  },
+  "elapsed_seconds": 7.3831741999601945
+}

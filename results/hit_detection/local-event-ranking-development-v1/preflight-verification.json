@@ -1,0 +1,28 @@
+{
+  "all_checks_passed": true,
+  "synthetic_inputs": true,
+  "checks": [
+    {
+      "objective": "control",
+      "coefficient": 0.0,
+      "members": 2,
+      "updates_finite": true,
+      "repeated_gpu_step_exact": true
+    },
+    {
+      "objective": "rank_quarter",
+      "coefficient": 0.25,
+      "members": 2,
+      "updates_finite": true,
+      "repeated_gpu_step_exact": true
+    },
+    {
+      "objective": "rank_half",
+      "coefficient": 0.5,
+      "members": 2,
+      "updates_finite": true,
+      "repeated_gpu_step_exact": true
+    }
+  ],
+  "gpu": "NVIDIA GeForce RTX 4060 Ti"
+}

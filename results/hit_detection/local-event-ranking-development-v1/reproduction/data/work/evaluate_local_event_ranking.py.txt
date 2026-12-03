@@ -1,0 +1,28 @@
+"""Use the unchanged complete-source evaluator for the new training objectives."""
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np,torch
+import evaluate_guarded_events as original
+from evaluate_guarded_events import cached,policy,decode,load_networks,fast_counts,summarize_counts
+from train_guarded_events import validation_grid
+from prepare_local_event_ranking import WORK,SOURCE,read,write,digest,start_networks
+
+def baseline():
+    assert not (WORK/'baseline-verification.json').exists()
+    torch.set_num_threads(2);data=read(WORK/'data.json');expected=read(SOURCE/'evaluation.json')['models']['background']
+    nets=start_networks();p=dict(policy(),score_cutoff=.65);checks=[]
+    for raw,rows in ((False,data['validation']),(True,data['raw_evaluation'])):
+        for row in rows:
+            events=decode(cached(row),p,nets,1.,raw=raw)
+            prior=expected['raw_clips'][row['id']]['events'] if raw else expected['bfmd_events'][row['id']]
+            assert events==prior,row['id'];checks.append(dict(id=row['id'],raw=raw,events=len(events),all_event_objects_exact=True))
+    write(WORK/'baseline-verification.json',dict(all_checks_passed=True,checks=checks))
+    print('Replayed',len(checks),'unchanged full-source event lists',flush=True)
+
+def evaluate():
+    original.WORK=WORK
+    original.evaluate()
+
+if __name__=='__main__':{'baseline':baseline,'evaluate':evaluate}[sys.argv[1]]()

@@ -1,0 +1,51 @@
+"""Post-hoc training margin and projected positive-peak diagnostic."""
+from pathlib import Path
+import sys,time
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np,torch
+from badminton import hit_trajectory_fusion as fusion
+from prepare_local_event_ranking import WORK,START,START_SHA,read,write,digest
+from evaluate_local_event_ranking import cached,load_networks,policy
+
+plan=read(WORK/'plan.json');data=read(WORK/'data.json');selection=read(WORK/'selection.json')
+specs={'frozen_background':dict(path=str(START),sha256=START_SHA)}
+for name,chosen in selection['selected'].items():
+    specs['selected/'+name]=dict(path=str(WORK/chosen['path']),sha256=chosen['sha256'])
+    path=WORK/'models'/f'{name}-epoch-40.npz';specs['last/'+name]=dict(path=str(path),sha256=digest(path))
+assert not (WORK/'margin-plan.json').exists()
+write(WORK/'margin-plan.json',dict(scope='Post-hoc training diagnostics only; does not select models or change references. Original source positive bags are retained, so their strongest projected output may miss the visual/departure reference.',
+    data_sha256=digest(WORK/'data.json'),selection_sha256=digest(WORK/'selection.json'),script_sha256=digest(Path(__file__)),models=specs))
+torch.set_num_threads(2);report=dict(models={});start=time.perf_counter()
+rows=[]
+for row in data['training']:
+    z=cached(row)
+    assert digest(ROOT/row['projection']['path'])==row['projection']['sha256']
+    with np.load(ROOT/row['projection']['path'],allow_pickle=False) as src:projection=src['frames'].copy()
+    rows.append((row,z,projection))
+for name,spec in specs.items():
+    assert digest(spec['path'])==spec['sha256'];nets=load_networks(spec['path']);matches={};groups={}
+    for row,z,projection in rows:
+        scores,_=fusion.calibrated_scores(z,z['fusion_x'],z['pose_features'],z['gate'],z['candidates'],nets,policy(),strength=1.)
+        differences=[];weights=[];miss50=miss100=unavailable=0
+        for pair in row['local_ranking']['pairs']:
+            pos=np.asarray(pair['positive_frames']);neg=np.asarray(pair['negative_frames'])
+            ps=float(scores[pos].max());ns=float(scores[neg].max());assert 0<ps<1 and 0<ns<1
+            differences.append(float(np.log(ps)-np.log1p(-ps)-np.log(ns)+np.log1p(-ns)));weights.append(row['weight'])
+            best=int(pos[np.argmax(scores[pos])]);dest=int(projection[best])
+            if dest<0:unavailable+=1
+            else:
+                error=abs(z['times'][dest]-z['times'][pair['output_reference_frame']])
+                miss50+=int(error>.05+1e-12);miss100+=int(error>.1+1e-12)
+        d=np.array(differences);w=np.array(weights)
+        result=dict(pairs=len(d),positive_not_above_competitor=int((d<=0).sum()),positive_below_unit_margin=int((d<1).sum()),
+            weighted_softplus_sum=float((np.logaddexp(0,1-d)*w).sum()),weight_sum=float(w.sum()),
+            strongest_positive_output_outside_50ms=miss50,strongest_positive_output_outside_100ms=miss100,unprojectable_strongest_positive=unavailable)
+        matches[row['id']]=result
+        total=groups.setdefault(row['kind'],{k:0 for k in result})
+        for k,v in result.items():total[k]+=v
+    for total in groups.values():total['weighted_mean_rank_loss']=total['weighted_softplus_sum']/total['weight_sum']
+    report['models'][name]=dict(spec=spec,groups=groups,records=matches)
+    print(name,groups,flush=True)
+assert digest(WORK/'data.json')==read(WORK/'margin-plan.json')['data_sha256']
+report['elapsed_seconds']=time.perf_counter()-start;write(WORK/'margin-diagnostic.json',report)

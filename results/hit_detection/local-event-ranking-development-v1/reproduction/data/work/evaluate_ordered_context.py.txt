@@ -1,0 +1,118 @@
+"""Full-source development evaluation of ordered source observations."""
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+import torch
+from scipy.optimize import linear_sum_assignment
+from badminton import hit_ordered_context as ordered,hit_rally_model as rhm,hit_multimodal as visual,hit_wrist
+from scripts import evaluate_hit_native as scoring
+from badminton.event_scores import event_metrics
+from prepare_ordered_context import WORK,OLD,BASE_SHA,CASEFILE,SOURCE,read,write,digest,start_networks
+from evaluate_guarded_events import cached as old_cached,policy,fast_counts,summarize_counts,PRED_KEYS
+
+def cached(row):
+    z=old_cached(row);path=ROOT/row['ordered']['path'];assert digest(path)==row['ordered']['sha256']
+    with np.load(path,allow_pickle=False) as data:
+        z['source_indices']=data['indices'];z['source_ages']=data['ages']
+    z['source_frames']=ordered.frame_features(z,z['trajectory'],z['pose_features'],z['gate'])
+    return z
+
+
+def load_networks(path):
+    with np.load(path,allow_pickle=False) as data:
+        assert str(data['base_sha256'])==BASE_SHA and str(data['feature_version'])==ordered.VERSION
+        mode=str(data['mode']);nets=[]
+        for i in range(int(data['ensemble_size'])):
+            net=ordered.OrderedContextFusion(mode)
+            net.load_state_dict({key:torch.from_numpy(data[f'm{i}_'+key]) for key in net.state_dict()},strict=True)
+            nets.append(net.eval())
+    return nets
+
+def scored(data,p,networks):
+    return ordered.calibrated_scores(data,data['fusion_x'],data['pose_features'],data['gate'],data['candidates'],
+        data['source_frames'],data['source_indices'],data['source_ages'],networks,p)
+
+
+def decode(data,p,networks,*,raw=False):
+    scores,preds=scored(data,p,networks);clock=data['times'];events=[]
+    runs=visual.main_view_runs(data['main_view']) if raw else [slice(0,len(clock))]
+    for run in runs:
+        if run.stop-run.start<3:continue
+        local_pred={key:preds[key][run] for key in PRED_KEYS}
+        local=rhm.decode_events(clock[run],scores[run],local_pred,
+            **{k:p[k] for k in ('score_cutoff','separation_s','offset_gain')})
+        if raw:
+            local=rhm.align_visual_contacts(clock[run],local_pred['clean_seen'],local)
+            pose=dict(times=clock[run],xy=data['pose_xy'][run],quality=data['pose_quality'][run],height=data['pose_height'][run])
+            local=hit_wrist.rescue_events(clock[run],data['raw_xy'][run],data['main_view'][run],pose,local,
+                                         network_hit_scores=local_pred['p_hit'])
+        events.extend(dict(e,frame=int(e['frame']+run.start),peak_frame=int(e['peak_frame']+run.start)) for e in local)
+    return events
+
+def validation_grid(rows,p,nets,cutoffs,epoch):
+    predicted=[(row,z,*scored(z,p,nets)) for row,z in rows];entries=[]
+    for cutoff in cutoffs:
+        totals={50:[],100:[]}
+        for row,z,scores,preds in predicted:
+            events=rhm.decode_events(z['times'],scores,preds,score_cutoff=cutoff,separation_s=p['separation_s'],offset_gain=p['offset_gain'])
+            refs=z['times'][row['references']];det=np.array([e['time_s'] for e in events])
+            for ms in totals:totals[ms].append(fast_counts(refs,det,ms/1000))
+        entries.append(dict(epoch=epoch,score_cutoff=cutoff,scores={str(ms)+'ms':summarize_counts(v) for ms,v in totals.items()}))
+    return entries
+
+def baseline():
+    from badminton import hit_trajectory_fusion as fusion
+    from evaluate_guarded_events import load_networks as old_networks
+    from prepare_ordered_context import START
+    torch.set_num_threads(2);data=read(WORK/'data.json');p=dict(policy(),score_cutoff=.65)
+    expected=read(SOURCE/'evaluation.json')['models']['background'];original=old_networks(START)
+    checks=[]
+    for mode in ordered.MODES:
+        nets=start_networks(mode)
+        for group in ('validation','raw_evaluation'):
+            for row in data[group]:
+                z=cached(row);scores,preds=scored(z,p,nets)
+                old_scores,old_preds=fusion.calibrated_scores(z,z['fusion_x'],z['pose_features'],z['gate'],z['candidates'],original,p,strength=1.)
+                np.testing.assert_array_equal(scores,old_scores)
+                np.testing.assert_array_equal(preds['eligible'],old_preds['eligible'])
+                events=decode(z,p,nets,raw=group=='raw_evaluation')
+                frozen=expected['bfmd_events'][row['id']] if group=='validation' else expected['raw_clips'][row['id']]['events']
+                assert events==frozen,(mode,row['id'])
+                checks.append(dict(mode=mode,id=row['id'],all_scores_eligibility_events_exact=True))
+    write(WORK/'baseline-verification.json',dict(all_checks_passed=True,checks=checks))
+    print('All 51 warm-start score arrays and full event objects exactly match selected background model',flush=True)
+
+def evaluate():
+    torch.set_num_threads(2);assert not (WORK/'evaluation.json').exists()
+    data=read(WORK/'data.json');selection=read(WORK/'selection.json');report=dict(
+        scope='Existing BFMD development and 15 raw training videos only; no independent test.',
+        plan_sha256=digest(WORK/'plan.json'),models={})
+    for mode,chosen in selection['selected'].items():
+        path=WORK/chosen['path'];assert digest(path)==chosen['sha256'];nets=load_networks(path)
+        p=dict(policy(),score_cutoff=chosen['score_cutoff']);totals={50:[],100:[]};events={};checks=[]
+        for row in data['validation']:
+            z=cached(row);ev=decode(z,p,nets);events[row['id']]=ev
+            ref=z['times'][row['references']];det=np.array([e['time_s'] for e in ev])
+            for ms in totals:
+                official=event_metrics(ref,det,ms/1000);cost=abs(ref[:,None]-det[None,:]);okay=cost<=ms/1000+1e-12
+                ri,di=linear_sum_assignment(np.where(okay,cost,1e6))
+                assert int(okay[ri,di].sum())==official['tp']==fast_counts(ref,det,ms/1000)['tp']
+                totals[ms].append(official);checks.append(dict(id=row['id'],tolerance_ms=ms,**official))
+        totals={str(ms)+'ms':summarize_counts(v) for ms,v in totals.items()};assert totals==chosen['scores']
+        groups={};clips={}
+        for row in data['raw_evaluation']:
+            z=cached(row);ev=decode(z,p,nets,raw=True);case=next(c for c in read(CASEFILE)['rows'] if c['tag']==row['id'])
+            meta=read(ROOT/case['cache']/'shuttle.json');assert meta['cache_key']['video_sha256']==row['reference']['video_sha256']
+            scored_clip=scoring.score_clip(row['reference'],dict(events=ev,source_frames=len(z['times']),frame_index_origin=0,fps=meta['fps']),z['times'])
+            cohort='six_promoted_training' if row['cohort']=='six_exposed_development' else row['cohort']
+            groups.setdefault(cohort,[]).append(scored_clip)
+            clips[row['id']]=dict(events=ev,scores=scored_clip['scores'],reference=row['reference'],cohort=cohort)
+        report['models'][mode]=dict(selected=chosen,bfmd_global=totals,bfmd_events=events,independent_matcher_checks=checks,
+            raw_clips=clips,raw_summaries={k:scoring.aggregate(v) for k,v in groups.items()})
+        print(mode,totals,flush=True)
+        print({k:{t:s['all_confirmed'] for t,s in v.items()} for k,v in report['models'][mode]['raw_summaries'].items()},flush=True)
+    write(WORK/'evaluation.json',report)
+
+if __name__=='__main__':{'baseline':baseline,'evaluate':evaluate}[sys.argv[1]]()

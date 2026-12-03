@@ -1,0 +1,110 @@
+"""Preserve all outcomes, the preparation failure and unchanged-source evidence."""
+from pathlib import Path
+import gzip,json,shutil,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+from prepare_local_event_ranking import WORK,read,write,digest
+ARCHIVE=ROOT/'results/hit_detection/local-event-ranking-development-v1'
+assert not ARCHIVE.exists();ARCHIVE.mkdir()
+verification=read(WORK/'verification.json');assert verification['all_checks_passed']
+assert read(WORK/'supervision-process.json')['native_returncode']==0
+assert read(WORK/'supervision-audit.json')['original_labels_masks_and_references_unchanged']
+plan=read(WORK/'plan.json');selection=read(WORK/'selection.json');evaluation=read(WORK/'evaluation.json')
+for relative,h in plan['source_files_sha256'].items():assert digest(ROOT/relative)==h,relative
+compression={}
+def copy(source,relative):
+    target=ARCHIVE/relative;target.parent.mkdir(parents=True,exist_ok=True)
+    if source.suffix=='.json' and source.stat().st_size>300000:
+        target=target.with_suffix(target.suffix+'.gz');raw=source.read_bytes();target.write_bytes(gzip.compress(raw,compresslevel=9,mtime=0))
+        assert gzip.decompress(target.read_bytes())==raw
+        compression[target.relative_to(ARCHIVE).as_posix()]=dict(uncompressed_name=relative,uncompressed_sha256=digest(source),uncompressed_bytes=len(raw))
+    else:shutil.copyfile(source,target);assert digest(source)==digest(target)
+for source in WORK.iterdir():
+    if source.is_file() and not source.name.endswith('-progress.json'):copy(source,source.name)
+for directory,dest in ((WORK/'training-fit','training-fit'),(ROOT/'data/work/hit_local_ranking_windows','camera-windows'),(ROOT/'data/work/hit_local_ranking_intervals','pixel-intervals')):
+    for source in directory.iterdir():
+        if source.is_file():copy(source,dest+'/'+source.name)
+failed=ROOT/'data/work/hit_local_event_ranking_v1'
+for source in failed.rglob('*'):
+    if source.is_file():copy(source,'failed-preparation/'+source.relative_to(failed).as_posix()+('.txt' if source.suffix=='.py' else ''))
+best=read(WORK/'best-nonzero-diagnostic.json');kept=set()
+for objective,row in selection['selected'].items():
+    kept.update((row['path'],f'models/{objective}-epoch-00.npz',f'models/{objective}-epoch-40.npz',f"models/{objective}-epoch-{best[objective]['epoch']:02d}.npz"))
+for relative in sorted(kept):copy(WORK/relative,relative)
+reproduction=[ROOT/p for p in plan['source_files_sha256'] if p.endswith('.py')]
+reproduction.extend(ROOT/'data/work'/name for name in ('prepare_local_ranking_diagnostics.py','check_local_ranking_windows.py','check_local_ranking_intervals.py',
+    'check_local_ranking_fit.py','check_local_ranking_margins.py','audit_local_ranking_supervision.py','run_local_ranking_diagnostic.py','verify_local_event_ranking.py','archive_local_event_ranking.py'))
+for source in reproduction:copy(source,'reproduction/'+source.relative_to(ROOT).as_posix()+'.txt')
+write(ARCHIVE/'compression.json',compression)
+def counts(r):return ' / '.join(str(r[k]) for k in ('tp','fp','fn'))
+table=['| 损失 | 轮次 / 阈值 | BFMD ±100 ms | BFMD ±50 ms | 原片 ±100 ms | 原片 ±50 ms |','|---|---|---|---|---|---|']
+for name,item in evaluation['models'].items():
+    raw={ms:{k:sum(c['scores'][ms]['all_confirmed'][k] for c in item['raw_clips'].values()) for k in ('tp','fp','fn')} for ms in ('100ms','50ms')}
+    chosen=item['selected'];table.append('| '+name+f" | {chosen['epoch']} / {chosen['score_cutoff']} | "+' | '.join(counts(s) for s in (item['bfmd_global']['100ms'],item['bfmd_global']['50ms'],raw['100ms'],raw['50ms']))+' |')
+windows=read(ROOT/'data/work/hit_local_ranking_windows/results.json');window_table=['| 损失 | 增强窗口 ±100 ms | 增强窗口 ±50 ms |','|---|---|---|']
+for name in plan['objectives']:
+    item=windows['models']['local_ranking/'+name]['enhanced']['totals'];window_table.append('| '+name+' | '+counts(item['100'])+' | '+counts(item['50'])+' |')
+fit=read(WORK/'training-fit/results.json');fit_table=['| 末轮，原阈值 0.65 | 五场训练 ±100 ms | 五场训练 ±50 ms |','|---|---|---|']
+for name in plan['objectives']:
+    scores=fit['models']['last_fixed/'+name]['scores'];fit_table.append('| '+name+' | '+counts(scores['100ms'])+' | '+counts(scores['50ms'])+' |')
+margins=read(WORK/'margin-diagnostic.json');margin_table=['| 模型 | 训练 BFMD 正峰未超过邻近负峰 | 平均排序损失 | 正组最高分投影超出 ±50 / ±100 ms |','|---|---|---|---|']
+for name in ('frozen_background',*('last/'+k for k in plan['objectives'])):
+    item=margins['models'][name]['groups']['bfmd']
+    margin_table.append(f"| {name} | {item['positive_not_above_competitor']} / {item['pairs']} | {item['weighted_mean_rank_loss']:.6f} | {item['strongest_positive_output_outside_50ms']} / {item['strongest_positive_output_outside_100ms']} |")
+outcome=('三组都选择起始权重，第 0 轮、阈值 0.65；本轮没有开发集净收益，不替换现有 MP4 模型。'
+    if all(v['epoch']==0 for v in selection['selected'].values()) else '选定轮次按冻结排序规则给出，训练与开发成绩分开解释；本轮尚未替换 MP4 模型。')
+training=read(WORK/'train-process.json')
+text=f'''# 局部事件峰排序训练对照
+
+此前固定当前背景模型的诊断发现，开发 ±100 ms 的 96 个漏拍中，74 个有局部峰但分数不足、19 个缺少邻近局部峰。本实验保持输入、原正负组与背景约束，增加正组最大 logit 相对附近安全负组最大 logit 的排序损失，检验是否能够改善分数辨别和峰位置。
+
+## 冻结方案与一次准备修正
+
+方案 SHA-256 `{digest(WORK/'plan.json')}`。从背景校准 epoch 33 原两成员继续训练全部原校准参数，无新增参数、输入或解码规则。三组系数为 0、0.25、0.5；排序损失为加权 `softplus(1 + max_negative - max_positive)`。原事件正/负最大值 BCE 各 0.5、总残差平方 0.005、原背景教师约束 0.05 均不变。40 轮 AdamW，学习率 0.0003，权重衰减 0.0001；GPU FP32、无 TF32、确定性算法，CPU 两线程进行完整候选选模。
+
+首轮数据准备在第一个原片记录遇到断言并停止，尚未训练：原正组锚点是离拍帧，原片输出参考是视觉接触帧。修正仅读取已有逐事件 `source_departure`/`source_visual` 映射并减去记录起帧，共显式映射 355 个原正组锚点。正例帧成员、标签、原缓存均未变化。初次冻结方案、245 项通过的旧测试、构建失败 stdout/stderr/退出码及五份改动前源码保存于 `failed-preparation/`；修正后新增对应回归，246 项测试全部通过。
+
+新增比较仅在同一连续候选/监督区间构造：负帧必须满足既有保护规则、投影距所有输出参考超过 100 ms、距本事件不超过 350 ms，并归属于最近参考（1 ns 内平局选较早参考）。39 条原训练记录、165,901 个原监督行、5,715 个原正组、21,486 个旧负组及 23,089 个背景教师行完整保留。逐帧独立枚举核验了 5,694 对及 59,365 个负帧成员；21 个正组无可用局部负例，只跳过新增排序项，仍保留在原损失中。
+
+行顺序及原正/负/背景抽样在三组间完全相同，新增比较用独立 RNG（种子加 700000），对照也消耗相同抽样而不执行新增损失。原种子 8649/18649 不变，全部逐轮抽样哈希保留。选模为原两场 BFMD 开发 F1@100、F1@50、接近 0.65、较早轮次及较小阈值，保留全部 1,599 项。数据曾用于调参，所有本轮成绩都是开发诊断。
+
+## 完整输出结果
+
+表内为命中 / 额外预测 / 漏检。15 段原片均为训练来源，不是独立测试。
+
+{chr(10).join(table)}
+
+{chr(10).join(window_table)}
+
+{outcome} 最好非零轮次另列在 `best-nonzero-diagnostic.json`，全部 123 个检查点散列保留，零轮、选定、末轮及最好非零权重去重归档。
+
+较小排序组选择第 29 轮、阈值 0.60，开发 ±100 ms 比起点少漏 9 拍、多出 10 个额外预测，F1 仅略增而 ±50 ms F1 下降。较大排序组选择第 24 轮、阈值 0.75，总错从 165 降为 162，但多漏 11 拍；它还漏掉原片 `professional_match4_2_05_07` 的已确认区间 [314,316]，完整原片退到 213/0/1。两组均不能同时改善各项指标，继续保留原生产模型。
+
+## 训练拟合与排序行为
+
+原模型五场训练成绩为 5100/179/194（±100 ms）、4886/393/408（±50 ms）。末轮均按原阈值 0.65 比较，避免不同选定阈值混淆训练收益。
+
+{chr(10).join(fit_table)}
+
+{chr(10).join(margin_table)}
+
+排序诊断只覆盖有局部负例的原正组，不等于实际事件准确率；原正组仍按旧源帧监督构造，投影后的最高分可能落在输出容差之外。误差数也不包括实际峰竞争、阈值和手腕补检的全部影响，完整解码成绩在上表及 `training-fit/` 单独保存。
+
+## 当前评估参考与历史训练监督
+
+追查原片退步后，按全部 15 段当前参考与 34 条原片训练记录重新核对锚点。`3_18_17` 的当前 453/508 帧仍对应旧 450/506 帧锚点；`match1_1_01_00` 的当前 568 帧没有旧锚点；`professional_match4_2_05_07` 的已确认 [314,316] 区间也没有旧正例。前者两点是既有参考修正，568 是既有新增确认点，区间存在性早已确认，均非本轮凭预测新建标签。
+
+453、568 和 [314,316] 附近能投影进 50 ms 评分范围的候选仍在旧监督掩码之外；508 附近已有受监督候选，但锚点仍是旧时间。精确锚点不一致并不等于旧模型必然漏检，原背景模型仍找到了这些事件。本轮为了隔离损失影响没有改标签或掩码。该证据保存于 `supervision-audit.json`，后续应单独冻结一次训练监督更新，将已有点修正及确认区间纳入，同时保留原对照；区间不得擅自压成一个精确帧。
+
+## 核验与限制
+
+246 项回归正常退出，六个实际初始成员在合成输入上通过 GPU 单步重复一致检查。17 组初始完整事件列表精确复现。三组零轮共 72 个参数数组与原背景权重逐字节相同；123 个检查点、1,599 项阈值选择、全部抽样哈希及 102 组独立事件/容差匹配通过核验。原 102 个裁切窗口和 58 个像素接触的区间敏感性协议继续沿用，没有重提原始视频像素或修改参考。
+
+准备、训练、评估与诊断的 stdout/stderr 和原生进程记录完整保留。训练耗时 {training['elapsed_seconds']:.3f} 秒，峰值 GPU 分配 {selection['peak_gpu_allocated_bytes']/1024**3:.3f} GiB。已开盲六段 v3 视频没有新推理，首次独立报告及生产权重哈希保持不变。马来西亚相邻两帧参考也原样计入。没有达到总体 100%，不得用训练组的局部改善替代独立评估。
+
+源码快照位于 `reproduction/`；冻结后依次执行 `run_local_event_ranking.py prepare`、`train`、`evaluate` 和各诊断。本轮工作目录为 `hit_local_event_ranking_v2`（准备修订号），实验名称仍为 local-event-ranking-v1。大型 JSON 使用确定性 gzip，`compression.json` 保存解压散列与字节数，`integrity.json` 覆盖除自身外的全部文件。
+'''
+(ARCHIVE/'README.md').write_text(text,encoding='utf-8',newline='\n')
+files={p.relative_to(ARCHIVE).as_posix():digest(p) for p in sorted(ARCHIVE.rglob('*')) if p.is_file() and p.name!='integrity.json'}
+write(ARCHIVE/'integrity.json',dict(files_sha256=files))
+print('Archived',len(files),'files and',len(kept),'weights',flush=True)

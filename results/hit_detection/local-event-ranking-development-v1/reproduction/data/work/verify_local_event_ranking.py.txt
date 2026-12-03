@@ -1,0 +1,105 @@
+"""Audit all planned selections, immutable inputs and independently scored outputs."""
+from pathlib import Path
+import json,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from scipy.optimize import linear_sum_assignment
+from prepare_local_event_ranking import WORK,OLD,START,START_SHA,read,write,digest
+from evaluate_local_event_ranking import fast_counts
+
+plan=read(WORK/'plan.json');selection=read(WORK/'selection.json');evaluation=read(WORK/'evaluation.json');data=read(WORK/'data.json')
+assert not (WORK/'verification.json').exists()
+for rel,h in plan['source_files_sha256'].items():assert digest(ROOT/rel)==h,rel
+assert read(WORK/'data-verification.json')['all_checks_passed']
+assert len(read(WORK/'baseline-verification.json')['checks'])==17
+assert read(WORK/'preflight-verification.json')['all_checks_passed']
+assert 'Ran 246 tests' in (WORK/'regression.stderr.bin').read_text()
+hashes={};entries=0;orders=draws=None;best_nonzero={};initial_arrays=0
+assert digest(START)==START_SHA
+with np.load(START,allow_pickle=False) as src:initial={k:src[k].copy() for k in src.files if k.startswith(('m0_','m1_'))}
+previous=read(ROOT/'data/work/hit_ordered_context_v1/selection.json')['histories']['current']['row_permutation_sha256']
+for objective,coefficient in plan['objectives'].items():
+    history=selection['histories'][objective];epochs=history['epochs'];assert len(epochs)==41
+    assert history['row_permutation_sha256']==previous
+    if orders is None:orders=history['row_permutation_sha256'];draws=history['all_sampling_draws_sha256']
+    else:assert history['row_permutation_sha256']==orders and history['all_sampling_draws_sha256']==draws
+    candidates=[]
+    for number,epoch in enumerate(epochs):
+        assert epoch['epoch']==number
+        assert [v['score_cutoff'] for v in epoch['validation']]==plan['cutoffs']
+        assert np.isfinite(epoch['member_losses']).all() and np.isfinite(epoch['background_square_errors']).all()
+        if coefficient:assert np.isfinite(epoch['local_ranking_losses']).all()
+        else:assert all(v is None for v in epoch['local_ranking_losses'])
+        path=WORK/'models'/f'{objective}-epoch-{number:02d}.npz'
+        with np.load(path,allow_pickle=False) as src:
+            assert str(src['plan_sha256'])==digest(WORK/'plan.json') and int(src['epoch'])==number and str(src['objective'])==objective
+            assert set(k for k in src.files if k.startswith(('m0_','m1_')))==set(initial)
+            for k in initial:
+                assert src[k].dtype==np.float32 and np.isfinite(src[k]).all()
+                if number==0:assert src[k].tobytes()==initial[k].tobytes();initial_arrays+=1
+        hashes[path.relative_to(WORK).as_posix()]=digest(path);candidates.extend(epoch['validation']);entries+=len(epoch['validation'])
+    rank=lambda v:(v['scores']['100ms']['f1'],v['scores']['50ms']['f1'],-abs(v['score_cutoff']-.65),-v['epoch'],-v['score_cutoff'])
+    best=max(candidates,key=rank);chosen=selection['selected'][objective]
+    assert all(chosen[k]==best[k] for k in best) and digest(WORK/chosen['path'])==chosen['sha256']
+    best_nonzero[objective]=max((v for v in candidates if v['epoch']>0),key=rank)
+assert entries==1599 and len(hashes)==123 and initial_arrays==72
+
+def match(cost,tol):
+    if not cost.shape[0] or not cost.shape[1]:return []
+    dummy=1+(cost.shape[0]+1)*tol
+    ri,di=linear_sum_assignment(np.column_stack((np.where(cost<=tol+1e-12,cost,2*dummy),np.full((cost.shape[0],cost.shape[0]),dummy))))
+    return [(int(i),int(j)) for i,j in zip(ri,di) if j<cost.shape[1]]
+
+clocks={};checks=[]
+for row in data['validation']+data['raw_evaluation']:
+    with np.load(ROOT/row['path'],allow_pickle=False) as src:clocks[row['id']]=src['times']
+for objective,model in evaluation['models'].items():
+    assert model['selected']==selection['selected'][objective]
+    assert model['bfmd_global']==model['selected']['scores']
+    for row in data['validation']:
+        t=clocks[row['id']];refs=t[row['references']];det=np.array([e['time_s'] for e in model['bfmd_events'][row['id']]])
+        for ms in (100,50):
+            cost=abs(refs[:,None]-det[None,:]);pairs=match(cost,ms/1000)
+            official=next(v for v in model['independent_matcher_checks'] if v['id']==row['id'] and v['tolerance_ms']==ms)
+            assert len(pairs)==official['tp']==fast_counts(refs,det,ms/1000)['tp']
+            assert np.isclose(sum(cost[i,j] for i,j in pairs),sum(abs(v) for v in official['signed_error_s']),rtol=0,atol=1e-9)
+            checks.append(dict(objective=objective,id=row['id'],tolerance_ms=ms,kind='bfmd'))
+    for tag,clip in model['raw_clips'].items():
+        t=clocks[tag];reference=clip['reference'];refs=t[[c['frame'] for c in reference['contacts']]]
+        events=clip['events'];det=np.array([e['time_s'] for e in events]);assert all(t[e['frame']]==e['time_s'] for e in events)
+        for ms in (100,50):
+            tol=ms/1000;cost=abs(refs[:,None]-det[None,:]);pairs=match(cost,tol);scores=clip['scores'][str(ms)+'ms']
+            assert len(pairs)==scores['tp']
+            assert np.isclose(sum(cost[i,j] for i,j in pairs)*1000,sum(abs(e['error_ms']) for e in scores['point_matches']))
+            remaining=[j for j in range(len(det)) if j not in {j for _,j in pairs}];intervals=reference.get('interval_only_contacts',[])
+            if intervals:
+                bounds=np.array([t[r['range_inclusive']] for r in intervals]);distance=np.maximum(0,np.maximum(bounds[:,0,None]-det[remaining],det[remaining]-bounds[:,1,None]));extra=len(match(distance,tol))
+            else:extra=0
+            tp=len(pairs)+extra
+            assert (tp,len(det)-tp,len(refs)+len(intervals)-tp)==tuple(scores['all_confirmed'][k] for k in ('tp','fp','fn'))
+            checks.append(dict(objective=objective,id=tag,tolerance_ms=ms,kind='raw'))
+old=read(OLD/'data.json');mapped=0
+for group in ('training','validation','raw_evaluation'):
+    assert len(data[group])==len(old[group])
+    for row,prior in zip(data[group],old[group]):
+        assert {k:v for k,v in row.items() if k!='local_ranking'}==prior
+        assert digest(ROOT/row['path'])==row['sha256']
+        if group=='training':
+            if row['kind']=='raw':
+                mapping={d-row['source_start_frame']:v-row['source_start_frame'] for run in row['conversions'] for d,v in zip(run['source_departure'],run['source_visual'])}
+                mapped+=sum(mapping[b['reference_frame']]!=b['reference_frame'] for b in row['positive_bags'])
+            assert digest(ROOT/row['projection']['path'])==row['projection']['sha256']
+assert mapped==data['mapped_departure_to_visual_positive_anchors']==355
+for label in ('regression','build','verify_data','baseline','preflight','train','evaluate','windows','intervals','fit','margins'):
+    assert read(WORK/(label+'-process.json'))['native_returncode']==0
+windows=read(ROOT/'data/work/hit_local_ranking_windows/results.json');assert windows['base_exactly_reproduces_original_windows']
+assert read(ROOT/'data/work/hit_local_ranking_intervals/results.json')['models']
+assert read(WORK/'training-fit/results.json')['models']
+assert read(WORK/'margin-diagnostic.json')['models']
+write(WORK/'all-checkpoint-hashes.json',hashes);write(WORK/'best-nonzero-diagnostic.json',best_nonzero)
+write(WORK/'verification.json',dict(all_checks_passed=True,plan_sha256=digest(WORK/'plan.json'),
+    checkpoint_hashes=len(hashes),selection_entries=entries,initial_arrays_exact=initial_arrays,independent_matcher_checks=checks,
+    original_records_and_arrays_unchanged=True,all_paired_row_and_sampling_draw_hashes_exact=True,mapped_departure_to_visual_anchors=mapped,
+    regression_tests=246,preparation_failure_preserved=True,production_default_and_first_test_unchanged=True,new_independent_inference=False))
+print('Verified',len(hashes),'checkpoints,',entries,'selection entries and',len(checks),'independent assignments',flush=True)

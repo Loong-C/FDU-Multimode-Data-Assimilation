@@ -1,0 +1,56 @@
+"""Compare current confirmed raw references to unchanged historical training bags."""
+from pathlib import Path
+import datetime,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from prepare_local_event_ranking import WORK,read,write,digest
+from evaluate_local_event_ranking import cached
+
+data=read(WORK/'data.json');evaluation=read(WORK/'evaluation.json')
+assert not (WORK/'supervision-plan.json').exists()
+write(WORK/'supervision-plan.json',dict(scope='Post-hoc comparison of current training-source evaluation references with historical raw supervision. No new labels, new video inference, or independent test.',
+    frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),script_sha256=digest(Path(__file__)),
+    data_sha256=digest(WORK/'data.json'),evaluation_sha256=digest(WORK/'evaluation.json'),
+    diagnostic='Exact equality of output-reference anchors is separate from available projected candidates within 50 ms of the current point or confirmed interval. An absent exact anchor does not prove the old bag cannot support a match.'))
+report=dict(clips={},current_points_without_exact_original_anchor=0,confirmed_intervals_without_original_point_anchor=0)
+for case in data['raw_evaluation']:
+    tag=case['id'];ref=case['reference'];rows=[r for r in data['training'] if r['kind']=='raw' and r['id'].startswith(tag+'/')]
+    assert rows,tag
+    sources=[];old_references=set();old_positives=set()
+    for row in rows:
+        start=row['source_start_frame'];z=cached(row)
+        old_references.update(f+start for f in row['output_reference_frames'])
+        mapping={d-start:v for r in row['conversions'] for d,v in zip(r['source_departure'],r['source_visual'])}
+        old_positives.update(mapping[b['reference_frame']] for b in row['positive_bags'])
+        assert digest(ROOT/row['projection']['path'])==row['projection']['sha256']
+        with np.load(ROOT/row['projection']['path'],allow_pickle=False) as p:projected=p['frames'].copy()
+        sources.append((row,z,projected))
+    current=cached(case);clock=current['times'];contacts=[]
+    bounds=[('point',[c['frame'],c['frame']]) for c in ref['contacts']]+[('confirmed_interval',c['range_inclusive']) for c in ref.get('interval_only_contacts',[])]
+    for kind,(lo,hi) in bounds:
+        anchors=sorted(f for f in old_references if lo<=f<=hi);positives=sorted(f for f in old_positives if lo<=f<=hi)
+        if anchors and positives:continue
+        details=[]
+        for row,z,projection in sources:
+            start=row['source_start_frame'];ids=np.flatnonzero(z['candidates']&(projection>=0))
+            output=projection[ids]+start
+            distance=np.maximum(0,np.maximum(clock[lo]-clock[output],clock[output]-clock[hi]))
+            ids=ids[distance<=.05+1e-12]
+            if len(ids):details.append(dict(record=row['id'],source_start_frame=start,source_end_frame_exclusive=start+len(z['times']),
+                supervised_candidate_source_frames=(ids[z['loss_mask'][ids]]+start).tolist(),
+                unsupervised_candidate_source_frames=(ids[~z['loss_mask'][ids]]+start).tolist(),
+                projected_source_frames=(projection[ids]+start).tolist()))
+        nearest=sorted(old_references,key=lambda f:(max(lo-f,0,f-hi),f))[:2]
+        contacts.append(dict(kind=kind,current_range_inclusive=[lo,hi],original_reference_anchors_inside=anchors,original_positive_anchors_inside=positives,
+            nearest_original_reference_frames=nearest,available_within_50ms=details))
+        if not anchors:
+            report['current_points_without_exact_original_anchor' if kind=='point' else 'confirmed_intervals_without_original_point_anchor']+=1
+    report['clips'][tag]=dict(current_point_count=len(ref['contacts']),current_interval_count=len(ref.get('interval_only_contacts',[])),
+        original_reference_frames=sorted(old_references),original_positive_reference_frames=sorted(old_positives),anchor_differences=contacts)
+for key,name in (('data_sha256','data.json'),('evaluation_sha256','evaluation.json')):assert digest(WORK/name)==read(WORK/'supervision-plan.json')[key]
+report['original_labels_masks_and_references_unchanged']=True
+write(WORK/'supervision-audit.json',report)
+print({k:v for k,v in report.items() if k!='clips'},flush=True)
+for tag,clip in report['clips'].items():
+    if clip['anchor_differences']:print(tag,clip['anchor_differences'],flush=True)

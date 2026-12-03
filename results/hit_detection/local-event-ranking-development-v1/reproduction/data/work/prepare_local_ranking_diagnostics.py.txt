@@ -1,0 +1,21 @@
+"""Adapt unchanged diagnostic protocols to the fixed local-ranking selection."""
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2];folder=ROOT/'data/work'
+tasks={
+    'check_local_ranking_windows.py':('check_guarded_events_windows.py',[
+        ('from prepare_guarded_events import BASE,BASE_SHA,WORK as CALIBRATION','from prepare_local_event_ranking import BASE,BASE_SHA,WORK as CALIBRATION'),
+        ('hit_guarded_events_windows','hit_local_ranking_windows'),("('guarded_events',CALIBRATION)","('local_ranking',CALIBRATION)")]),
+    'check_local_ranking_intervals.py':('check_ordered_context_intervals.py',[
+        ('hit_ordered_context_intervals','hit_local_ranking_intervals'),
+        ("('ordered_context',ROOT/'data/work/hit_ordered_context_v1/evaluation.json',('current','mean','ordered'))", "('local_ranking',ROOT/'data/work/hit_local_event_ranking_v2/evaluation.json',('control','rank_quarter','rank_half'))")]),
+    'check_local_ranking_fit.py':('check_guarded_event_fit.py',[
+        ('from prepare_guarded_events import WORK,read,write,digest,start_networks','from prepare_local_event_ranking import WORK,read,write,digest,start_networks'),
+        ('frozen_detector','frozen_background'),('.45','.65'),('epoch-60.npz','epoch-40.npz'),('epoch=60','epoch=40')])}
+for target,(source,replacements) in tasks.items():
+    destination=folder/target;assert not destination.exists()
+    content=(folder/source).read_text(encoding='utf-8')
+    for old,new in replacements:
+        assert old in content,(source,old)
+        content=content.replace(old,new)
+    destination.write_text(content,encoding='utf-8',newline='\n')
+print('Prepared three unchanged-window/interval/training-fit diagnostic adapters')

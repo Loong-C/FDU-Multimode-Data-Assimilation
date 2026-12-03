@@ -1,0 +1,36 @@
+{
+  "scope": "Post-hoc training diagnostics only; does not select models or change references. Original source positive bags are retained, so their strongest projected output may miss the visual/departure reference.",
+  "data_sha256": "27476517333b417f36336ef019b6cd736f76b921b8091be31d60225c2e514b9a",
+  "selection_sha256": "037cd765d83bc7b706be25ac7ff9ca9efb607cebe5d4d3a88e1b5a4b63a6cb1e",
+  "script_sha256": "8d87442c49ca8d4316681f1fce3dd84415072970cb0636a5c6e8866da1b77710",
+  "models": {
+    "frozen_background": {
+      "path": "F:\\Personal\\Code\\badminton\\results\\hit_detection\\guarded-event-development-v1\\models\\background-epoch-33.npz",
+      "sha256": "977fbde75059a1259478793761daa9ed912d0d4929074fb8dd51239afd35e368"
+    },
+    "selected/control": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_local_event_ranking_v2\\models\\control-epoch-00.npz",
+      "sha256": "be9f0a1239e3d64a4f133bfc1e19a3a6c5a4ed6f8d84ae0956d35589240e14d9"
+    },
+    "last/control": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_local_event_ranking_v2\\models\\control-epoch-40.npz",
+      "sha256": "907910b5d55e59fc9485d67a15d2bbf772b89bf13bf30589bf67ac817140d366"
+    },
+    "selected/rank_quarter": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_local_event_ranking_v2\\models\\rank_quarter-epoch-29.npz",
+      "sha256": "27895b40e1bb5fbb2c935f10c503e5ec40a793ef4690a7b181aff4187df99954"
+    },
+    "last/rank_quarter": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_local_event_ranking_v2\\models\\rank_quarter-epoch-40.npz",
+      "sha256": "11a187869ac72e7248b924e1ae23bdbf01e3b1218d501b705238cb1faab45e7c"
+    },
+    "selected/rank_half": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_local_event_ranking_v2\\models\\rank_half-epoch-24.npz",
+      "sha256": "60f1347e8520c9425f24d271bacf3457261fdb25085bb750a49e9548ecf55999"
+    },
+    "last/rank_half": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_local_event_ranking_v2\\models\\rank_half-epoch-40.npz",
+      "sha256": "83b8a471037c1b2c3224c212dec0cad598b3c9c23823acdaa01ddc7334b63013"
+    }
+  }
+}

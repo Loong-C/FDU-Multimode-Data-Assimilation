@@ -1,0 +1,14 @@
+from pathlib import Path
+import datetime,json,os,subprocess,sys,time
+ROOT=Path(__file__).resolve().parents[2];WORK=ROOT/'data/work/hit_local_event_ranking_v2'
+scripts=dict(windows='check_local_ranking_windows.py',intervals='check_local_ranking_intervals.py',fit='check_local_ranking_fit.py',margins='check_local_ranking_margins.py',supervision='audit_local_ranking_supervision.py',verify='verify_local_event_ranking.py')
+label=sys.argv[1];command=[sys.executable,str(ROOT/'data/work'/scripts[label])]
+started=datetime.datetime.now(datetime.timezone.utc).isoformat();start=time.perf_counter()
+with (WORK/(label+'.stdout.bin')).open('xb') as out,(WORK/(label+'.stderr.bin')).open('xb') as err:
+    result=subprocess.run(command,cwd=ROOT,env=dict(os.environ,OMP_NUM_THREADS='2',MKL_NUM_THREADS='2'),stdout=out,stderr=err)
+with (WORK/(label+'-process.json')).open('x',encoding='utf-8') as f:
+    json.dump(dict(command=command,native_returncode=result.returncode,started_utc=started,
+        completed_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),elapsed_seconds=time.perf_counter()-start,
+        environment_overrides=dict(OMP_NUM_THREADS='2',MKL_NUM_THREADS='2')),f,indent=2)
+assert result.returncode==0,(label,result.returncode)
+print(label,'complete',flush=True)
