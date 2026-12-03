@@ -1,0 +1,61 @@
+{
+  "base_model": "results/hit_detection/native-backend-boundary-development/boundary/rally_hit_native_boundary.npz",
+  "base_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+  "git_head": "82d576ad4173592a5513878a68e248be4dff1687",
+  "geometry_version": "nearest-arm-same-frame-v1",
+  "geometry_features": [
+    "ball_from_shoulder_x",
+    "ball_from_shoulder_y",
+    "elbow_from_shoulder_x",
+    "elbow_from_shoulder_y",
+    "wrist_from_elbow_x",
+    "wrist_from_elbow_y",
+    "ball_from_wrist_x",
+    "ball_from_wrist_y",
+    "upper_arm_length",
+    "forearm_length",
+    "ball_wrist_distance",
+    "ball_forearm_extension_distance"
+  ],
+  "seeds": [
+    8649,
+    18649
+  ],
+  "modes": [
+    "geometry",
+    "head_control"
+  ],
+  "epochs": 20,
+  "batch_size": 2048,
+  "optimizer": "AdamW",
+  "learning_rate": 0.001,
+  "weight_decay": 0.0001,
+  "residual_square_penalty": 0.005,
+  "loss": "Same hit-only focal BCE as base training: positive weight 4.2 when y>.25, focal exponent 1.35, floor .05.",
+  "residual_bound": 2.0,
+  "strengths": [
+    0.0,
+    0.25,
+    0.5,
+    1.0
+  ],
+  "raw_training_weight": 4.0,
+  "device": "cpu",
+  "threads": 2,
+  "checkpoint_selection": "Two-member ensemble each epoch, fixed base decoder. Maximize BFMD validation global F1 at 100ms; then F1 at 50ms; then smaller strength; then earlier epoch. Zero residual baseline is an explicit candidate.",
+  "geometry_control": "Same evidence gate and training rows; head_control reads only four base-head logits. Both controls use 64/32 hidden units. Parameter counts differ by 12*64, reported explicitly.",
+  "train_scope": "Five BFMD training matches on complete publisher clocks plus original nine and already-promoted six raw clips (both original/enhanced tracks), with existing sparse/uncertain masks. Only training arrays enter optimizer. No target or reference revision.",
+  "evaluation_scope": "Two repeatedly used BFMD validation matches select models; all 15 raw clips are training data. No independent test, BFMD test/legacy or sealed v3 inference.",
+  "geometry_limitations": "Same-frame geometry only, no arm velocity. No pose confidence, person ID, source frame, rally boundary, availability pattern or crop position enters features. Gate can still correlate with publisher availability; head-only control shares it. Full unseen pixel transfer remains untested.",
+  "training_variants": "Native full-match BFMD only; raw track+enhanced variants, full automatically selected camera runs. Pointwise geometry is crop invariant; frozen base scores can still depend on context. No new boundary augmentation in this residual experiment.",
+  "source_files_sha256": {
+    "badminton/hit_arm_fusion.py": "c54bd8a144515d2a2c114b92505872ab8edeb0dc6b1a6e36617c95daabc8e835",
+    "scripts/validate_hit_arm_fusion.py": "be791ec8aa3cd694fa08b0a672137cb7ccf283a7429787ec6328f95e1eb1ce4d",
+    "data/work/prepare_arm_fusion_v1.py": "c0178c9e019582ebb4859883ce56292e0195a361dfbfff98622990096654e624",
+    "data/work/train_arm_fusion_v1.py": "257c2fcf6df1bd28fca0970a278ff799dcdbe506649a4173bbb7d90798dcb1ac",
+    "data/work/evaluate_arm_fusion_v1.py": "1f3198afd1c6c7357d50b6806d33e9a2e4baf5d0a04bddf0b8c96593bab012a0",
+    "data/work/hit_modality_research/arm-cache-audit.json": "f325895d157b5f610feb9cfdf09559f5944306a3ad002356a82b8392da956ac0",
+    "data/work/hit_modality_research/training-pose-downloads.json": "5cfae26b974ac33ce776ae804662905f1847c8e0a5b910d08b8038fed6c3271c",
+    "data/work/hit_camera_adaptation/evaluate_15/cases.json": "f23ad903e49ab8819c9434ac61c6039ed87191aca85b99053223960b53de0b13"
+  }
+}

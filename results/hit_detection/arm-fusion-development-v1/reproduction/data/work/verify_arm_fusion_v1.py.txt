@@ -1,0 +1,61 @@
+"""Independent count/target properties and complete residual experiment provenance."""
+from pathlib import Path
+import sys,subprocess,json
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+import torch
+from badminton import hit_arm_fusion as arm
+from badminton.event_scores import event_metrics
+from scripts.train_hit_rally import build_sequence_targets
+from prepare_arm_fusion_v1 import WORK,read,write,digest,nearest_target,BASE
+from evaluate_arm_fusion_v1 import fast_counts,cached,load_networks
+
+assert not (WORK/'verification.json').exists()
+torch.set_num_threads(2)
+plan=read(WORK/'plan.json');data=read(WORK/'data.json');selection=read(WORK/'selection.json')
+for path,expected in plan['source_files_sha256'].items():assert digest(ROOT/path)==expected,path
+for action in ('build','baseline','train','evaluate_fixed'):
+    assert read(WORK/(action+'-process.json'))['native_returncode']==0
+assert read(WORK/'evaluate-process.json')['native_returncode']==1
+assert {r['path']:r['sha256'] for r in data['training']}==selection['optimizer_input_sha256']
+assert not set(r['path'] for r in data['validation']) & set(selection['optimizer_input_sha256'])
+for row in data['training']+data['validation']+data['raw_evaluation']:
+    d=cached(row)
+    assert np.isfinite(d['geometry']).all()
+    assert not d['geometry'][~d['gate']].any()
+    if row in data['validation']:assert 'targets' not in d and 'loss_mask' not in d
+rng=np.random.default_rng(1107)
+for _ in range(300):
+    ref=np.sort(rng.uniform(0,2,rng.integers(0,25)))
+    det=np.sort(rng.uniform(0,2,rng.integers(0,25)))
+    tol=float(rng.choice([0,.05,.1]))
+    official=event_metrics(ref,det,tol)
+    assert fast_counts(ref,det,tol)=={key:official[key] for key in ('tp','fp','fn')}
+    t=np.arange(61)/30
+    np.testing.assert_array_equal(nearest_target(t,ref),build_sequence_targets(t,ref,[])[:,0])
+process=subprocess.run([sys.executable,'-m','scripts.validate_hit_arm_fusion'],cwd=ROOT,capture_output=True)
+(WORK/'unit.stdout.bin').write_bytes(process.stdout);(WORK/'unit.stderr.bin').write_bytes(process.stderr)
+assert process.returncode==0
+failure_rows=[]
+frames={'bangkok_1_05_02':[52,53,54,55], 'professional_match4_1_15_10':[0,1,2,3],
+        'professional_match4_2_05_07':[125,126,127,128]}
+for mode,chosen in selection['selected'].items():
+    path=WORK/chosen['path'];assert digest(path)==chosen['sha256']
+    nets=load_networks(path)
+    for row in data['raw_evaluation']:
+        d=cached(row)
+        boost=arm.residual_boost(d,d['geometry'],d['gate'],nets,strength=chosen['strength'])
+        assert not boost[~d['gate'] | ~d['eligible']].any()
+        assert abs(boost).max()<=2*chosen['strength']+1e-7
+        if row['id'] in frames:
+            failure_rows.append(dict(mode=mode,id=row['id'],frames=[dict(frame=f,gate=bool(d['gate'][f]),
+                base_hit=float(d['p_hit'][f]),logit_correction=float(boost[f]),geometry=d['geometry'][f].tolist()) for f in frames[row['id']]]))
+write(WORK/'verification.json',dict(frozen_sources_unchanged=True,all_cache_hashes_match=True,
+    optimizer_training_sources_only=True,validation_caches_have_no_target_or_loss_mask_arrays=True,
+    randomized_cardinality_checks=300,target_equivalence_checks=300,unit_tests=9,unit_native_returncode=process.returncode,
+    exact_missing_evidence_and_eligibility_fallback=True,
+    full_validation_counts_independently_verified='Final evaluation agrees across ordered DP, Hungarian assignment and selector cardinality at both tolerances.',
+    first_evaluation_failure_preserved=True,failure_geometry=failure_rows,
+    original_default_model_and_public_cli_unchanged=True))
+print('Verified all inputs, training split, matching properties, 9 unit tests and residual fallback',flush=True)

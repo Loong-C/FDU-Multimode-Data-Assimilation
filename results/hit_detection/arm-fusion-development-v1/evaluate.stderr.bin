@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "F:\Personal\Code\badminton\data\work\evaluate_arm_fusion_v1.py", line 136, in <module>
+    if __name__=='__main__':{'baseline':baseline,'evaluate':evaluate}[sys.argv[1]]()
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "F:\Personal\Code\badminton\data\work\evaluate_arm_fusion_v1.py", line 123, in evaluate
+    scored=scoring.score_clip(row['reference'],dict(events=detected),data['times'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "F:\Personal\Code\badminton\scripts\evaluate_hit_native.py", line 129, in score_clip
+    or prediction["source_frames"] != n
+       ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+KeyError: 'source_frames'

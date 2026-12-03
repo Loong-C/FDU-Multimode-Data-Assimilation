@@ -1,0 +1,91 @@
+"""Train frozen-plan geometric and head-only residual controls, without test data."""
+from pathlib import Path
+import sys,time
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+import torch
+from torch.nn import functional as F
+from badminton import hit_arm_fusion as arm
+from prepare_arm_fusion_v1 import WORK,BASE_SHA,read,write,digest
+from evaluate_arm_fusion_v1 import cached,policy,validation
+
+def save(path,nets,mode,epoch,plan_sha):
+    assert not path.exists()
+    arrays={f'm{i}_'+key:value.detach().cpu().numpy() for i,net in enumerate(nets) for key,value in net.state_dict().items()}
+    np.savez_compressed(path,base_sha256=BASE_SHA,geometry_version=arm.GEOMETRY_VERSION,
+                        mode=mode,epoch=epoch,plan_sha256=plan_sha,ensemble_size=len(nets),**arrays)
+
+def train():
+    start=time.perf_counter();plan=read(WORK/'plan.json');plan_sha=digest(WORK/'plan.json')
+    assert not (WORK/'selection.json').exists()
+    for rel,expected in plan['source_files_sha256'].items():assert digest(ROOT/rel)==expected,rel
+    sources=read(WORK/'data.json');assert sources['plan_sha256']==plan_sha
+    assert read(WORK/'baseline-verification.json')['all_15_raw_frames_exact']
+    torch.set_num_threads(plan['threads'])
+    torch.use_deterministic_algorithms(True)
+    inputs=[];labels=[];weights=[];base_logits=[];training_hashes={}
+    for row in sources['training']:
+        assert row['split']=='train'
+        data=cached(row);preds={key:data[key] for key in arm.HEADS}
+        keep=data['loss_mask'] & data['eligible'] & data['gate']
+        x=arm.fusion_inputs(preds,data['geometry'])
+        inputs.append(x[keep]);labels.append(data['targets'][keep]);weights.append(np.full(keep.sum(),float(data['weight']),dtype=np.float32))
+        p=np.clip(data['p_hit'][keep],1e-6,1-1e-6);base_logits.append(np.log(p/(1-p)).astype(np.float32))
+        training_hashes[row['path']]=row['sha256']
+    x_all=torch.from_numpy(np.concatenate(inputs));y=torch.from_numpy(np.concatenate(labels))
+    weight=torch.from_numpy(np.concatenate(weights));base=torch.from_numpy(np.concatenate(base_logits))
+    assert len(y)==sources['training_supervised_rows']
+    del inputs,labels,weights,base_logits
+    val=[(row,cached(row)) for row in sources['validation']];p=policy()
+    (WORK/'models').mkdir(exist_ok=True)
+    result=dict(plan_sha256=plan_sha,training_rows=len(y),positive_rows=int((y>.25).sum()),
+                optimizer_input_sha256=training_hashes,validation_used_only_for_selection=True,selected={},histories={})
+    for mode in plan['modes']:
+        members=[];optimizers=[];rngs=[]
+        for seed in plan['seeds']:
+            torch.manual_seed(seed)
+            net=arm.ArmResidual(mode);members.append(net)
+            optimizers.append(torch.optim.AdamW(net.parameters(),lr=plan['learning_rate'],weight_decay=plan['weight_decay']))
+            rngs.append(np.random.default_rng(seed))
+        x=x_all if mode=='geometry' else x_all[:,:len(arm.HEADS)].contiguous()
+        history=[];best=None
+        for epoch in range(plan['epochs']+1):
+            losses=[]
+            if epoch:
+                for net,optimizer,rng in zip(members,optimizers,rngs):
+                    net.train();order=rng.permutation(len(y));total=0.;denom=0
+                    for start_row in range(0,len(y),plan['batch_size']):
+                        idx=torch.from_numpy(order[start_row:start_row+plan['batch_size']])
+                        delta=net(x[idx]);logits=base[idx]+delta;prob=logits.sigmoid();target=y[idx]
+                        pt=torch.where(target>=.5,prob,1-prob)
+                        focal=(1-pt).clamp(.05,1)**1.35;positive=torch.where(target>.25,4.2,1.)
+                        loss=F.binary_cross_entropy_with_logits(logits,target,reduction='none')*positive*focal
+                        loss=loss+plan['residual_square_penalty']*delta.square()
+                        loss=(loss*weight[idx]).sum()/weight[idx].sum()
+                        optimizer.zero_grad(set_to_none=True);loss.backward()
+                        torch.nn.utils.clip_grad_norm_(net.parameters(),4.);optimizer.step()
+                        total+=float(loss.detach())*len(idx);denom+=len(idx)
+                    losses.append(total/denom)
+            for net in members:net.eval()
+            path=WORK/'models'/f'{mode}-epoch-{epoch:02d}.npz'
+            save(path,members,mode,epoch,plan_sha)
+            evaluations=[]
+            for strength in plan['strengths']:
+                summary,_=validation(val,p,members,strength)
+                key=(summary['100ms']['f1'],summary['50ms']['f1'],-strength,-epoch)
+                entry=dict(epoch=epoch,strength=strength,scores=summary)
+                evaluations.append(entry)
+                if best is None or key>best[0]:
+                    best=(key,dict(entry,path=path.relative_to(WORK).as_posix(),sha256=digest(path)))
+            history.append(dict(epoch=epoch,member_losses=losses,validation=evaluations))
+            write(WORK/(mode+'-progress.json'),dict(history=history,best=best[1]))
+            print(mode,'epoch',epoch,'loss',losses,'best',(best[1]['epoch'],best[1]['strength']),
+                  best[1]['scores']['100ms'],flush=True)
+        result['histories'][mode]=dict(parameters_per_member=sum(p.numel() for p in members[0].parameters()),epochs=history)
+        result['selected'][mode]=best[1]
+    result['elapsed_seconds']=time.perf_counter()-start
+    write(WORK/'selection.json',result)
+    print('Completed residual/control training',result['elapsed_seconds'],flush=True)
+
+if __name__=='__main__':train()

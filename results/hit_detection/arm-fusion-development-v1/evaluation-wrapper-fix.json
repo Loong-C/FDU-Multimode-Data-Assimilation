@@ -1,0 +1,6 @@
+{
+  "reason": "Initial evaluation exit 1: score_clip required source_frames/frame_index_origin/fps metadata omitted from the wrapper. The original frozen evaluator and failed process/streams remain unchanged.",
+  "original_sha256": "1f3198afd1c6c7357d50b6806d33e9a2e4baf5d0a04bddf0b8c96593bab012a0",
+  "fixed_sha256": "5869200e73d106ac8e125f5c4a41ca32b38e6d29690a28d29ff38b748bf8cc1b",
+  "correction": "Add required prediction metadata, using frame count from the cached native clock and fps from the verified-source shuttle metadata. No model, features, gates, predictions, references, matching rules or checkpoint selection changed."
+}
