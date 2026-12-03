@@ -1,0 +1,63 @@
+"""Fetch only the four missing pose fields of the existing BFMD training split."""
+from datetime import datetime,timezone
+from hashlib import sha256
+import gc,json
+from pathlib import Path
+import requests
+
+ROOT=Path(__file__).resolve().parents[3]
+WORK=Path(__file__).resolve().parent
+source=ROOT/'data/work/bfmd_visual_dev_manifest.json'
+manifest=json.loads(source.read_bytes())
+training={'indonesia_chen_vitidsarn','indonesia_shi_antonsen','malaysia','malaysia_shi_li','china_shi_wang'}
+assert {t for t,m in manifest['matches'].items() if m['split']=='train'}==training
+report=dict(started_utc=datetime.now(timezone.utc).isoformat(),source_manifest_sha256=sha256(source.read_bytes()).hexdigest(),
+    scope='Only missing public pose annotations for the five already-fixed training matches. No videos, test/legacy/v3 data, learned predictions, training or reference changes. Raw annotations remain local.',files={})
+out=WORK/'training-pose-downloads.json'
+assert not out.exists(),'Preserve completed download report'
+for tag in sorted(training):
+    match=manifest['matches'][tag];meta=match['files']['pose']
+    destination=ROOT/meta['path']
+    resolved=destination.resolve()
+    assert resolved.is_relative_to((ROOT/'data/raw/bfmd').resolve())
+    downloaded=not destination.exists()
+    reused_staged=False
+    if downloaded:
+        temporary=destination.with_suffix('.pose-download.json')
+        if temporary.exists():
+            prior=json.loads((WORK/'download-attempt-1.json').read_bytes())
+            assert tag=='china_shi_wang' and sha256(temporary.read_bytes()).hexdigest()==prior['source_sha256']
+            reused_staged=True
+        else:
+            total=0
+            with requests.get(meta['source_url'],stream=True,timeout=(15,90)) as response:
+                response.raise_for_status()
+                with temporary.open('xb') as stream:
+                    for chunk in response.iter_content(1024*1024):
+                        total+=len(chunk)
+                        if total>300*1024*1024:raise ValueError('Unexpected pose size')
+                        stream.write(chunk)
+        path=temporary
+    else:path=destination
+    content=path.read_bytes();data=json.loads(content)
+    checksum=sha256(content).hexdigest()
+    assert data['match_name']==match['match_name'],tag
+    assert data['videos'] and all(r['fps']==30 and r['width']==1280 and r['height']==720 for r in data['videos'].values())
+    assert all(isinstance(r['frames'],dict) for r in data['videos'].values())
+    assert any(r['frames'] for r in data['videos'].values())
+    if not downloaded:assert checksum==meta['sha256'],'Existing source changed'
+    record=dict(path=destination.relative_to(ROOT).as_posix(),source_url=meta['source_url'],downloaded_in_this_objective=downloaded,
+        reused_verified_staged_download=reused_staged,bytes=len(content),sha256=checksum,
+        match_name=data['match_name'],rally_entries=len(data['videos']),
+        empty_pose_entries=[key for key,r in data['videos'].items() if not r['frames']])
+    del data,content;gc.collect()
+    if downloaded:
+        assert not destination.exists()
+        temporary.replace(destination)
+    report['files'][tag]=record
+    out.write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
+    print(tag,record['bytes'],record['sha256'],flush=True)
+report['finished_utc']=datetime.now(timezone.utc).isoformat()
+report['all_five_training_poses_available']=True
+out.write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
+print('All five training pose sources verified; original manifest unchanged.',flush=True)

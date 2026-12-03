@@ -1,0 +1,18 @@
+"""Download one open-access publisher PDF for local method inspection."""
+from datetime import datetime,timezone
+from hashlib import sha256
+import json
+from pathlib import Path
+import requests
+
+WORK=Path(__file__).resolve().parent
+url='https://www.jstage.jst.go.jp/article/transinf/advpub/0/advpub_2026EDP7100/_pdf/-char/en'
+response=requests.get(url,timeout=40)
+response.raise_for_status()
+assert response.content.startswith(b'%PDF'),'Publisher response is not a PDF'
+path=WORK/'ShuttleHitFormer.pdf'
+assert not path.exists(),'Preserve an existing copy'
+path.write_bytes(response.content)
+(WORK/'source.json').write_text(json.dumps(dict(url=url,read_utc=datetime.now(timezone.utc).isoformat(),
+    sha256=sha256(response.content).hexdigest(),bytes=len(response.content)),indent=2)+'\n',encoding='utf-8')
+print('Retrieved publisher PDF:',len(response.content),'bytes; SHA256',sha256(response.content).hexdigest())

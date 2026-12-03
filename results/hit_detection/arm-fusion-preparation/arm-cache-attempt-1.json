@@ -1,0 +1,16 @@
+{
+  "native_returncode": 1,
+  "stage": "arm cache quality range assertion",
+  "reason": "Initial preparation assumed keypoint scores are probabilities in [0,1]; the publisher labels them as scores and finite values exceed one. Preserve their raw scale instead of clipping.",
+  "minimum": 0.016026604920625687,
+  "maximum": 1.098154067993164,
+  "outside_zero_one": 244,
+  "count": 871862,
+  "quantiles": [
+    0.016026604920625687,
+    0.3286250713467598,
+    0.7162699103355408,
+    0.907267805337906,
+    1.098154067993164
+  ]
+}

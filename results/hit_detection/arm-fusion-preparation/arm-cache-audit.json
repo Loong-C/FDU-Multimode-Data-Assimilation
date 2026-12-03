@@ -1,0 +1,279 @@
+{
+  "scope": "Read-only preparation for a possible learned arm/shuttle fusion experiment. No training, detector predictions, reference changes, test/legacy/v3 data, or production model changes.",
+  "frame_convention": "Publisher global 0-based source-frame keys retained exactly. No time offset, reindexing, resampling or inferred hit labels.",
+  "joint_order": [
+    "left_shoulder",
+    "right_shoulder",
+    "left_elbow",
+    "right_elbow",
+    "left_wrist",
+    "right_wrist"
+  ],
+  "coco_indices": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "local_mediapipe_indices": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "limitations": "Publisher poses are available only inside annotated rally intervals. Saved arm geometry must not turn availability, rally names, manual boundaries or source hit fields into detection cues. Missing or ambiguous person assignment remains missing. Full raw video transfer still needs independent evaluation.",
+  "methods": "Only frames with exactly two finite valid person boxes and 17x3 keypoints are retained; top/bottom order is bbox centre-y. Keypoint normalized xy is multiplied by [1280,720], confidence is retained, height is bbox y2-y1. Frames with equal centre-y, invalid shapes, nonfinite values or nonpositive boxes are rejected.",
+  "matches": {
+    "indonesia_chen_vitidsarn": {
+      "split": "train",
+      "source_sha256": "4e40a7cfe03b522a7752d6c82bfbb450809128109cda8a94855575fcddfcce21",
+      "source_path": "data/raw/bfmd/indonesia_chen_vitidsarn/pose.json",
+      "reference_sha256": "8cd997e16ab1a2487e67fcc1bfceb552c381f0732003ef8ffbb8e613280ea584",
+      "publisher_rally_entries": 81,
+      "publisher_frame_rows": 26522,
+      "retained_frames": 24764,
+      "rejected_frame_counts": {
+        "person_count_1": 1758
+      },
+      "first_source_frame": 11087,
+      "last_source_frame": 117660,
+      "hits": 1001,
+      "hits_with_two_player_geometry": 888,
+      "serves": 81,
+      "serves_with_two_player_geometry": 54,
+      "hits_with_confident_wrist_either_player": 888,
+      "native_keypoint_score_quantiles": [
+        0.053482092916965485,
+        0.28140042185783387,
+        0.7141074240207672,
+        0.8746667706966402,
+        1.0071016550064087
+      ],
+      "native_keypoint_scores_outside_zero_one": 1,
+      "geometry_shape": [
+        24764,
+        2,
+        6,
+        2
+      ],
+      "cache_sha256": "ece3d46ed9239c37d7b45b83c2450fa7e9de31c0548eb59c13d5ef0608b2a6e9",
+      "cache_bytes": 3048707
+    },
+    "indonesia_shi_antonsen": {
+      "split": "train",
+      "source_sha256": "06f86035228d5c62592af56dd441e15ebd4882100667f9e49393ef2bcd9b46f8",
+      "source_path": "data/raw/bfmd/indonesia_shi_antonsen/pose.json",
+      "reference_sha256": "5fbdb2f034bf0424aef52ec1b8e8d8796aa01f45b1b717ad154f174460efaf0b",
+      "publisher_rally_entries": 109,
+      "publisher_frame_rows": 29071,
+      "retained_frames": 27868,
+      "rejected_frame_counts": {
+        "person_count_1": 1203
+      },
+      "first_source_frame": 10473,
+      "last_source_frame": 133801,
+      "hits": 1070,
+      "hits_with_two_player_geometry": 927,
+      "serves": 109,
+      "serves_with_two_player_geometry": 32,
+      "hits_with_confident_wrist_either_player": 927,
+      "native_keypoint_score_quantiles": [
+        0.026023268699645996,
+        0.2678832903504372,
+        0.7100130915641785,
+        0.8693403422832487,
+        0.9926453828811646
+      ],
+      "native_keypoint_scores_outside_zero_one": 0,
+      "geometry_shape": [
+        27868,
+        2,
+        6,
+        2
+      ],
+      "cache_sha256": "8296b766278190987e732446eed9be7c4acffc9caf07b1d9fe0bdfd016d3fe3e",
+      "cache_bytes": 3448272
+    },
+    "malaysia": {
+      "split": "train",
+      "source_sha256": "635deb793642d00bdfe2c6f4cf2628663bf17e42f3ce5557651fe3d54546dfe4",
+      "source_path": "data/raw/bfmd/malaysia/pose.json",
+      "reference_sha256": "c22ca7698c500976fa9589038c2d101eb7927be2a95250d0f54b073fee94ebbd",
+      "publisher_rally_entries": 70,
+      "publisher_frame_rows": 37322,
+      "retained_frames": 36398,
+      "rejected_frame_counts": {
+        "person_count_1": 924
+      },
+      "first_source_frame": 10317,
+      "last_source_frame": 112290,
+      "hits": 1158,
+      "hits_with_two_player_geometry": 1114,
+      "serves": 69,
+      "serves_with_two_player_geometry": 68,
+      "hits_with_confident_wrist_either_player": 1114,
+      "native_keypoint_score_quantiles": [
+        0.044244468212127686,
+        0.3065708950161934,
+        0.7436071932315826,
+        0.9168345481157303,
+        1.0552918910980225
+      ],
+      "native_keypoint_scores_outside_zero_one": 87,
+      "geometry_shape": [
+        36398,
+        2,
+        6,
+        2
+      ],
+      "cache_sha256": "4db6098902d2ea425e02a183299484e4fb20e37d414fc29c752bf6429b05c827",
+      "cache_bytes": 4493732
+    },
+    "malaysia_shi_antonsen": {
+      "split": "validation",
+      "source_sha256": "39856fe90303551a2e481abd0994afb7526e5b86f6289ec9a0d1d96da9125dca",
+      "source_path": "data/raw/bfmd/malaysia_shi_antonsen/pose.json",
+      "reference_sha256": "7a96ddebc69765148fccfbaeb52e59afc01bcdefcb5b26eeb5d3aff92e27d679",
+      "publisher_rally_entries": 65,
+      "publisher_frame_rows": 21878,
+      "retained_frames": 21746,
+      "rejected_frame_counts": {
+        "person_count_1": 132
+      },
+      "first_source_frame": 10601,
+      "last_source_frame": 81435,
+      "hits": 718,
+      "hits_with_two_player_geometry": 694,
+      "serves": 65,
+      "serves_with_two_player_geometry": 58,
+      "hits_with_confident_wrist_either_player": 694,
+      "native_keypoint_score_quantiles": [
+        0.035334814339876175,
+        0.29384922981262207,
+        0.7363793253898621,
+        0.9119629758596417,
+        1.0448906421661377
+      ],
+      "native_keypoint_scores_outside_zero_one": 52,
+      "geometry_shape": [
+        21746,
+        2,
+        6,
+        2
+      ],
+      "cache_sha256": "87fd5bc2131b866b4022a16c2a000be738a7a68dbcd0fc61a4975bc035c800a7",
+      "cache_bytes": 2683384
+    },
+    "malaysia_shi_li": {
+      "split": "train",
+      "source_sha256": "385290878220065db01230a68e95e3bd3a4ddc3701d2a3a4d815247ee195a5db",
+      "source_path": "data/raw/bfmd/malaysia_shi_li/pose.json",
+      "reference_sha256": "b4e087283b631e6ff4cba43f874d8212998248d1f42152c19c6f12f97655dea5",
+      "publisher_rally_entries": 95,
+      "publisher_frame_rows": 32668,
+      "retained_frames": 31672,
+      "rejected_frame_counts": {
+        "person_count_1": 996
+      },
+      "first_source_frame": 9250,
+      "last_source_frame": 126576,
+      "hits": 1137,
+      "hits_with_two_player_geometry": 1053,
+      "serves": 95,
+      "serves_with_two_player_geometry": 71,
+      "hits_with_confident_wrist_either_player": 1053,
+      "native_keypoint_score_quantiles": [
+        0.050759896636009216,
+        0.30114352762699126,
+        0.7355230450630188,
+        0.888490719795227,
+        1.021995186805725
+      ],
+      "native_keypoint_scores_outside_zero_one": 12,
+      "geometry_shape": [
+        31672,
+        2,
+        6,
+        2
+      ],
+      "cache_sha256": "bccfe0ee2305f201cc3b8bf7fa0e36659850ddd2f628c6555a3574cfba8df4f7",
+      "cache_bytes": 3899496
+    },
+    "china_shi_wang": {
+      "split": "train",
+      "source_sha256": "9bdfb8af6eb2bf56f5f3b2892a4f34b4896bb2f15a095a698a3101c8024e403e",
+      "source_path": "data/raw/bfmd/china_shi_wang/pose.json",
+      "reference_sha256": "e5ff7c26a4aee4d28b2ee64555c776df14f6d291296db791f6e2dcad90572fc1",
+      "publisher_rally_entries": 106,
+      "publisher_frame_rows": 25621,
+      "retained_frames": 24582,
+      "rejected_frame_counts": {
+        "person_count_1": 1038,
+        "ambiguous_order": 1
+      },
+      "first_source_frame": 14369,
+      "last_source_frame": 128869,
+      "hits": 928,
+      "hits_with_two_player_geometry": 845,
+      "serves": 106,
+      "serves_with_two_player_geometry": 77,
+      "hits_with_confident_wrist_either_player": 845,
+      "native_keypoint_score_quantiles": [
+        0.04520850256085396,
+        0.2810533747076988,
+        0.7318297326564789,
+        0.8828353482484815,
+        1.054313063621521
+      ],
+      "native_keypoint_scores_outside_zero_one": 26,
+      "geometry_shape": [
+        24582,
+        2,
+        6,
+        2
+      ],
+      "cache_sha256": "72131ef971dd5aa8910a3d2ce758cdc8a2d1b4f47518c63e729905819b423eda",
+      "cache_bytes": 3049542
+    },
+    "china_wang_antonsen": {
+      "split": "validation",
+      "source_sha256": "a171422df3615fa0fe4da2e429097716a04fc5f3e38b6aa6b06ff72044afa0e0",
+      "source_path": "data/raw/bfmd/china_wang_antonsen/pose.json",
+      "reference_sha256": "49841dd0da04d13a55733208b1ff5d9841943ed34397ccce8fb5dd44b326b465",
+      "publisher_rally_entries": 75,
+      "publisher_frame_rows": 17868,
+      "retained_frames": 17486,
+      "rejected_frame_counts": {
+        "person_count_1": 382
+      },
+      "first_source_frame": 18050,
+      "last_source_frame": 104406,
+      "hits": 680,
+      "hits_with_two_player_geometry": 623,
+      "serves": 75,
+      "serves_with_two_player_geometry": 48,
+      "hits_with_confident_wrist_either_player": 623,
+      "native_keypoint_score_quantiles": [
+        0.05742241442203522,
+        0.26716947078704834,
+        0.7405633330345154,
+        0.925834578871727,
+        1.1534078121185303
+      ],
+      "native_keypoint_scores_outside_zero_one": 76,
+      "geometry_shape": [
+        17486,
+        2,
+        6,
+        2
+      ],
+      "cache_sha256": "ed12f16b38e892d6a1204faec894c5a473ceb270969fc0cc3b45ab0630693e7e",
+      "cache_bytes": 2167847
+    }
+  },
+  "script_sha256": "d824e40cf74c73fab30c02fa7e9575d4115ec49e137572e3a0f00e6b84e59584"
+}

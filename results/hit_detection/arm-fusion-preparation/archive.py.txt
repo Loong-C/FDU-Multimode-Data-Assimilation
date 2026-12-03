@@ -1,0 +1,30 @@
+"""Archive research notes and data preparation metadata, never dataset arrays or the paper."""
+from hashlib import sha256
+import json,shutil
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[3]
+WORK=Path(__file__).resolve().parent
+DEST=ROOT/'results/hit_detection/arm-fusion-preparation'
+assert not DEST.exists()
+audit=json.loads((WORK/'arm-cache-audit.json').read_bytes())
+totals={split:{key:sum(r[key] for r in audit['matches'].values() if r['split']==split)
+    for key in ('retained_frames','hits','hits_with_two_player_geometry','serves','serves_with_two_player_geometry')}
+    for split in ('train','validation')}
+assert totals['train']==dict(retained_frames=145284,hits=5294,hits_with_two_player_geometry=4827,serves=460,serves_with_two_player_geometry=302)
+assert totals['validation']==dict(retained_frames=39232,hits=1398,hits_with_two_player_geometry=1317,serves=140,serves_with_two_player_geometry=106)
+for tag,row in audit['matches'].items():
+    assert sha256((ROOT/row['source_path']).read_bytes()).hexdigest()==row['source_sha256']
+    assert sha256((WORK/'arm-cache'/(tag+'.npz')).read_bytes()).hexdigest()==row['cache_sha256']
+DEST.mkdir(parents=True)
+copies={'research-notes.md':'README.md','source.json':'paper-source.json',
+    'training-pose-downloads.json':'training-pose-downloads.json','download-attempt-1.json':'download-attempt-1.json',
+    'arm-cache-audit.json':'arm-cache-audit.json','arm-cache-attempt-1.json':'arm-cache-attempt-1.json',
+    'fetch_paper.py':'fetch_paper.py.txt','fetch_train_poses.py':'fetch_train_poses.py.txt',
+    'build_arm_cache.py':'build_arm_cache.py.txt','archive.py':'archive.py.txt'}
+for before,after in copies.items():shutil.copyfile(WORK/before,DEST/after)
+(DEST/'totals.json').write_text(json.dumps(totals,indent=2)+'\n',encoding='utf-8')
+manifest={p.name:sha256(p.read_bytes()).hexdigest() for p in sorted(DEST.iterdir()) if p.is_file()}
+(DEST/'integrity.json').write_text(json.dumps(dict(files_sha256=manifest,
+    scope='Data preparation metadata and research notes only. Publisher pose arrays, derived geometry caches and full paper stay local. No new model accuracy claim.'),indent=2)+'\n',encoding='utf-8')
+print('Verified and archived',len(manifest),'metadata files; no raw or derived dataset arrays copied.')

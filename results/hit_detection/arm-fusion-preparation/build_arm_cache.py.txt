@@ -1,0 +1,89 @@
+"""Verify and map existing BFMD COCO arms to the local six-joint pose convention."""
+from collections import Counter
+from hashlib import sha256
+import gc,json
+from pathlib import Path
+import sys
+
+ROOT=Path(__file__).resolve().parents[3]
+sys.path.insert(0,str(ROOT))
+import numpy as np
+from scripts.hit_training_data import _labels, _read
+from badminton.hit_wrist import JOINTS
+
+WORK=Path(__file__).resolve().parent
+manifest=json.loads((ROOT/'data/work/bfmd_visual_dev_manifest.json').read_bytes())
+release=json.loads((ROOT/'configs/hit-events/bfmd.json').read_bytes())
+downloads=json.loads((WORK/'training-pose-downloads.json').read_bytes())
+assert downloads['all_five_training_poses_available']
+assert JOINTS==(11,12,13,14,15,16)
+mapping=[5,6,7,8,9,10]
+report=dict(scope='Read-only preparation for a possible learned arm/shuttle fusion experiment. No training, detector predictions, reference changes, test/legacy/v3 data, or production model changes.',
+    frame_convention='Publisher global 0-based source-frame keys retained exactly. No time offset, reindexing, resampling or inferred hit labels.',
+    joint_order=['left_shoulder','right_shoulder','left_elbow','right_elbow','left_wrist','right_wrist'],
+    coco_indices=mapping,local_mediapipe_indices=list(JOINTS),
+    limitations='Publisher poses are available only inside annotated rally intervals. Saved arm geometry must not turn availability, rally names, manual boundaries or source hit fields into detection cues. Missing or ambiguous person assignment remains missing. Full raw video transfer still needs independent evaluation.',
+    methods='Only frames with exactly two finite valid person boxes and 17x3 keypoints are retained; top/bottom order is bbox centre-y. Keypoint normalized xy is multiplied by [1280,720], confidence is retained, height is bbox y2-y1. Frames with equal centre-y, invalid shapes, nonfinite values or nonpositive boxes are rejected.',matches={})
+dest=WORK/'arm-cache';dest.mkdir(exist_ok=True)
+for tag,meta in manifest['matches'].items():
+    assert meta['split'] in ('train','validation')
+    path=ROOT/meta['files']['pose']['path']
+    expected=downloads['files'][tag]['sha256'] if meta['split']=='train' else meta['files']['pose']['sha256']
+    content=path.read_bytes();assert sha256(content).hexdigest()==expected
+    data=json.loads(content);del content
+    assert data['match_name']==meta['match_name']
+    frame_rows={};rejected=Counter();total=0
+    for item in data['videos'].values():
+        assert (item['fps'],item['width'],item['height'])==(30,1280,720)
+        for key,people in item['frames'].items():
+            total+=1;frame=int(key);assert str(frame)==key and frame>=0
+            if len(people)!=2:
+                rejected['person_count_'+str(len(people))]+=1;continue
+            try:
+                boxes=np.asarray([p['bbox'] for p in people],dtype=float)
+                joints=np.asarray([p['keypoints'] for p in people],dtype=float)
+            except (KeyError,TypeError,ValueError):
+                rejected['invalid_shape_or_fields']+=1;continue
+            if boxes.shape!=(2,4) or joints.shape!=(2,17,3):
+                rejected['invalid_shape']+=1;continue
+            if not np.isfinite(boxes).all() or not np.isfinite(joints).all() or np.any(boxes[:,2:]<=boxes[:,:2]):
+                rejected['invalid_values']+=1;continue
+            mid=boxes[:,1]+boxes[:,3]
+            if mid[0]==mid[1]:rejected['ambiguous_order']+=1;continue
+            order=np.argsort(mid);boxes=boxes[order];joints=joints[order][:,mapping]
+            row=(np.asarray(joints[:,:,:2]*[1280,720],dtype=np.float32),joints[:,:,2].astype(np.float32),
+                 np.asarray(boxes[:,3]-boxes[:,1],dtype=np.float32))
+            assert frame not in frame_rows,'Repeated source-frame key across publisher rally entries'
+            frame_rows[frame]=row
+    frames=np.array(sorted(frame_rows),dtype=np.int64)
+    xy,quality,height=(np.stack([frame_rows[int(f)][i] for f in frames]) for i in range(3))
+    assert len(frames) and np.all(np.diff(frames)>0) and np.isfinite(xy).all() and np.isfinite(quality).all()
+    # Publisher keypoint scores can exceed one; preserve their native scale.
+    assert np.all(height>0)
+    out=dest/(tag+'.npz');assert not out.exists(),'Preserve prior cache'
+    np.savez_compressed(out,source_frames=frames,xy=xy,quality=quality,height=height,
+                        fps=np.asarray(30.),image_size=np.array([1280,720]),source_sha256=np.asarray(expected))
+    with np.load(out,allow_pickle=False) as check:
+        assert np.array_equal(check['source_frames'],frames) and np.array_equal(check['xy'],xy)
+        assert set(check.files)=={'source_frames','xy','quality','height','fps','image_size','source_sha256'}
+    source=_read(path.parent.parent,tag,'shot_type',release[tag])
+    windows,hits=_labels(source)
+    serves=np.array([inside[0] for a,b in windows if len(inside:=hits[(hits>=a)&(hits<b)])])
+    valid_wrist=np.max(quality[:,:,4:],axis=(1,2))>=.3
+    covered=np.isin(hits,frames);covered_serve=np.isin(serves,frames)
+    report['matches'][tag]=dict(split=meta['split'],source_sha256=expected,source_path=path.relative_to(ROOT).as_posix(),
+        reference_sha256=release[tag]['files']['shot_type']['sha256'],
+        publisher_rally_entries=len(data['videos']),publisher_frame_rows=total,retained_frames=len(frames),
+        rejected_frame_counts=dict(rejected),first_source_frame=int(frames[0]),last_source_frame=int(frames[-1]),
+        hits=len(hits),hits_with_two_player_geometry=int(covered.sum()),
+        serves=len(serves),serves_with_two_player_geometry=int(covered_serve.sum()),
+        hits_with_confident_wrist_either_player=int(np.isin(hits,frames[valid_wrist]).sum()),
+        native_keypoint_score_quantiles=np.quantile(quality,[0,.01,.5,.99,1]).tolist(),
+        native_keypoint_scores_outside_zero_one=int(((quality<0)|(quality>1)).sum()),
+        geometry_shape=list(xy.shape),cache_sha256=sha256(out.read_bytes()).hexdigest(),
+        cache_bytes=out.stat().st_size)
+    print(tag,json.dumps(report['matches'][tag]),flush=True)
+    del data,frame_rows,xy,quality,height;gc.collect()
+report['script_sha256']=sha256(Path(__file__).read_bytes()).hexdigest()
+(WORK/'arm-cache-audit.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
+print('Prepared source-clock arm geometry only; no hit model has used these caches.',flush=True)
