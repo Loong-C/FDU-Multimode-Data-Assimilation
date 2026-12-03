@@ -1,0 +1,76 @@
+{
+  "version": "guarded-primary-event-loss-v1",
+  "git_head": "eadbd677b4d2f5a41295a03bcdaab5345a9a6b19",
+  "base_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+  "start_sha256": "bf3f5abdd4f350f735aea195d5caf2d4c677ef03a26151a7c833e6e697ce31c0",
+  "start_strength": 0.25,
+  "objectives": {
+    "legacy_control": {
+      "bags": "legacy",
+      "background": 0.0
+    },
+    "guarded": {
+      "bags": "guarded",
+      "background": 0.0
+    },
+    "background": {
+      "bags": "legacy",
+      "background": 0.05
+    },
+    "guarded_background": {
+      "bags": "guarded",
+      "background": 0.05
+    }
+  },
+  "seeds": [
+    8649,
+    18649
+  ],
+  "epochs": 60,
+  "batch_size": 2048,
+  "bags_per_class_per_step": 64,
+  "background_per_step": 512,
+  "learning_rate": 0.0003,
+  "weight_decay": 0.0001,
+  "residual_square_penalty": 0.005,
+  "threads": 2,
+  "device": "cpu",
+  "cutoffs": [
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.8,
+    0.85,
+    0.9,
+    0.95
+  ],
+  "positive": "Exactly the prior 5715 source-clock positive bags; no reference/mask changes. Keep all original 165901 supervised rows and raw weight 4.",
+  "negative": "Legacy uses original Gaussian target <1e-4. Guarded replaces only negative membership: projected output farther than 100 ms from every original reference, not in any existing positive bag, and output within same known candidate/supervision run. Reference clocks use original visual labels for raw and departure for BFMD.",
+  "projection": "Reuse frozen primary-event projections, which were tested against real isolated decoding; this still ignores neighboring peak ordering and wrist rescue.",
+  "background": "BFMD TRAINING candidates outside original loss_mask only. No negative labels inferred. Sample 512 uniformly and penalize mean squared difference from each warm-start member residual with coefficient .05. Raw unsupervised/uncertain regions are excluded from this consistency term.",
+  "matching": "Same architecture, start, original row permutations and positive/negative uniform draws. Background RNG is separate seed+100000 and sampled in every mode. Legacy control must reproduce all prior event_source parameter arrays exactly; record checks for every epoch.",
+  "selection": "Existing repeatedly used BFMD validation only: F1@100ms, F1@50ms, cutoff closest .45, earlier epoch, smaller cutoff. All 13 cutoffs and 61 epochs per mode planned now. Strength 1, otherwise fixed decoder.",
+  "limitations": "Known development experiment. Stronger negatives may penalize imperfect original reference timing. Background consistency may retain teacher mistakes. No new interval-positive training or raw reference corrections yet. No independent test.",
+  "source_files_sha256": {
+    "scripts/hit_event_negatives.py": "0d324139fc44a34a21f697be6dcb8fc00cccc2b31ea2b17bd167bbe723f27b99",
+    "scripts/validate_hit_event_negatives.py": "8fe9868f1a7f96c9cf53a5d0d6a222935be316a76e9d286946ca881cb3ee57f5",
+    "scripts/hit_event_training.py": "1a6006711e3ea7732bf94f84560b9b9c8f774076970b84f1f1c716a191849408",
+    "scripts/hit_event_projection.py": "5297bccdb6c2443396e2455b96b23ca140b8818e665a8e5a28ce04f4830c49f9",
+    "badminton/hit_trajectory_fusion.py": "b2b182bc717abfeb9c731f864c746dd5c48096c86baaef9d59e57120bc1fcab2",
+    "badminton/hit_rally_model.py": "fa8013d859adf9278a80cde2de65c0cf039415438deefea71cbcdfc2e20ea954",
+    "data/work/prepare_guarded_events.py": "2016743ab2bee82d565cced5fbc1cafac83d2d363a61dbb33662dde67aece530",
+    "data/work/train_guarded_events.py": "22674ae2a1fa095e4cf85e51f954b2b3afc44396bbc896dd6e177e10fb24a436",
+    "data/work/evaluate_guarded_events.py": "f0761e2e290746a462eee685c6261ea7cd6c485dd3906d70c06321e84ace253f",
+    "data/work/prepare_event_bags.py": "f9fd911efaba8d504b131a054a30e67a9b0dd0906f1c1f8b89b45cfd666d5981",
+    "data/work/hit_primary_events_v1/data.json": "3a4cb1722fa8669b18726489e7b91e43ca150940a4e86a6af602bde94f4647b9",
+    "data/work/hit_primary_events_v1/selection.json": "8b45efa02e4c360e54787c68822b9ccf02698e76703068ee89e39a3f7fd7f135",
+    "data/work/hit_primary_events_v1/calibration/selection.json": "60b3be7f9652da6bf28019ae53745b982d690f414711d32b4dff35e5b05622a6",
+    "results/hit_detection/trajectory-fusion-development-v1/evaluation.json": "a1007d692b5dff32120d700e2e84ab4cf3970a0cc7c398583bb8a9505a2db84d"
+  }
+}

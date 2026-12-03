@@ -1,0 +1,68 @@
+"""Independently recompute guarded negatives and unlabeled teacher inputs."""
+from pathlib import Path
+import sys,subprocess
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+import torch
+from badminton import hit_trajectory_fusion as fusion
+from prepare_guarded_events import WORK,OLD,read,write,digest,start_networks
+
+assert not (WORK/'data-verification.json').exists()
+data=read(WORK/'data.json');old=read(OLD/'data.json');torch.set_num_threads(2);nets=start_networks()
+records=[];bg_count=0;known_count=0;negative_count=0;teacher_error=0.
+for group in ('training','validation','raw_evaluation'):
+    assert [r['id'] for r in data[group]]==[r['id'] for r in old[group]]
+    for row,previous in zip(data[group],old[group]):
+        assert row['path']==previous['path'] and row['sha256']==previous['sha256']==digest(ROOT/row['path'])
+        if group!='training':assert row==previous;continue
+        assert row['positive_bags']==previous['bags']['source']['positive']
+        assert row['negative_bags']['legacy']==previous['bags']['source']['negative']
+        assert row['output_reference_frames']==previous['output_reference_frames']
+        with np.load(ROOT/row['path']) as src:z={k:src[k] for k in src.files}
+        info=row['projection'];assert digest(ROOT/info['path'])==info['sha256']
+        with np.load(ROOT/info['path']) as src:projection=src['frames']
+        t=z['times'];known=z['candidates']&z['loss_mask'];rows=np.flatnonzero(known);run_id=np.full(len(t),-1,int)
+        cuts=np.flatnonzero((np.diff(rows)>1)|(np.diff(t[rows])>.050000001))+1
+        for i,run in enumerate(np.split(rows,cuts)):run_id[run]=i
+        positive={f for b in row['positive_bags'] for f in b['frames']}
+        refs=t[row['output_reference_frames']];expected=[]
+        for f in rows:
+            projected=int(projection[f])
+            if f in positive or projected<0 or run_id[projected]!=run_id[f]:continue
+            if len(refs) and np.min(abs(refs-t[projected]))<=.1+1e-9:continue
+            expected.append(int(f))
+        actual=[f for b in row['negative_bags']['guarded'] for f in b]
+        assert actual==expected,row['id']
+        for bag in row['negative_bags']['guarded']:
+            assert np.all(np.diff(bag)==1) and t[bag[-1]]-t[bag[0]]<.22+1e-9
+        checked_bg=0
+        if row['kind']=='bfmd':
+            info=row['background'];assert digest(WORK/info['path'])==info['sha256']
+            with np.load(WORK/info['path']) as bg:indices=bg['source_frames'];teacher=bg['teacher_residual']
+            np.testing.assert_array_equal(indices,np.flatnonzero(z['candidates']&~z['loss_mask']))
+            assert teacher.shape==(2,len(indices)) and np.isfinite(teacher).all()
+            x,pose=fusion.combine_inputs(z['context'],z['trajectory'],z['geometry'],z['motion'])
+            with torch.inference_mode():
+                for member,net in enumerate(nets):
+                    for a in range(0,len(indices),512):
+                        ids=indices[a:a+512]
+                        actual_teacher=net(torch.from_numpy(x[ids]),torch.from_numpy(pose[ids]),torch.from_numpy(z['gate'][ids])).numpy()
+                        error=np.max(abs(actual_teacher-teacher[member,a:a+512]));teacher_error=max(teacher_error,float(error))
+                        np.testing.assert_allclose(actual_teacher,teacher[member,a:a+512],atol=1e-6,rtol=1e-6)
+            checked_bg=len(indices);bg_count+=checked_bg
+        else:assert 'background' not in row
+        known_count+=len(rows);negative_count+=len(actual)
+        records.append(dict(id=row['id'],supervised_rows=len(rows),positive_frames=len(positive),
+            legacy_negative_frames=sum(map(len,row['negative_bags']['legacy'])),guarded_negative_frames=len(actual),background_rows=checked_bg))
+assert known_count==165901 and bg_count==data['background_rows']
+cmd=[sys.executable,'-m','unittest','discover','-s','scripts','-p','validate_hit_*.py']
+process=subprocess.run(cmd,cwd=ROOT,capture_output=True)
+for stream in ('stdout','stderr'):(WORK/('regression.'+stream+'.bin')).write_bytes(getattr(process,stream))
+write(WORK/'regression-process.json',dict(command=cmd,native_returncode=process.returncode));assert process.returncode==0
+write(WORK/'data-verification.json',dict(all_checks_passed=True,all_original_cache_files_masks_targets_and_splits_unchanged=True,
+    all_positive_and_legacy_negative_bags_exact=True,all_guarded_negative_memberships_independently_checked=True,
+    training_only_background_rows=bg_count,guarded_negative_rows=negative_count,teacher_residual_max_abs_error=teacher_error,
+    teacher_check='All teacher values recomputed in 512-row batches rather than preparation 2048-row batches; atol/rtol 1e-6.',
+    regression_native_returncode=0,regression_tests=212,records=records))
+print('Verified',negative_count,'guarded negative rows and',bg_count,'unlabeled teacher rows; 212 tests passed',flush=True)

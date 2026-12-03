@@ -1,0 +1,43 @@
+"""Read-only quality/absence audit of any-arm evidence on training and validation."""
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from scripts.hit_training_data import iter_matches
+from prepare_arm_fusion_v1 import bfmd_pose
+from prepare_guarded_events import WORK,read,write,digest
+
+out=WORK/'pose-quality-support.json';assert not out.exists()
+prior=read(WORK/'prior-peak-error-audit.json')['models']['event_source']['misses']
+misses={(r['match'],r['reference_frame']) for r in prior}
+report=dict(scope='Read-only observation availability, not contact detections or model selection. Five training plus two existing validation matches; no independent-test data.',
+    method='Same four shoulder-elbow-wrist triplets and two-person source cache. Compare finite geometry plus quality thresholds 0,.1,.3,.5 for current and every frame in the next 80-120 ms. No quality calibration or new cache.',
+    limitations='Low quality is not proof of a reliable arm, and a visible arm may belong to the opponent. Publisher pose availability is rally-limited; numeric confidence scales differ from raw-video MediaPipe.',
+    prior_misses_sha256=digest(WORK/'prior-peak-error-audit.json'),script_sha256=digest(Path(__file__)),matches={})
+for split in ('train','validation'):
+    for match in iter_matches(split):
+        pose,hashes=bfmd_pose(match);n=len(pose['xy']);t=np.arange(n)/match['fps']
+        points=np.stack([pose['xy'][:,:,[h,h+2,h+4]] for h in (0,1)],axis=2).reshape(n,4,3,2)
+        quality=np.stack([pose['quality'][:,:,[h,h+2,h+4]] for h in (0,1)],axis=2).reshape(n,4,3)
+        height=np.repeat(pose['height'],2,axis=1)
+        finite=np.isfinite(points).all(axis=(2,3))&np.isfinite(quality).all(axis=2)&np.isfinite(height)&(height>0)
+        minimum=np.where(finite,np.min(quality,axis=2),-np.inf)
+        refs=np.concatenate([r['source_hit_frames'] for r in match['rallies']]);first={int(r['source_hit_frames'][0]) for r in match['rallies'] if len(r['source_hit_frames'])}
+        records=[]
+        for f in refs:
+            end=min(n-1,int(np.searchsorted(t,t[f]+.08-1e-9)));span=t[end]-t[f]
+            static=float(minimum[f].max());forward=float(minimum[f:end+1].min(axis=0).max()) if .08-1e-9<=span<=.12+1e-9 else -np.inf
+            records.append(dict(frame=int(f),first=int(f) in first,missed=(match['match'],int(f)) in misses if split=='validation' else None,
+                finite_static=bool(np.isfinite(static)),finite_forward=bool(np.isfinite(forward)),
+                minimum_quality_best_static_arm=static if np.isfinite(static) else None,
+                minimum_quality_best_forward_arm=forward if np.isfinite(forward) else None))
+        summaries={}
+        for label,subset in (('all',records),('first',[r for r in records if r['first']]),('missed',[r for r in records if r['missed']]),('missed_first',[r for r in records if r['missed'] and r['first']])):
+            item=dict(total=len(subset),finite_static=sum(r['finite_static'] for r in subset),finite_forward=sum(r['finite_forward'] for r in subset),thresholds={})
+            for threshold in (0.,.1,.3,.5):
+                item['thresholds'][str(threshold)]={kind:sum(r['minimum_quality_best_'+kind+'_arm'] is not None and r['minimum_quality_best_'+kind+'_arm']>=threshold for r in subset) for kind in ('static','forward')}
+            summaries[label]=item
+        report['matches'][match['match']]=dict(split=split,pose_sha256=hashes,summaries=summaries,records=records)
+        print(split,match['match'],summaries['missed'],summaries['missed_first'],flush=True)
+write(out,report)

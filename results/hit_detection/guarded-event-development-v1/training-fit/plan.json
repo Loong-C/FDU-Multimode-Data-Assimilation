@@ -1,0 +1,105 @@
+{
+  "scope": "Post-hoc fit diagnosis, five BFMD training matches only. Selected policy and final epoch at both fixed .45 and selected cutoff, full strength. No selection change or independent test.",
+  "evidence": "Full-clock greedy counts independently checked by Hungarian; store unmatched source frames and SHA256 of canonical complete event objects, not duplicate full event lists.",
+  "training_rows": {
+    "indonesia_chen_vitidsarn": "19b0dc0e4b868e08f20e70968a88f0ab1d8d3b92daac4514d354eb6909e10e5a",
+    "indonesia_shi_antonsen": "d7f25582980f9de0b8a71d73d042f6f3840d1063f01ebfec7aec6de81d86d987",
+    "malaysia": "e78a93a4a3ee222f4b62581fe88b4ad531dcfbbb88afc4ce9bc2945800536afb",
+    "malaysia_shi_li": "10ac7c99dcde19307153a65b1547124f3ff5810105b2969893845a33b58cc7bc",
+    "china_shi_wang": "dd659d9923edb3bb3169c79fbef5a1c7620c67e291ea0b99f2ece9f440226e31"
+  },
+  "models": {
+    "frozen_detector": {
+      "path": null,
+      "strength": 1.0,
+      "score_cutoff": 0.45
+    },
+    "selected/legacy_control": {
+      "path": "models/legacy_control-epoch-47.npz",
+      "sha256": "c023d9790c5abe2764e6e56c2964a541d32e4f5c7906da5e299e3f58cef35769",
+      "strength": 1.0,
+      "epoch": 47,
+      "score_cutoff": 0.75
+    },
+    "last_fixed/legacy_control": {
+      "path": "models/legacy_control-epoch-60.npz",
+      "sha256": "0d635603f93a5912389171ae2b2d9420361c2c7eb6c5749f15891a14710ed589",
+      "strength": 1.0,
+      "epoch": 60,
+      "score_cutoff": 0.45
+    },
+    "last_selected_cutoff/legacy_control": {
+      "path": "models/legacy_control-epoch-60.npz",
+      "sha256": "0d635603f93a5912389171ae2b2d9420361c2c7eb6c5749f15891a14710ed589",
+      "strength": 1.0,
+      "epoch": 60,
+      "score_cutoff": 0.75
+    },
+    "selected/guarded": {
+      "path": "models/guarded-epoch-50.npz",
+      "sha256": "32a06ab2f3d8a959e0c2b81a6ad0b7ada8c0e705e5627c74137a59af3bea3ecd",
+      "strength": 1.0,
+      "epoch": 50,
+      "score_cutoff": 0.8
+    },
+    "last_fixed/guarded": {
+      "path": "models/guarded-epoch-60.npz",
+      "sha256": "a4460ce86bde072f7269ccf85577562d16c7e6e7d8f1aca1893f3c1f28e71962",
+      "strength": 1.0,
+      "epoch": 60,
+      "score_cutoff": 0.45
+    },
+    "last_selected_cutoff/guarded": {
+      "path": "models/guarded-epoch-60.npz",
+      "sha256": "a4460ce86bde072f7269ccf85577562d16c7e6e7d8f1aca1893f3c1f28e71962",
+      "strength": 1.0,
+      "epoch": 60,
+      "score_cutoff": 0.8
+    },
+    "selected/background": {
+      "path": "models/background-epoch-33.npz",
+      "sha256": "977fbde75059a1259478793761daa9ed912d0d4929074fb8dd51239afd35e368",
+      "strength": 1.0,
+      "epoch": 33,
+      "score_cutoff": 0.65
+    },
+    "last_fixed/background": {
+      "path": "models/background-epoch-60.npz",
+      "sha256": "b3504fc087709baf06bc554999d9a332ba89b7c1ecbab4a951167d648887eb6a",
+      "strength": 1.0,
+      "epoch": 60,
+      "score_cutoff": 0.45
+    },
+    "last_selected_cutoff/background": {
+      "path": "models/background-epoch-60.npz",
+      "sha256": "b3504fc087709baf06bc554999d9a332ba89b7c1ecbab4a951167d648887eb6a",
+      "strength": 1.0,
+      "epoch": 60,
+      "score_cutoff": 0.65
+    },
+    "selected/guarded_background": {
+      "path": "models/guarded_background-epoch-46.npz",
+      "sha256": "309f25486709180367f49fba84fb73dc9c259c9d3f21fac3fc995adb5cafe3fc",
+      "strength": 1.0,
+      "epoch": 46,
+      "score_cutoff": 0.7
+    },
+    "last_fixed/guarded_background": {
+      "path": "models/guarded_background-epoch-60.npz",
+      "sha256": "ea2616d1f57b35257100fd3cddd5dbc96e256fbb62fd84b8c8fef50d462acc60",
+      "strength": 1.0,
+      "epoch": 60,
+      "score_cutoff": 0.45
+    },
+    "last_selected_cutoff/guarded_background": {
+      "path": "models/guarded_background-epoch-60.npz",
+      "sha256": "ea2616d1f57b35257100fd3cddd5dbc96e256fbb62fd84b8c8fef50d462acc60",
+      "strength": 1.0,
+      "epoch": 60,
+      "score_cutoff": 0.7
+    }
+  },
+  "selection_sha256": "a88254cde73c54840d5a60be35caa70a2452c76181a8345da0d3b46c2aaa5ca3",
+  "data_sha256": "00e4a0cab3c05d526c608daa7e182bf49ac78c5c731bd35cb7cec36342e0dc3e",
+  "script_sha256": "37fc0eb117f28dd383b6f572aa2f8b9df6cbf1116797cfafa709ea6a5b6d13ce"
+}

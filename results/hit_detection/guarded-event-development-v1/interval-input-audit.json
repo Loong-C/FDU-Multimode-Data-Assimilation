@@ -1,0 +1,95 @@
+{
+  "scope": "Read-only audit of already-promoted training-source interval contacts. No new labels, changed masks, training, selection or independent-test inference.",
+  "old_data_sha256": "3a4cb1722fa8669b18726489e7b91e43ca150940a4e86a6af602bde94f4647b9",
+  "calibration_selection_sha256": "60b3be7f9652da6bf28019ae53745b982d690f414711d32b4dff35e5b05622a6",
+  "script_sha256": "5c9bcdbe1a3a0a6e6d628703f0a15fc61461f46d1b02902ab4f0b4060f58ce06",
+  "clips": {
+    "professional_match4_2_05_07": {
+      "video_sha256": "e9e034131d0e33291a064c20c976a60cca0356c865b09b1c7fcbf6d65841ae72",
+      "intervals": [
+        {
+          "reference": {
+            "range_inclusive": [
+              314,
+              316
+            ],
+            "side": "near",
+            "evidence": "Confirmed near-player overhead after the far high lift. A close camera view shows the swing reaching full extension at frame 315, but the shuttle is outside that view. Frame 316 returns to the full court during follow-through and the outgoing shot reaches the far front. Contact existence is clear; a unique source contact frame is not directly observable."
+          },
+          "source_interval": [
+            314,
+            316
+          ],
+          "candidates": {
+            "50ms": {
+              "frames": [
+                316,
+                317
+              ],
+              "projected_output_frames": [
+                317,
+                317
+              ],
+              "already_supervised_frames": [],
+              "models": {
+                "event_source": {
+                  "score_cutoff": 0.75,
+                  "maximum_score": 0.7033137403821693,
+                  "maximum_frame": 317,
+                  "scores": [
+                    0.6069436966143842,
+                    0.7033137403821693
+                  ]
+                },
+                "event_output": {
+                  "score_cutoff": 0.75,
+                  "maximum_score": 0.7145489005281257,
+                  "maximum_frame": 317,
+                  "scores": [
+                    0.6302460043111797,
+                    0.7145489005281257
+                  ]
+                }
+              }
+            },
+            "100ms": {
+              "frames": [
+                316,
+                317,
+                318
+              ],
+              "projected_output_frames": [
+                317,
+                317,
+                318
+              ],
+              "already_supervised_frames": [],
+              "models": {
+                "event_source": {
+                  "score_cutoff": 0.75,
+                  "maximum_score": 0.7033137403821693,
+                  "maximum_frame": 317,
+                  "scores": [
+                    0.6069436966143842,
+                    0.7033137403821693,
+                    0.5746894600932211
+                  ]
+                },
+                "event_output": {
+                  "score_cutoff": 0.75,
+                  "maximum_score": 0.7145489005281257,
+                  "maximum_frame": 317,
+                  "scores": [
+                    0.6302460043111797,
+                    0.7145489005281257,
+                    0.656348709773295
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

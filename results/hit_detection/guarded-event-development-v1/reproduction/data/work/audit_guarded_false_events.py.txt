@@ -1,0 +1,32 @@
+"""Describe selected false positives using previously verified full-reference assignments."""
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from prepare_guarded_events import WORK,read,write,digest
+from evaluate_guarded_events import cached
+
+out=WORK/'false-event-audit.json';assert not out.exists()
+data=read(WORK/'data.json');evaluation=read(WORK/'evaluation.json')
+report=dict(scope='Post-hoc description of selected-policy false events on the two reused BFMD development matches. Uses full-reference assignments already independently verified by Hungarian; no subset rematching.',
+    evaluation_sha256=digest(WORK/'evaluation.json'),data_sha256=digest(WORK/'data.json'),models={})
+rows={r['id']:r for r in data['validation']}
+for name,model in evaluation['models'].items():
+    items=[]
+    for tag,events in model['bfmd_events'].items():
+        row=rows[tag];z=cached(row);ref_times=z['times'][row['references']]
+        scored=next(r for r in model['independent_matcher_checks'] if r['id']==tag and r['tolerance_ms']==100)
+        assigned={j for i,j in scored['matches']}
+        for j,e in enumerate(events):
+            if j in assigned:continue
+            items.append(dict(match=tag,event=e,nearest_reference_distance_s=float(abs(ref_times-e['time_s']).min()),
+                inside_annotated_rally=any(r['start']<=e['frame']<r['stop'] for r in row['rallies'])))
+    assert len(items)==model['bfmd_global']['100ms']['fp']
+    distances=np.array([r['nearest_reference_distance_s'] for r in items])
+    summary=dict(total=len(items),within_100ms=int((distances<=.1+1e-12).sum()),
+        over100_through350ms=int(((distances>.1+1e-12)&(distances<=.35+1e-12)).sum()),
+        over350ms=int((distances>.35+1e-12).sum()),outside_annotated_rally=sum(not r['inside_annotated_rally'] for r in items))
+    report['models'][name]=dict(summary=summary,false_events=items)
+    print(name,summary,flush=True)
+write(out,report)

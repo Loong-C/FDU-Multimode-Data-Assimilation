@@ -1,0 +1,59 @@
+"""Classify missed development events by score, local peaks and fixed decoding."""
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+import torch
+from scipy.optimize import linear_sum_assignment
+from badminton import hit_trajectory_fusion as fusion,hit_rally_model as rhm
+from scripts.hit_event_projection import isolated_contact_frames
+from prepare_guarded_events import WORK,OLD,read,write,digest
+from evaluate_guarded_events import cached,policy,load_networks,decode
+
+kind=sys.argv[1]
+source=OLD/'calibration' if kind=='prior' else WORK
+output=WORK/('prior-peak-error-audit.json' if kind=='prior' else 'peak-error-audit.json')
+assert not output.exists()
+data=read(source/'data.json');selection=read(source/'selection.json');p=policy();torch.set_num_threads(2)
+report=dict(scope='Post-hoc existing BFMD development diagnosis; actual full-reference Hungarian assignment first. Isolated candidate projections are a reachability surrogate, not additional detections. No selection or reference changes.',
+    data_sha256=digest(source/'data.json'),selection_sha256=digest(source/'selection.json'),script_sha256=digest(Path(__file__)),models={})
+chosen_models={'event_source':selection['selected']['event_source']} if kind=='prior' else selection['selected']
+for mode,chosen in chosen_models.items():
+    path=source/chosen['path'];assert digest(path)==chosen['sha256'];nets=load_networks(path);policy_selected=dict(p,score_cutoff=chosen['score_cutoff'])
+    misses=[];categories={};total_fp=0
+    for row in data['validation']:
+        z=cached(row);t=z['times'];refs=np.asarray(row['references']);ref_times=t[refs]
+        scores,preds=fusion.calibrated_scores(z,z['fusion_x'],z['pose_features'],z['gate'],z['candidates'],nets,p,strength=1.)
+        events=decode(z,policy_selected,nets,1.);det=np.array([e['time_s'] for e in events]);cost=abs(ref_times[:,None]-det[None,:])
+        okay=cost<=.1+1e-12;ri,di=linear_sum_assignment(np.where(okay,cost,1e6));matched=set(ri[okay[ri,di]])
+        assert len(matched)==sum(1 for x in ri if x in matched);total_fp+=len(events)-len(matched)
+        isolated=isolated_contact_frames(t,preds['eligible'],preds['offset_s'],offset_gain=p['offset_gain'])
+        possible=np.flatnonzero(isolated>=0)
+        # Separation zero exposes every accepted local peak from the actual
+        # decoder; only peak identities are used, since timing constraints differ.
+        all_peaks=rhm.decode_events(t,scores,preds,score_cutoff=chosen['score_cutoff'],separation_s=0.,offset_gain=p['offset_gain'])
+        local={e['peak_frame'] for e in all_peaks};kept={e['peak_frame'] for e in events}
+        first={r['hits'][0] for r in row['rallies'] if r['hits']}
+        for i,f in enumerate(refs):
+            if i in matched:continue
+            viable=possible[abs(t[isolated[possible]]-t[f])<=.1+1e-12]
+            above=viable[scores[viable]>=chosen['score_cutoff']]
+            peaks=[int(v) for v in sorted(set(above)&local)];accepted=[int(v) for v in sorted(set(peaks)&kept)]
+            if not len(viable):reason='no_isolated_output_within_tolerance'
+            elif not len(above):reason='all_viable_candidates_below_cutoff'
+            elif not peaks:reason='above_cutoff_candidates_not_local_peaks'
+            elif not accepted:reason='qualifying_local_peaks_suppressed'
+            else:reason='kept_peak_but_full_assignment_or_ordering_miss'
+            categories[reason]=categories.get(reason,0)+1
+            best=int(viable[scores[viable].argmax()]) if len(viable) else None
+            misses.append(dict(match=row['id'],reference_frame=int(f),first_hit=int(f) in first,reason=reason,
+                maximum_viable_score=float(scores[best]) if best is not None else None,best_candidate_frame=best,
+                best_projected_frame=int(isolated[best]) if best is not None else None,
+                qualifying_local_peaks=peaks,kept_qualifying_peaks=accepted,
+                nearest_output_frame=events[int(cost[i].argmin())]['frame'] if len(events) else None,
+                nearest_output_distance_s=float(cost[i].min()) if len(events) else None))
+    expected=chosen['scores']['100ms'];assert len(misses)==expected['fn'] and total_fp==expected['fp']
+    report['models'][mode]=dict(selected=chosen,categories=categories,missed_first_hits=sum(r['first_hit'] for r in misses),misses=misses)
+    print(mode,categories,'first hits',sum(r['first_hit'] for r in misses),flush=True)
+write(output,report)

@@ -1,0 +1,82 @@
+"""Verify the factorial and retain complete selection and independently checked evidence."""
+from pathlib import Path
+from hashlib import sha256
+import sys,subprocess,shutil
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from prepare_guarded_events import WORK,OLD,read,write,digest
+DEST=ROOT/'results/hit_detection/guarded-event-development-v1'
+assert not DEST.exists()
+plan=read(WORK/'plan.json');data=read(WORK/'data.json');selection=read(WORK/'selection.json');evaluation=read(WORK/'evaluation.json')
+for rel,h in plan['source_files_sha256'].items():assert digest(ROOT/rel)==h,rel
+for stage in ('build','baseline','verify','regression','train','evaluate','windows','fit','intervals','prior_peaks','peaks','pose_quality','projection','false_events'):
+    assert read(WORK/(stage+'-process.json'))['native_returncode']==0,stage
+assert selection['training_rows']==165901 and selection['background_rows']==23089
+assert selection['all_row_permutations_exact_to_prior_control'] and selection['legacy_all_61_parameter_arrays_and_cutoff_scores_exact']
+assert {r['path']:r['sha256'] for r in data['training']}==selection['optimizer_input_sha256']
+for group in ('training','validation','raw_evaluation'):
+    for row in data[group]:assert digest(ROOT/row['path'])==row['sha256']
+for row in data['training']:
+    assert digest(ROOT/row['projection']['path'])==row['projection']['sha256']
+    if 'background' in row:
+        assert row['kind']=='bfmd' and row['split']=='train'
+        assert digest(WORK/row['background']['path'])==row['background']['sha256']
+assert {r['id'] for r in data['training'] if r['kind']=='bfmd'}.isdisjoint(r['id'] for r in data['validation'])
+weights={p.relative_to(WORK).as_posix():digest(p) for p in sorted((WORK/'models').glob('*.npz'))}
+assert len(weights)==244;write(WORK/'all-checkpoint-hashes.json',weights)
+prior=read(OLD/'calibration/selection.json')['histories']['event_source']
+for epoch in range(61):
+    with np.load(WORK/'models'/f'legacy_control-epoch-{epoch:02d}.npz') as actual,np.load(OLD/'models'/f'event_source-epoch-{epoch:02d}.npz') as expected:
+        for k in actual.files:
+            if k.startswith(('m0_','m1_')):np.testing.assert_array_equal(actual[k],expected[k])
+    assert selection['histories']['legacy_control']['epochs'][epoch]['validation']==[r for r in prior if r['epoch']==epoch]
+previous_evaluation=read(OLD/'calibration/evaluation.json')['models']['event_source']
+for k in ('bfmd_events','bfmd_global','raw_clips','raw_summaries'):
+    assert evaluation['models']['legacy_control'][k]==previous_evaluation[k],k
+saved=set()
+for mode,chosen in selection['selected'].items():
+    entries=[e for h in selection['histories'][mode]['epochs'] for e in h['validation']]
+    best=max(entries,key=lambda e:(e['scores']['100ms']['f1'],e['scores']['50ms']['f1'],-abs(e['score_cutoff']-.45),-e['epoch'],-e['score_cutoff']))
+    assert all(chosen[k]==best[k] for k in ('epoch','score_cutoff','strength','scores'))
+    assert weights[chosen['path']]==chosen['sha256'] and evaluation['models'][mode]['bfmd_global']==chosen['scores']
+    saved.update((chosen['path'],f'models/{mode}-epoch-00.npz',f'models/{mode}-epoch-60.npz'))
+fit=read(WORK/'training-fit/plan.json');assert fit['selection_sha256']==digest(WORK/'selection.json') and fit['data_sha256']==digest(WORK/'data.json')
+assert read(WORK/'training-fit/results.json')['plan_sha256']==digest(WORK/'training-fit/plan.json')
+window=ROOT/'data/work/hit_guarded_events_windows';w=read(window/'results.json')
+assert w['base_exactly_reproduces_original_windows']
+assert w['models']['guarded_events/legacy_control']==read(ROOT/'data/work/hit_primary_events_calibrated_windows/results.json')['models']['primary_events/event_source']
+refs={}
+for rel in ('configs/hit-events/bfmd.json','configs/hit-events/unseen-matches-v3.json','configs/hit-events/blind-raw-v2.json',
+            'configs/hit-events/development-reference-corrections.json','results/hit_detection/rally-v2-bfmd-test-first.json'):
+    content=(ROOT/rel).read_bytes().replace(b'\r\n',b'\n')
+    assert content==subprocess.check_output(['git','show','HEAD:'+rel],cwd=ROOT).replace(b'\r\n',b'\n')
+    refs[rel]=sha256(content).hexdigest()
+verify=read(WORK/'data-verification.json');assert verify['all_checks_passed'] and verify['regression_tests']==212
+write(WORK/'verification.json',dict(all_frozen_sources_and_cache_hashes_match=True,all_final_wrapped_stages_exit_zero=True,
+    legacy_all_61_parameter_arrays_and_793_cutoff_scores_rechecked=True,legacy_full_match_video_and_window_event_objects_exact=True,
+    selection_recomputed_from_3172_entries=True,regression_tests=212,reference_lf_sha256=refs,saved_model_paths=sorted(saved),
+    failed_diagnostics='Two JSON-only serialization failures preserved under preflight; corrected runs have native status and byte streams. No training or prediction change.',
+    direct_audits='Negative-definition and interval-input audits were direct tool invocations, without invented per-process timings. Their source and output are retained.',
+    scope='All 15 videos are training sources. No independent test or new CLI/default integration in this archive.'))
+DEST.mkdir(parents=True)
+def copy(source,relative):
+    path=DEST/relative;path.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source,path)
+for p in sorted(WORK.iterdir()):
+    if p.is_file() and p.suffix in ('.json','.bin') and not p.name.endswith('-progress.json'):copy(p,p.name)
+for rel in sorted(saved):copy(WORK/rel,rel)
+for folder,target in ((WORK/'training-fit','training-fit'),(window,'camera-windows'),
+                     (ROOT/'data/work/hit_guarded_events_intervals','interval-sensitivity'),(WORK/'preflight','preflight')):
+    for p in sorted(folder.iterdir()):
+        if p.is_file():copy(p,Path(target)/p.name)
+for name in ('prepare_guarded_events.py','train_guarded_events.py','evaluate_guarded_events.py','run_guarded_events_stage.py',
+             'verify_guarded_events.py','check_guarded_events_windows.py','check_guarded_events_intervals.py',
+             'check_guarded_event_fit.py','run_guarded_events_diagnostics.py','audit_guarded_peak_errors.py',
+             'audit_pose_quality_support.py','audit_guarded_negative_changes.py','audit_known_interval_candidates.py',
+             'audit_guarded_projection_outputs.py','audit_guarded_false_events.py','archive_guarded_events.py'):
+    copy(ROOT/'data/work'/name,Path('reproduction/data/work')/(name+'.txt'))
+for rel in ('scripts/hit_event_negatives.py','scripts/validate_hit_event_negatives.py'):
+    copy(ROOT/rel,Path('reproduction')/(rel+'.txt'))
+write(DEST/'integrity.json',dict(files_sha256={p.relative_to(DEST).as_posix():digest(p) for p in sorted(DEST.rglob('*')) if p.is_file()},
+    scope='Guarded-negative and background-consistency development factorial, including read-only evidence audits. No independent test or default/CLI change.'))
+print('Verified and archived guarded-event factorial;',len(saved),'weights',flush=True)

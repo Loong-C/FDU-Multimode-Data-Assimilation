@@ -1,0 +1,6 @@
+{
+  "observation": "Direct Python tool command exited 1 after summary printing: JSON serialization TypeError for numpy int64, produced by summing numpy boolean availability flags.",
+  "python_native_returncode": 1,
+  "correction": "Cast finite-availability flags to Python bool before summarization; no change to source poses, threshold rules or models.",
+  "timing": "No dedicated subprocess timing reconstructed."
+}

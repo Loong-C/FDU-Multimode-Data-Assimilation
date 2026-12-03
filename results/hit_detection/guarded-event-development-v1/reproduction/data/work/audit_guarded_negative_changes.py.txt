@@ -1,0 +1,20 @@
+from pathlib import Path
+import sys,math
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from prepare_guarded_events import WORK,read,write,digest
+from prepare_arm_fusion_v1 import nearest_target
+report=dict(scope='Read-only diagnosis during the frozen factorial; no data or training-plan change.',
+ correction='Earlier commentary incorrectly estimated the Gaussian negative exclusion as about 300 ms. Actual cached target generator uses sigma 28 ms, so y<1e-4 corresponds to about 120.17 ms peak-reference distance. Guarded output negatives are not necessarily a superset.',
+ sigma_s=.028,legacy_target_cutoff=1e-4,implied_peak_exclusion_s=.028*math.sqrt(-2*math.log(1e-4)),
+ source_sha256=digest(ROOT/'data/work/prepare_arm_fusion_v1.py'),data_sha256=digest(WORK/'data.json'),records=[])
+np.testing.assert_allclose(nearest_target(np.array([0.,.1,.2]),[0.]),np.exp(-.5*(np.array([0.,.1,.2])/.028)**2),rtol=1e-6)
+for r in read(WORK/'data.json')['training']:
+ old={f for b in r['negative_bags']['legacy'] for f in b};new={f for b in r['negative_bags']['guarded'] for f in b}
+ with np.load(ROOT/r['path']) as z:
+  row=dict(id=r['id'],legacy=len(old),guarded=len(new),added_frames=sorted(new-old),removed_frames=sorted(old-new),shared=len(old&new))
+ report['records'].append(row)
+report['totals']={key:sum(len(r[key]) if isinstance(r[key],list) else r[key] for r in report['records']) for key in ('legacy','guarded','added_frames','removed_frames','shared')}
+write(WORK/'negative-definition-audit.json',report)
+print(report['implied_peak_exclusion_s'],report['totals'],flush=True)

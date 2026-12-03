@@ -1,0 +1,48 @@
+"""Read-only training coverage for confirmed interval contacts in the 15 training videos."""
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+import torch
+from badminton import hit_trajectory_fusion as fusion
+from scripts.hit_event_projection import isolated_contact_frames
+from scripts.evaluate_hit_native import frame_range
+from prepare_guarded_events import WORK,OLD,read,write,digest
+from evaluate_guarded_events import cached,load_networks,policy
+
+out=WORK/'interval-input-audit.json';assert not out.exists()
+data=read(OLD/'data.json');selected=read(OLD/'calibration/selection.json')['selected']
+report=dict(scope='Read-only audit of already-promoted training-source interval contacts. No new labels, changed masks, training, selection or independent-test inference.',
+    old_data_sha256=digest(OLD/'data.json'),calibration_selection_sha256=digest(OLD/'calibration/selection.json'),
+    script_sha256=digest(Path(__file__)),clips={})
+torch.set_num_threads(2);p=policy()
+for row in data['raw_evaluation']:
+    intervals=row['reference'].get('interval_only_contacts',[])
+    if not intervals:continue
+    z=cached(row);t=z['times'];known=np.zeros(len(t),bool)
+    for training in data['training']:
+        if training['kind']!='raw' or training['id'].split('/')[0]!=row['id']:continue
+        a=training['source_start_frame'];b=a+training['frames']
+        with np.load(ROOT/training['path']) as src:known[a:b]|=src['loss_mask']&src['candidates']
+    projected=isolated_contact_frames(t,z['candidates'],z['offset_s'],main_view=z['main_view'],clean_seen=z['clean_seen'])
+    clip=dict(video_sha256=row['reference']['video_sha256'],intervals=[])
+    values={}
+    for mode in ('event_source','event_output'):
+        choice=selected[mode];path=OLD/'calibration'/choice['path'];assert digest(path)==choice['sha256']
+        values[mode]=fusion.calibrated_scores(z,z['fusion_x'],z['pose_features'],z['gate'],z['candidates'],load_networks(path),p,strength=1.)[0]
+    for interval in intervals:
+        a,b=frame_range(interval,len(t));entry=dict(reference=interval,source_interval=[a,b],candidates={})
+        for ms in (50,100):
+            possible=np.flatnonzero(projected>=0);pt=t[projected[possible]]
+            distance=np.maximum(t[a]-pt,0)+np.maximum(pt-t[b],0)
+            frames=possible[distance<=ms/1000+1e-9]
+            entry['candidates'][str(ms)+'ms']=dict(frames=frames.tolist(),projected_output_frames=projected[frames].tolist(),
+                already_supervised_frames=frames[known[frames]].tolist(),
+                models={mode:dict(score_cutoff=selected[mode]['score_cutoff'],maximum_score=float(scores[frames].max()) if len(frames) else None,
+                    maximum_frame=int(frames[scores[frames].argmax()]) if len(frames) else None,
+                    scores=scores[frames].tolist()) for mode,scores in values.items()})
+        clip['intervals'].append(entry)
+        print(row['id'],[a,b],entry['candidates'],flush=True)
+    report['clips'][row['id']]=clip
+write(out,report)

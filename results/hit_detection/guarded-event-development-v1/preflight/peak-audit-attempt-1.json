@@ -1,0 +1,7 @@
+{
+  "observation": "Direct tool output: counts were computed, then JSON serialization raised TypeError: Object of type int64 is not JSON serializable.",
+  "python_native_returncode": null,
+  "combined_shell_returncode": 0,
+  "note": "The shell subsequently ran Get-Content, so its 0 is not the Python status. No dedicated process timing or byte streams reconstructed.",
+  "correction": "Convert diagnostic peak-index lists to Python ints; no change to predictions, matching, training or selection."
+}
