@@ -1,0 +1,63 @@
+"""Verify and archive the rejected hard-negative recipe and fixed-window audit."""
+from pathlib import Path
+import sys,json,shutil,subprocess,ast
+from hashlib import sha256
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from prepare_arm_hard_negative import WORK,OLD,ARCHIVE,read,digest,write
+DEST=ROOT/'results/hit_detection/arm-hard-negative-development-v1'
+assert not DEST.exists()
+plan=read(WORK/'plan.json');data=read(WORK/'data.json');selection=read(WORK/'selection.json');audit=read(WORK/'hard-negative-audit.json')
+for path,expected in plan['source_files_sha256'].items():assert digest(ROOT/path)==expected,path
+assert all(read(WORK/(a+'-process.json'))['native_returncode']==0 for a in ('train','evaluate'))
+assert selection['training_rows']==97701 and selection['positive_rows']==8142
+assert {r['path']:r['sha256'] for r in data['training']}==selection['optimizer_input_sha256']
+assert not set(r['path'] for r in data['validation']) & set(selection['optimizer_input_sha256'])
+total=0;kind_counts={'bfmd':0,'raw':0}
+for row,decision in zip(data['training'],audit['decisions']):
+    path=WORK/row['path'];assert digest(path)==row['sha256']==decision['source_sha256']
+    with np.load(path,allow_pickle=False) as z:
+        keep=z['gate'] & z['eligible'] & z['loss_mask']
+        hard=keep & (z['targets']<plan['hard_negative']['target_below']) & (z['p_hit']>=plan['hard_negative']['base_hit_at_least'])
+        assert np.flatnonzero(hard).tolist()==decision['hard_frames']
+        assert z['times'][hard].tolist()==decision['native_times']
+        weight=np.full(keep.sum(),float(z['weight']),dtype=np.float32)*np.where(hard[keep],np.float32(8),np.float32(1))
+        assert weight.dtype==np.float32
+        kind_counts[row['kind']]+=int(hard.sum());total+=int(hard.sum())
+assert total==390 and kind_counts==audit['counts']
+for row in data['validation']+data['raw_evaluation']:assert digest(WORK/row['path'])==row['sha256']
+results=read(WORK/'evaluation.json')
+for mode,row in results['models'].items():
+    assert digest(WORK/selection['selected'][mode]['path'])==selection['selected'][mode]['sha256']
+    assert 126 in row['raw_clips']['professional_match4_2_05_07']['scores']['100ms']['missed_point_frames']
+    assert 0 in row['raw_clips']['professional_match4_1_15_10']['scores']['100ms']['extra_detected_frames']
+refs={}
+for rel in ('configs/hit-events/bfmd.json','configs/hit-events/unseen-matches-v3.json','configs/hit-events/blind-raw-v2.json',
+            'results/hit_detection/rally-v2-bfmd-test-first.json'):
+    current=(ROOT/rel).read_bytes().replace(b'\r\n',b'\n')
+    assert current==subprocess.check_output(['git','show','HEAD:'+rel],cwd=ROOT).replace(b'\r\n',b'\n')
+    refs[rel]=sha256(current).hexdigest()
+window=ROOT/'data/work/hit_arm_window_audit'
+assert read(window/'results.json')['base_exactly_reproduces_original_windows']
+write(WORK/'verification.json',dict(all_source_and_cache_hashes_match=True,train_only_390_rows_recomputed=True,
+    float32_weights_preserved=True,no_feature_target_or_loss_mask_changes=True,
+    validation_used_only_for_selection=True,all_three_candidates_lose_frame_126=True,
+    all_three_candidates_retain_false_frame_zero=True,full_clock_independent_matching_checks='See evaluation.json: DP, Hungarian and selector agree for all models at both tolerances.',
+    fixed_window_baseline_exact=True,reference_lf_sha256=refs))
+weights={p.relative_to(WORK).as_posix():digest(p) for p in sorted((WORK/'models').glob('*.npz'))}
+assert len(weights)==183
+write(WORK/'all-checkpoint-hashes.json',weights)
+DEST.mkdir(parents=True)
+def copy(source,relative):
+    dest=DEST/relative;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source,dest)
+for p in sorted(WORK.iterdir()):
+    if p.is_file() and p.suffix in ('.json','.md','.bin'):copy(p,p.name)
+for row in selection['selected'].values():copy(WORK/row['path'],row['path'])
+for p in sorted(window.glob('*.json')):copy(p,Path('camera-windows')/p.name)
+for name in ('prepare_arm_hard_negative.py','train_arm_hard_negative.py','evaluate_arm_hard_negative.py',
+             'run_arm_hard_negative_stage.py','archive_arm_hard_negative.py','check_arm_camera_windows.py'):
+    copy(ROOT/'data/work'/name,Path('reproduction/data/work')/(name+'.txt'))
+files={p.relative_to(DEST).as_posix():digest(p) for p in sorted(DEST.rglob('*')) if p.is_file()}
+write(DEST/'integrity.json',dict(files_sha256=files,scope='Rejected training-only hard-negative weighting and fixed development-window comparison. No independent test.'))
+print('Verified and archived',len(files),'files',flush=True)

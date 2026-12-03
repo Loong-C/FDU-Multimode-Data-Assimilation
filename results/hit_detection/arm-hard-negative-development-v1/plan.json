@@ -1,0 +1,96 @@
+{
+  "base_model": "results/hit_detection/native-backend-boundary-development/boundary/rally_hit_native_boundary.npz",
+  "base_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+  "git_head": "173b843a131d484d601441677c611159a17711cc",
+  "geometry_version": "forward-arm-motion-v1",
+  "geometry_features": [
+    "ball_from_shoulder_x",
+    "ball_from_shoulder_y",
+    "elbow_from_shoulder_x",
+    "elbow_from_shoulder_y",
+    "wrist_from_elbow_x",
+    "wrist_from_elbow_y",
+    "ball_from_wrist_x",
+    "ball_from_wrist_y",
+    "upper_arm_length",
+    "forearm_length",
+    "ball_wrist_distance",
+    "ball_forearm_extension_distance"
+  ],
+  "seeds": [
+    8649,
+    18649
+  ],
+  "modes": [
+    "motion_geometry",
+    "static_geometry",
+    "head_context_control"
+  ],
+  "epochs": 60,
+  "batch_size": 2048,
+  "optimizer": "AdamW",
+  "learning_rate": 0.001,
+  "weight_decay": 0.0001,
+  "residual_square_penalty": 0.005,
+  "loss": "Same hit-only focal BCE as base training: positive weight 4.2 when y>.25, focal exponent 1.35, floor .05.",
+  "residual_bound": 2.0,
+  "strengths": [
+    0.0,
+    0.25,
+    0.5,
+    1.0
+  ],
+  "raw_training_weight": 4.0,
+  "device": "cpu",
+  "threads": 2,
+  "checkpoint_selection": "Two-member ensemble each epoch; same fixed base decoder. Maximize BFMD validation global F1 at 100ms, then 50ms, smaller strength, earlier epoch. Strengths 0,.25,.5,1. Increased selection search remains development tuning.",
+  "geometry_control": "All three modes use identical future evidence gates and current/midpoint/endpoint base-head logits. Static adds 12 same-frame geometry features; motion adds 12 forward arm-motion features. Input capacities differ and are reported.",
+  "train_scope": "Five BFMD training matches on complete publisher clocks plus original nine and already-promoted six raw clips (both original/enhanced tracks), with existing sparse/uncertain masks. Only training arrays enter optimizer. No target or reference revision.",
+  "evaluation_scope": "Two repeatedly used BFMD validation matches select models; all 15 raw clips are training data. No independent test, BFMD test/legacy or sealed v3 inference.",
+  "geometry_limitations": "Publisher availability remains a potential confound shared by all controls. Fixed forward window needs 80-120 ms of reliable selected-arm context and cannot correct events near the right edge or missing pose. No source positions, manual boundaries, identities or confidence values are learned features. All results are development only.",
+  "training_variants": "Exactly the previous frozen-base native/full-clock observations and targets, filtered only by the new shared future evidence gate. Existing raw masks and raw weight 4 unchanged. No independent data or new augmentation.",
+  "source_files_sha256": {
+    "badminton/hit_arm_motion.py": "09a3f7f4e5114af5887186f8911f35581278f181f9a6224022fe47156b48d028",
+    "badminton/hit_arm_fusion.py": "c54bd8a144515d2a2c114b92505872ab8edeb0dc6b1a6e36617c95daabc8e835",
+    "data/work/prepare_arm_hard_negative.py": "f8237ed1d5d103f1db3ab4ba0ff975707727c5e6adffd60006747434cb1286ec",
+    "data/work/train_arm_hard_negative.py": "5db7fbffe5080aedc481bbfab08815ccf93a3ce2bcdc5d7060afad7f3cf8dde4",
+    "data/work/evaluate_arm_hard_negative.py": "c4deb0b9b59af43b5caddf13fab219c28da239599ac04bd1c218fa0222b6b348",
+    "data/work/hit_arm_motion_v1/data.json": "9f04d83226825e80e16869c0df672e56efbe0c4f35e7598a260680721c23fefd",
+    "data/work/hit_arm_motion_v1/verification.json": "de2a41deffa546c079748e7b46b7bb6cd4f70f10cb7f0020abb6b7c84ffd4f48",
+    "data/work/hit_camera_adaptation/evaluate_15/cases.json": "f23ad903e49ab8819c9434ac61c6039ed87191aca85b99053223960b53de0b13"
+  },
+  "static_geometry_version": "nearest-arm-same-frame-v1",
+  "motion_features": [
+    "upper_velocity_x",
+    "upper_velocity_y",
+    "forearm_velocity_x",
+    "forearm_velocity_y",
+    "wrist_velocity_x",
+    "wrist_velocity_y",
+    "wrist_acceleration_x",
+    "wrist_acceleration_y",
+    "forearm_angular_velocity",
+    "wrist_speed",
+    "arm_extension_velocity",
+    "wrist_curvature"
+  ],
+  "previous_plan_sha256": "5310a1a83fe0fb232f2987b689b8b0c26688014b7d4325b2c011273d1460b1df",
+  "previous_data_sha256": "7bac10bae6eb6d907696c82d84f764ede224b6193f20c2fcda284de94fbd934b",
+  "architecture": "Two-layer 96/48 MLP, two fixed seeds per mode; bounded +/-2 logit residual. Mode widths 36/24/12.",
+  "control_archive": "results/hit_detection/arm-motion-development-v1",
+  "control_plan_sha256": "1c76a0e4faa1f15a5b2226cc57bbd8bf832fef79e5d24c59304610cf56092e75",
+  "control_data_sha256": "9f04d83226825e80e16869c0df672e56efbe0c4f35e7598a260680721c23fefd",
+  "hard_negative": {
+    "target_below": 0.0001,
+    "base_hit_at_least": 0.35,
+    "multiplier": 8.0,
+    "rationale": "Applied uniformly to train rows only, after existing supervision/evidence/eligibility gates. Gaussian target <1e-4 implies >120 ms from nearest supervised departure target (sigma 28 ms). No clip-specific thresholds, labels or rules.",
+    "scope": "Original weighted focal loss, with an additional factor eight on qualifying negative rows. Float32 weights, targets, features, seeds, optimizer, epochs and validation selector otherwise unchanged."
+  },
+  "unchanged_executed_motion_ast": [
+    "MotionResidual",
+    "forward_motion",
+    "encode_inputs",
+    "residual_boost"
+  ]
+}

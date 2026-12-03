@@ -1,0 +1,48 @@
+{
+  "protocol": "Reuse the exact nine-source 60-frame grid 15+40*k and original window references. No fixed wrist rescue, for comparability with the original temporal-only diagnostic. This is cached-input development analysis, not a fresh pixel extraction or independent test.",
+  "base_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+  "models": {
+    "control/motion_geometry": {
+      "path": "F:\\Personal\\Code\\badminton\\results\\hit_detection\\arm-motion-development-v1\\models\\motion_geometry-epoch-51.npz",
+      "sha256": "586a2b9377607948938e40f3aa6a84dd21075bf1bd3a1b205fe64a14895ab9be",
+      "strength": 0.5,
+      "mode": "motion_geometry"
+    },
+    "control/static_geometry": {
+      "path": "F:\\Personal\\Code\\badminton\\results\\hit_detection\\arm-motion-development-v1\\models\\static_geometry-epoch-51.npz",
+      "sha256": "28eeabcf6f923343638338c1f2a96d147552318db6662e427cfe67ded80b0011",
+      "strength": 1.0,
+      "mode": "static_geometry"
+    },
+    "control/head_context_control": {
+      "path": "F:\\Personal\\Code\\badminton\\results\\hit_detection\\arm-motion-development-v1\\models\\head_context_control-epoch-55.npz",
+      "sha256": "9259228deb223f8b38fb7735766921b3324caf0395d0a090a6905cb99e0a698c",
+      "strength": 1.0,
+      "mode": "head_context_control"
+    },
+    "hard8/motion_geometry": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_arm_hard_negative_v1\\models\\motion_geometry-epoch-42.npz",
+      "sha256": "ef5918ce68415eb04d74ca7d5c62c1fa9fe0bf2b1ada2213c16ad392fae0b1d5",
+      "strength": 0.5,
+      "mode": "motion_geometry"
+    },
+    "hard8/static_geometry": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_arm_hard_negative_v1\\models\\static_geometry-epoch-45.npz",
+      "sha256": "d3c6eb67fbb3a66ba846b697f20e12c88400dda697fabb28506414236647e954",
+      "strength": 0.25,
+      "mode": "static_geometry"
+    },
+    "hard8/head_context_control": {
+      "path": "F:\\Personal\\Code\\badminton\\data\\work\\hit_arm_hard_negative_v1\\models\\head_context_control-epoch-11.npz",
+      "sha256": "445595606092d5f5f5444d2e1cdfd029f08310c1695330d9326f759eacfdb9a1",
+      "strength": 0.5,
+      "mode": "head_context_control"
+    }
+  },
+  "source_sha256": {
+    "data\\work\\check_arm_camera_windows.py": "f3f5fbc5010c7af0768040e8b9a44046dbb9dbf1d97bc71f569ee5b7578bb986",
+    "scripts\\probe_hit_camera_windows.py": "bd310b44c6f850874424d5983ce22ace656b3a63e63e7a11838427217fcdd2af",
+    "badminton\\hit_arm_motion.py": "09a3f7f4e5114af5887186f8911f35581278f181f9a6224022fe47156b48d028"
+  },
+  "corrections_sha256": "bec39a265262321c8b9b183ee77eac0daf74549cf36589985810e6795a6c7faa"
+}
