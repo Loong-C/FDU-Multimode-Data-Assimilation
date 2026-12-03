@@ -1,0 +1,46 @@
+"""Verify original labels and original timing assignments without adjudicating pixels."""
+from pathlib import Path
+import datetime,json,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from audit_background_candidate_stages import WORK,DATA,EXPECTED,read,write,digest,minimum_cost_pairs
+from evaluate_guarded_events import cached
+from scripts.hit_training_data import _entries,_read,_labels,RAW
+
+data=read(DATA);report=read(WORK/'results.json');expected=read(EXPECTED)['models']['background']
+rows={r['id']:r for r in data['training'] if r['kind']=='bfmd'}|{r['id']:r for r in data['validation']}
+write(WORK/'evidence-review-plan.json',dict(scope='Post-hoc integrity review of unchanged publisher hit labels and original development timing assignments. No visual adjudication or label correction.',
+    frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),script_sha256=digest(Path(__file__)),report_sha256=digest(WORK/'results.json'),
+    data_sha256=digest(DATA),expected_sha256=digest(EXPECTED),near_pair_rule='Every adjacent original hit pair with separation <=3 source frames (100 ms at BFMD 30 fps).'))
+checks=[];near_pairs=[];label_sources={}
+for split in ('train','validation'):
+    for tag,entry in _entries(split):
+        source=_read(RAW,tag,'shot_type',entry);windows,hits=_labels(source)
+        assert hits.tolist()==rows[tag]['references']
+        label_sources[tag]=dict(path=(RAW/tag/'shot_type.json').relative_to(ROOT).as_posix(),sha256=entry['files']['shot_type']['sha256'],references=len(hits))
+        for a,b in zip(hits,hits[1:]):
+            if b-a>3:continue
+            marks=[]
+            for annotation in source['annotations']:
+                for mark in annotation['result']:
+                    value=mark.get('value',{})
+                    if mark.get('origin')!='manual' or 'hit' not in value.get('timelinelabels',[]):continue
+                    if any(v['start'] in (int(a),int(b)) for v in value.get('ranges',[])):
+                        marks.append(dict(id=mark.get('id'),origin=mark['origin'],value=value))
+            near_pairs.append(dict(id=tag,split=split,frames=[int(a),int(b)],separation_ms=float((b-a)/30*1000),original_manual_marks=marks,
+                interpretation='Adjacent source labels are verified; whether they represent distinct physical contacts remains unresolved without source pixels. Both remain in every metric.'))
+        if split=='validation':
+            z=cached(rows[tag]);ref=z['times'][hits];det=np.array([e['time_s'] for e in report['matches'][tag]['events']])
+            for ms in (100,50):
+                pairs=minimum_cost_pairs(ref,det,ms/1000);cost=sum(abs(det[j]-ref[i]) for i,j in pairs)
+                original=next(v for v in expected['independent_matcher_checks'] if v['id']==tag and v['tolerance_ms']==ms)
+                original_cost=sum(abs(v) for v in original['signed_error_s'])
+                assert len(pairs)==original['tp'] and np.isclose(cost,original_cost,rtol=0,atol=1e-9)
+                checks.append(dict(id=tag,tolerance_ms=ms,tp=len(pairs),total_absolute_error_s=cost,archived_minimum_cost_exact=True))
+for name,h in read(WORK/'plan.json')['source_files_sha256'].items():assert digest(ROOT/name)==h,name
+for item in label_sources.values():assert digest(ROOT/item['path'])==item['sha256']
+write(WORK/'evidence-review.json',dict(all_checks_passed=True,all_seven_publisher_reference_lists_exact=True,
+    publisher_label_sources=label_sources,near_reference_pairs=near_pairs,development_minimum_cost_checks=checks,
+    labels_modified=False,unseen_first_report_unchanged=True))
+print('Verified all seven original reference lists,',len(checks),'minimum-cost assignments and',len(near_pairs),'close label pair; no label changes',flush=True)

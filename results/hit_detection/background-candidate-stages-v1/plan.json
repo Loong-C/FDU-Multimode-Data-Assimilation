@@ -1,0 +1,66 @@
+{
+  "experiment": "background-candidate-stage-audit-v1",
+  "frozen_utc": "2026-12-03T17:33:00.346590+00:00",
+  "git_head": "8c3ee8335c80969b9cfb0a87ab7160040e67793b",
+  "scope": "Post-hoc diagnosis of five BFMD training and two repeatedly used development matches. No model update, raw-video inference or independent test.",
+  "policy": {
+    "score_cutoff": 0.65,
+    "separation_s": 0.22,
+    "bounce_weight": 0.4,
+    "live_weight": 0.35,
+    "serve_boost": 0.25,
+    "offset_gain": 0.7
+  },
+  "stages": [
+    "projectable_candidates",
+    "local_peaks",
+    "above_cutoff",
+    "nms_kept",
+    "actual_events"
+  ],
+  "projection": "Every candidate is projected as an isolated event using frozen offset and native +/-2-frame bounds. No visual-frame advance for BFMD. Candidate/peak coverage ignores competition and is an upper bound for this fixed projection, not achievable accuracy.",
+  "misses": "For each actual unmatched reference, record the first stage with no individual nearby witness. A nearby actual event already consumed by another reference is one_to_one_conflict. Isolated vs actual output changes are neighbor_timing_shift. Categories diagnose observed witnesses and are not causal proofs.",
+  "counterfactuals": {
+    "original": {
+      "score_cutoff": 0.65,
+      "separation_s": 0.22
+    },
+    "no_threshold": {
+      "score_cutoff": 0.0,
+      "separation_s": 0.22
+    },
+    "no_separation": {
+      "score_cutoff": 0.65,
+      "separation_s": 0.0
+    },
+    "neither": {
+      "score_cutoff": 0.0,
+      "separation_s": 0.0
+    }
+  },
+  "counterfactual_note": "Predetermined decoder diagnostics only, not deployable policies and not model selection. Their extra predictions remain counted.",
+  "verification": "Reconstruct all original peak indices, greedy suppression and final event objects. Compare archived development events and canonical training-event hashes. Independent sparse maximum matching checks all stage counts; Hungarian checks original timing assignments.",
+  "source_files_sha256": {
+    "data/work/audit_background_candidate_stages.py": "af6d8d2e950068d38ae98de720adf582afe1a927615ad0febdba8cb4666afc9e",
+    "data/work/run_background_candidate_stages.py": "9b2d620a85f106558d8a2d0e68cac8b99da70dc43796a938bc3307202a57b3b2",
+    "data/work/hit_guarded_events_v1/data.json": "00e4a0cab3c05d526c608daa7e182bf49ac78c5c731bd35cb7cec36342e0dc3e",
+    "results/hit_detection/guarded-event-development-v1/models/background-epoch-33.npz": "977fbde75059a1259478793761daa9ed912d0d4929074fb8dd51239afd35e368",
+    "results/hit_detection/guarded-event-development-v1/evaluation.json": "59400e523a63dc050040b5b5e6892b2189fc82dc7238c88c129a6dc303fabc7d",
+    "data/work/hit_fixed_base_context_v1/training-fit/results.json": "13485b9b7fde8a76cdfcd943d6e5aebf2ad38d61e0e2fdb9d8067c7dad3f791c",
+    "badminton/hit_rally_model.py": "fa8013d859adf9278a80cde2de65c0cf039415438deefea71cbcdfc2e20ea954",
+    "badminton/hit_trajectory_fusion.py": "b2b182bc717abfeb9c731f864c746dd5c48096c86baaef9d59e57120bc1fcab2",
+    "badminton/hit_temporal_calibration.py": "1b97edf3b9f52bfcd149a685ecbabc42dd99512c3d6c6242312f4ff6497e9c02",
+    "scripts/hit_event_projection.py": "5297bccdb6c2443396e2455b96b23ca140b8818e665a8e5a28ce04f4830c49f9",
+    "data/work/evaluate_guarded_events.py": "f0761e2e290746a462eee685c6261ea7cd6c485dd3906d70c06321e84ace253f",
+    "configs/hit-events/bfmd.json": "85e135ca2124c5959a2b0ff23b4a45a912278c395733bff17bb546f8c1c2c817",
+    "results/hit_detection/unseen-matches-v3-first/first-report.json": "a02a2d9378f23fe284c2d1340e7fbef04b171970bd0726a2565a3e03218cf401",
+    "results/hit_detection/unseen-matches-v3-first/integrity.json": "ad419c2f2b16892132720526dc41cb06fb494ca3489faeb8dce0f6eb00317565",
+    "data/work/hit_trajectory_fusion_v1/cache/bfmd-train-indonesia_chen_vitidsarn.npz": "19b0dc0e4b868e08f20e70968a88f0ab1d8d3b92daac4514d354eb6909e10e5a",
+    "data/work/hit_trajectory_fusion_v1/cache/bfmd-train-indonesia_shi_antonsen.npz": "d7f25582980f9de0b8a71d73d042f6f3840d1063f01ebfec7aec6de81d86d987",
+    "data/work/hit_trajectory_fusion_v1/cache/bfmd-train-malaysia.npz": "e78a93a4a3ee222f4b62581fe88b4ad531dcfbbb88afc4ce9bc2945800536afb",
+    "data/work/hit_trajectory_fusion_v1/cache/bfmd-train-malaysia_shi_li.npz": "10ac7c99dcde19307153a65b1547124f3ff5810105b2969893845a33b58cc7bc",
+    "data/work/hit_trajectory_fusion_v1/cache/bfmd-train-china_shi_wang.npz": "dd659d9923edb3bb3169c79fbef5a1c7620c67e291ea0b99f2ece9f440226e31",
+    "data/work/hit_trajectory_fusion_v1/cache/bfmd-validation-malaysia_shi_antonsen.npz": "4e6a73285eb878668e4929fb2d1b57aa9c894c29b735bec1cf9b857f192fdd6b",
+    "data/work/hit_trajectory_fusion_v1/cache/bfmd-validation-china_wang_antonsen.npz": "0ced1b32e4a09be0748b602c46296b3b5b0e514208e715f0af5e7159049166fd"
+  }
+}

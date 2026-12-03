@@ -1,0 +1,117 @@
+{
+  "all_checks_passed": true,
+  "all_seven_publisher_reference_lists_exact": true,
+  "publisher_label_sources": {
+    "indonesia_chen_vitidsarn": {
+      "path": "data/raw/bfmd/indonesia_chen_vitidsarn/shot_type.json",
+      "sha256": "8cd997e16ab1a2487e67fcc1bfceb552c381f0732003ef8ffbb8e613280ea584",
+      "references": 1001
+    },
+    "indonesia_shi_antonsen": {
+      "path": "data/raw/bfmd/indonesia_shi_antonsen/shot_type.json",
+      "sha256": "5fbdb2f034bf0424aef52ec1b8e8d8796aa01f45b1b717ad154f174460efaf0b",
+      "references": 1070
+    },
+    "malaysia": {
+      "path": "data/raw/bfmd/malaysia/shot_type.json",
+      "sha256": "c22ca7698c500976fa9589038c2d101eb7927be2a95250d0f54b073fee94ebbd",
+      "references": 1158
+    },
+    "malaysia_shi_li": {
+      "path": "data/raw/bfmd/malaysia_shi_li/shot_type.json",
+      "sha256": "b4e087283b631e6ff4cba43f874d8212998248d1f42152c19c6f12f97655dea5",
+      "references": 1137
+    },
+    "china_shi_wang": {
+      "path": "data/raw/bfmd/china_shi_wang/shot_type.json",
+      "sha256": "e5ff7c26a4aee4d28b2ee64555c776df14f6d291296db791f6e2dcad90572fc1",
+      "references": 928
+    },
+    "malaysia_shi_antonsen": {
+      "path": "data/raw/bfmd/malaysia_shi_antonsen/shot_type.json",
+      "sha256": "7a96ddebc69765148fccfbaeb52e59afc01bcdefcb5b26eeb5d3aff92e27d679",
+      "references": 718
+    },
+    "china_wang_antonsen": {
+      "path": "data/raw/bfmd/china_wang_antonsen/shot_type.json",
+      "sha256": "49841dd0da04d13a55733208b1ff5d9841943ed34397ccce8fb5dd44b326b465",
+      "references": 680
+    }
+  },
+  "near_reference_pairs": [
+    {
+      "id": "malaysia_shi_antonsen",
+      "split": "validation",
+      "frames": [
+        46547,
+        46548
+      ],
+      "separation_ms": 33.333333333333336,
+      "original_manual_marks": [
+        {
+          "id": "EWD3y8NYV6",
+          "origin": "manual",
+          "value": {
+            "ranges": [
+              {
+                "start": 46548,
+                "end": 46548
+              }
+            ],
+            "timelinelabels": [
+              "hit"
+            ]
+          }
+        },
+        {
+          "id": "_-BymZDfsz",
+          "origin": "manual",
+          "value": {
+            "ranges": [
+              {
+                "start": 46547,
+                "end": 46547
+              }
+            ],
+            "timelinelabels": [
+              "hit"
+            ]
+          }
+        }
+      ],
+      "interpretation": "Adjacent source labels are verified; whether they represent distinct physical contacts remains unresolved without source pixels. Both remain in every metric."
+    }
+  ],
+  "development_minimum_cost_checks": [
+    {
+      "id": "malaysia_shi_antonsen",
+      "tolerance_ms": 100,
+      "tp": 697,
+      "total_absolute_error_s": 9.800000000000693,
+      "archived_minimum_cost_exact": true
+    },
+    {
+      "id": "malaysia_shi_antonsen",
+      "tolerance_ms": 50,
+      "tp": 663,
+      "total_absolute_error_s": 7.366666666667754,
+      "archived_minimum_cost_exact": true
+    },
+    {
+      "id": "china_wang_antonsen",
+      "tolerance_ms": 100,
+      "tp": 605,
+      "total_absolute_error_s": 10.799999999998363,
+      "archived_minimum_cost_exact": true
+    },
+    {
+      "id": "china_wang_antonsen",
+      "tolerance_ms": 50,
+      "tp": 547,
+      "total_absolute_error_s": 6.399999999998272,
+      "archived_minimum_cost_exact": true
+    }
+  ],
+  "labels_modified": false,
+  "unseen_first_report_unchanged": true
+}
