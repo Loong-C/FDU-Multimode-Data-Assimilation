@@ -1,0 +1,37 @@
+"""Post-hoc order sensitivity with the same source-value multiset in each row."""
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np,torch
+from prepare_fixed_base_context import WORK,read,write,digest
+from evaluate_fixed_base_context import cached,load_networks,scored,decode,policy,fast_counts,summarize_counts
+torch.set_num_threads(2);chosen=read(WORK/'selection.json')['selected']['ordered']
+assert not (WORK/'permutation-plan.json').exists()
+write(WORK/'permutation-plan.json',dict(scope='Post-hoc order sensitivity, not a newly trained control or independent test. No model or cutoff selection.',
+    model=chosen,intervention='Reverse the order of available source frame indices in each context row, preserving the exact multiset, unavailable positions, age channels and gates. This is deliberately counterfactual, not a physically valid replacement clock.',
+    script_sha256=digest(__file__)))
+nets=load_networks(WORK/chosen['path']);p=dict(policy(),score_cutoff=chosen['score_cutoff']);expected=read(WORK/'evaluation.json')['models']['ordered']
+totals={v:{ms:[] for ms in (100,50)} for v in ('actual','reversed')};rows=[]
+for row in read(WORK/'data.json')['validation']:
+    z=cached(row);reversed_indices=z['source_indices'].copy()
+    for i,indices in enumerate(reversed_indices):
+        valid=np.flatnonzero(indices>=0)
+        reversed_indices[i,valid]=z['source_indices'][i,valid[::-1]]
+    np.testing.assert_array_equal(np.sort(reversed_indices,axis=1),np.sort(z['source_indices'],axis=1))
+    np.testing.assert_array_equal(reversed_indices<0,z['source_indices']<0)
+    actual_probabilities=None;actual_events=None
+    for variant,inputs in (('actual',z),('reversed',dict(z,source_indices=reversed_indices))):
+        probabilities,_=scored(inputs,p,nets);events=decode(inputs,p,nets)
+        if variant=='actual':
+            assert events==expected['bfmd_events'][row['id']]
+            actual_probabilities=probabilities;actual_events=events
+        for ms in totals[variant]:totals[variant][ms].append(fast_counts(z['times'][row['references']],np.array([e['time_s'] for e in events]),ms/1000))
+        rows.append(dict(id=row['id'],variant=variant,
+            mean_absolute_probability_change=float(abs(probabilities-actual_probabilities).mean()),
+            changed_event_pairs=len({(e['peak_frame'],e['frame']) for e in events}^{(e['peak_frame'],e['frame']) for e in actual_events})))
+summary={v:{str(ms)+'ms':summarize_counts(values) for ms,values in counts.items()} for v,counts in totals.items()}
+assert summary['actual']==expected['bfmd_global']
+assert digest(WORK/chosen['path'])==chosen['sha256']
+write(WORK/'permutation-sensitivity.json',dict(plan_sha256=digest(WORK/'permutation-plan.json'),summary=summary,rows=rows,source_value_multisets_and_masks_exact=True))
+print(summary,flush=True)

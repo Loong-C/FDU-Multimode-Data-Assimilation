@@ -1,0 +1,36 @@
+"""Exercise the actual frozen-base optimizer on synthetic observations."""
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import torch
+from badminton import hit_ordered_context as ordered,hit_trajectory_fusion as fusion
+from prepare_fixed_base_context import WORK,start_networks,read,write,digest
+torch.set_num_threads(2);torch.use_deterministic_algorithms(True)
+torch.backends.cuda.matmul.allow_tf32=False;torch.backends.cudnn.allow_tf32=False
+torch.backends.cudnn.benchmark=False;torch.backends.cudnn.deterministic=True
+torch.manual_seed(547);device='cuda'
+frames=torch.randn(900,ordered.FRAME_WIDTH,device=device)
+indices=torch.randint(-1,900,(256,33),device=device);ages=torch.randn(256,33,device=device);ages[indices<0]=0
+sequence=ordered.gather_sequence(frames,indices,ages)
+x=torch.randn(256,fusion.INPUT_WIDTH,device=device);pose=torch.randn(256,24,device=device);gate=torch.arange(256,device=device)%2==0
+target=torch.linspace(-1,1,256,device=device);checks=[]
+for mode in ordered.MODES:
+    for member,net in enumerate(start_networks(mode)):
+        net=net.to(device)
+        before={k:v.detach().cpu().numpy().tobytes() for k,v in net.state_dict().items()}
+        trainable=[p for p in net.parameters() if p.requires_grad]
+        assert not any(p.requires_grad for p in net.base.parameters())
+        opt=torch.optim.AdamW(trainable,lr=.0003,weight_decay=.0001)
+        output=net(x,pose,gate,sequence);assert torch.equal(output,net.base(x,pose,gate))
+        loss=(output-target).square().mean();opt.zero_grad(set_to_none=True);loss.backward()
+        assert all(p.grad is None for p in net.base.parameters())
+        torch.nn.utils.clip_grad_norm_(trainable,4.);opt.step()
+        after={k:v.detach().cpu().numpy().tobytes() for k,v in net.state_dict().items()}
+        assert all(before[k]==v for k,v in after.items() if k.startswith('base.'))
+        assert any(before[k]!=v for k,v in after.items() if not k.startswith('base.'))
+        checks.append(dict(mode=mode,member=member,all_base_bytes_unchanged=True,
+            base_gradients_absent=True,new_branch_updated=True,trainable_parameters=sum(p.numel() for p in trainable)))
+write(WORK/'optimizer-preflight.json',dict(scope='Synthetic observations only, before actual training.',
+    plan_sha256=digest(WORK/'plan.json'),script_sha256=digest(__file__),gpu=torch.cuda.get_device_name(0),checks=checks))
+print('All six actual initialized members preserve original base bytes while updating the new branch',flush=True)

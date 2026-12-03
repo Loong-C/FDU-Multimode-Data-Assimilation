@@ -1,0 +1,19 @@
+{
+  "scope": "Post-hoc influence diagnosis on the same BFMD development matches, final epochs only at fixed .65. No parameter selection, no new test predictions.",
+  "interventions": "Compare actual with its own trained base-only (zero final new residual layer), and reuse the same new weights with source values replaced by their available mean or current frame. Age and availability remain unchanged. These are counterfactual information removals, not newly trained models.",
+  "models": {
+    "current": {
+      "path": "models/current-epoch-40.npz",
+      "sha256": "316ac39b6e5f8d49ef7e90073f7dc72c6e80618fd0fd8d46585772944fee1f31"
+    },
+    "mean": {
+      "path": "models/mean-epoch-40.npz",
+      "sha256": "1ef4e92c67ff015e83c7879e8b0f5545b325b8494e1ce583e714cbcf7142add3"
+    },
+    "ordered": {
+      "path": "models/ordered-epoch-40.npz",
+      "sha256": "b43b8f334bc7bd7387da2af939039d78034a59a5c16c13b96cf9cdea590c10ca"
+    }
+  },
+  "script_sha256": "65dce4b7be8db5981c9c3ce665d3278e7ea11b88b59b666469d9b76cd9c2c2ee"
+}

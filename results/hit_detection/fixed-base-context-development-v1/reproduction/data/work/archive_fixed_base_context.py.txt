@@ -1,0 +1,92 @@
+"""Preserve the frozen-base comparison and every selected or rejected outcome."""
+from pathlib import Path
+import gzip,json,shutil,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+from prepare_fixed_base_context import WORK,PREVIOUS,read,digest
+ARCHIVE=ROOT/'results/hit_detection/fixed-base-context-development-v1'
+assert not ARCHIVE.exists();ARCHIVE.mkdir()
+verification=read(WORK/'verification.json');assert verification['all_checks_passed']
+plan=read(WORK/'plan.json');selection=read(WORK/'selection.json');evaluation=read(WORK/'evaluation.json')
+for relative,h in plan['source_files_sha256'].items():assert digest(ROOT/relative)==h,relative
+compression={}
+def copy(source,relative):
+    target=ARCHIVE/relative;target.parent.mkdir(parents=True,exist_ok=True)
+    if source.suffix=='.json' and source.stat().st_size>300000:
+        target=target.with_suffix(target.suffix+'.gz');raw=source.read_bytes();target.write_bytes(gzip.compress(raw,compresslevel=9,mtime=0))
+        assert gzip.decompress(target.read_bytes())==raw
+        compression[target.relative_to(ARCHIVE).as_posix()]=dict(uncompressed_name=relative,uncompressed_sha256=digest(source),uncompressed_bytes=len(raw))
+    else:shutil.copyfile(source,target);assert digest(source)==digest(target)
+for path in WORK.iterdir():
+    if path.is_file() and not path.name.endswith('-progress.json'):copy(path,path.name)
+for directory,dest in ((WORK/'training-fit','training-fit'),(ROOT/'data/work/hit_fixed_base_context_windows','camera-windows'),(ROOT/'data/work/hit_fixed_base_context_intervals','pixel-intervals')):
+    for path in directory.iterdir():
+        if path.is_file():copy(path,dest+'/'+path.name)
+best=read(WORK/'best-nonzero-diagnostic.json');kept=set()
+for mode,row in selection['selected'].items():
+    kept.update((row['path'],f'models/{mode}-epoch-00.npz',f'models/{mode}-epoch-40.npz',f"models/{mode}-epoch-{best[mode]['epoch']:02d}.npz"))
+for relative in sorted(kept):copy(WORK/relative,relative)
+reproduction=[ROOT/p for p in plan['source_files_sha256'] if p.endswith('.py')]
+reproduction.extend(ROOT/'data/work'/name for name in ('run_fixed_base_context.py','preflight_fixed_base_context.py',
+    'check_fixed_base_context_windows.py','check_fixed_base_context_intervals.py','check_fixed_base_context_fit.py',
+    'audit_fixed_base_context_branch.py','audit_fixed_base_selected_branch.py','audit_fixed_base_sequence_permutation.py',
+    'run_fixed_base_context_diagnostic.py','verify_fixed_base_context.py','archive_fixed_base_context.py'))
+for source in reproduction:copy(source,'reproduction/'+source.relative_to(ROOT).as_posix()+'.txt')
+(ARCHIVE/'compression.json').write_text(json.dumps(compression,indent=2)+'\n',encoding='utf-8')
+def counts(row):return ' / '.join(str(row[k]) for k in ('tp','fp','fn'))
+table=['| 输入 | 轮次 / 阈值 | BFMD ±100 ms | BFMD ±50 ms | 原片 ±100 ms | 原片 ±50 ms |','|---|---|---|---|---|---|']
+for mode,item in evaluation['models'].items():
+    chosen=item['selected'];raw={ms:{k:sum(c['scores'][ms]['all_confirmed'][k] for c in item['raw_clips'].values()) for k in ('tp','fp','fn')} for ms in ('100ms','50ms')}
+    table.append('| '+mode+f" | {chosen['epoch']} / {chosen['score_cutoff']} | "+' | '.join(counts(s) for s in (item['bfmd_global']['100ms'],item['bfmd_global']['50ms'],raw['100ms'],raw['50ms']))+' |')
+windows=read(ROOT/'data/work/hit_fixed_base_context_windows/results.json')
+window_table=['| 输入 | 增强窗口 ±100 ms | 增强窗口 ±50 ms |','|---|---|---|']
+for mode in plan['modes']:
+    item=windows['models']['fixed_base_context/'+mode]['enhanced']['totals']
+    window_table.append('| '+mode+' | '+counts(item['100'])+' | '+counts(item['50'])+' |')
+training=read(WORK/'train-process.json')
+text=f'''# 固定原校准分支的连续观测实验
+
+本实验保持原背景约束校准分支逐位不变，仅训练新增的当前帧、窗口均值或有序观测分支。它与上一轮联合训练使用相同初始化、观测、事件监督、批次和阈值网格，用于区分原权重更新与新增序列的贡献；生产行为和首次独立报告不变。
+
+## 冻结与对照
+
+方案 SHA-256 `{digest(WORK/'plan.json')}`，前一轮方案 `{plan['previous_plan_sha256']}`。起点为背景约束 epoch 33、原阈值 0.65。原分支所有参数设置 `requires_grad=False`，不进入 AdamW；每步要求其梯度为空，每轮核对全部原参数完全一致。新增分支参数和原对照逐项相同，仅这些参数更新。
+
+复用上一轮 56 条完整记录及观测索引缓存（39 训练、2 开发、15 原片诊断），重新核对全部原特征和索引文件散列。监督仍为 165,901 行、5,715 正事件组、21,486 旧负组；23,089 个原背景教师行不变。以前独立核对过的 5,553 位置、175,193 个真实源帧证据通过哈希引用，没有声称本轮重新枚举它们。
+
+输入、33 个源时间槽、真实帧采样与隔离规则均见上一轮 `ordered-context-development-v1`。两成员种子 8649/18649、新分支种子加 500000；GPU FP32、确定性算法、无 TF32，40 轮 AdamW 0.0003。事件损失和正则项保持原配置；梯度裁剪仅对实际可训练参数进行。CPU 两线程选模，完整 1,599 项按既有 BFMD F1@100、F1@50、接近原阈值、较早轮次与较小阈值排序。六段已开盲 v3 视频没有新推理，也不用于本轮选择。
+
+## 选定结果
+
+表内为命中 / 额外预测 / 漏检；BFMD 为反复使用的开发集，15 段原片全部是训练来源。原起点的 BFMD ±100/±50 ms 为 1302/69/96、1210/161/188，原片为 214/0/0、200/14/14。上一轮联合有序模型分别为 1289/53/109、1202/140/196，原片为 214/0/0、201/13/13。
+
+{chr(10).join(table)}
+
+{chr(10).join(window_table)}
+
+三组都选择第 0 轮、阈值 0.65。最好非零有序模型为第 40 轮、阈值 0.75，BFMD ±100 ms 为 1292/58/106，F1 94.0320%，仍低于起点的 94.0412%；因此不以误报下降掩盖新增漏检。其末轮固定原阈值 0.65 时为 1304/78/94，比起点少漏 2 拍但多出 9 个额外预测。
+
+五场训练比赛的有序末轮在原阈值下从 5100/179/194 改为 5160/176/134，说明新增分支能够拟合训练事件，但该改善没有转移到开发集。选定模型的新分支仍为零初始化，因而选定分支移除、替换和顺序反转完全不改变事件；不能把这个零变化解释为训练后的有序观测无效。上一轮联合训练的改进不能单独归功于新增序列。本轮不更新 MP4 权重，后续先区分候选缺失、分数不足与解码抑制，再决定下一项改动。
+
+完整历史和全部失败项保存在 `selection.json.gz`；最好非零轮次单列于 `best-nonzero-diagnostic.json`。保留全部 123 个检查点散列，以及零轮、选中、末轮和最好非零轮次的去重权重文件。
+
+## 实际核验
+
+六个实际初始化成员通过合成输入的一步优化检查：新增分支更新，原分支梯度为空且字节不变。51 组新运行的初始分数/候选/完整事件精确复现。最终对 123 个检查点独立逐字节核对了 {verification['frozen_base_arrays_exact']:,} 个原参数数组，均等于冻结的背景校准权重；行排列也与上一轮对应模式全部一致。
+
+模型核心及测试代码没有改动，既有 238 项回归结果由方案内哈希引用，没有把它们描述为本轮重新运行的测试。另对本轮选中输出进行了 102 组独立事件/容差匹配，并核对所有选模条目、原记录、缓存、参考及首次报告哈希。
+
+`training-fit/` 保留五场训练比赛的选定与末轮完整计数、误漏帧和事件散列；`camera-windows/` 保留固定 102 窗口、原始/增强观测的结果，按既有约定不启用手腕补检；`pixel-intervals/` 保留原 58 个像素接触的点与区间敏感性。均不更改原参考。
+
+末轮与选定有序模型的分支移除、输入均值/当前值替换及顺序反转在对应 `branch*`、`selected-branch*`、`permutation*` 文件中。它们是同权重反事实诊断，不是新增训练对照或独立成绩；不据此重新挑选模型。移除新分支后的得分另与相同阈值的原背景模型精确核对。
+
+训练原生退出码 {training['native_returncode']}，耗时 {training['elapsed_seconds']:.3f} 秒，峰值 GPU 分配 {selection['peak_gpu_allocated_bytes']/1024**3:.3f} GiB。阶段进程记录和 stdout/stderr 均保留。所有模型还没有在新封存比赛上验证，不能由开发或训练片成绩宣布总体 100%。
+
+## 复现
+
+源码快照在 `reproduction/`。恢复相应路径，在新工作目录依次运行冻结、`run_fixed_base_context.py prepare`、`train`、`evaluate`，再执行各诊断与核验脚本；依赖原始缓存散列。输出阶段拒绝覆盖既有记录。大型 JSON 使用确定性 gzip 无损保存，`compression.json` 记录解压后散列与字节数，`integrity.json` 覆盖所有文件（自身除外）。
+'''
+(ARCHIVE/'README.md').write_text(text,encoding='utf-8',newline='\n')
+files={p.relative_to(ARCHIVE).as_posix():digest(p) for p in sorted(ARCHIVE.rglob('*')) if p.is_file() and p.name!='integrity.json'}
+(ARCHIVE/'integrity.json').write_text(json.dumps(dict(files_sha256=files),indent=2)+'\n',encoding='utf-8')
+print('Archived',len(files),'files and',len(kept),'weights',flush=True)

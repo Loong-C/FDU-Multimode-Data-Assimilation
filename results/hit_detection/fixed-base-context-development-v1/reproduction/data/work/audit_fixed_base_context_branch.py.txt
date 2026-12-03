@@ -1,0 +1,40 @@
+"""Check whether trained temporal values/order influence actual development events."""
+from pathlib import Path
+import json,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np,torch
+from prepare_fixed_base_context import WORK,read,write,digest
+from evaluate_fixed_base_context import cached,load_networks,scored,decode,policy,fast_counts,summarize_counts
+torch.set_num_threads(2);data=read(WORK/'data.json');p=dict(policy(),score_cutoff=.65)
+assert not (WORK/'branch-plan.json').exists()
+specs={mode:dict(path=f'models/{mode}-epoch-40.npz',sha256=digest(WORK/f'models/{mode}-epoch-40.npz')) for mode in ('current','mean','ordered')}
+write(WORK/'branch-plan.json',dict(scope='Post-hoc influence diagnosis on the same BFMD development matches, final epochs only at fixed .65. No parameter selection, no new test predictions.',
+    interventions='Compare actual with its own trained base-only (zero final new residual layer), and reuse the same new weights with source values replaced by their available mean or current frame. Age and availability remain unchanged. These are counterfactual information removals, not newly trained models.',
+    models=specs,script_sha256=digest(__file__)))
+rows=[(r,cached(r)) for r in data['validation']];out={}
+for mode,spec in specs.items():
+    by_variant={};actual={}
+    for variant in ('actual','base_only','values_mean','values_current'):
+        nets=load_networks(WORK/spec['path'])
+        if variant=='base_only':
+            with torch.no_grad():
+                for net in nets:net.output[-1].weight.zero_();net.output[-1].bias.zero_()
+        elif variant.startswith('values_'):
+            for net in nets:net.mode=variant.removeprefix('values_')
+        counts={50:[],100:[]};matches={}
+        for row,z in rows:
+            probabilities,preds=scored(z,p,nets);events=decode(z,p,nets)
+            if variant=='actual':actual[row['id']]=dict(scores=probabilities,events=events)
+            reference=actual[row['id']]
+            differences=np.abs(probabilities-reference['scores'])
+            old={(e['peak_frame'],e['frame']) for e in reference['events']};new={(e['peak_frame'],e['frame']) for e in events}
+            for ms in counts:counts[ms].append(fast_counts(z['times'][row['references']],np.array([e['time_s'] for e in events]),ms/1000))
+            matches[row['id']]=dict(mean_absolute_probability_change=float(differences.mean()),
+                maximum_absolute_probability_change=float(differences.max()),changed_event_pairs=len(old^new),
+                added_frame_peak_pairs=sorted(new-old),removed_frame_peak_pairs=sorted(old-new))
+        by_variant[variant]=dict(scores={str(ms)+'ms':summarize_counts(v) for ms,v in counts.items()},matches=matches)
+        print(mode,variant,by_variant[variant]['scores'],flush=True)
+    assert digest(WORK/spec['path'])==spec['sha256']
+    out[mode]=by_variant
+write(WORK/'branch-influence.json',dict(plan_sha256=digest(WORK/'branch-plan.json'),models=out))
