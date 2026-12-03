@@ -1,0 +1,30 @@
+"""Seal the oracle diagnostic and the original adjacent-contact annotations."""
+from hashlib import sha256
+import gzip,json
+from pathlib import Path
+import shutil,sys
+
+ROOT=Path(__file__).resolve().parents[3]
+sys.path.insert(0,str(ROOT))
+from scripts.train_hit_rally import _rich_labels
+WORK=Path(__file__).resolve().parent
+DEST=ROOT/'results/hit_detection/target-decoder-compatibility'
+assert not DEST.exists();DEST.mkdir()
+report=json.loads((WORK/'report.json').read_bytes())
+source=ROOT/'data/raw/bfmd/malaysia_shi_antonsen/shot_type.json'
+labels=json.loads(source.read_bytes())
+windows,hits,bounces=_rich_labels(labels)
+assert windows[33][0]==46239
+assert all(frame in hits for frame in (46547,46548))
+adjacent=json.loads((WORK/'adjacent-annotations.json').read_bytes())
+assert adjacent['rally_source_start_frame']==windows[33][0]
+bad=report['non_exact_rallies'][0]
+assert bad['id']=='malaysia_shi_antonsen/033' and bad['reference_frames'][-2:]==[308,309]
+adjacent['verified_source_contact_frames']=[f+windows[33][0] for f in bad['reference_frames'][-2:]]
+adjacent['source_sha256']=sha256(source.read_bytes()).hexdigest()
+(DEST/'adjacent-annotations.json').write_text(json.dumps(adjacent,indent=2)+'\n',encoding='utf-8')
+(DEST/'summary.json').write_text(json.dumps({k:v for k,v in report.items() if k!='rows'},indent=2)+'\n',encoding='utf-8')
+(DEST/'report.json.gz').write_bytes(gzip.compress((WORK/'report.json').read_bytes(),mtime=0))
+shutil.copyfile(ROOT/'data/work/audit_hit_target_decoder.py',DEST/'audit_hit_target_decoder.py.txt')
+shutil.copyfile(Path(__file__),DEST/'archive.py.txt')
+print('Frozen target compatibility diagnostic; source frames verified:',adjacent['verified_source_contact_frames'])

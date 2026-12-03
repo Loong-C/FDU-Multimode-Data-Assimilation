@@ -1,0 +1,225 @@
+{
+  "scope": "Target/decoder compatibility only. Exact annotated target heads are substituted into the decoder as an oracle; no learned model prediction or deployable accuracy claim. Only five BFMD train and two existing validation matches are read. No test, legacy or sealed-v3 records.",
+  "limitations": "A close annotated pair may describe genuine rapid contacts or annotation uncertainty. No original pixels were reviewed here; no reference is removed or merged. Peak separation acts before bounded timing offsets, so this is not a general bound on final predicted event spacing or attainable tolerance scores.",
+  "summary": {
+    "train": {
+      "rallies": 461,
+      "references": 5294,
+      "decoded": 5294,
+      "exact_reconstructed_rallies": 461,
+      "shortest_contact_gap_s": 0.2333333333333334
+    },
+    "validation": {
+      "rallies": 140,
+      "references": 1398,
+      "decoded": 1397,
+      "exact_reconstructed_rallies": 139,
+      "shortest_contact_gap_s": 0.033333333333333215
+    }
+  },
+  "non_exact_rallies": [
+    {
+      "id": "malaysia_shi_antonsen/033",
+      "split": "validation",
+      "references": 13,
+      "decoded": 12,
+      "exact_target_frames_reconstructed": false,
+      "minimum_contact_gap_s": 0.033333333333333215,
+      "reference_frames": [
+        13,
+        34,
+        62,
+        98,
+        117,
+        145,
+        182,
+        199,
+        225,
+        253,
+        284,
+        308,
+        309
+      ],
+      "decoded_frames": [
+        13,
+        34,
+        62,
+        98,
+        117,
+        145,
+        182,
+        199,
+        225,
+        253,
+        284,
+        308
+      ],
+      "record_fields": {
+        "id": "malaysia_shi_antonsen/033",
+        "match": "malaysia_shi_antonsen",
+        "split": "validation",
+        "fps": 30.0,
+        "image_size": [
+          1280,
+          720
+        ]
+      },
+      "missing_exact_frames": [
+        309
+      ],
+      "extra_exact_frames": [],
+      "sub220ms_pairs": [
+        {
+          "left": 308,
+          "right": 309,
+          "gap_s": 0.033333333333333215
+        }
+      ]
+    }
+  ],
+  "synthetic_target_pairs": [
+    {
+      "reference_frames": [
+        30,
+        31
+      ],
+      "gap_s": 0.03333333333333333,
+      "decoded_by_peak_separation": {
+        "0.0": [
+          30
+        ],
+        "0.22": [
+          30
+        ]
+      }
+    },
+    {
+      "reference_frames": [
+        30,
+        32
+      ],
+      "gap_s": 0.06666666666666667,
+      "decoded_by_peak_separation": {
+        "0.0": [
+          30,
+          32
+        ],
+        "0.22": [
+          30
+        ]
+      }
+    },
+    {
+      "reference_frames": [
+        30,
+        33
+      ],
+      "gap_s": 0.1,
+      "decoded_by_peak_separation": {
+        "0.0": [
+          30,
+          33
+        ],
+        "0.22": [
+          30
+        ]
+      }
+    },
+    {
+      "reference_frames": [
+        30,
+        34
+      ],
+      "gap_s": 0.13333333333333333,
+      "decoded_by_peak_separation": {
+        "0.0": [
+          30,
+          34
+        ],
+        "0.22": [
+          30
+        ]
+      }
+    },
+    {
+      "reference_frames": [
+        30,
+        35
+      ],
+      "gap_s": 0.16666666666666666,
+      "decoded_by_peak_separation": {
+        "0.0": [
+          30,
+          35
+        ],
+        "0.22": [
+          30
+        ]
+      }
+    },
+    {
+      "reference_frames": [
+        30,
+        36
+      ],
+      "gap_s": 0.2,
+      "decoded_by_peak_separation": {
+        "0.0": [
+          30,
+          36
+        ],
+        "0.22": [
+          30
+        ]
+      }
+    },
+    {
+      "reference_frames": [
+        30,
+        37
+      ],
+      "gap_s": 0.23333333333333334,
+      "decoded_by_peak_separation": {
+        "0.0": [
+          30,
+          37
+        ],
+        "0.22": [
+          30,
+          37
+        ]
+      }
+    },
+    {
+      "reference_frames": [
+        30,
+        38
+      ],
+      "gap_s": 0.26666666666666666,
+      "decoded_by_peak_separation": {
+        "0.0": [
+          30,
+          38
+        ],
+        "0.22": [
+          30,
+          38
+        ]
+      }
+    }
+  ],
+  "source_sha256": {
+    "data/raw/bfmd/indonesia_chen_vitidsarn/shot_type.json": "8cd997e16ab1a2487e67fcc1bfceb552c381f0732003ef8ffbb8e613280ea584",
+    "data/raw/bfmd/indonesia_shi_antonsen/shot_type.json": "5fbdb2f034bf0424aef52ec1b8e8d8796aa01f45b1b717ad154f174460efaf0b",
+    "data/raw/bfmd/malaysia/shot_type.json": "c22ca7698c500976fa9589038c2d101eb7927be2a95250d0f54b073fee94ebbd",
+    "data/raw/bfmd/malaysia_shi_li/shot_type.json": "b4e087283b631e6ff4cba43f874d8212998248d1f42152c19c6f12f97655dea5",
+    "data/raw/bfmd/china_shi_wang/shot_type.json": "e5ff7c26a4aee4d28b2ee64555c776df14f6d291296db791f6e2dcad90572fc1",
+    "data/raw/bfmd/malaysia_shi_antonsen/shot_type.json": "7a96ddebc69765148fccfbaeb52e59afc01bcdefcb5b26eeb5d3aff92e27d679",
+    "data/raw/bfmd/china_wang_antonsen/shot_type.json": "49841dd0da04d13a55733208b1ff5d9841943ed34397ccce8fb5dd44b326b465"
+  },
+  "code_lf_sha256": {
+    "badminton/hit_rally_model.py": "5f3d976b6d255bb6e75fcd294500ed8307fa89e0d7514bb8181fcf69d302cd01",
+    "scripts/train_hit_rally.py": "afb87719e871164bf6a52b611323f529c33915fc274e218b740d191fb13b5a0f",
+    "data/work/audit_hit_target_decoder.py": "960b51caa476ea849c6959544627f905c740ae036a4e73a7cb48cc21402c433d"
+  }
+}

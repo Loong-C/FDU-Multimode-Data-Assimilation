@@ -1,0 +1,58 @@
+"""Diagnostic only: decode exact training targets, never labels as inference features."""
+from hashlib import sha256
+import json
+from pathlib import Path
+import sys
+
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT))
+import numpy as np
+from badminton import hit_rally_model as rally
+from scripts import train_hit_rally as training
+
+OUT=ROOT/'data/work/hit_target_decoder_audit'
+OUT.mkdir(exist_ok=True)
+rows=[];sources={}
+for split in ('train','validation'):
+    for record in training.iter_rich_rallies(split):
+        clock=record['times_s'];hits=record['hits_s'];targets=training.build_sequence_targets(clock,hits,record['bounces_s'])
+        preds=dict(p_hit=targets[:,0],p_serve=targets[:,1],p_bounce=targets[:,2],p_live=targets[:,3],
+                   offset_s=targets[:,4],eligible=np.ones(len(clock),bool),clean_seen=np.ones(len(clock),bool))
+        scores=rally.composite_scores(preds,bounce_weight=.4,live_weight=.35,serve_boost=.25)
+        result=rally.decode_events(clock,scores,preds,score_cutoff=.45,separation_s=.22,offset_gain=.7)
+        frames=[int(np.argmin(abs(clock-h))) for h in hits]
+        predicted=[e['frame'] for e in result]
+        gaps=np.diff(hits)
+        row=dict(id=record['id'],split=split,references=len(hits),decoded=len(result),
+                 exact_target_frames_reconstructed=frames==predicted,
+                 minimum_contact_gap_s=float(gaps.min()) if len(gaps) else None)
+        if frames!=predicted or (len(gaps) and gaps.min()<.22-1e-9):
+            row.update(reference_frames=frames,decoded_frames=predicted,record_fields={k:v for k,v in record.items()
+                if k not in ('times_s','xy_px','hits_s','bounces_s')},
+                missing_exact_frames=sorted(set(frames)-set(predicted)),extra_exact_frames=sorted(set(predicted)-set(frames)),
+                sub220ms_pairs=[dict(left=frames[i],right=frames[i+1],gap_s=float(g)) for i,g in enumerate(gaps) if g<.22-1e-9])
+        rows.append(row)
+        tag=record['match']
+        file=ROOT/f'data/raw/bfmd/{tag}/shot_type.json'
+        sources[str(file.relative_to(ROOT)).replace('\\','/')]=sha256(file.read_bytes()).hexdigest()
+summary={split:dict(rallies=len(part),references=sum(r['references'] for r in part),decoded=sum(r['decoded'] for r in part),
+                   exact_reconstructed_rallies=sum(r['exact_target_frames_reconstructed'] for r in part),
+                   shortest_contact_gap_s=min(r['minimum_contact_gap_s'] for r in part if r['minimum_contact_gap_s'] is not None))
+         for split in ('train','validation') if (part:=[r for r in rows if r['split']==split])}
+synthetic=[]
+clock=np.arange(121,dtype=float)/30
+for separation_frames in (1,2,3,4,5,6,7,8):
+    frames=[30,30+separation_frames];targets=training.build_sequence_targets(clock,clock[frames],np.array([]))
+    preds=dict(p_hit=targets[:,0],p_serve=np.zeros(len(clock)),p_bounce=np.zeros(len(clock)),p_live=np.ones(len(clock)),
+               offset_s=targets[:,4],eligible=np.ones(len(clock),bool),clean_seen=np.ones(len(clock),bool))
+    scores=rally.composite_scores(preds,bounce_weight=.4,live_weight=.35,serve_boost=.25)
+    outputs={str(sep):[e['frame'] for e in rally.decode_events(clock,scores,preds,score_cutoff=.45,separation_s=sep,offset_gain=.7)] for sep in (0.,.22)}
+    synthetic.append(dict(reference_frames=frames,gap_s=separation_frames/30,decoded_by_peak_separation=outputs))
+report=dict(scope='Target/decoder compatibility only. Exact annotated target heads are substituted into the decoder as an oracle; no learned model prediction or deployable accuracy claim. Only five BFMD train and two existing validation matches are read. No test, legacy or sealed-v3 records.',
+    limitations='A close annotated pair may describe genuine rapid contacts or annotation uncertainty. No original pixels were reviewed here; no reference is removed or merged. Peak separation acts before bounded timing offsets, so this is not a general bound on final predicted event spacing or attainable tolerance scores.',
+    summary=summary,non_exact_rallies=[r for r in rows if not r['exact_target_frames_reconstructed']],
+    synthetic_target_pairs=synthetic,source_sha256=sources,
+    code_lf_sha256={p:sha256((ROOT/p).read_bytes().replace(b'\r\n',b'\n')).hexdigest() for p in
+        ('badminton/hit_rally_model.py','scripts/train_hit_rally.py','data/work/audit_hit_target_decoder.py')},rows=rows)
+(OUT/'report.json').write_text(json.dumps(report,indent=2,allow_nan=False,default=lambda a:np.asarray(a).tolist())+'\n',encoding='utf-8')
+print(json.dumps({k:report[k] for k in ('summary','non_exact_rallies','synthetic_target_pairs')},indent=2,default=lambda a:np.asarray(a).tolist()))
