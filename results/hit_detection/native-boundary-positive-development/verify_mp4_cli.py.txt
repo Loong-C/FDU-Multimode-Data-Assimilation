@@ -1,0 +1,43 @@
+"""Exercise the public module CLI on the first prespecified development MP4."""
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+ROOT=Path(__file__).resolve().parents[3]
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+work=Path(__file__).resolve().parent
+plan=read(work/'invocation.json')
+model=Path(plan['model'])
+selection=read(ROOT/'data/work/hit_camera_adaptation/evaluate_15/cases.json')
+case=selection['rows'][0]; video=ROOT/case['ref']['video']
+expected=digest(model)
+command=[sys.executable,'-m','badminton.hit_video',str(video),'--model',str(model),
+         '--cache-dir',str(ROOT/case['cache']),'--checkpoint-dir',selection['checkpoint_dir'],
+         '--device','cpu','--mode','pose','--timing','visual','--output',str(work/'mp4-cli.json')]
+env=os.environ.copy(); env.update(OMP_NUM_THREADS='2',MKL_NUM_THREADS='2')
+started=time.perf_counter()
+run=subprocess.run(command,cwd=ROOT,env=env,capture_output=True,check=False,
+                   creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+(work/'mp4-cli.stdout.bin').write_bytes(run.stdout)
+(work/'mp4-cli.stderr.bin').write_bytes(run.stderr)
+record=dict(command=command,native_returncode=run.returncode,elapsed_s=time.perf_counter()-started,
+    model_sha256=expected,video_sha256=digest(video),cache_used=True,
+    scope='Public MP4 CLI check on the first fixed development clip using verified cached pixel observations; no fresh pixel tracker or independent test.',
+    stdout_sha256=digest(work/'mp4-cli.stdout.bin'),stderr_sha256=digest(work/'mp4-cli.stderr.bin'))
+(work/'mp4-cli-process.json').write_text(json.dumps(record,indent=2)+'\n',encoding='utf-8')
+assert run.returncode==0,run.stderr.decode(errors='replace')
+actual=read(work/'mp4-cli.json'); api=read(work/'predictions'/(case['tag']+'.json'))
+assert actual['events']==api['events']
+assert actual['source_frames']==api['source_frames']==case['ref']['decoded_frames']
+assert actual['temporal_model_version']==3 and actual['norm_scope']=='frame'
+assert actual['temporal_model_sha256']==expected==digest(model)
+assert actual['video_sha256']==case['ref']['video_sha256']
+record.update(event_count=len(actual['events']),api_event_objects_exactly_equal=True,
+              model_version=3,norm_scope='frame',source_frames=actual['source_frames'])
+(work/'mp4-cli-verification.json').write_text(json.dumps(record,indent=2)+'\n',encoding='utf-8')
+print(json.dumps(record),flush=True)

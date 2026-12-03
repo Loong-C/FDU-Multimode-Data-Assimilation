@@ -1,0 +1,47 @@
+"""Run the prespecified checks and retain native exit codes and exact streams."""
+from datetime import datetime,timezone
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess,sys,time
+
+ROOT=Path(__file__).resolve().parents[2]
+WORK=ROOT/'data/work/hit_native_boundary_positive'
+read=lambda p:json.loads(Path(p).read_bytes())
+def digest(p,lf=False):
+    b=Path(p).read_bytes()
+    return sha256(b.replace(b'\r\n',b'\n') if lf else b).hexdigest()
+def run(action):
+    plan=read(WORK/'invocation.json');evaluation=read(WORK/'evaluation-plan.json')
+    assert read(WORK/'training-process.json')['native_returncode']==0
+    assert digest(WORK/'invocation.json')==evaluation['training_invocation_sha256']
+    for f,h in evaluation['evaluators_lf_sha256'].items():assert digest(WORK/f,True)==h,f
+    model=Path(plan['model']);expected=digest(model)
+    paths={'clips':'evaluate_training_clips.py','verify':'verify_execution.py',
+           'interval':'interval_sensitivity.py','cli':'verify_mp4_cli.py'}
+    if action in paths:command=[sys.executable,'-u',str(WORK/paths[action])]
+    elif action=='windows':
+        command=[sys.executable,'-u','-m','scripts.probe_hit_camera_windows','--model',str(model),
+                 '--output',str(WORK/'camera-windows.json'),'--threads','2']
+    elif action=='bfmd':
+        command=[sys.executable,'-u','-m','scripts.evaluate_hit_bfmd','--model',str(model),
+                 '--expect-sha256',expected,'--split','validation','--output',str(WORK/'full-clock-validation.json')]
+    else:raise ValueError(action)
+    record=WORK/(action+'-process.json')
+    assert not record.exists(),'Preserve first process record: '+action
+    started=time.perf_counter();when=datetime.now(timezone.utc).isoformat()
+    with (WORK/(action+'.stdout.bin')).open('wb') as out,(WORK/(action+'.stderr.bin')).open('wb') as err:
+        child=subprocess.Popen(command,cwd=ROOT,stdout=out,stderr=err,
+                               creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+        code=child.wait()
+    result=dict(command=command,started_utc=when,elapsed_s=time.perf_counter()-started,
+        native_returncode=code,model_sha256=expected,model_unchanged=digest(model)==expected,
+        stdout_sha256=digest(WORK/(action+'.stdout.bin')),stderr_sha256=digest(WORK/(action+'.stderr.bin')))
+    record.write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
+    print(action,json.dumps(result),flush=True)
+    if code:
+        print((WORK/(action+'.stderr.bin')).read_bytes().decode(errors='replace'),flush=True)
+        raise SystemExit(1)
+    assert result['model_unchanged']
+if __name__=='__main__':
+    for action in (('clips','windows','bfmd','verify','interval','cli') if sys.argv[1]=='all' else (sys.argv[1],)):run(action)

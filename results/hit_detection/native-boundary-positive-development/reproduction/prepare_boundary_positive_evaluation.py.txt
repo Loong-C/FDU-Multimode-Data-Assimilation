@@ -1,0 +1,70 @@
+"""Prepare fixed evaluators before the positive-crop model finishes training."""
+from hashlib import sha256
+import json
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[2]
+WORK=ROOT/'data/work/hit_native_boundary_positive'
+PLAN=json.loads((WORK/'invocation.json').read_bytes())
+def change(source,old,new):
+    assert source.count(old)==1,old
+    return source.replace(old,new)
+def put(name,source):
+    path=WORK/name
+    assert not path.exists(),path
+    path.write_text(source,encoding='utf-8')
+source=(ROOT/'data/work/hit_promoted_frame_adaptation/evaluate_training_clips.py').read_text(encoding='utf-8')
+put('evaluate_training_clips.py',change(source,'rally_hit_promoted_frame.npz','rally_hit_native_boundary_positive.npz'))
+source=(ROOT/'data/work/verify_native_backend_pair.py').read_text(encoding='utf-8')
+source=change(source,'ROOT=Path(__file__).resolve().parents[2]','ROOT=Path(__file__).resolve().parents[3]')
+source=change(source,"    plan=read(ROOT/'data/work/hit_native_backend_pair/invocation.json')\n    item=plan['runs'][name]; work=Path(item['work']); path=Path(item['model'])",
+    "    work=Path(__file__).resolve().parent\n    plan=read(work/'invocation.json')\n    item=dict(command=plan['command'], boundary_negative_views=1)\n    path=Path(plan['model'])")
+begin=source.index("    audit=read(ROOT/'results/hit_detection/left-boundary-training-audit/dataset-prefix-audit-summary.json')")
+end=source.index('    with ZipFile(path) as archive:',begin)
+source=source[:begin]+'''    audit=read(ROOT/'results/hit_detection/boundary-positive-proposal/dataset-pair-summary.json')
+    assert validation['dataset']==audit['new_counts']
+    control=read(Path(plan['control_model']).with_suffix('.validation.json'))
+    assert digest(plan['control_model'])==plan['control_model_sha256']
+    assert all(validation[k]==control[k] for k in (*same,'raw_training_baseline','training_gru_backend'))
+    assert [m['gru_training_backend'] for m in training['members']]==[m['gru_training_backend'] for m in control['members']]
+    assert validation['boundary_negative_training']['policy']=='bfmd-native-flight-boundary-negative-v1'
+    assert validation['boundary_negative_training']['records']==control['boundary_negative_training']['records']
+    assert training['training_boundary_positive_views']==validation['training_boundary_positive_views']==1
+    positive=validation['boundary_positive_training']
+    assert positive['policy']=='bfmd-native-contact-boundary-positive-v1' and positive['seed']==8118
+    assert len(positive['records'])==461 and sum(r['accepted'] for r in positive['records'])==448
+    import gzip
+    audited=json.loads(gzip.decompress((ROOT/'results/hit_detection/boundary-positive-proposal/dataset-pair.json.gz').read_bytes()))
+    assert positive['records']==audited['positive_audits']
+''' +source[end:]
+source=change(source,"    assert sys.argv[1] in ('baseline','boundary')\n    main(sys.argv[1])","    main('positive')")
+put('verify_execution.py',source)
+source=(ROOT/'data/work/verify_native_pair_mp4_cli.py').read_text(encoding='utf-8')
+source=change(source,'ROOT=Path(__file__).resolve().parents[2]','ROOT=Path(__file__).resolve().parents[3]')
+source=change(source,"name=sys.argv[1]\nplan=read(ROOT/'data/work/hit_native_backend_pair/invocation.json')\nitem=plan['runs'][name]; work=Path(item['work']); model=Path(item['model'])",
+    "work=Path(__file__).resolve().parent\nplan=read(work/'invocation.json')\nmodel=Path(plan['model'])")
+put('verify_mp4_cli.py',source)
+source=(ROOT/'data/work/native_pair_interval_sensitivity.py').read_text(encoding='utf-8')
+source=change(source,'ROOT=Path(__file__).resolve().parents[2]','ROOT=Path(__file__).resolve().parents[3]')
+begin=source.index("plan=json.loads((ROOT/'data/work/hit_native_backend_pair/invocation.json').read_bytes())")
+end=source.index('module.OUT.mkdir(exist_ok=True)',begin)
+source=source[:begin]+'''work=Path(__file__).resolve().parent
+plan=json.loads((work/'invocation.json').read_bytes())
+module.MODELS={'positive':(work.name,(work/'development.json').relative_to(ROOT).as_posix(),
+    hashlib.sha256(Path(plan['model']).read_bytes()).hexdigest())}
+module.OUT=work/'interval-sensitivity'
+'''+source[end:]
+source=change(source,"'python data/work/native_pair_interval_sensitivity.py'","'python data/work/hit_native_boundary_positive/interval_sensitivity.py'")
+source=change(source,"'Supplementary diagnostic added after the native baseline original-reference results were seen. '","'Prespecified diagnostic for the positive candidate; earlier native-pair results were already seen. '")
+source=change(source,"'neither model uses that proposal in training.","'this model does not use that proposal in training.")
+put('interval_sensitivity.py',source)
+files=['evaluate_training_clips.py','verify_execution.py','verify_mp4_cli.py','interval_sensitivity.py']
+plan=dict(training_invocation_sha256=sha256((WORK/'invocation.json').read_bytes()).hexdigest(),
+    evaluators_lf_sha256={f:sha256((WORK/f).read_bytes().replace(b'\r\n',b'\n')).hexdigest() for f in files},
+    fixed_case_selection_sha256=sha256((ROOT/'data/work/hit_camera_adaptation/evaluate_15/cases.json').read_bytes()).hexdigest(),
+    report_both_tolerances_ms=[50,100],control='Previously frozen native negative-only model; reports and references unchanged.',
+    comparisons=['All 15 clip frames and confirmed event scores','102 fixed windows including left true and false positives',
+        'BFMD validation global_with_outside plus per-rally measures','Fuzhou frozen interval sensitivity separately'],
+    no_new_blind_test=True)
+put('evaluation-plan.json',json.dumps(plan,indent=2)+'\n')
+print('Prepared',len(files),'evaluators before seeing candidate outputs.')

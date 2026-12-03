@@ -1,0 +1,22 @@
+{
+  "training_invocation_sha256": "4d2fb836068af3d4d71867c7038c6e07df706c98715a13302160e3cf991a52a9",
+  "evaluators_lf_sha256": {
+    "evaluate_training_clips.py": "0727d2f2a936af14982fb618bfddac459514cccc2509e0ddb3493c7606129509",
+    "verify_execution.py": "c44cabb89f7c8108d2272749e3c1081a95945af58899a833c5e86f348bdc2eb7",
+    "verify_mp4_cli.py": "6c32d267599c759e3800aea39e143ad7a77558acbfe57a7a2624cc78f699dab6",
+    "interval_sensitivity.py": "391e3493c855b20d1deec2e45a1b0ecb3f366286063900f7bfc5ee1a30e53f2f"
+  },
+  "fixed_case_selection_sha256": "f23ad903e49ab8819c9434ac61c6039ed87191aca85b99053223960b53de0b13",
+  "report_both_tolerances_ms": [
+    50,
+    100
+  ],
+  "control": "Previously frozen native negative-only model; reports and references unchanged.",
+  "comparisons": [
+    "All 15 clip frames and confirmed event scores",
+    "102 fixed windows including left true and false positives",
+    "BFMD validation global_with_outside plus per-rally measures",
+    "Fuzhou frozen interval sensitivity separately"
+  ],
+  "no_new_blind_test": true
+}

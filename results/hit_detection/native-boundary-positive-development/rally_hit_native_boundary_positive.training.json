@@ -1,0 +1,159 @@
+{
+  "parent_model_sha256": "6c77beb994cc273145c2cbc872846a7e3fa5b29b6afa8c5c2cc2650181c4fed4",
+  "parent_norm_scope": "temporal",
+  "parent_model_version": 2,
+  "norm_scope": "frame",
+  "model_version": 3,
+  "training_camera_views": 1,
+  "training_camera_target_policy": "visible-events-v2",
+  "training_boundary_negative_views": 1,
+  "training_boundary_positive_views": 1,
+  "training_gru_backend": "auto",
+  "training_fuzhou_review": null,
+  "members": [
+    {
+      "seed": 7613,
+      "selected_epoch": 4,
+      "checkpoints": {
+        "0": {
+          "score_cutoff": 0.5,
+          "separation_s": 0.22,
+          "bounce_weight": 0.6,
+          "live_weight": 0.35,
+          "serve_boost": 0.25,
+          "offset_gain": 0.7,
+          "objective": 0.8763189509514964,
+          "native_macro_f1_100ms": 0.9097252747252748,
+          "native_macro_f1_50ms": 0.8553846153846154,
+          "stress_macro_f1_100ms": 0.8972828663904179,
+          "raw_aug_macro_f1_100ms": 0.9113624535475879,
+          "raw_aug_macro_f1_50ms": 0.8371504240933177
+        },
+        "2": {
+          "score_cutoff": 0.5,
+          "separation_s": 0.22,
+          "bounce_weight": 0.4,
+          "live_weight": 0.22,
+          "serve_boost": 0.25,
+          "offset_gain": 0.7,
+          "objective": 0.8848850117220606,
+          "native_macro_f1_100ms": 0.9202638882126686,
+          "native_macro_f1_50ms": 0.8550675949819043,
+          "stress_macro_f1_100ms": 0.9128849620081743,
+          "raw_aug_macro_f1_100ms": 0.9151743873304542,
+          "raw_aug_macro_f1_50ms": 0.8521930572171839
+        },
+        "4": {
+          "score_cutoff": 0.5,
+          "separation_s": 0.22,
+          "bounce_weight": 0.6,
+          "live_weight": 0.35,
+          "serve_boost": 0.25,
+          "offset_gain": 0.7,
+          "objective": 0.8890206560908589,
+          "native_macro_f1_100ms": 0.9246658169101546,
+          "native_macro_f1_50ms": 0.861499493414387,
+          "stress_macro_f1_100ms": 0.9164570176234876,
+          "raw_aug_macro_f1_100ms": 0.9180579682172039,
+          "raw_aug_macro_f1_50ms": 0.8516711703017436
+        },
+        "6": {
+          "score_cutoff": 0.5,
+          "separation_s": 0.22,
+          "bounce_weight": 0.4,
+          "live_weight": 0.22,
+          "serve_boost": 0.25,
+          "offset_gain": 0.7,
+          "objective": 0.8888478312908642,
+          "native_macro_f1_100ms": 0.9241297207111698,
+          "native_macro_f1_50ms": 0.8624150576130972,
+          "stress_macro_f1_100ms": 0.9140229207947304,
+          "raw_aug_macro_f1_100ms": 0.9201623059227897,
+          "raw_aug_macro_f1_50ms": 0.8521598668170853
+        }
+      },
+      "gru_training_backend": {
+        "policy": "windows-cuda-training-dropout-native-v1",
+        "requested": "auto",
+        "effective": "native_cuda",
+        "platform": "win32",
+        "device": "cuda",
+        "training": true,
+        "gru_dropout": 0.2,
+        "cudnn_disabled_only_inside_gru": true
+      }
+    },
+    {
+      "seed": 17613,
+      "selected_epoch": 6,
+      "checkpoints": {
+        "0": {
+          "score_cutoff": 0.5,
+          "separation_s": 0.25,
+          "bounce_weight": 0.4,
+          "live_weight": 0.22,
+          "serve_boost": 0.25,
+          "offset_gain": 0.7,
+          "objective": 0.8713186297202518,
+          "native_macro_f1_100ms": 0.9087423617692035,
+          "native_macro_f1_50ms": 0.8509533014101831,
+          "stress_macro_f1_100ms": 0.9005774526001101,
+          "raw_aug_macro_f1_100ms": 0.9062283985949899,
+          "raw_aug_macro_f1_50ms": 0.8128472515453964
+        },
+        "2": {
+          "score_cutoff": 0.45,
+          "separation_s": 0.22,
+          "bounce_weight": 0.4,
+          "live_weight": 0.35,
+          "serve_boost": 0.25,
+          "offset_gain": 0.7,
+          "objective": 0.8816820325632648,
+          "native_macro_f1_100ms": 0.9219077765635402,
+          "native_macro_f1_50ms": 0.8657723178957681,
+          "stress_macro_f1_100ms": 0.8985034613887536,
+          "raw_aug_macro_f1_100ms": 0.9141799806033383,
+          "raw_aug_macro_f1_50ms": 0.8431116328926548
+        },
+        "4": {
+          "score_cutoff": 0.5,
+          "separation_s": 0.25,
+          "bounce_weight": 0.6,
+          "live_weight": 0.22,
+          "serve_boost": 0.25,
+          "offset_gain": 0.7,
+          "objective": 0.8904376912998102,
+          "native_macro_f1_100ms": 0.9239877483115366,
+          "native_macro_f1_50ms": 0.8751099016118903,
+          "stress_macro_f1_100ms": 0.9082974925133405,
+          "raw_aug_macro_f1_100ms": 0.9212443584784011,
+          "raw_aug_macro_f1_50ms": 0.8526273372018053
+        },
+        "6": {
+          "score_cutoff": 0.5,
+          "separation_s": 0.22,
+          "bounce_weight": 0.6,
+          "live_weight": 0.22,
+          "serve_boost": 0.25,
+          "offset_gain": 0.7,
+          "objective": 0.8907756455030184,
+          "native_macro_f1_100ms": 0.9242144987148782,
+          "native_macro_f1_50ms": 0.8731989403631195,
+          "stress_macro_f1_100ms": 0.9091172992151382,
+          "raw_aug_macro_f1_100ms": 0.9212422236086325,
+          "raw_aug_macro_f1_50ms": 0.8547106513387726
+        }
+      },
+      "gru_training_backend": {
+        "policy": "windows-cuda-training-dropout-native-v1",
+        "requested": "auto",
+        "effective": "native_cuda",
+        "platform": "win32",
+        "device": "cuda",
+        "training": true,
+        "gru_dropout": 0.2,
+        "cudnn_disabled_only_inside_gru": true
+      }
+    }
+  ]
+}

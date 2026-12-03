@@ -1,0 +1,5737 @@
+{
+  "scope": "Existing native-backend negative-only control versus same raw parent, seeds 7613/17613, six epochs, learning rate, frame normalization, camera views, negative views and fifteen exposed raw clips, adding only the optional positive examples. No Fuzhou review overlay. Original 4408 input/target prefix and RNG decisions verified unchanged; the additional examples also change shuffle composition and optimizer update count. This is a recipe comparison, not a matched-update causal estimate.",
+  "training_invocation_sha256": "4d2fb836068af3d4d71867c7038c6e07df706c98715a13302160e3cf991a52a9",
+  "evaluation_plan_sha256": "53b1c1dbb8271fe22e10fd137b58a94b7808bb3535419904d48d1bddc5860532",
+  "models": {
+    "negative": {
+      "model_sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0",
+      "training_exit": 0,
+      "members": [
+        {
+          "seed": 7613,
+          "epoch": 6
+        },
+        {
+          "seed": 17613,
+          "epoch": 4
+        }
+      ],
+      "selected_policy": {
+        "score_cutoff": 0.45,
+        "separation_s": 0.22,
+        "bounce_weight": 0.4,
+        "live_weight": 0.35,
+        "serve_boost": 0.25,
+        "offset_gain": 0.7,
+        "objective": 0.8936039139362186,
+        "native_macro_f1_100ms": 0.9305556744723662,
+        "native_macro_f1_50ms": 0.8737146281947001,
+        "stress_macro_f1_100ms": 0.9156075680931406,
+        "raw_aug_macro_f1_100ms": 0.9253547592820579,
+        "raw_aug_macro_f1_50ms": 0.8510606722502889
+      },
+      "dataset": {
+        "bfmd_sequences": 3653,
+        "camera_cut_sequences": 1802,
+        "raw_sequences": 76,
+        "raw_repeats": 4,
+        "boundary_negative_sequences": 451,
+        "boundary_negative_source_records": 461,
+        "boundary_negative_candidates": 452,
+        "boundary_negative_accepted": 451,
+        "boundary_negative_rejected": 1,
+        "boundary_negative_no_candidate": 9
+      },
+      "training_clips": {
+        "nine_training": {
+          "50ms": {
+            "tp": 136,
+            "fp": 17,
+            "fn": 16,
+            "precision": 0.8888888888888888,
+            "recall": 0.8947368421052632,
+            "f1": 0.8918032786885246,
+            "exact": false
+          },
+          "100ms": {
+            "tp": 152,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.9934640522875817,
+            "recall": 1.0,
+            "f1": 0.9967213114754099,
+            "exact": false
+          }
+        },
+        "six_promoted_training": {
+          "50ms": {
+            "tp": 62,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.9841269841269841,
+            "recall": 1.0,
+            "f1": 0.992,
+            "exact": false
+          },
+          "100ms": {
+            "tp": 62,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.9841269841269841,
+            "recall": 1.0,
+            "f1": 0.992,
+            "exact": false
+          }
+        },
+        "nine_training_original": {
+          "50ms": {
+            "tp": 134,
+            "fp": 19,
+            "fn": 17,
+            "precision": 0.8758169934640523,
+            "recall": 0.8874172185430463,
+            "f1": 0.881578947368421,
+            "exact": false
+          },
+          "100ms": {
+            "tp": 150,
+            "fp": 3,
+            "fn": 1,
+            "precision": 0.9803921568627451,
+            "recall": 0.9933774834437086,
+            "f1": 0.9868421052631579,
+            "exact": false
+          }
+        }
+      },
+      "all15_training_clips": {
+        "50ms": {
+          "tp": 198,
+          "fp": 18,
+          "fn": 16,
+          "precision": 0.9166666666666666,
+          "recall": 0.9252336448598131
+        },
+        "100ms": {
+          "tp": 214,
+          "fp": 2,
+          "fn": 0,
+          "precision": 0.9907407407407407,
+          "recall": 1.0
+        }
+      },
+      "full_bfmd_global": {
+        "50ms": {
+          "tp": 1199,
+          "fp": 141,
+          "fn": 199,
+          "exact_rallies": 0,
+          "rallies": 2,
+          "first_hits": 2,
+          "first_hits_found": 1,
+          "abs_error_frames": 393,
+          "precision": 0.8947761194029851,
+          "recall": 0.857653791130186,
+          "f1": 0.8758217677136596,
+          "mae_ms": 10.925771476230192
+        },
+        "100ms": {
+          "tp": 1276,
+          "fp": 64,
+          "fn": 122,
+          "exact_rallies": 0,
+          "rallies": 2,
+          "first_hits": 2,
+          "first_hits_found": 2,
+          "abs_error_frames": 563,
+          "precision": 0.9522388059701492,
+          "recall": 0.9127324749642346,
+          "f1": 0.9320672023374726,
+          "mae_ms": 14.707419017763845
+        }
+      },
+      "full_bfmd_inside": {
+        "50ms": {
+          "tp": 1199,
+          "fp": 137,
+          "fn": 199,
+          "exact_rallies": 41,
+          "rallies": 140,
+          "first_hits": 140,
+          "first_hits_found": 74,
+          "abs_error_frames": 393,
+          "precision": 0.8974550898203593,
+          "recall": 0.857653791130186,
+          "f1": 0.8771031455742502,
+          "mae_ms": 10.925771476230192
+        },
+        "100ms": {
+          "tp": 1275,
+          "fp": 61,
+          "fn": 123,
+          "exact_rallies": 67,
+          "rallies": 140,
+          "first_hits": 140,
+          "first_hits_found": 103,
+          "abs_error_frames": 561,
+          "precision": 0.9543413173652695,
+          "recall": 0.9120171673819742,
+          "f1": 0.9326993416239941,
+          "mae_ms": 14.666666666666666
+        }
+      },
+      "camera_windows": {
+        "raw": {
+          "50": {
+            "tp": 170,
+            "fp": 44,
+            "fn": 43,
+            "left_tp": 9,
+            "left_fp": 13,
+            "right_tp": 7,
+            "right_fp": 1
+          },
+          "100": {
+            "tp": 197,
+            "fp": 17,
+            "fn": 16,
+            "left_tp": 10,
+            "left_fp": 12,
+            "right_tp": 8,
+            "right_fp": 0
+          }
+        },
+        "enhanced": {
+          "50": {
+            "tp": 180,
+            "fp": 31,
+            "fn": 33,
+            "left_tp": 10,
+            "left_fp": 10,
+            "right_tp": 6,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 198,
+            "fp": 13,
+            "fn": 15,
+            "left_tp": 10,
+            "left_fp": 10,
+            "right_tp": 6,
+            "right_fp": 0
+          }
+        }
+      },
+      "input_sha256": {
+        "development.json": "8bc9f406bde82dbc729302132a561b7d54afe961fb4fa9686e5a44a1c032e5d5",
+        "camera-windows.json": "ae683ae65381b2ebdcbd2d479a11beaca8803b3b91454735add9972369373873",
+        "full-clock-validation.json": "90f185f686b9f33de0e0abf6b5a36bd9f90d9396df8a46be5ce714fa03256f9d",
+        "execution-verification.json": "4be332c5bbb5249be6dc1b4222e5fd9ca173a087105237cca0fc07622c68a527",
+        "training-process.json": "b3ac41ea971676641df2bbfd78113ddda933ffdedcef2674f1ba45fac55d29e0",
+        "clips-process.json": "932430cf97c2f6250c99c82368bd48c99a4af5942446f91ba359a43f5c5bf36f",
+        "windows-process.json": "5ac2a6070c4a216c82c4571edc37e4bd15ddfff693e2855e8653ab70208d8003",
+        "bfmd-process.json": "ba5f82f229d0f3510b621357ade56770e97ebfcc86a09f2c85fe0e66c0bd88ef",
+        "verify-process.json": "767e8fa559dda7a45c9b7c5d3e9420db8d13cbcc5813bac50f9a5ec1fce19469"
+      }
+    },
+    "positive": {
+      "model_sha256": "c9e1809a1edc672dfa96269d1a5b63c7e2121d9eee65d35854502f64f3d9cfa9",
+      "training_exit": 0,
+      "members": [
+        {
+          "seed": 7613,
+          "epoch": 4
+        },
+        {
+          "seed": 17613,
+          "epoch": 6
+        }
+      ],
+      "selected_policy": {
+        "score_cutoff": 0.45,
+        "separation_s": 0.22,
+        "bounce_weight": 0.6,
+        "live_weight": 0.35,
+        "serve_boost": 0.25,
+        "offset_gain": 0.7,
+        "objective": 0.8947084471522551,
+        "native_macro_f1_100ms": 0.9307558220610794,
+        "native_macro_f1_50ms": 0.871548330347661,
+        "stress_macro_f1_100ms": 0.9166384382337187,
+        "raw_aug_macro_f1_100ms": 0.9247392022657541,
+        "raw_aug_macro_f1_50ms": 0.8541137597356621
+      },
+      "dataset": {
+        "bfmd_sequences": 3653,
+        "camera_cut_sequences": 1802,
+        "raw_sequences": 76,
+        "raw_repeats": 4,
+        "boundary_negative_sequences": 451,
+        "boundary_negative_source_records": 461,
+        "boundary_negative_candidates": 452,
+        "boundary_negative_accepted": 451,
+        "boundary_negative_rejected": 1,
+        "boundary_negative_no_candidate": 9,
+        "boundary_positive_sequences": 448,
+        "boundary_positive_source_records": 461,
+        "boundary_positive_candidates": 453,
+        "boundary_positive_accepted": 448,
+        "boundary_positive_rejected": 5,
+        "boundary_positive_no_candidate": 8
+      },
+      "training_clips": {
+        "nine_training": {
+          "50ms": {
+            "tp": 134,
+            "fp": 19,
+            "fn": 18,
+            "precision": 0.8758169934640523,
+            "recall": 0.881578947368421,
+            "f1": 0.8786885245901639,
+            "exact": false
+          },
+          "100ms": {
+            "tp": 151,
+            "fp": 2,
+            "fn": 1,
+            "precision": 0.9869281045751634,
+            "recall": 0.993421052631579,
+            "f1": 0.9901639344262295,
+            "exact": false
+          }
+        },
+        "six_promoted_training": {
+          "50ms": {
+            "tp": 60,
+            "fp": 2,
+            "fn": 2,
+            "precision": 0.967741935483871,
+            "recall": 0.967741935483871,
+            "f1": 0.967741935483871,
+            "exact": false
+          },
+          "100ms": {
+            "tp": 61,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.9838709677419355,
+            "recall": 0.9838709677419355,
+            "f1": 0.9838709677419355,
+            "exact": false
+          }
+        },
+        "nine_training_original": {
+          "50ms": {
+            "tp": 131,
+            "fp": 22,
+            "fn": 20,
+            "precision": 0.8562091503267973,
+            "recall": 0.8675496688741722,
+            "f1": 0.8618421052631579,
+            "exact": false
+          },
+          "100ms": {
+            "tp": 148,
+            "fp": 5,
+            "fn": 3,
+            "precision": 0.9673202614379085,
+            "recall": 0.9801324503311258,
+            "f1": 0.9736842105263158,
+            "exact": false
+          }
+        }
+      },
+      "all15_training_clips": {
+        "50ms": {
+          "tp": 194,
+          "fp": 21,
+          "fn": 20,
+          "precision": 0.9023255813953488,
+          "recall": 0.9065420560747663
+        },
+        "100ms": {
+          "tp": 212,
+          "fp": 3,
+          "fn": 2,
+          "precision": 0.986046511627907,
+          "recall": 0.9906542056074766
+        }
+      },
+      "full_bfmd_global": {
+        "50ms": {
+          "tp": 1194,
+          "fp": 142,
+          "fn": 204,
+          "exact_rallies": 0,
+          "rallies": 2,
+          "first_hits": 2,
+          "first_hits_found": 1,
+          "abs_error_frames": 407,
+          "precision": 0.8937125748502994,
+          "recall": 0.8540772532188842,
+          "f1": 0.8734455010972934,
+          "mae_ms": 11.362367392518147
+        },
+        "100ms": {
+          "tp": 1275,
+          "fp": 61,
+          "fn": 123,
+          "exact_rallies": 0,
+          "rallies": 2,
+          "first_hits": 2,
+          "first_hits_found": 2,
+          "abs_error_frames": 589,
+          "precision": 0.9543413173652695,
+          "recall": 0.9120171673819742,
+          "f1": 0.9326993416239941,
+          "mae_ms": 15.398692810457517
+        }
+      },
+      "full_bfmd_inside": {
+        "50ms": {
+          "tp": 1194,
+          "fp": 138,
+          "fn": 204,
+          "exact_rallies": 42,
+          "rallies": 140,
+          "first_hits": 140,
+          "first_hits_found": 74,
+          "abs_error_frames": 407,
+          "precision": 0.8963963963963963,
+          "recall": 0.8540772532188842,
+          "f1": 0.8747252747252747,
+          "mae_ms": 11.362367392518147
+        },
+        "100ms": {
+          "tp": 1274,
+          "fp": 58,
+          "fn": 124,
+          "exact_rallies": 69,
+          "rallies": 140,
+          "first_hits": 140,
+          "first_hits_found": 104,
+          "abs_error_frames": 587,
+          "precision": 0.9564564564564565,
+          "recall": 0.9113018597997139,
+          "f1": 0.9333333333333333,
+          "mae_ms": 15.358451072736788
+        }
+      },
+      "camera_windows": {
+        "raw": {
+          "50": {
+            "tp": 173,
+            "fp": 46,
+            "fn": 40,
+            "left_tp": 10,
+            "left_fp": 16,
+            "right_tp": 7,
+            "right_fp": 1
+          },
+          "100": {
+            "tp": 200,
+            "fp": 19,
+            "fn": 13,
+            "left_tp": 11,
+            "left_fp": 15,
+            "right_tp": 8,
+            "right_fp": 0
+          }
+        },
+        "enhanced": {
+          "50": {
+            "tp": 180,
+            "fp": 38,
+            "fn": 33,
+            "left_tp": 11,
+            "left_fp": 16,
+            "right_tp": 7,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 200,
+            "fp": 18,
+            "fn": 13,
+            "left_tp": 12,
+            "left_fp": 15,
+            "right_tp": 7,
+            "right_fp": 0
+          }
+        }
+      },
+      "input_sha256": {
+        "development.json": "d8527d1f7e93fd85ea76ac9bd3dd92ba8b92639b251ebeb1a7dca2060f3e6ef5",
+        "camera-windows.json": "42817e8a385c0aebe3a5c0501c391ff87fa3667316fb25c129340ef655443089",
+        "full-clock-validation.json": "591f336329bc2773bfb9ec6312dbb23431887c489254217a3310e94065aa033a",
+        "execution-verification.json": "5bebc02cd992f528f91ad6c377276c4577954a29af0497a72c524b1599c73d01",
+        "training-process.json": "c98e70506e874340951f7ced578c110db834ec91b2bb26883f816a075e5784f9",
+        "clips-process.json": "fcde7b2b08e9846d55f59757edc2648482c2720bcc4bd38ba8b54be32f64a201",
+        "windows-process.json": "74a8a67025641060c39ddbed04378bfbbcb57b1c98169c8f3af795ea232093d2",
+        "bfmd-process.json": "238b8197c829c4e61d10c4ebb343e07e2cd7322de96c8bf936df336b819680eb",
+        "verify-process.json": "dda330787d4f82ceae3ab22ccbd34f0e2531e82ef112544e22da2e4034395242"
+      }
+    }
+  },
+  "optimization_scope": {
+    "expected_dataset_sequences": 4856,
+    "control_dataset_sequences": 4408,
+    "expected_batches_per_epoch": 152,
+    "control_batches_per_epoch": 138,
+    "expected_optimizer_updates_per_member": 912,
+    "control_optimizer_updates_per_member": 828
+  },
+  "changed_training_clip_frames": [
+    {
+      "clip": "1_03_02",
+      "cohort": "nine_training",
+      "before": [
+        3,
+        21,
+        43,
+        54,
+        77,
+        90,
+        121,
+        146,
+        158,
+        181,
+        211,
+        246,
+        265,
+        284,
+        300,
+        321
+      ],
+      "after": [
+        3,
+        21,
+        43,
+        55,
+        79,
+        90,
+        121,
+        146,
+        158,
+        181,
+        212,
+        246,
+        265,
+        284,
+        300,
+        321
+      ],
+      "removed": [
+        54,
+        77,
+        211
+      ],
+      "added": [
+        55,
+        79,
+        212
+      ],
+      "scores_before": {
+        "50ms": {
+          "tp": 14,
+          "fp": 2,
+          "fn": 2,
+          "mae_ms": 25.714285714285545,
+          "bias_ms": 8.571428571428386,
+          "point_matches": [
+            {
+              "reference_frame": 2,
+              "detected_frame": 3,
+              "error_ms": 39.99999999999999
+            },
+            {
+              "reference_frame": 22,
+              "detected_frame": 21,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 54,
+              "detected_frame": 54,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 76,
+              "detected_frame": 77,
+              "error_ms": 40.000000000000036
+            },
+            {
+              "reference_frame": 91,
+              "detected_frame": 90,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 121,
+              "detected_frame": 121,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 146,
+              "detected_frame": 146,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 157,
+              "detected_frame": 158,
+              "error_ms": 40.000000000000036
+            },
+            {
+              "reference_frame": 182,
+              "detected_frame": 181,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 211,
+              "detected_frame": 211,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 245,
+              "detected_frame": 246,
+              "error_ms": 39.99999999999915
+            },
+            {
+              "reference_frame": 283,
+              "detected_frame": 284,
+              "error_ms": 39.99999999999915
+            },
+            {
+              "reference_frame": 299,
+              "detected_frame": 300,
+              "error_ms": 39.99999999999915
+            },
+            {
+              "reference_frame": 321,
+              "detected_frame": 321,
+              "error_ms": 0.0
+            }
+          ],
+          "missed_point_frames": [
+            45,
+            263
+          ],
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "interval_only_missed": 0,
+          "interval_matches": [],
+          "missed_intervals": [],
+          "extra_detected_frames": [
+            43,
+            265
+          ],
+          "all_confirmed": {
+            "tp": 14,
+            "fp": 2,
+            "fn": 2,
+            "precision": 0.875,
+            "recall": 0.875,
+            "f1": 0.875,
+            "exact": false
+          }
+        },
+        "100ms": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 0,
+          "mae_ms": 32.499999999999865,
+          "bias_ms": 7.4999999999998375,
+          "point_matches": [
+            {
+              "reference_frame": 2,
+              "detected_frame": 3,
+              "error_ms": 39.99999999999999
+            },
+            {
+              "reference_frame": 22,
+              "detected_frame": 21,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 45,
+              "detected_frame": 43,
+              "error_ms": -80.00000000000007
+            },
+            {
+              "reference_frame": 54,
+              "detected_frame": 54,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 76,
+              "detected_frame": 77,
+              "error_ms": 40.000000000000036
+            },
+            {
+              "reference_frame": 91,
+              "detected_frame": 90,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 121,
+              "detected_frame": 121,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 146,
+              "detected_frame": 146,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 157,
+              "detected_frame": 158,
+              "error_ms": 40.000000000000036
+            },
+            {
+              "reference_frame": 182,
+              "detected_frame": 181,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 211,
+              "detected_frame": 211,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 245,
+              "detected_frame": 246,
+              "error_ms": 39.99999999999915
+            },
+            {
+              "reference_frame": 263,
+              "detected_frame": 265,
+              "error_ms": 80.00000000000007
+            },
+            {
+              "reference_frame": 283,
+              "detected_frame": 284,
+              "error_ms": 39.99999999999915
+            },
+            {
+              "reference_frame": 299,
+              "detected_frame": 300,
+              "error_ms": 39.99999999999915
+            },
+            {
+              "reference_frame": 321,
+              "detected_frame": 321,
+              "error_ms": 0.0
+            }
+          ],
+          "missed_point_frames": [],
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "interval_only_missed": 0,
+          "interval_matches": [],
+          "missed_intervals": [],
+          "extra_detected_frames": [],
+          "all_confirmed": {
+            "tp": 16,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact": true
+          }
+        }
+      },
+      "scores_after": {
+        "50ms": {
+          "tp": 13,
+          "fp": 3,
+          "fn": 3,
+          "mae_ms": 30.769230769230656,
+          "bias_ms": 12.307692307692177,
+          "point_matches": [
+            {
+              "reference_frame": 2,
+              "detected_frame": 3,
+              "error_ms": 39.99999999999999
+            },
+            {
+              "reference_frame": 22,
+              "detected_frame": 21,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 54,
+              "detected_frame": 55,
+              "error_ms": 40.000000000000036
+            },
+            {
+              "reference_frame": 91,
+              "detected_frame": 90,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 121,
+              "detected_frame": 121,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 146,
+              "detected_frame": 146,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 157,
+              "detected_frame": 158,
+              "error_ms": 40.000000000000036
+            },
+            {
+              "reference_frame": 182,
+              "detected_frame": 181,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 211,
+              "detected_frame": 212,
+              "error_ms": 40.000000000000924
+            },
+            {
+              "reference_frame": 245,
+              "detected_frame": 246,
+              "error_ms": 39.99999999999915
+            },
+            {
+              "reference_frame": 283,
+              "detected_frame": 284,
+              "error_ms": 39.99999999999915
+            },
+            {
+              "reference_frame": 299,
+              "detected_frame": 300,
+              "error_ms": 39.99999999999915
+            },
+            {
+              "reference_frame": 321,
+              "detected_frame": 321,
+              "error_ms": 0.0
+            }
+          ],
+          "missed_point_frames": [
+            45,
+            76,
+            263
+          ],
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "interval_only_missed": 0,
+          "interval_matches": [],
+          "missed_intervals": [],
+          "extra_detected_frames": [
+            43,
+            79,
+            265
+          ],
+          "all_confirmed": {
+            "tp": 13,
+            "fp": 3,
+            "fn": 3,
+            "precision": 0.8125,
+            "recall": 0.8125,
+            "f1": 0.8125,
+            "exact": false
+          }
+        },
+        "100ms": {
+          "tp": 15,
+          "fp": 1,
+          "fn": 1,
+          "mae_ms": 37.33333333333324,
+          "bias_ms": 10.666666666666554,
+          "point_matches": [
+            {
+              "reference_frame": 2,
+              "detected_frame": 3,
+              "error_ms": 39.99999999999999
+            },
+            {
+              "reference_frame": 22,
+              "detected_frame": 21,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 45,
+              "detected_frame": 43,
+              "error_ms": -80.00000000000007
+            },
+            {
+              "reference_frame": 54,
+              "detected_frame": 55,
+              "error_ms": 40.000000000000036
+            },
+            {
+              "reference_frame": 91,
+              "detected_frame": 90,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 121,
+              "detected_frame": 121,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 146,
+              "detected_frame": 146,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 157,
+              "detected_frame": 158,
+              "error_ms": 40.000000000000036
+            },
+            {
+              "reference_frame": 182,
+              "detected_frame": 181,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 211,
+              "detected_frame": 212,
+              "error_ms": 40.000000000000924
+            },
+            {
+              "reference_frame": 245,
+              "detected_frame": 246,
+              "error_ms": 39.99999999999915
+            },
+            {
+              "reference_frame": 263,
+              "detected_frame": 265,
+              "error_ms": 80.00000000000007
+            },
+            {
+              "reference_frame": 283,
+              "detected_frame": 284,
+              "error_ms": 39.99999999999915
+            },
+            {
+              "reference_frame": 299,
+              "detected_frame": 300,
+              "error_ms": 39.99999999999915
+            },
+            {
+              "reference_frame": 321,
+              "detected_frame": 321,
+              "error_ms": 0.0
+            }
+          ],
+          "missed_point_frames": [
+            76
+          ],
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "interval_only_missed": 0,
+          "interval_matches": [],
+          "missed_intervals": [],
+          "extra_detected_frames": [
+            79
+          ],
+          "all_confirmed": {
+            "tp": 15,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.9375,
+            "recall": 0.9375,
+            "f1": 0.9375,
+            "exact": false
+          }
+        }
+      }
+    },
+    {
+      "clip": "3_18_17",
+      "cohort": "nine_training",
+      "before": [
+        20,
+        46,
+        62,
+        79,
+        99,
+        111,
+        132,
+        152,
+        186,
+        199,
+        220,
+        244,
+        267,
+        303,
+        326,
+        350,
+        386,
+        414,
+        427,
+        453,
+        488,
+        507,
+        517,
+        527
+      ],
+      "after": [
+        20,
+        46,
+        62,
+        79,
+        99,
+        111,
+        132,
+        152,
+        186,
+        199,
+        220,
+        244,
+        267,
+        303,
+        326,
+        350,
+        386,
+        414,
+        427,
+        453,
+        488,
+        509,
+        517,
+        527
+      ],
+      "removed": [
+        507
+      ],
+      "added": [
+        509
+      ],
+      "scores_before": {
+        "50ms": {
+          "tp": 18,
+          "fp": 6,
+          "fn": 6,
+          "mae_ms": 22.22222222222249,
+          "bias_ms": 8.888888888889735,
+          "point_matches": [
+            {
+              "reference_frame": 46,
+              "detected_frame": 46,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 61,
+              "detected_frame": 62,
+              "error_ms": 40.000000000000036
+            },
+            {
+              "reference_frame": 80,
+              "detected_frame": 79,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 98,
+              "detected_frame": 99,
+              "error_ms": 40.000000000000036
+            },
+            {
+              "reference_frame": 131,
+              "detected_frame": 132,
+              "error_ms": 40.000000000000036
+            },
+            {
+              "reference_frame": 185,
+              "detected_frame": 186,
+              "error_ms": 40.000000000000036
+            },
+            {
+              "reference_frame": 220,
+              "detected_frame": 220,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 244,
+              "detected_frame": 244,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 302,
+              "detected_frame": 303,
+              "error_ms": 40.000000000000924
+            },
+            {
+              "reference_frame": 325,
+              "detected_frame": 326,
+              "error_ms": 40.0000000000027
+            },
+            {
+              "reference_frame": 350,
+              "detected_frame": 350,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 386,
+              "detected_frame": 386,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 414,
+              "detected_frame": 414,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 428,
+              "detected_frame": 427,
+              "error_ms": -39.999999999995595
+            },
+            {
+              "reference_frame": 453,
+              "detected_frame": 453,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 488,
+              "detected_frame": 488,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 508,
+              "detected_frame": 507,
+              "error_ms": -39.99999999999915
+            },
+            {
+              "reference_frame": 526,
+              "detected_frame": 527,
+              "error_ms": 40.00000000000625
+            }
+          ],
+          "missed_point_frames": [
+            18,
+            109,
+            154,
+            201,
+            265,
+            519
+          ],
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "interval_only_missed": 0,
+          "interval_matches": [],
+          "missed_intervals": [],
+          "extra_detected_frames": [
+            20,
+            111,
+            152,
+            199,
+            267,
+            517
+          ],
+          "all_confirmed": {
+            "tp": 18,
+            "fp": 6,
+            "fn": 6,
+            "precision": 0.75,
+            "recall": 0.75,
+            "f1": 0.75,
+            "exact": false
+          }
+        },
+        "100ms": {
+          "tp": 24,
+          "fp": 0,
+          "fn": 0,
+          "mae_ms": 36.66666666666699,
+          "bias_ms": 6.666666666667191,
+          "point_matches": [
+            {
+              "reference_frame": 18,
+              "detected_frame": 20,
+              "error_ms": 80.00000000000007
+            },
+            {
+              "reference_frame": 46,
+              "detected_frame": 46,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 61,
+              "detected_frame": 62,
+              "error_ms": 40.000000000000036
+            },
+            {
+              "reference_frame": 80,
+              "detected_frame": 79,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 98,
+              "detected_frame": 99,
+              "error_ms": 40.000000000000036
+            },
+            {
+              "reference_frame": 109,
+              "detected_frame": 111,
+              "error_ms": 80.00000000000007
+            },
+            {
+              "reference_frame": 131,
+              "detected_frame": 132,
+              "error_ms": 40.000000000000036
+            },
+            {
+              "reference_frame": 154,
+              "detected_frame": 152,
+              "error_ms": -80.00000000000007
+            },
+            {
+              "reference_frame": 185,
+              "detected_frame": 186,
+              "error_ms": 40.000000000000036
+            },
+            {
+              "reference_frame": 201,
+              "detected_frame": 199,
+              "error_ms": -80.00000000000097
+            },
+            {
+              "reference_frame": 220,
+              "detected_frame": 220,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 244,
+              "detected_frame": 244,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 265,
+              "detected_frame": 267,
+              "error_ms": 80.00000000000007
+            },
+            {
+              "reference_frame": 302,
+              "detected_frame": 303,
+              "error_ms": 40.000000000000924
+            },
+            {
+              "reference_frame": 325,
+              "detected_frame": 326,
+              "error_ms": 40.0000000000027
+            },
+            {
+              "reference_frame": 350,
+              "detected_frame": 350,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 386,
+              "detected_frame": 386,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 414,
+              "detected_frame": 414,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 428,
+              "detected_frame": 427,
+              "error_ms": -39.999999999995595
+            },
+            {
+              "reference_frame": 453,
+              "detected_frame": 453,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 488,
+              "detected_frame": 488,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 508,
+              "detected_frame": 507,
+              "error_ms": -39.99999999999915
+            },
+            {
+              "reference_frame": 519,
+              "detected_frame": 517,
+              "error_ms": -80.00000000000185
+            },
+            {
+              "reference_frame": 526,
+              "detected_frame": 527,
+              "error_ms": 40.00000000000625
+            }
+          ],
+          "missed_point_frames": [],
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "interval_only_missed": 0,
+          "interval_matches": [],
+          "missed_intervals": [],
+          "extra_detected_frames": [],
+          "all_confirmed": {
+            "tp": 24,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact": true
+          }
+        }
+      },
+      "scores_after": {
+        "50ms": {
+          "tp": 18,
+          "fp": 6,
+          "fn": 6,
+          "mae_ms": 22.22222222222249,
+          "bias_ms": 13.333333333334085,
+          "point_matches": [
+            {
+              "reference_frame": 46,
+              "detected_frame": 46,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 61,
+              "detected_frame": 62,
+              "error_ms": 40.000000000000036
+            },
+            {
+              "reference_frame": 80,
+              "detected_frame": 79,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 98,
+              "detected_frame": 99,
+              "error_ms": 40.000000000000036
+            },
+            {
+              "reference_frame": 131,
+              "detected_frame": 132,
+              "error_ms": 40.000000000000036
+            },
+            {
+              "reference_frame": 185,
+              "detected_frame": 186,
+              "error_ms": 40.000000000000036
+            },
+            {
+              "reference_frame": 220,
+              "detected_frame": 220,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 244,
+              "detected_frame": 244,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 302,
+              "detected_frame": 303,
+              "error_ms": 40.000000000000924
+            },
+            {
+              "reference_frame": 325,
+              "detected_frame": 326,
+              "error_ms": 40.0000000000027
+            },
+            {
+              "reference_frame": 350,
+              "detected_frame": 350,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 386,
+              "detected_frame": 386,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 414,
+              "detected_frame": 414,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 428,
+              "detected_frame": 427,
+              "error_ms": -39.999999999995595
+            },
+            {
+              "reference_frame": 453,
+              "detected_frame": 453,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 488,
+              "detected_frame": 488,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 508,
+              "detected_frame": 509,
+              "error_ms": 39.99999999999915
+            },
+            {
+              "reference_frame": 526,
+              "detected_frame": 527,
+              "error_ms": 40.00000000000625
+            }
+          ],
+          "missed_point_frames": [
+            18,
+            109,
+            154,
+            201,
+            265,
+            519
+          ],
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "interval_only_missed": 0,
+          "interval_matches": [],
+          "missed_intervals": [],
+          "extra_detected_frames": [
+            20,
+            111,
+            152,
+            199,
+            267,
+            517
+          ],
+          "all_confirmed": {
+            "tp": 18,
+            "fp": 6,
+            "fn": 6,
+            "precision": 0.75,
+            "recall": 0.75,
+            "f1": 0.75,
+            "exact": false
+          }
+        },
+        "100ms": {
+          "tp": 24,
+          "fp": 0,
+          "fn": 0,
+          "mae_ms": 36.66666666666699,
+          "bias_ms": 10.000000000000453,
+          "point_matches": [
+            {
+              "reference_frame": 18,
+              "detected_frame": 20,
+              "error_ms": 80.00000000000007
+            },
+            {
+              "reference_frame": 46,
+              "detected_frame": 46,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 61,
+              "detected_frame": 62,
+              "error_ms": 40.000000000000036
+            },
+            {
+              "reference_frame": 80,
+              "detected_frame": 79,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 98,
+              "detected_frame": 99,
+              "error_ms": 40.000000000000036
+            },
+            {
+              "reference_frame": 109,
+              "detected_frame": 111,
+              "error_ms": 80.00000000000007
+            },
+            {
+              "reference_frame": 131,
+              "detected_frame": 132,
+              "error_ms": 40.000000000000036
+            },
+            {
+              "reference_frame": 154,
+              "detected_frame": 152,
+              "error_ms": -80.00000000000007
+            },
+            {
+              "reference_frame": 185,
+              "detected_frame": 186,
+              "error_ms": 40.000000000000036
+            },
+            {
+              "reference_frame": 201,
+              "detected_frame": 199,
+              "error_ms": -80.00000000000097
+            },
+            {
+              "reference_frame": 220,
+              "detected_frame": 220,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 244,
+              "detected_frame": 244,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 265,
+              "detected_frame": 267,
+              "error_ms": 80.00000000000007
+            },
+            {
+              "reference_frame": 302,
+              "detected_frame": 303,
+              "error_ms": 40.000000000000924
+            },
+            {
+              "reference_frame": 325,
+              "detected_frame": 326,
+              "error_ms": 40.0000000000027
+            },
+            {
+              "reference_frame": 350,
+              "detected_frame": 350,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 386,
+              "detected_frame": 386,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 414,
+              "detected_frame": 414,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 428,
+              "detected_frame": 427,
+              "error_ms": -39.999999999995595
+            },
+            {
+              "reference_frame": 453,
+              "detected_frame": 453,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 488,
+              "detected_frame": 488,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 508,
+              "detected_frame": 509,
+              "error_ms": 39.99999999999915
+            },
+            {
+              "reference_frame": 519,
+              "detected_frame": 517,
+              "error_ms": -80.00000000000185
+            },
+            {
+              "reference_frame": 526,
+              "detected_frame": 527,
+              "error_ms": 40.00000000000625
+            }
+          ],
+          "missed_point_frames": [],
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "interval_only_missed": 0,
+          "interval_matches": [],
+          "missed_intervals": [],
+          "extra_detected_frames": [],
+          "all_confirmed": {
+            "tp": 24,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact": true
+          }
+        }
+      }
+    },
+    {
+      "clip": "fuzhou_3_02_00",
+      "cohort": "nine_training",
+      "before": [
+        11,
+        39,
+        56,
+        75,
+        96,
+        119,
+        154,
+        170,
+        191,
+        222,
+        244,
+        274,
+        301
+      ],
+      "after": [
+        11,
+        40,
+        56,
+        75,
+        96,
+        119,
+        154,
+        170,
+        191,
+        222,
+        244,
+        274,
+        301
+      ],
+      "removed": [
+        39
+      ],
+      "added": [
+        40
+      ],
+      "scores_before": {
+        "50ms": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 0,
+          "mae_ms": 30.769230769230518,
+          "bias_ms": -24.615384615384357,
+          "point_matches": [
+            {
+              "reference_frame": 12,
+              "detected_frame": 11,
+              "error_ms": -39.99999999999998
+            },
+            {
+              "reference_frame": 38,
+              "detected_frame": 39,
+              "error_ms": 40.000000000000036
+            },
+            {
+              "reference_frame": 57,
+              "detected_frame": 56,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 76,
+              "detected_frame": 75,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 97,
+              "detected_frame": 96,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 119,
+              "detected_frame": 119,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 154,
+              "detected_frame": 154,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 171,
+              "detected_frame": 170,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 192,
+              "detected_frame": 191,
+              "error_ms": -39.99999999999915
+            },
+            {
+              "reference_frame": 223,
+              "detected_frame": 222,
+              "error_ms": -39.99999999999915
+            },
+            {
+              "reference_frame": 245,
+              "detected_frame": 244,
+              "error_ms": -40.000000000000924
+            },
+            {
+              "reference_frame": 274,
+              "detected_frame": 274,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 302,
+              "detected_frame": 301,
+              "error_ms": -39.99999999999737
+            }
+          ],
+          "missed_point_frames": [],
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "interval_only_missed": 0,
+          "interval_matches": [],
+          "missed_intervals": [],
+          "extra_detected_frames": [],
+          "all_confirmed": {
+            "tp": 13,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact": true
+          }
+        },
+        "100ms": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 0,
+          "mae_ms": 30.769230769230518,
+          "bias_ms": -24.615384615384357,
+          "point_matches": [
+            {
+              "reference_frame": 12,
+              "detected_frame": 11,
+              "error_ms": -39.99999999999998
+            },
+            {
+              "reference_frame": 38,
+              "detected_frame": 39,
+              "error_ms": 40.000000000000036
+            },
+            {
+              "reference_frame": 57,
+              "detected_frame": 56,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 76,
+              "detected_frame": 75,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 97,
+              "detected_frame": 96,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 119,
+              "detected_frame": 119,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 154,
+              "detected_frame": 154,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 171,
+              "detected_frame": 170,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 192,
+              "detected_frame": 191,
+              "error_ms": -39.99999999999915
+            },
+            {
+              "reference_frame": 223,
+              "detected_frame": 222,
+              "error_ms": -39.99999999999915
+            },
+            {
+              "reference_frame": 245,
+              "detected_frame": 244,
+              "error_ms": -40.000000000000924
+            },
+            {
+              "reference_frame": 274,
+              "detected_frame": 274,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 302,
+              "detected_frame": 301,
+              "error_ms": -39.99999999999737
+            }
+          ],
+          "missed_point_frames": [],
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "interval_only_missed": 0,
+          "interval_matches": [],
+          "missed_intervals": [],
+          "extra_detected_frames": [],
+          "all_confirmed": {
+            "tp": 13,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact": true
+          }
+        }
+      },
+      "scores_after": {
+        "50ms": {
+          "tp": 12,
+          "fp": 1,
+          "fn": 1,
+          "mae_ms": 29.999999999999726,
+          "bias_ms": -29.999999999999726,
+          "point_matches": [
+            {
+              "reference_frame": 12,
+              "detected_frame": 11,
+              "error_ms": -39.99999999999998
+            },
+            {
+              "reference_frame": 57,
+              "detected_frame": 56,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 76,
+              "detected_frame": 75,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 97,
+              "detected_frame": 96,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 119,
+              "detected_frame": 119,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 154,
+              "detected_frame": 154,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 171,
+              "detected_frame": 170,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 192,
+              "detected_frame": 191,
+              "error_ms": -39.99999999999915
+            },
+            {
+              "reference_frame": 223,
+              "detected_frame": 222,
+              "error_ms": -39.99999999999915
+            },
+            {
+              "reference_frame": 245,
+              "detected_frame": 244,
+              "error_ms": -40.000000000000924
+            },
+            {
+              "reference_frame": 274,
+              "detected_frame": 274,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 302,
+              "detected_frame": 301,
+              "error_ms": -39.99999999999737
+            }
+          ],
+          "missed_point_frames": [
+            38
+          ],
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "interval_only_missed": 0,
+          "interval_matches": [],
+          "missed_intervals": [],
+          "extra_detected_frames": [
+            40
+          ],
+          "all_confirmed": {
+            "tp": 12,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.9230769230769231,
+            "recall": 0.9230769230769231,
+            "f1": 0.9230769230769231,
+            "exact": false
+          }
+        },
+        "100ms": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 0,
+          "mae_ms": 33.8461538461536,
+          "bias_ms": -21.53846153846128,
+          "point_matches": [
+            {
+              "reference_frame": 12,
+              "detected_frame": 11,
+              "error_ms": -39.99999999999998
+            },
+            {
+              "reference_frame": 38,
+              "detected_frame": 40,
+              "error_ms": 80.00000000000007
+            },
+            {
+              "reference_frame": 57,
+              "detected_frame": 56,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 76,
+              "detected_frame": 75,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 97,
+              "detected_frame": 96,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 119,
+              "detected_frame": 119,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 154,
+              "detected_frame": 154,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 171,
+              "detected_frame": 170,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 192,
+              "detected_frame": 191,
+              "error_ms": -39.99999999999915
+            },
+            {
+              "reference_frame": 223,
+              "detected_frame": 222,
+              "error_ms": -39.99999999999915
+            },
+            {
+              "reference_frame": 245,
+              "detected_frame": 244,
+              "error_ms": -40.000000000000924
+            },
+            {
+              "reference_frame": 274,
+              "detected_frame": 274,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 302,
+              "detected_frame": 301,
+              "error_ms": -39.99999999999737
+            }
+          ],
+          "missed_point_frames": [],
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "interval_only_missed": 0,
+          "interval_matches": [],
+          "missed_intervals": [],
+          "extra_detected_frames": [],
+          "all_confirmed": {
+            "tp": 13,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact": true
+          }
+        }
+      }
+    },
+    {
+      "clip": "fuzhou_3_07_05",
+      "cohort": "nine_training",
+      "before": [
+        19,
+        50,
+        66,
+        90,
+        116
+      ],
+      "after": [
+        18,
+        50,
+        66,
+        90,
+        116
+      ],
+      "removed": [
+        19
+      ],
+      "added": [
+        18
+      ],
+      "scores_before": {
+        "50ms": {
+          "tp": 4,
+          "fp": 1,
+          "fn": 1,
+          "mae_ms": 9.999999999999787,
+          "bias_ms": 9.999999999999787,
+          "point_matches": [
+            {
+              "reference_frame": 19,
+              "detected_frame": 19,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 50,
+              "detected_frame": 50,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 66,
+              "detected_frame": 66,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 115,
+              "detected_frame": 116,
+              "error_ms": 39.99999999999915
+            }
+          ],
+          "missed_point_frames": [
+            92
+          ],
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "interval_only_missed": 0,
+          "interval_matches": [],
+          "missed_intervals": [],
+          "extra_detected_frames": [
+            90
+          ],
+          "all_confirmed": {
+            "tp": 4,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.8,
+            "recall": 0.8,
+            "f1": 0.8,
+            "exact": false
+          }
+        },
+        "100ms": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "mae_ms": 23.999999999999844,
+          "bias_ms": -8.000000000000185,
+          "point_matches": [
+            {
+              "reference_frame": 19,
+              "detected_frame": 19,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 50,
+              "detected_frame": 50,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 66,
+              "detected_frame": 66,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 92,
+              "detected_frame": 90,
+              "error_ms": -80.00000000000007
+            },
+            {
+              "reference_frame": 115,
+              "detected_frame": 116,
+              "error_ms": 39.99999999999915
+            }
+          ],
+          "missed_point_frames": [],
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "interval_only_missed": 0,
+          "interval_matches": [],
+          "missed_intervals": [],
+          "extra_detected_frames": [],
+          "all_confirmed": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact": true
+          }
+        }
+      },
+      "scores_after": {
+        "50ms": {
+          "tp": 4,
+          "fp": 1,
+          "fn": 1,
+          "mae_ms": 19.999999999999794,
+          "bias_ms": -2.220446049250313e-13,
+          "point_matches": [
+            {
+              "reference_frame": 19,
+              "detected_frame": 18,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 50,
+              "detected_frame": 50,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 66,
+              "detected_frame": 66,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 115,
+              "detected_frame": 116,
+              "error_ms": 39.99999999999915
+            }
+          ],
+          "missed_point_frames": [
+            92
+          ],
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "interval_only_missed": 0,
+          "interval_matches": [],
+          "missed_intervals": [],
+          "extra_detected_frames": [
+            90
+          ],
+          "all_confirmed": {
+            "tp": 4,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.8,
+            "recall": 0.8,
+            "f1": 0.8,
+            "exact": false
+          }
+        },
+        "100ms": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "mae_ms": 31.999999999999847,
+          "bias_ms": -16.000000000000192,
+          "point_matches": [
+            {
+              "reference_frame": 19,
+              "detected_frame": 18,
+              "error_ms": -40.000000000000036
+            },
+            {
+              "reference_frame": 50,
+              "detected_frame": 50,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 66,
+              "detected_frame": 66,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 92,
+              "detected_frame": 90,
+              "error_ms": -80.00000000000007
+            },
+            {
+              "reference_frame": 115,
+              "detected_frame": 116,
+              "error_ms": 39.99999999999915
+            }
+          ],
+          "missed_point_frames": [],
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "interval_only_missed": 0,
+          "interval_matches": [],
+          "missed_intervals": [],
+          "extra_detected_frames": [],
+          "all_confirmed": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact": true
+          }
+        }
+      }
+    },
+    {
+      "clip": "bangkok_1_05_02",
+      "cohort": "nine_training",
+      "before": [
+        1,
+        53,
+        66,
+        79,
+        101,
+        130,
+        161,
+        174,
+        200,
+        221,
+        245,
+        284,
+        312,
+        347,
+        373,
+        403,
+        443,
+        468,
+        498,
+        537,
+        551,
+        573,
+        592,
+        618,
+        654,
+        684,
+        702
+      ],
+      "after": [
+        1,
+        52,
+        66,
+        79,
+        101,
+        130,
+        161,
+        174,
+        200,
+        221,
+        245,
+        284,
+        312,
+        347,
+        373,
+        403,
+        443,
+        468,
+        498,
+        537,
+        551,
+        573,
+        592,
+        618,
+        654,
+        684,
+        702
+      ],
+      "removed": [
+        53
+      ],
+      "added": [
+        52
+      ],
+      "scores_before": {
+        "50ms": {
+          "tp": 25,
+          "fp": 2,
+          "fn": 1,
+          "mae_ms": 6.666666666666785,
+          "bias_ms": 6.666666666666785,
+          "point_matches": [
+            {
+              "reference_frame": 1,
+              "detected_frame": 1,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 66,
+              "detected_frame": 66,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 79,
+              "detected_frame": 79,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 101,
+              "detected_frame": 101,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 130,
+              "detected_frame": 130,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 161,
+              "detected_frame": 161,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 174,
+              "detected_frame": 174,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 200,
+              "detected_frame": 200,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 245,
+              "detected_frame": 245,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 284,
+              "detected_frame": 284,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 312,
+              "detected_frame": 312,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 347,
+              "detected_frame": 347,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 373,
+              "detected_frame": 373,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 403,
+              "detected_frame": 403,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 442,
+              "detected_frame": 443,
+              "error_ms": 33.333333333333215
+            },
+            {
+              "reference_frame": 468,
+              "detected_frame": 468,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 497,
+              "detected_frame": 498,
+              "error_ms": 33.33333333333499
+            },
+            {
+              "reference_frame": 537,
+              "detected_frame": 537,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 550,
+              "detected_frame": 551,
+              "error_ms": 33.33333333333499
+            },
+            {
+              "reference_frame": 573,
+              "detected_frame": 573,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 592,
+              "detected_frame": 592,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 618,
+              "detected_frame": 618,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 654,
+              "detected_frame": 654,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 683,
+              "detected_frame": 684,
+              "error_ms": 33.33333333333499
+            },
+            {
+              "reference_frame": 701,
+              "detected_frame": 702,
+              "error_ms": 33.33333333333144
+            }
+          ],
+          "missed_point_frames": [
+            219
+          ],
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "interval_only_missed": 0,
+          "interval_matches": [],
+          "missed_intervals": [],
+          "extra_detected_frames": [
+            53,
+            221
+          ],
+          "all_confirmed": {
+            "tp": 25,
+            "fp": 2,
+            "fn": 1,
+            "precision": 0.9259259259259259,
+            "recall": 0.9615384615384616,
+            "f1": 0.9433962264150944,
+            "exact": false
+          }
+        },
+        "100ms": {
+          "tp": 26,
+          "fp": 1,
+          "fn": 0,
+          "mae_ms": 8.97435897435908,
+          "bias_ms": 8.97435897435908,
+          "point_matches": [
+            {
+              "reference_frame": 1,
+              "detected_frame": 1,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 66,
+              "detected_frame": 66,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 79,
+              "detected_frame": 79,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 101,
+              "detected_frame": 101,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 130,
+              "detected_frame": 130,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 161,
+              "detected_frame": 161,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 174,
+              "detected_frame": 174,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 200,
+              "detected_frame": 200,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 219,
+              "detected_frame": 221,
+              "error_ms": 66.66666666666643
+            },
+            {
+              "reference_frame": 245,
+              "detected_frame": 245,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 284,
+              "detected_frame": 284,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 312,
+              "detected_frame": 312,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 347,
+              "detected_frame": 347,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 373,
+              "detected_frame": 373,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 403,
+              "detected_frame": 403,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 442,
+              "detected_frame": 443,
+              "error_ms": 33.333333333333215
+            },
+            {
+              "reference_frame": 468,
+              "detected_frame": 468,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 497,
+              "detected_frame": 498,
+              "error_ms": 33.33333333333499
+            },
+            {
+              "reference_frame": 537,
+              "detected_frame": 537,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 550,
+              "detected_frame": 551,
+              "error_ms": 33.33333333333499
+            },
+            {
+              "reference_frame": 573,
+              "detected_frame": 573,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 592,
+              "detected_frame": 592,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 618,
+              "detected_frame": 618,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 654,
+              "detected_frame": 654,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 683,
+              "detected_frame": 684,
+              "error_ms": 33.33333333333499
+            },
+            {
+              "reference_frame": 701,
+              "detected_frame": 702,
+              "error_ms": 33.33333333333144
+            }
+          ],
+          "missed_point_frames": [],
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "interval_only_missed": 0,
+          "interval_matches": [],
+          "missed_intervals": [],
+          "extra_detected_frames": [
+            53
+          ],
+          "all_confirmed": {
+            "tp": 26,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.9629629629629629,
+            "recall": 1.0,
+            "f1": 0.9811320754716981,
+            "exact": false
+          }
+        }
+      },
+      "scores_after": {
+        "50ms": {
+          "tp": 25,
+          "fp": 2,
+          "fn": 1,
+          "mae_ms": 6.666666666666785,
+          "bias_ms": 6.666666666666785,
+          "point_matches": [
+            {
+              "reference_frame": 1,
+              "detected_frame": 1,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 66,
+              "detected_frame": 66,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 79,
+              "detected_frame": 79,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 101,
+              "detected_frame": 101,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 130,
+              "detected_frame": 130,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 161,
+              "detected_frame": 161,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 174,
+              "detected_frame": 174,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 200,
+              "detected_frame": 200,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 245,
+              "detected_frame": 245,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 284,
+              "detected_frame": 284,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 312,
+              "detected_frame": 312,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 347,
+              "detected_frame": 347,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 373,
+              "detected_frame": 373,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 403,
+              "detected_frame": 403,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 442,
+              "detected_frame": 443,
+              "error_ms": 33.333333333333215
+            },
+            {
+              "reference_frame": 468,
+              "detected_frame": 468,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 497,
+              "detected_frame": 498,
+              "error_ms": 33.33333333333499
+            },
+            {
+              "reference_frame": 537,
+              "detected_frame": 537,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 550,
+              "detected_frame": 551,
+              "error_ms": 33.33333333333499
+            },
+            {
+              "reference_frame": 573,
+              "detected_frame": 573,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 592,
+              "detected_frame": 592,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 618,
+              "detected_frame": 618,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 654,
+              "detected_frame": 654,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 683,
+              "detected_frame": 684,
+              "error_ms": 33.33333333333499
+            },
+            {
+              "reference_frame": 701,
+              "detected_frame": 702,
+              "error_ms": 33.33333333333144
+            }
+          ],
+          "missed_point_frames": [
+            219
+          ],
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "interval_only_missed": 0,
+          "interval_matches": [],
+          "missed_intervals": [],
+          "extra_detected_frames": [
+            52,
+            221
+          ],
+          "all_confirmed": {
+            "tp": 25,
+            "fp": 2,
+            "fn": 1,
+            "precision": 0.9259259259259259,
+            "recall": 0.9615384615384616,
+            "f1": 0.9433962264150944,
+            "exact": false
+          }
+        },
+        "100ms": {
+          "tp": 26,
+          "fp": 1,
+          "fn": 0,
+          "mae_ms": 8.97435897435908,
+          "bias_ms": 8.97435897435908,
+          "point_matches": [
+            {
+              "reference_frame": 1,
+              "detected_frame": 1,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 66,
+              "detected_frame": 66,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 79,
+              "detected_frame": 79,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 101,
+              "detected_frame": 101,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 130,
+              "detected_frame": 130,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 161,
+              "detected_frame": 161,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 174,
+              "detected_frame": 174,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 200,
+              "detected_frame": 200,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 219,
+              "detected_frame": 221,
+              "error_ms": 66.66666666666643
+            },
+            {
+              "reference_frame": 245,
+              "detected_frame": 245,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 284,
+              "detected_frame": 284,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 312,
+              "detected_frame": 312,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 347,
+              "detected_frame": 347,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 373,
+              "detected_frame": 373,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 403,
+              "detected_frame": 403,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 442,
+              "detected_frame": 443,
+              "error_ms": 33.333333333333215
+            },
+            {
+              "reference_frame": 468,
+              "detected_frame": 468,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 497,
+              "detected_frame": 498,
+              "error_ms": 33.33333333333499
+            },
+            {
+              "reference_frame": 537,
+              "detected_frame": 537,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 550,
+              "detected_frame": 551,
+              "error_ms": 33.33333333333499
+            },
+            {
+              "reference_frame": 573,
+              "detected_frame": 573,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 592,
+              "detected_frame": 592,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 618,
+              "detected_frame": 618,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 654,
+              "detected_frame": 654,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 683,
+              "detected_frame": 684,
+              "error_ms": 33.33333333333499
+            },
+            {
+              "reference_frame": 701,
+              "detected_frame": 702,
+              "error_ms": 33.33333333333144
+            }
+          ],
+          "missed_point_frames": [],
+          "interval_only_found": 0,
+          "interval_only_total": 0,
+          "interval_only_missed": 0,
+          "interval_matches": [],
+          "missed_intervals": [],
+          "extra_detected_frames": [
+            52
+          ],
+          "all_confirmed": {
+            "tp": 26,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.9629629629629629,
+            "recall": 1.0,
+            "f1": 0.9811320754716981,
+            "exact": false
+          }
+        }
+      }
+    },
+    {
+      "clip": "professional_match4_2_05_07",
+      "cohort": "six_promoted_training",
+      "before": [
+        20,
+        51,
+        64,
+        94,
+        126,
+        144,
+        159,
+        194,
+        215,
+        240,
+        264,
+        317,
+        338,
+        361
+      ],
+      "after": [
+        20,
+        51,
+        64,
+        94,
+        144,
+        159,
+        194,
+        215,
+        240,
+        264,
+        318,
+        338,
+        361
+      ],
+      "removed": [
+        126,
+        317
+      ],
+      "added": [
+        318
+      ],
+      "scores_before": {
+        "50ms": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 0,
+          "mae_ms": 3.076923076923148,
+          "bias_ms": -3.076923076923148,
+          "point_matches": [
+            {
+              "reference_frame": 20,
+              "detected_frame": 20,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 51,
+              "detected_frame": 51,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 64,
+              "detected_frame": 64,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 94,
+              "detected_frame": 94,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 126,
+              "detected_frame": 126,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 144,
+              "detected_frame": 144,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 159,
+              "detected_frame": 159,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 194,
+              "detected_frame": 194,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 215,
+              "detected_frame": 215,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 240,
+              "detected_frame": 240,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 264,
+              "detected_frame": 264,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 338,
+              "detected_frame": 338,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 362,
+              "detected_frame": 361,
+              "error_ms": -40.000000000000924
+            }
+          ],
+          "missed_point_frames": [],
+          "interval_only_found": 1,
+          "interval_only_total": 1,
+          "interval_only_missed": 0,
+          "interval_matches": [
+            {
+              "range_inclusive": [
+                314,
+                316
+              ],
+              "detected_frame": 317
+            }
+          ],
+          "missed_intervals": [],
+          "extra_detected_frames": [],
+          "all_confirmed": {
+            "tp": 14,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact": true
+          }
+        },
+        "100ms": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 0,
+          "mae_ms": 3.076923076923148,
+          "bias_ms": -3.076923076923148,
+          "point_matches": [
+            {
+              "reference_frame": 20,
+              "detected_frame": 20,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 51,
+              "detected_frame": 51,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 64,
+              "detected_frame": 64,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 94,
+              "detected_frame": 94,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 126,
+              "detected_frame": 126,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 144,
+              "detected_frame": 144,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 159,
+              "detected_frame": 159,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 194,
+              "detected_frame": 194,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 215,
+              "detected_frame": 215,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 240,
+              "detected_frame": 240,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 264,
+              "detected_frame": 264,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 338,
+              "detected_frame": 338,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 362,
+              "detected_frame": 361,
+              "error_ms": -40.000000000000924
+            }
+          ],
+          "missed_point_frames": [],
+          "interval_only_found": 1,
+          "interval_only_total": 1,
+          "interval_only_missed": 0,
+          "interval_matches": [
+            {
+              "range_inclusive": [
+                314,
+                316
+              ],
+              "detected_frame": 317
+            }
+          ],
+          "missed_intervals": [],
+          "extra_detected_frames": [],
+          "all_confirmed": {
+            "tp": 14,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact": true
+          }
+        }
+      },
+      "scores_after": {
+        "50ms": {
+          "tp": 12,
+          "fp": 1,
+          "fn": 1,
+          "mae_ms": 3.3333333333334103,
+          "bias_ms": -3.3333333333334103,
+          "point_matches": [
+            {
+              "reference_frame": 20,
+              "detected_frame": 20,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 51,
+              "detected_frame": 51,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 64,
+              "detected_frame": 64,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 94,
+              "detected_frame": 94,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 144,
+              "detected_frame": 144,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 159,
+              "detected_frame": 159,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 194,
+              "detected_frame": 194,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 215,
+              "detected_frame": 215,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 240,
+              "detected_frame": 240,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 264,
+              "detected_frame": 264,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 338,
+              "detected_frame": 338,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 362,
+              "detected_frame": 361,
+              "error_ms": -40.000000000000924
+            }
+          ],
+          "missed_point_frames": [
+            126
+          ],
+          "interval_only_found": 0,
+          "interval_only_total": 1,
+          "interval_only_missed": 1,
+          "interval_matches": [],
+          "missed_intervals": [
+            [
+              314,
+              316
+            ]
+          ],
+          "extra_detected_frames": [
+            318
+          ],
+          "all_confirmed": {
+            "tp": 12,
+            "fp": 1,
+            "fn": 2,
+            "precision": 0.9230769230769231,
+            "recall": 0.8571428571428571,
+            "f1": 0.8888888888888888,
+            "exact": false
+          }
+        },
+        "100ms": {
+          "tp": 12,
+          "fp": 0,
+          "fn": 1,
+          "mae_ms": 3.3333333333334103,
+          "bias_ms": -3.3333333333334103,
+          "point_matches": [
+            {
+              "reference_frame": 20,
+              "detected_frame": 20,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 51,
+              "detected_frame": 51,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 64,
+              "detected_frame": 64,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 94,
+              "detected_frame": 94,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 144,
+              "detected_frame": 144,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 159,
+              "detected_frame": 159,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 194,
+              "detected_frame": 194,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 215,
+              "detected_frame": 215,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 240,
+              "detected_frame": 240,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 264,
+              "detected_frame": 264,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 338,
+              "detected_frame": 338,
+              "error_ms": 0.0
+            },
+            {
+              "reference_frame": 362,
+              "detected_frame": 361,
+              "error_ms": -40.000000000000924
+            }
+          ],
+          "missed_point_frames": [
+            126
+          ],
+          "interval_only_found": 1,
+          "interval_only_total": 1,
+          "interval_only_missed": 0,
+          "interval_matches": [
+            {
+              "range_inclusive": [
+                314,
+                316
+              ],
+              "detected_frame": 318
+            }
+          ],
+          "missed_intervals": [],
+          "extra_detected_frames": [],
+          "all_confirmed": {
+            "tp": 13,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.9285714285714286,
+            "f1": 0.9629629629629629,
+            "exact": false
+          }
+        }
+      }
+    }
+  ],
+  "changed_camera_window_frames": {
+    "raw": [
+      {
+        "clip": "2_02_05",
+        "window": [
+          15,
+          75
+        ],
+        "references": [
+          23,
+          39,
+          59
+        ],
+        "before": [
+          22,
+          39,
+          58
+        ],
+        "after": [
+          21,
+          39,
+          58
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "2_02_05",
+        "window": [
+          135,
+          195
+        ],
+        "references": [
+          145,
+          168,
+          192
+        ],
+        "before": [
+          147,
+          169,
+          190
+        ],
+        "after": [
+          147,
+          169,
+          191
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 2,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "2_02_05",
+        "window": [
+          175,
+          235
+        ],
+        "references": [
+          192,
+          210
+        ],
+        "before": [
+          190,
+          213
+        ],
+        "after": [
+          190,
+          211
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 2,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "3_18_17",
+        "window": [
+          335,
+          395
+        ],
+        "references": [
+          350,
+          386
+        ],
+        "before": [
+          352,
+          387
+        ],
+        "after": [
+          335,
+          352,
+          387
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "match1_1_02_00",
+        "window": [
+          15,
+          75
+        ],
+        "references": [
+          30,
+          51
+        ],
+        "before": [
+          15,
+          29,
+          51
+        ],
+        "after": [
+          15,
+          30,
+          51
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "match1_1_02_00",
+        "window": [
+          55,
+          115
+        ],
+        "references": [
+          76,
+          103
+        ],
+        "before": [
+          76,
+          104
+        ],
+        "after": [
+          55,
+          76,
+          104
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "match1_1_02_00",
+        "window": [
+          135,
+          195
+        ],
+        "references": [
+          142,
+          170
+        ],
+        "before": [
+          144,
+          171,
+          187
+        ],
+        "after": [
+          144,
+          171
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "match1_1_02_00",
+        "window": [
+          215,
+          275
+        ],
+        "references": [
+          220,
+          245
+        ],
+        "before": [
+          221,
+          246
+        ],
+        "after": [
+          220,
+          246
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "match1_1_02_00",
+        "window": [
+          255,
+          315
+        ],
+        "references": [
+          285,
+          309
+        ],
+        "before": [
+          285
+        ],
+        "after": [
+          285,
+          310
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "fuzhou_3_02_00",
+        "window": [
+          55,
+          115
+        ],
+        "references": [
+          57,
+          76,
+          97
+        ],
+        "before": [
+          55,
+          75,
+          96
+        ],
+        "after": [
+          56,
+          75,
+          96
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 1,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 1,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 1,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "fuzhou_3_02_00",
+        "window": [
+          175,
+          235
+        ],
+        "references": [
+          192,
+          223
+        ],
+        "before": [
+          176,
+          192
+        ],
+        "after": [
+          177,
+          192
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "fuzhou_3_02_00",
+        "window": [
+          215,
+          275
+        ],
+        "references": [
+          223,
+          245,
+          274
+        ],
+        "before": [
+          244
+        ],
+        "after": [
+          218,
+          244
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 2,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 2,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 2,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 2,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "fuzhou_3_07_05",
+        "window": [
+          15,
+          75
+        ],
+        "references": [
+          19,
+          50,
+          66
+        ],
+        "before": [
+          16,
+          50,
+          66
+        ],
+        "after": [
+          17,
+          50,
+          66
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 1,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "fuzhou_3_07_05",
+        "window": [
+          95,
+          155
+        ],
+        "references": [
+          115
+        ],
+        "before": [
+          117
+        ],
+        "after": [
+          95,
+          117
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "bangkok_1_02_00",
+        "window": [
+          215,
+          275
+        ],
+        "references": [
+          237,
+          268
+        ],
+        "before": [
+          215,
+          237,
+          268
+        ],
+        "after": [
+          216,
+          237,
+          268
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "bangkok_1_02_00",
+        "window": [
+          415,
+          475
+        ],
+        "references": [
+          425,
+          456
+        ],
+        "before": [
+          426,
+          457
+        ],
+        "after": [
+          416,
+          426,
+          457
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "bangkok_1_05_02",
+        "window": [
+          575,
+          635
+        ],
+        "references": [
+          592,
+          618
+        ],
+        "before": [
+          575,
+          592,
+          619
+        ],
+        "after": [
+          576,
+          592,
+          619
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      }
+    ],
+    "enhanced": [
+      {
+        "clip": "1_03_02",
+        "window": [
+          15,
+          75
+        ],
+        "references": [
+          22,
+          45,
+          54
+        ],
+        "before": [
+          21,
+          42,
+          54
+        ],
+        "after": [
+          20,
+          42,
+          54
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 2,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "2_02_05",
+        "window": [
+          15,
+          75
+        ],
+        "references": [
+          23,
+          39,
+          59
+        ],
+        "before": [
+          22,
+          39,
+          58
+        ],
+        "after": [
+          21,
+          39,
+          58
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "2_02_05",
+        "window": [
+          135,
+          195
+        ],
+        "references": [
+          145,
+          168,
+          192
+        ],
+        "before": [
+          147,
+          168,
+          190
+        ],
+        "after": [
+          147,
+          168,
+          191
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 2,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "2_02_05",
+        "window": [
+          175,
+          235
+        ],
+        "references": [
+          192,
+          210
+        ],
+        "before": [
+          190,
+          211
+        ],
+        "after": [
+          175,
+          190,
+          211
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "2_02_05",
+        "window": [
+          215,
+          275
+        ],
+        "references": [
+          237
+        ],
+        "before": [
+          215,
+          237
+        ],
+        "after": [
+          216,
+          237
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "3_18_17",
+        "window": [
+          135,
+          195
+        ],
+        "references": [
+          154,
+          185
+        ],
+        "before": [
+          152
+        ],
+        "after": [
+          135,
+          153
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 2,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "3_18_17",
+        "window": [
+          215,
+          275
+        ],
+        "references": [
+          220,
+          244,
+          265
+        ],
+        "before": [
+          219,
+          244,
+          266
+        ],
+        "after": [
+          219,
+          244,
+          267
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "3_18_17",
+        "window": [
+          335,
+          395
+        ],
+        "references": [
+          350,
+          386
+        ],
+        "before": [
+          350,
+          387
+        ],
+        "after": [
+          335,
+          350,
+          387
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "3_18_17",
+        "window": [
+          415,
+          475
+        ],
+        "references": [
+          428,
+          453
+        ],
+        "before": [
+          427,
+          453
+        ],
+        "after": [
+          415,
+          427,
+          453
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "match1_1_02_00",
+        "window": [
+          55,
+          115
+        ],
+        "references": [
+          76,
+          103
+        ],
+        "before": [
+          76,
+          104
+        ],
+        "after": [
+          55,
+          76,
+          104
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "match1_1_02_00",
+        "window": [
+          135,
+          195
+        ],
+        "references": [
+          142,
+          170
+        ],
+        "before": [
+          144,
+          170,
+          187
+        ],
+        "after": [
+          142,
+          171
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "match1_1_02_00",
+        "window": [
+          215,
+          275
+        ],
+        "references": [
+          220,
+          245
+        ],
+        "before": [
+          221,
+          246
+        ],
+        "after": [
+          220,
+          246
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "fuzhou_3_02_00",
+        "window": [
+          55,
+          115
+        ],
+        "references": [
+          57,
+          76,
+          97
+        ],
+        "before": [
+          75,
+          96
+        ],
+        "after": [
+          56,
+          75,
+          96
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 1,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 1,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "fuzhou_3_02_00",
+        "window": [
+          135,
+          195
+        ],
+        "references": [
+          154,
+          171,
+          192
+        ],
+        "before": [
+          154,
+          170,
+          191
+        ],
+        "after": [
+          154,
+          170,
+          193
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 1,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 1,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "fuzhou_3_02_00",
+        "window": [
+          175,
+          235
+        ],
+        "references": [
+          192,
+          223
+        ],
+        "before": [
+          176,
+          191
+        ],
+        "after": [
+          177,
+          191
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "fuzhou_3_02_00",
+        "window": [
+          215,
+          275
+        ],
+        "references": [
+          223,
+          245,
+          274
+        ],
+        "before": [
+          244
+        ],
+        "after": [
+          218,
+          244
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 2,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 2,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 2,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 2,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "fuzhou_3_07_05",
+        "window": [
+          15,
+          75
+        ],
+        "references": [
+          19,
+          50,
+          66
+        ],
+        "before": [
+          16,
+          50,
+          66
+        ],
+        "after": [
+          17,
+          50,
+          66
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 1,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "bangkok_1_02_00",
+        "window": [
+          415,
+          475
+        ],
+        "references": [
+          425,
+          456
+        ],
+        "before": [
+          426,
+          457
+        ],
+        "after": [
+          416,
+          426,
+          457
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "bangkok_1_05_02",
+        "window": [
+          55,
+          115
+        ],
+        "references": [
+          66,
+          79,
+          101
+        ],
+        "before": [
+          66,
+          80,
+          101
+        ],
+        "after": [
+          66,
+          79,
+          101
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "bangkok_1_05_02",
+        "window": [
+          175,
+          235
+        ],
+        "references": [
+          200,
+          219
+        ],
+        "before": [
+          200,
+          220
+        ],
+        "after": [
+          200,
+          221
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 1,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "bangkok_1_05_02",
+        "window": [
+          255,
+          315
+        ],
+        "references": [
+          284,
+          312
+        ],
+        "before": [
+          285,
+          312
+        ],
+        "after": [
+          284,
+          312
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 1,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 1,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 1,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 0,
+            "right_tp": 1,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "bangkok_1_05_02",
+        "window": [
+          495,
+          555
+        ],
+        "references": [
+          497,
+          537,
+          550
+        ],
+        "before": [
+          498,
+          537,
+          551
+        ],
+        "after": [
+          497,
+          537,
+          551
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 1,
+            "left_fp": 0,
+            "right_tp": 1,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 1,
+            "left_fp": 0,
+            "right_tp": 1,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 1,
+            "left_fp": 0,
+            "right_tp": 1,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "left_tp": 1,
+            "left_fp": 0,
+            "right_tp": 1,
+            "right_fp": 0
+          }
+        }
+      },
+      {
+        "clip": "bangkok_1_05_02",
+        "window": [
+          575,
+          635
+        ],
+        "references": [
+          592,
+          618
+        ],
+        "before": [
+          575,
+          592,
+          618
+        ],
+        "after": [
+          576,
+          592,
+          619
+        ],
+        "scores_before": {
+          "50": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        },
+        "scores_after": {
+          "50": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          },
+          "100": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "left_tp": 0,
+            "left_fp": 1,
+            "right_tp": 0,
+            "right_fp": 0
+          }
+        }
+      }
+    ]
+  },
+  "inference_has_no_new_deletion_rule": true,
+  "new_independent_test_opened": false,
+  "script_sha256": "026dade8a0443129aceb2eec15fb42dcfb6e4c8dba716708989ccb240d088b71"
+}

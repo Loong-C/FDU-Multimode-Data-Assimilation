@@ -1,0 +1,73 @@
+"""Freeze and run the optional early-contact addition against the native negative control."""
+from datetime import datetime,timezone
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess,sys,time
+
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT))
+WORK=ROOT/'data/work/hit_native_boundary_positive'
+PLAN=WORK/'invocation.json'
+PARENT=ROOT/'results/hit_detection/rally_hit_raw.npz'
+CONTROL=ROOT/'results/hit_detection/native-backend-boundary-development/boundary/rally_hit_native_boundary.npz'
+MODEL=WORK/'rally_hit_native_boundary_positive.npz'
+PARENT_SHA='6c77beb994cc273145c2cbc872846a7e3fa5b29b6afa8c5c2cc2650181c4fed4'
+CONTROL_SHA='0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0'
+def digest(path,lf=False):
+    value=Path(path).read_bytes()
+    return sha256(value.replace(b'\r\n',b'\n') if lf else value).hexdigest()
+def write(path,value):path.write_text(json.dumps(value,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+def stamp():return datetime.now(timezone.utc).isoformat()
+def freeze():
+    from scripts.evaluate_hit_native import code_provenance
+    assert digest(PARENT)==PARENT_SHA and digest(CONTROL)==CONTROL_SHA
+    pair=ROOT/'results/hit_detection/boundary-positive-proposal/dataset-pair-summary.json'
+    data=json.loads(pair.read_bytes())
+    assert data['exact_old_prefix_x_y_equal'] and data['old_sequences']==4408 and data['new_sequences']==4856
+    files=('scripts/train_hit_raw_adaptation.py','scripts/train_hit_rally.py','scripts/train_hit_detector.py',
+           'scripts/hit_training_data.py','scripts/hit_exposed_training.py','scripts/hit_boundary_training.py',
+           'data/work/trace_training_exit.py','data/work/run_boundary_positive.py')
+    command=[sys.executable,'-u',str(ROOT/'data/work/trace_training_exit.py'),str(WORK/'trace.jsonl'),
+        '--model',str(PARENT),'--output',str(MODEL),'--epochs','6','--learning-rate','0.0001',
+        '--camera-views','1','--camera-target-policy','visible-events-v2','--include-exposed-v2',
+        '--threads','2','--device','cuda','--norm-scope','frame','--gru-training-backend','auto',
+        '--boundary-negative-views','1','--boundary-positive-views','1']
+    plan=dict(created_utc=stamp(),start_revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+        parent_model_sha256=PARENT_SHA,control_model_sha256=CONTROL_SHA,control_model=str(CONTROL),model=str(MODEL),
+        code=code_provenance(),training_source_lf_sha256={p:digest(ROOT/p,True) for p in files},
+        verified_dataset_pair_sha256=digest(pair),command=command,
+        comparison='Existing native-backend negative-only control versus same raw parent, seeds 7613/17613, six epochs, learning rate, frame normalization, camera views, negative views and fifteen exposed raw clips, adding only the optional positive examples. No Fuzhou review overlay. Original 4408 input/target prefix and RNG decisions verified unchanged; the additional examples also change shuffle composition and optimizer update count. This is a recipe comparison, not a matched-update causal estimate.',
+        expected_dataset_sequences=4856,control_dataset_sequences=4408,expected_batches_per_epoch=152,
+        control_batches_per_epoch=138,expected_optimizer_updates_per_member=912,control_optimizer_updates_per_member=828,
+        selection='Unchanged checkpoint and decoder selection on existing two BFMD validation matches and exposed raw augmentations.',
+        downstream_checks=['15 full training clips at native source clocks','102 fixed overlapping camera windows',
+            '2 BFMD validation full source clocks','frozen Fuzhou interval sensitivity, reported separately',
+            'independent scoring/clock/archive verification','public MP4 CLI using hash-verified existing pixel cache'],
+        sealed_sets='Do not open sealed v3, BFMD test, or legacy matches for this development comparison.')
+    WORK.mkdir(parents=True,exist_ok=True)
+    assert not PLAN.exists(),'Preserve existing frozen plan'
+    write(PLAN,plan);print('Frozen positive candidate',digest(PLAN),flush=True)
+def run():
+    plan=json.loads(PLAN.read_bytes())
+    for path,value in {**plan['code']['source_lf_sha256'],**plan['training_source_lf_sha256']}.items():
+        assert digest(ROOT/path,True)==value,path
+    assert digest(PARENT)==PARENT_SHA and digest(CONTROL)==CONTROL_SHA
+    assert not (WORK/'trace.jsonl').exists(),'Preserve a started training run'
+    started=time.perf_counter();when=stamp()
+    with (WORK/'training.stdout.bin').open('wb') as out,(WORK/'training.stderr.bin').open('wb') as err:
+        child=subprocess.Popen(plan['command'],cwd=ROOT,stdout=subprocess.PIPE,stderr=err,
+                               creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+        for line in iter(child.stdout.readline,b''):
+            out.write(line);out.flush();print(line.decode('utf-8',errors='replace').rstrip(),flush=True)
+        code=child.wait()
+    result=dict(started_utc=when,finished_utc=stamp(),elapsed_s=time.perf_counter()-started,
+        command=plan['command'],native_returncode=code,native_returncode_hex=hex(code&0xffffffff),
+        invocation_sha256=digest(PLAN),stdout_sha256=digest(WORK/'training.stdout.bin'),
+        stderr_sha256=digest(WORK/'training.stderr.bin'))
+    write(WORK/'training-process.json',result);print('Native training process:',json.dumps(result),flush=True)
+    if code:raise SystemExit(1)
+if __name__=='__main__':
+    if sys.argv[1]=='freeze':freeze()
+    elif sys.argv[1]=='run':run()
+    else:raise ValueError(sys.argv[1])

@@ -1,0 +1,44 @@
+"""Read actual supervision at existing errors without changing training or inference."""
+from hashlib import sha256
+import json
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT))
+import numpy as np
+import torch
+from threadpoolctl import threadpool_limits
+from badminton import hit_rally_model as rally
+from scripts import train_hit_raw_adaptation as training
+from scripts.hit_exposed_training import load_exposed_raw_training
+torch.set_num_threads(2)
+requests={'bangkok_1_05_02':54,'professional_match4_1_15_10':0,'professional_match4_2_05_07':127}
+model=ROOT/'results/hit_detection/rally_hit_raw.npz'
+teacher=rally.load_model(model,device='cpu')
+rows=[]
+with threadpool_limits(limits=2):
+    raw,_=training.load_raw_training();opened,_=load_exposed_raw_training()
+    for r in raw+opened:
+        tag=r['match']
+        if tag not in requests or not r['id'].endswith('/enhanced'):continue
+        frame=requests[tag]-r.get('source_start_frame',0)
+        if not 0<=frame<len(r['times_s']):continue
+        encoded,conversion=training.encode_record(r,teacher,raw=True)
+        runs=list(rally.macro_runs(r['times_s'],r['xy_px'],r['image_size'],pre_serve_window_s=float(teacher['pre_serve_window_s'])))
+        for (x,y),(indices,clock,features,clean) in zip(encoded,runs,strict=True):
+            where=np.flatnonzero(indices==frame)
+            if not len(where):continue
+            idx=int(where[0]);selected=range(max(0,idx-3),min(len(indices),idx+4))
+            rows.append(dict(id=r['id'],source_probe_frame=requests[tag],probe_encoded_index=idx,
+                input_shape=list(x.shape),conversion=conversion,
+                source_visual_reference_frames=(r['visual_frames']+r.get('source_start_frame',0)).tolist(),
+                probe_context=[dict(source_frame=int(indices[j]+r.get('source_start_frame',0)),time_s=float(clock[j]),
+                    clean_seen=bool(np.isfinite(clean[j]).all()),
+                    targets=dict(zip(('hit','serve','bounce','live','offset','offset_weight','loss_mask'),map(float,y[j])))) for j in selected]))
+assert len(rows)==3
+report=dict(scope='Post-hoc supervision audit at three existing development errors/recoveries; only previously trained raw sources, no new model, thresholds or test data.',
+    teacher_sha256=sha256(model.read_bytes()).hexdigest(),source_lf_sha256={p:sha256((ROOT/p).read_bytes().replace(b'\r\n',b'\n')).hexdigest() for p in
+        ('scripts/train_hit_raw_adaptation.py','scripts/hit_exposed_training.py','data/work/inspect_failure_supervision.py')},rows=rows)
+out=ROOT/'data/work/hit_failure_supervision';out.mkdir(exist_ok=True)
+(out/'report.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+print(json.dumps(rows,indent=2))

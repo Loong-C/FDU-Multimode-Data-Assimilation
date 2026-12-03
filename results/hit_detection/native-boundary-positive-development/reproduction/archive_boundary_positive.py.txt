@@ -1,0 +1,39 @@
+"""Archive the completed candidate and checks, preserving the frozen negative control."""
+from hashlib import sha256
+import json
+from pathlib import Path
+import shutil
+
+ROOT=Path(__file__).resolve().parents[2]
+WORK=ROOT/'data/work/hit_native_boundary_positive'
+DEST=ROOT/'results/hit_detection/native-boundary-positive-development'
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+plan=read(WORK/'invocation.json');comparison=read(WORK/'comparison.json')
+assert not DEST.exists(),'Preserve a previously completed archive'
+assert read(WORK/'training-process.json')['native_returncode']==0
+for action in ('clips','windows','bfmd','verify','interval','cli'):
+    assert read(WORK/(action+'-process.json'))['native_returncode']==0
+assert read(WORK/'mp4-cli-verification.json')['api_event_objects_exactly_equal']
+assert digest(plan['model'])==comparison['models']['positive']['model_sha256']
+assert digest(plan['control_model'])==comparison['models']['negative']['model_sha256']==plan['control_model_sha256']
+DEST.mkdir(parents=True)
+def copy(source,relative):
+    target=DEST/relative;target.parent.mkdir(parents=True,exist_ok=True)
+    shutil.copyfile(source,target)
+for source in sorted(WORK.rglob('*')):
+    if source.is_file() and source.suffix in ('.json','.jsonl','.npz','.bin','.py','.md','.log'):
+        relative=source.relative_to(WORK)
+        if source.suffix=='.py':relative=relative.with_name(relative.name+'.txt')
+        copy(source,relative)
+for name in ('run_boundary_positive.py','prepare_boundary_positive_evaluation.py','evaluate_boundary_positive.py',
+             'compare_boundary_positive.py','trace_training_exit.py','archive_boundary_positive.py','inspect_failure_supervision.py'):
+    copy(ROOT/'data/work'/name,Path('reproduction')/(name+'.txt'))
+copy(ROOT/'data/work/hit_failure_supervision/report.json',Path('failure-supervision.json'))
+(DEST/'control.json').write_text(json.dumps(dict(model=Path(plan['control_model']).relative_to(ROOT).as_posix(),
+    model_sha256=plan['control_model_sha256'],
+    scope='Frozen native negative-only model and reports retained in their original archive; no new control training or reference revision.'),indent=2)+'\n',encoding='utf-8')
+files={p.relative_to(DEST).as_posix():digest(p) for p in sorted(DEST.rglob('*')) if p.is_file()}
+(DEST/'integrity.json').write_text(json.dumps(dict(files_sha256=files,
+    scope='Native backend negative+positive boundary augmentation; development data only. Exact native process statuses and streams retained. No new independent test.'),indent=2)+'\n',encoding='utf-8')
+print(json.dumps(dict(files=len(files),bytes=sum(p.stat().st_size for p in DEST.rglob('*') if p.is_file()))))
