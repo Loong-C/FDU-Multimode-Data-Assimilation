@@ -1,0 +1,103 @@
+"""Preserve source-clock supervision while rebuilding frozen tree margins."""
+from pathlib import Path
+import sys,time,datetime,subprocess,shutil
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from tree_rebase_common import *
+import sklearn
+
+def freeze():
+    assert not WORK.exists()
+    configs={m:configuration(m) for m in MODES};files=set()
+    for config in configs.values():
+        files.update(config[k]['path'] for k in ('base','fusion','data'))
+        data=read(ROOT/config['data']['path'])
+        for group in ('training','validation','raw_evaluation'):
+            for row in data[group]:files.add(row['path'])
+    files.update(p.relative_to(ROOT).as_posix() for p in (ROOT/'badminton').glob('*.py'))
+    files.update('data/work/'+name for name in ('tree_rebase_common.py','prepare_tree_rebase.py','train_tree_rebase.py',
+        'verify_tree_rebase_data.py','preflight_tree_rebase.py','run_tree_rebase.py','tree_event_common.py',
+        'train_tree_event.py','prepare_tree_event_training.py','evaluate_guarded_events.py','fusion_rebase_common.py'))
+    files.update(('scripts/hit_event_tree_training.py','scripts/hit_event_training.py',
+        'results/hit_detection/unseen-matches-v3-first/first-report.json',
+        'results/hit_detection/fusion-rebase-development-v1/weight-locations.json'))
+    for path in (SOURCE/'plan.json',SOURCE/'evaluation.json',SOURCE/'data-verification.json',SOURCE/'training-verification.json',
+        OLD/'plan.json',OLD/'data.json',OLD/'training.npz',OLD/'groups.json',OLD/'dataset.json',OLD/'depth4-selection.json',
+        OLD/'models/depth4-iteration-001.npz',CASEFILE):files.add(path.relative_to(ROOT).as_posix())
+    plan=dict(frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),git_head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+        modes=list(MODES),configurations=configs,iterations=320,max_depth=4,min_samples_leaf=128,max_features=1.,
+        learning_rate=.1,backtracking=[1.,.5,.25,.125,.0625],seed=8649,response_limit=10.,leaf_limit=2.5,hessian_floor=1e-12,
+        supervised_correction_penalty=.005,background_correction_penalty=.05,threads=2,sklearn_version=sklearn.__version__,
+        cutoffs=[round(float(x),2) for x in np.arange(.35,.951,.05)],
+        hypothesis='Train a new tree correction for each selected base+retrained-neural-fusion combination. Test transfer of previous base/fusion development gains through the remaining tree stage. All choices use already exposed development sources; no independent test is reopened.',
+        inputs='Same269automatic features and exact189013row mapping as the original tree experiment:165901regularized rows,23extra positive-only rows,23089unknown BFMD background rows. Only36head-context features and pooled frozen neural margins can change. No reference or match identity becomes a feature.',
+        supervision='Same5721positive and21486negative groups and prior coefficients as the original tree experiment. The previous fusion cache audit proved new-base amendments have identical membership. Do not regenerate groups, Gaussian targets, timing references or pixel intervals.',
+        baseline='Freeze each selected portable neural fusion with its exact base binding. Rebuild original background33 data and require every array/group equal to original tree data; replay its complete first depth4 update and grid exactly. Zero forests must reproduce each current selected fusion full-match and raw-video event list.',
+        optimizer='Same full-batch pooled max-BCE and quadratic new-correction priors as original tree training. Identical tree depth,leaves,learning rate,all rows,seeds8649+iteration and train-only backtracking. Fresh empty forest for all3modes,320attempts each. Prior anchors to each current pooled margin; it is not the older per-member neural background teacher.',
+        selection='Per mode321iterations*13cutoffs on same2complete-clock BFMD development matches; F1@100,F1@50,cutoff nearest.65,earlier iteration,smaller cutoff. Prespecified320budget reaches past historical285tree optimum. Raw15videos,102windows and58pixel intervals only diagnostics. Later changes require separate disclosed plans.',
+        export='All proposals must exactly match clipped sklearn outputs on every training and development candidate. Save each numerical checkpoint with strict base+portable-fusion bindings, all proposal/trial traces and grids. Export selected forest with production tree package; no binding bypass.',
+        verification='Independent all-row features/margins, all group/prior mappings, old first-update replay, zero-tree source events, all optimization traces/forests/grids and selected real MP4 API/CLI. Existing331regressions are unchanged and already passed; no production code changes planned.',
+        files_sha256={p:digest(ROOT/p) for p in sorted(files)})
+    WORK.mkdir();write(WORK/'plan.json',plan);print('Frozen tree rebase',digest(WORK/'plan.json'),flush=True)
+
+def assemble(data,nets,folder):
+    folder.mkdir();(folder/'cache').mkdir();original=[];extras=[];background=[];groups={'positive':[],'negative':[]};records=[]
+    original_offset=0;extra_offset=165901;background_offset=165924;source_weights=[]
+    for row in data['training']:
+        z,blob=frozen_inputs(row,nets);ids=blob['candidate_frames'];loc=np.full(len(z['times']),-1,int);loc[ids]=np.arange(len(ids))
+        old=np.flatnonzero(z['loss_mask']&z['candidates']);new=np.asarray(row['revised_supervision']['added_supervised_candidate_frames'],int)
+        bg=np.flatnonzero(z['candidates']&~z['loss_mask']) if row['kind']=='bfmd' else np.empty(0,int)
+        assert len(np.unique(np.r_[old,new,bg]))==len(old)+len(new)+len(bg)
+        inverse=np.full(len(z['times']),-1,int);inverse[old]=np.arange(len(old))+original_offset;inverse[new]=np.arange(len(new))+extra_offset
+        def part(frames):
+            assert (loc[frames]>=0).all()
+            return dict(features=blob['features'][loc[frames]],base_logits=blob['base_logits'][loc[frames]])
+        original.append(part(old));source_weights.append(np.full(len(old),row['weight'],float))
+        if len(new):extras.append(part(new))
+        if len(bg):background.append(part(bg))
+        for bag in row['revised_supervision']['positive_groups']:groups['positive'].append(dict(rows=inverse[bag['frames']].tolist(),weight=row['weight']))
+        for bag in row['revised_supervision']['negative_groups']:groups['negative'].append(dict(rows=inverse[bag].tolist(),weight=row['weight']))
+        records.append(dict(id=row['id'],source_sha256=row['sha256'],original_start=original_offset,original_count=len(old),
+            extra_start=extra_offset,extra_source_frames=new.tolist(),background_start=background_offset,background_count=len(bg)))
+        original_offset+=len(old);extra_offset+=len(new);background_offset+=len(bg)
+    assert (original_offset,extra_offset,background_offset)==(165901,165924,189013)
+    parts=original+extras+background;arrays={k:np.concatenate([v[k] for v in parts]) for k in original[0]}
+    prior=np.zeros(background_offset,float);weights=np.concatenate(source_weights)
+    prior[:original_offset]=.005*weights/weights.sum();prior[extra_offset:]=.05/(background_offset-extra_offset);arrays['regularizer']=prior
+    assert len(groups['positive'])==5721 and len(groups['negative'])==21486
+    assert all(0<=r<extra_offset for bags in groups.values() for bag in bags for r in bag['rows'])
+    np.savez_compressed(folder/'training.npz',**arrays);write(folder/'groups.json',groups);evaluation={}
+    for group in ('validation','raw_evaluation'):
+        for i,row in enumerate(data[group]):
+            _,blob=frozen_inputs(row,nets);path=folder/'cache'/f'{group}-{i:02d}.npz';np.savez_compressed(path,**blob)
+            evaluation[row['id']]=dict(cache_path=path.relative_to(folder).as_posix(),cache_sha256=digest(path),source_sha256=row['sha256'])
+    write(folder/'data.json',data);write(folder/'dataset.json',dict(training_sha256=digest(folder/'training.npz'),groups_sha256=digest(folder/'groups.json'),
+        records=records,evaluation=evaluation,rows=189013,features=269,original_rows=165901,extra_positive_rows=23,background_rows=23089))
+    return arrays,groups
+
+def build():
+    plan=checked_plan();torch.set_num_threads(2);started=time.perf_counter()
+    from tree_event_common import load_networks as old_networks,START
+    original,groups=assemble(read(OLD/'data.json'),old_networks(START),WORK/'reference')
+    with np.load(OLD/'training.npz',allow_pickle=False) as expected:
+        assert set(expected.files)==set(original)
+        for k,v in original.items():np.testing.assert_array_equal(v,expected[k])
+    assert groups==read(OLD/'groups.json')
+    olddata=read(OLD/'dataset.json');refdata=read(WORK/'reference/dataset.json')
+    assert refdata['records']==olddata['records']
+    for name,item in refdata['evaluation'].items():
+        with np.load(WORK/'reference'/item['cache_path'],allow_pickle=False) as actual,np.load(OLD/olddata['evaluation'][name]['cache_path'],allow_pickle=False) as expected:
+            assert set(actual.files)==set(expected.files)
+            for key in actual.files:np.testing.assert_array_equal(actual[key],expected[key])
+    print('Original full tree inputs reproduced exactly',flush=True);results={}
+    for mode in MODES:
+        config=plan['configurations'][mode];data=read(ROOT/config['data']['path']);nets=networks(config)['networks']
+        arrays,current_groups=assemble(data,nets,WORK/mode)
+        np.testing.assert_array_equal(arrays['features'][:,36:],original['features'][:,36:])
+        np.testing.assert_array_equal(arrays['regularizer'],original['regularizer']);assert current_groups==groups
+        results[mode]=dict(configuration=config,training_sha256=digest(WORK/mode/'training.npz'),dataset_sha256=digest(WORK/mode/'dataset.json'),
+            groups_identical=True,unchanged_feature_columns=[36,269],unchanged_prior=True)
+        print('Built tree data',mode,arrays['features'].shape,flush=True)
+    checked_plan();write(WORK/'build-verification.json',dict(all_checks_passed=True,original_all_training_arrays_exact=True,
+        original_all17evaluation_arrays_exact=True,models=results,elapsed_s=time.perf_counter()-started))
+
+if __name__=='__main__':{'freeze':freeze,'build':build}[sys.argv[1]]()

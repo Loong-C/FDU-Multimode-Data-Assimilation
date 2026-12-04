@@ -1,0 +1,74 @@
+"""Archive fixed-model diagnosis after its independent verification succeeds."""
+from pathlib import Path
+import json,gzip,hashlib,shutil
+ROOT=Path(__file__).resolve().parents[2];WORK=ROOT/'data/work/hit_common_miss_v1';ARCHIVE=ROOT/'results/hit_detection/common-miss-audit-v1'
+read=lambda p:json.loads(p.read_bytes())
+digest=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+def write(p,v):
+    with p.open('x',encoding='utf-8',newline='\n') as f:json.dump(v,f,indent=2,ensure_ascii=False,allow_nan=False);f.write('\n')
+assert not ARCHIVE.exists();plan=read(WORK/'plan.json')
+for name,h in plan['files_sha256'].items():assert digest(ROOT/name)==h,name
+for label in ('audit','verify'):
+    status=read(WORK/(label+'-process.json'));assert status['native_returncode']==0
+    for kind in ('stdout','stderr'):assert digest(WORK/(label+'.'+kind+'.bin'))==status[kind+'_sha256']
+verification=read(WORK/'verification.json');assert verification['all_checks_passed'] and verification['report_sha256']==digest(WORK/'results.json')
+report=read(WORK/'results.json');ARCHIVE.mkdir();copies={};compression={}
+def copy(source,name):
+    target=ARCHIVE/name;target.parent.mkdir(parents=True,exist_ok=True);raw=source.read_bytes()
+    if source.suffix=='.json' and len(raw)>50000:
+        target=target.with_suffix('.json.gz');target.write_bytes(gzip.compress(raw,compresslevel=9,mtime=0))
+        compression[target.relative_to(ARCHIVE).as_posix()]=dict(source=source.relative_to(ROOT).as_posix(),uncompressed_sha256=digest(source),uncompressed_bytes=len(raw))
+    else:
+        shutil.copyfile(source,target);assert digest(source)==digest(target)
+        copies[name]=dict(source=source.relative_to(ROOT).as_posix(),sha256=digest(source))
+for p in WORK.iterdir():
+    if p.is_file():copy(p,p.name)
+sources=[ROOT/p for p in plan['files_sha256'] if p.endswith('.py')]
+sources.extend((Path(__file__).resolve(),ROOT/'data/work/verify_common_miss_archive.py'))
+for source in sources:copy(source,'reproduction/'+source.relative_to(ROOT).as_posix()+'.txt')
+cache={}
+for model in report['models'].values():
+    for item in model['matches'].values():
+        p=WORK/item['cache_path'];assert digest(p)==item['cache_sha256'];cache[p.relative_to(ROOT).as_posix()]=dict(sha256=digest(p),bytes=p.stat().st_size)
+write(ARCHIVE/'cache-locations.json',cache);write(ARCHIVE/'copies.json',copies);write(ARCHIVE/'compression.json',compression)
+count=lambda x:'/'.join(str(x[k]) for k in ('tp','fp','fn'))
+lines=['# 六组输出的共同漏检诊断','',
+'固定上轮三组神经融合及其三组树模型，分析两场反复使用的 BFMD 开发比赛全部 1398 个参考。方案在诊断执行前冻结，SHA-256 `'+digest(WORK/'plan.json')+'`。不训练、不选新阈值，不修改参考、推理或默认模型。这里只解释剩余错误，不能证明新独立准确率。','',
+'±100 ms 下，82 个参考在六组输出中均没有邻近检出；±50 ms 下为 166 个。并集的一对一漏检分别为 83、166，前者额外一拍来自匹配竞争。共同漏检与单模型未匹配参考不是同一集合。两档容差都保留全部参考，手工回合首拍信息只作统计分组，不参与模型输入。','',
+'## 共同漏检落在哪个阶段','',
+'下表数字只针对固定共同漏检集合，按第一个没有邻近见证的阶段归类。孤立投影沿用原生时钟与正负两帧校时界限；候选覆盖忽略事件间竞争，不代表实际可达准确率。','',
+'| 模型 | 容差 ms | 无候选 | 无局部峰 | 低于阈值 | 间隔抑制 | 邻居校时改变 |','|---|---:|---:|---:|---:|---:|---:|']
+for name,model in report['models'].items():
+    for ms in ('100','50'):
+        cats=model['totals'][ms]['common_categories']
+        lines.append('| '+name+' | '+ms+' | '+' | '.join(str(cats.get(k,0)) for k in ('no_projected_candidate','no_local_peak','below_cutoff','suppressed_by_separation','neighbor_timing_shift'))+' |')
+lines+=['',
+'所有共同漏检都有孤立候选覆盖，主要缺口在局部峰分数和峰的位置。以偏移约束树为例，100 ms 的 82 拍中 74 拍有合适峰但低于阈值、6 拍没有合适峰、2 拍受间隔抑制；50 ms 的 166 拍中 96 拍没有合适峰、69 拍低于阈值、1 拍受间隔抑制。这是阶段见证诊断，不是各机制独立的因果贡献。','',
+'## 完整时钟解码对照','',
+'移除阈值或间隔只作预先指定的诊断，全部额外检出仍计为多报。计数为命中 / 多报 / 漏检，括号内为该条件在完整一对一分配下补回的共同漏检数。','',
+'| 模型 | 条件 | 100 ms（补回） | 50 ms（补回） |','|---|---|---|---|']
+for name,model in report['models'].items():
+    for label in ('original','no_threshold','no_separation','neither'):
+        cells=[]
+        for ms in ('100','50'):
+            row=model['totals'][ms]['counterfactuals'][label];cells.append(count(row['counts'])+'（'+str(row['common_recovered'])+'）')
+        lines.append('| '+name+' | '+label+' | '+' | '.join(cells)+' |')
+lines+=['',
+'偏移约束树仅取消阈值，100 ms 为 1363/3325/35，补回 50 个共同漏检；同时取消阈值与间隔为 1392/8961/6，补回 76 个。大量误报表明放宽解码本身不能达到目标。仅取消间隔为 1307/72/91，补回 2 个共同漏检，仍有明显取舍。','',
+'## 分数和观测证据','',
+'每个参考分别在容差内选择最高分孤立候选，记录四个头分数、原基础 margin、神经与树修正、阈值差额及观测可用性。选择见证需要参考，不能用于推理。下表展示偏移约束树在 100 ms 下的中位数；对照组指至少一组输出邻近的 1316 个参考，不等同于所有参考都能同时匹配。','',
+'| 参考组 | 最高候选分数 | p_hit | 基础 margin | 神经修正 | 树修正 | 距阈值 margin |','|---|---:|---:|---:|---:|---:|---:|']
+anchor=report['models']['tree/hit_offset_anchor']['totals']['100']
+for group,dist in anchor['candidate_witness_distributions'].items():
+    q=dist['quantiles_0_25_50_75_100'];lines.append('| '+group+' | '+' | '.join(format(q[k][2],'.4f') for k in ('score','p_hit','base_margin','neural_correction','tree_correction','threshold_margin_deficit'))+' |')
+lines+=['',
+'82 个共同漏检中，27 个是发布参考的回合首拍；7 个在参考前后 0.25 秒内没有 clean_seen 球心，27 个在同一范围没有通过原门控的姿态。这两类数目不能相加，也不能解释为其余帧的原像素质量已经合格。50 ms 集合的相应数字为 57、8、35。BFMD 发布观测本身受人工回合覆盖影响，这里没有新像素视频证据。','',
+'共同漏检的基础击球分数已经偏低，树修正也没有普遍提高这些候选。结合此前加强困难事件损失和加深树未全面改善的结果，下一步应针对现有训练集检查低击球置信度事件的表示及可观测性，再改变训练输入或网络；不能把这些开发漏检直接加入训练。首拍与非首拍都需要保留完整对照。','',
+'## 验证和复现','',
+'六组在两场比赛的原事件对象逐项复现；全部解码对照独立核对最大匹配及最小总时差。另从冻结输入重新计算生产分数，逐候选标量枚举孤立投影，重算全部参考的见证、分类、邻近实际事件和汇总。检查总数：'+json.dumps(verification['checks'],ensure_ascii=False)+'。执行与独立复核均原生退出 0。','',
+'原片像素推理和首次独立六片测试没有重开；首次报告仍为 100 ms 97/2/1、50 ms 96/3/2，上游 TrackNet 见过原片的限制仍适用。当前 100% 目标未达到。','',
+'results.json.gz 保存全部参考与每个完整解码条件的事件，cache-locations.json 记录数值数组散列和本地路径；大型可重建缓存不重复归档。恢复 reproduction 的原路径和前序冻结数据，在新空目录运行 prepare_common_miss_audit.py，再依次运行 run_common_miss_audit.py audit 与 verify。不能覆盖旧输出或将已调参开发结果称为盲测。','',
+'integrity.json 覆盖全部归档文件，copies.json 与 compression.json 核对源字节。来源模型、参考和第一次独立报告的散列保持不变。','']
+(ARCHIVE/'README.md').write_text('\n'.join(lines),encoding='utf-8',newline='\n')
+write(ARCHIVE/'integrity.json',dict(files_sha256={p.relative_to(ARCHIVE).as_posix():digest(p) for p in sorted(ARCHIVE.rglob('*')) if p.is_file()}))
+print('Archived common-miss diagnosis',len(read(ARCHIVE/'integrity.json')['files_sha256'])+1,'files',flush=True)

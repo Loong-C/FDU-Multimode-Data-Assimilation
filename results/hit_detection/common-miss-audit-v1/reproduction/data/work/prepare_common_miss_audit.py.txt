@@ -1,0 +1,38 @@
+"""Freeze a read-only diagnosis of common misses in six exposed pipelines."""
+from pathlib import Path
+import datetime,json,subprocess,sys
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from tree_rebase_common import read,write,digest,WORK as PARENT,SOURCE,MODES
+WORK=ROOT/'data/work/hit_common_miss_v1'
+assert not WORK.exists();WORK.mkdir()
+paths={ROOT/name for name in read(PARENT/'plan.json')['files_sha256']}
+paths.update(ROOT/name for name in (
+    'data/work/prepare_common_miss_audit.py','data/work/audit_common_misses.py',
+    'data/work/verify_common_misses.py','data/work/run_common_miss_audit.py',
+    'data/work/audit_background_candidate_stages.py','scripts/hit_event_projection.py',
+    'results/hit_detection/tree-rebase-development-v1/integrity.json',
+    'results/hit_detection/fusion-rebase-development-v1/integrity.json',
+    'results/hit_detection/unseen-matches-v3-first/first-report.json',
+))
+paths.update((PARENT/'evaluation.json',SOURCE/'evaluation.json',PARENT/'combined-complementarity.json'))
+for mode in MODES:
+    data=read(PARENT/mode/'data.json');dataset=read(PARENT/mode/'dataset.json')
+    paths.update((PARENT/mode/'data.json',PARENT/mode/'dataset.json',PARENT/mode/'selected.npz'))
+    for row in data['validation']:
+        paths.add(ROOT/row['path']);paths.add(PARENT/mode/dataset['evaluation'][row['id']]['cache_path'])
+write(WORK/'plan.json',dict(
+    frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+    git_head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+    scope='Post-hoc read-only diagnosis of all1398 references in two repeatedly exposed development matches. Focus on82/166 references without any of six selected outputs within100/50ms. No training, threshold selection, label edit, raw pixel claim or independent test.',
+    model_source={'neural':str(SOURCE.relative_to(ROOT)/'evaluation.json'),'tree':str(PARENT.relative_to(ROOT)/'evaluation.json')},
+    stages=['projectable_candidates','local_peaks','above_cutoff','nms_kept','actual_events'],
+    projection='Existing isolated +/-2 native-frame projection; coverage ignores event competition and is not achievable accuracy. Actual events must exactly reproduce archived results.',
+    witness='For each reference, tolerance and model, retain the highest-scored isolated candidate and local peak whose projected time is in tolerance; ties prefer smaller timing error, then source frame. Reference-guided witnesses are diagnostic only.',
+    categories='Ordered first missing witness: no_projected_candidate, no_local_peak, below_cutoff, suppressed_by_separation, neighbor_timing_shift. An actual nearby event is present_even_if_matching_conflicts. Common-miss references have no actual nearby event in any model.',
+    evidence='Record four base head values, eligibility, clean_seen, pose gate, base composite margin, neural correction, tree correction, threshold margin deficit, nearest actual event, and raw clean_seen/gate availability within fixed +/-0.25s. Manual first-in-rally is stratification only, never a feature.',
+    counterfactuals=['original','no_threshold','no_separation','neither'],
+    counterfactual_note='Remove threshold and/or separation only, retain all resulting false positives, no tuning. Recompute complete clocks; intersect recovered events with fixed common-miss sets. Do not label these policies a solution.',
+    verification='Original six pipelines exact event reproduction, existing common-miss lists exact; each full-clock condition at both tolerances independently matched. Save numeric arrays and recompute witnesses, isolated projection, categories and aggregate counts in a separate verifier.',
+    files_sha256={p.relative_to(ROOT).as_posix():digest(p) for p in sorted(paths)},
+))
+print('Frozen common miss audit',digest(WORK/'plan.json'),flush=True)

@@ -1,0 +1,64 @@
+"""Independently assemble all new tree inputs and verify unchanged supervision."""
+from pathlib import Path
+import sys,time
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from tree_rebase_common import *
+from badminton import hit_trajectory_fusion as fusion
+
+@torch.inference_mode()
+def independent(z,nets):
+    pose=np.column_stack((z['geometry'],z['motion']))
+    encoded=np.column_stack((z['context'],z['trajectory'],np.where(z['gate'][:,None],pose,0),z['gate'])).astype(np.float32)
+    p=policy();hit=np.clip(z['p_hit'],1e-6,1-1e-6);serve=np.clip(z['p_serve'],0,1);bounce=np.clip(z['p_bounce'],0,1)
+    value=np.log(hit/(1-hit))+p['serve_boost']*serve*(1+np.maximum(0.,.5-hit))
+    value=value-p['bounce_weight']*bounce/np.maximum(1-bounce,.15)
+    value=value+p['live_weight']*np.log(np.clip(np.maximum(z['p_live'],serve),.03,1.))
+    score=np.where(z['eligible'],1/(1+np.exp(-np.clip(value,-30,30))),0.)
+    prob=np.clip(score,1e-12,1-1e-12);base=np.where(z['eligible'],np.log(prob/(1-prob)),-8.)
+    ids=np.flatnonzero(z['candidates']);args=[torch.from_numpy(v[ids]) for v in (np.column_stack((z['context'],z['trajectory'])),pose,z['gate'])]
+    margin=base[ids]+np.mean([net(*args).numpy() for net in nets],axis=0)
+    return encoded,ids,margin
+
+plan=checked_plan();torch.set_num_threads(2);started=time.perf_counter();results={}
+assert read(WORK/'build-verification.json')['all_checks_passed']
+reference_groups=read(OLD/'groups.json');original_records=read(OLD/'dataset.json')['records'];prior_events=read(SOURCE/'evaluation.json')['models']
+for mode in MODES:
+    folder=WORK/mode;config=plan['configurations'][mode];data=read(folder/'data.json');dataset=read(folder/'dataset.json')
+    assert data==read(ROOT/config['data']['path']);assert digest(folder/'training.npz')==dataset['training_sha256']
+    model=networks(config);nets=model['networks'];groups={'positive':[],'negative':[]};weight_parts=[];checks=[]
+    with np.load(folder/'training.npz',allow_pickle=False) as src:x=src['features'];base=src['base_logits'];prior=src['regularizer']
+    assert x.shape==(189013,269) and base.shape==prior.shape==(189013,)
+    for row,record,previous in zip(data['training'],dataset['records'],original_records):
+        assert record['id']==row['id'] and record['source_sha256']==row['sha256']
+        assert {k:v for k,v in record.items() if k!='source_sha256'}=={k:v for k,v in previous.items() if k!='source_sha256'}
+        z=cached(row);features,ids,margin=independent(z,nets);loc=np.full(len(z['times']),-1,int);loc[ids]=np.arange(len(ids))
+        old=np.flatnonzero(z['candidates']&z['loss_mask']);extra=np.asarray(row['revised_supervision']['added_supervised_candidate_frames'],int)
+        bg=np.flatnonzero(z['candidates']&~z['loss_mask']) if row['kind']=='bfmd' else np.empty(0,int)
+        assert record['original_count']==len(old) and record['extra_source_frames']==extra.tolist() and record['background_count']==len(bg)
+        inverse=np.full(len(z['times']),-1,int)
+        for start,frames in ((record['original_start'],old),(record['extra_start'],extra),(record['background_start'],bg)):
+            target=np.arange(len(frames))+start;assert (loc[frames]>=0).all()
+            np.testing.assert_array_equal(x[target],features[frames]);np.testing.assert_array_equal(base[target],margin[loc[frames]]);inverse[frames]=target
+        for bag in row['revised_supervision']['positive_groups']:groups['positive'].append(dict(rows=inverse[bag['frames']].tolist(),weight=row['weight']))
+        for bag in row['revised_supervision']['negative_groups']:groups['negative'].append(dict(rows=inverse[bag].tolist(),weight=row['weight']))
+        weight_parts.append(np.full(len(old),row['weight'],float));checks.append(dict(id=row['id'],rows=len(old)+len(extra)+len(bg),features_and_unclipped_margins_exact=True))
+    assert groups==reference_groups==read(folder/'groups.json')
+    weights=np.concatenate(weight_parts);expected=np.zeros(len(x));expected[:165901]=.005*weights/weights.sum();expected[165924:]=.05/23089
+    np.testing.assert_array_equal(prior,expected);assert sum(c['rows'] for c in checks)==len(x)
+    baseline_checks=[];expected_events={r['match']:r['events'] for r in prior_events[mode]['bfmd']}
+    expected_events.update({r['clip']:r['events'] for r in prior_events[mode]['raw']})
+    for group in ('validation','raw_evaluation'):
+        for row in data[group]:
+            z=cached(row);blob=read_cache(mode,dataset['evaluation'][row['id']]);features,ids,margin=independent(z,nets)
+            np.testing.assert_array_equal(blob['features'],features[ids]);np.testing.assert_array_equal(blob['base_logits'],margin);np.testing.assert_array_equal(blob['candidate_frames'],ids)
+            expected_score=1/(1+np.exp(-np.clip(margin,-30,30)));np.testing.assert_array_equal(blob['base_scores'],expected_score)
+            tree_scores,_=package.calibrated_scores(z,z['fusion_x'],z['pose_features'],z['gate'],z['candidates'],model,dict(forest=tree.empty_forest()),policy())
+            scores,_=fusion.calibrated_scores(z,z['fusion_x'],z['pose_features'],z['gate'],z['candidates'],nets,policy(),strength=1.)
+            np.testing.assert_array_equal(tree_scores,scores);np.testing.assert_array_equal(scores[ids],expected_score)
+            events=decode_scores(z,tree_scores,dict(policy(),score_cutoff=model['score_cutoff']),raw=group=='raw_evaluation')
+            assert events==expected_events[row['id']],(mode,row['id'])
+            baseline_checks.append(dict(id=row['id'],complete_zero_tree_events_exact=True,independent_features_and_margin_exact=True))
+    results[mode]=dict(training_rows=len(x),training_records=checks,source_baselines=baseline_checks)
+    print('Verified all tree data and zero-tree source events',mode,flush=True)
+checked_plan();write(WORK/'data-verification.json',dict(all_checks_passed=True,models=results,verified_training_rows=3*189013,
+    exact_source_event_lists=51,elapsed_s=time.perf_counter()-started))

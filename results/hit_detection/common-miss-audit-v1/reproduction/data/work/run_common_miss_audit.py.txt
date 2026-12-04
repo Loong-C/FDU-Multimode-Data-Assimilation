@@ -1,0 +1,16 @@
+from pathlib import Path
+import sys,subprocess,time,json,hashlib
+ROOT=Path(__file__).resolve().parents[2];WORK=ROOT/'data/work/hit_common_miss_v1'
+label=sys.argv[1];script={'audit':'audit_common_misses.py','verify':'verify_common_misses.py'}[label]
+digest=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+plan=json.loads((WORK/'plan.json').read_bytes())
+for name,h in plan['files_sha256'].items():assert digest(ROOT/name)==h,name
+cmd=[sys.executable,'-u',str(ROOT/'data/work'/script)];start=time.perf_counter()
+with (WORK/(label+'.stdout.bin')).open('xb') as out,(WORK/(label+'.stderr.bin')).open('xb') as err:
+    proc=subprocess.run(cmd,cwd=ROOT,stdout=out,stderr=err)
+status=dict(command=cmd,native_returncode=proc.returncode,elapsed_s=time.perf_counter()-start,plan_sha256=digest(WORK/'plan.json'),
+    stdout_sha256=digest(WORK/(label+'.stdout.bin')),stderr_sha256=digest(WORK/(label+'.stderr.bin')))
+with (WORK/(label+'-process.json')).open('x',encoding='utf-8') as f:json.dump(status,f,indent=2)
+print((WORK/(label+'.stdout.bin')).read_text(encoding='utf-8'),end='')
+if proc.returncode:print((WORK/(label+'.stderr.bin')).read_text(encoding='utf-8'),end='')
+print(label,'native return',proc.returncode,flush=True);sys.exit(proc.returncode)

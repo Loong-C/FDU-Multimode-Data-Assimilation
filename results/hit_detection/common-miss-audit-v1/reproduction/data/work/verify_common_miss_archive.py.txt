@@ -1,0 +1,16 @@
+from pathlib import Path
+import hashlib,json,gzip
+ROOT=Path(__file__).resolve().parents[2];ARCHIVE=ROOT/'results/hit_detection/common-miss-audit-v1'
+digest=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+read=lambda p:json.loads(p.read_bytes())
+ledger=read(ARCHIVE/'integrity.json')['files_sha256'];files={p.relative_to(ARCHIVE).as_posix() for p in ARCHIVE.rglob('*') if p.is_file()}
+assert files==set(ledger)|{'integrity.json'}
+for name,h in ledger.items():assert digest(ARCHIVE/name)==h,name
+for name,row in read(ARCHIVE/'copies.json').items():assert digest(ARCHIVE/name)==row['sha256']==digest(ROOT/row['source'])
+for name,row in read(ARCHIVE/'compression.json').items():
+    raw=gzip.decompress((ARCHIVE/name).read_bytes())
+    assert len(raw)==row['uncompressed_bytes'] and hashlib.sha256(raw).hexdigest()==row['uncompressed_sha256']
+    assert raw==(ROOT/row['source']).read_bytes()
+for name,row in read(ARCHIVE/'cache-locations.json').items():assert digest(ROOT/name)==row['sha256'] and (ROOT/name).stat().st_size==row['bytes']
+assert digest(ROOT/'results/hit_detection/unseen-matches-v3-first/first-report.json')=='a02a2d9378f23fe284c2d1340e7fbef04b171970bd0726a2565a3e03218cf401'
+print(json.dumps(dict(all_checks_passed=True,files=len(files),archive_bytes=sum((ARCHIVE/name).stat().st_size for name in files))))

@@ -1,0 +1,71 @@
+"""Identical residual-boosting recipe, separately paired frozen neural margins."""
+from pathlib import Path
+import sys,time
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from tree_rebase_common import *
+import sklearn
+from sklearn.tree import DecisionTreeRegressor
+from scripts.hit_event_tree_training import event_objective,pack_groups,export_tree
+
+def propose(x,gradient,hessian,plan,iteration):
+    fitting_hessian=np.maximum(hessian,plan['hessian_floor']);response=np.clip(-gradient/fitting_hessian,-plan['response_limit'],plan['response_limit'])
+    weights=fitting_hessian/fitting_hessian.mean()
+    estimator=DecisionTreeRegressor(max_depth=plan['max_depth'],min_samples_leaf=plan['min_samples_leaf'],
+        max_features=plan['max_features'],criterion='squared_error',random_state=plan['seed']+iteration)
+    estimator.fit(x,response,sample_weight=weights)
+    proposal=export_tree(estimator,leaf_limit=plan['leaf_limit']);direction=tree.predict_correction(x,proposal)
+    np.testing.assert_array_equal(direction,np.clip(estimator.predict(x),-plan['leaf_limit'],plan['leaf_limit']))
+    return proposal,direction,estimator,response,weights
+
+def step(x,base,prior,positive,negative,delta,forest,vd,validation,plan,iteration):
+    before,gradient,hessian,parts=event_objective(delta,base,positive,negative,prior);started=time.perf_counter()
+    proposal,direction,estimator,response,weights=propose(x,gradient,hessian,plan,iteration)
+    for row,z,blob in validation:np.testing.assert_array_equal(tree.predict_correction(blob['features'],proposal),np.clip(estimator.predict(blob['features']),-plan['leaf_limit'],plan['leaf_limit']))
+    del estimator;fitting_seconds=time.perf_counter()-started;trials=[];accepted=0.
+    for factor in plan['backtracking']:
+        rate=plan['learning_rate']*factor;loss,_,_,parts=event_objective(delta+rate*direction,base,positive,negative,prior)
+        trials.append(dict(step=rate,objective=loss,components=parts))
+        if loss<before-1e-12:accepted=rate;break
+    if accepted:
+        scaled={k:v.copy() if isinstance(v,np.ndarray) else v for k,v in proposal.items()};scaled['value']*=accepted
+        forest=tree.append_tree(forest,scaled);delta+=tree.predict_correction(x,scaled)
+        for i,(_,_,blob) in enumerate(validation):vd[i]+=tree.predict_correction(blob['features'],scaled)
+    loss,_,_,parts=event_objective(delta,base,positive,negative,prior);assert loss<=before+1e-12
+    info=dict(iteration=iteration,before_objective=before,proposal=tree_json(proposal),backend_export_exact_all_train_and_dev=True,
+        fitting_seconds=fitting_seconds,trials=trials,accepted_step=accepted,response_sha256=sha256(response.tobytes()).hexdigest(),
+        fitting_weight_sha256=sha256(weights.tobytes()).hexdigest(),objective=loss,components=parts)
+    return forest,info
+
+def run(mode):
+    started=time.perf_counter();plan=checked_plan();assert mode in MODES and sklearn.__version__==plan['sklearn_version'];torch.set_num_threads(2)
+    for label in ('build','verify_data','preflight'):assert read(WORK/(label+'-process.json'))['native_returncode']==0
+    for name in ('build-verification.json','data-verification.json','preflight-verification.json'):assert read(WORK/name)['all_checks_passed']
+    folder=WORK/mode;assert not (folder/'selection.json').exists();dataset=read(folder/'dataset.json')
+    assert digest(folder/'training.npz')==dataset['training_sha256'] and digest(folder/'groups.json')==dataset['groups_sha256']
+    with np.load(folder/'training.npz',allow_pickle=False) as src:x=src['features'];base=src['base_logits'];prior=src['regularizer']
+    groups=read(folder/'groups.json');positive,negative=[pack_groups(groups[k],len(x)) for k in ('positive','negative')]
+    data=read(folder/'data.json');validation=[(r,cached(r),read_cache(mode,dataset['evaluation'][r['id']])) for r in data['validation']]
+    delta=np.zeros(len(x));vd=[np.zeros(len(blob['features'])) for _,_,blob in validation];forest=tree.empty_forest();history=[];best=None
+    (folder/'models').mkdir();(folder/'trace').mkdir()
+    for iteration in range(plan['iterations']+1):
+        if iteration:forest,info=step(x,base,prior,positive,negative,delta,forest,vd,validation,plan,iteration)
+        else:
+            loss,_,_,parts=event_objective(delta,base,positive,negative,prior);info=dict(iteration=0,objective=loss,components=parts)
+        info.update(trees=len(forest['roots']),nodes=len(forest['value']),training_correction_sha256=sha256(delta.tobytes()).hexdigest(),
+            validation_correction_sha256=[sha256(v.tobytes()).hexdigest() for v in vd])
+        path=folder/'models'/f'iteration-{iteration:03d}.npz';save_checkpoint(path,forest,mode,iteration,digest(WORK/'plan.json'))
+        entries=validation_grid(validation,vd,plan['cutoffs'],iteration);info['validation']=entries
+        info['checkpoint']=dict(path=path.relative_to(folder).as_posix(),sha256=digest(path))
+        for entry in entries:
+            s=entry['scores'];cutoff=entry['score_cutoff'];key=(s['100ms']['f1'],s['50ms']['f1'],-abs(cutoff-.65),-iteration,-cutoff)
+            if best is None or key>best[0]:best=(key,dict(entry,**info['checkpoint']))
+        history.append(info);write(folder/'trace'/f'iteration-{iteration:03d}.json',info)
+        print(mode,iteration,'loss',info['objective'],'best',best[1]['iteration'],best[1]['score_cutoff'],best[1]['scores']['100ms'],flush=True)
+    loaded=load_checkpoint(path,mode);np.testing.assert_array_equal(delta,tree.predict_correction(x,loaded))
+    for (_,_,blob),d in zip(validation,vd):np.testing.assert_array_equal(d,tree.predict_correction(blob['features'],loaded))
+    checked_plan();result=dict(mode=mode,configuration=configuration(mode),selected=best[1],history=history,
+        complete_last_checkpoint_exact=True,elapsed_s=time.perf_counter()-started,plan_sha256=digest(WORK/'plan.json'))
+    result['portable']=export_selected(mode,result);write(folder/'selection.json',result)
+    print('Completed paired tree',mode,result['elapsed_s'],flush=True)
+
+if __name__=='__main__':run(sys.argv[1])

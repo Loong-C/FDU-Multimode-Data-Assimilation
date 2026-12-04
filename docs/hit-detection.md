@@ -120,6 +120,8 @@ python -m badminton.hit_video "比赛片段.mp4" --device cpu --model results/hi
 
 三组冻结的基础／融合组合随后各训练 320 轮深度 4 树残差。旧基础、完整教师、偏移约束组的 BFMD 开发 ±100 ms 分别为 1299/56/99、1308/65/90、1305/60/93，±50 ms 为 1207/148/191、1209/164/189、1214/151/184；本轮最高 F1@100 为 94.46%，仍低于此前深度 8 方案的 94.66%。15 段训练原片在 ±100 ms 均为 214/0/0，较严时间容差和固定窗口未全面改善。963 个检查点、全部训练步及评分格独立复算，45 次 MP4 API 和三次 CLI 检查通过。六组神经／树输出的并集仍为 1315/227/83，其中 82 个参考附近没有任何已有检出，单纯筛选现有输出不能补齐这些事件。偏移约束组选在第 320 轮，不证明收敛；原参考、默认模型和首次独立结果保持不变，100% 目标仍未达到。[树配对训练、完整曲线与互补性诊断](../results/hit_detection/tree-rebase-development-v1/README.md)
 
+固定上述六组继续逐拍诊断：±100 ms 的 82 个共同漏检、±50 ms 的 166 个共同漏检均有孤立候选覆盖。以偏移约束树为例，100 ms 下 74 个有局部峰但分数低于阈值，6 个无合适峰，2 个受间隔抑制；50 ms 下则为 69、96、1。取消阈值在完整时钟补回 50 个共同漏检，但计分变为 1363/3325/35，不能作为改进。100 ms 共同漏检有 27 个回合首拍，只有 7 个在前后 0.25 秒无 clean_seen 球心，提示需继续检查已有观测下的低置信度表示及峰定位。全部原事件、16776 组参考见证、288096 次标量投影和 96 组完整对照匹配已复核；没有改变参考、模型或首次独立结果。[共同漏检阶段、分数组成与完整解码对照](../results/hit_detection/common-miss-audit-v1/README.md)
+
 ```powershell
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_v2.npz --mode multimodal --output hits-v2.json
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_raw.npz --mode pose --output hits-pose.json

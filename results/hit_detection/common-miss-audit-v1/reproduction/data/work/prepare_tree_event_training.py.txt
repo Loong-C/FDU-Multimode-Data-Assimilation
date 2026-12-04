@@ -1,0 +1,77 @@
+"""Freeze full-batch event boosting on exactly the current automatic features."""
+from pathlib import Path
+import datetime,shutil,subprocess,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np,torch,sklearn
+from tree_event_common import WORK,DATA,START,START_SHA,BASE,BASE_SHA,CASEFILE,read,write,digest,frozen_inputs,load_networks
+
+def freeze():
+    assert not WORK.exists();WORK.mkdir()
+    paths=[DATA,START,BASE,CASEFILE,Path(__file__),ROOT/'data/work/tree_event_common.py',ROOT/'data/work/train_tree_event.py',
+        ROOT/'data/work/run_tree_event.py',ROOT/'data/work/verify_tree_event_data.py',ROOT/'data/work/preflight_tree_event.py',
+        ROOT/'data/work/evaluate_tree_event.py',ROOT/'badminton/hit_tree_residual.py',ROOT/'scripts/hit_event_tree_training.py',
+        ROOT/'scripts/validate_hit_tree_residual.py',ROOT/'badminton/hit_trajectory_fusion.py',ROOT/'badminton/hit_temporal_calibration.py',
+        ROOT/'scripts/hit_event_training.py',ROOT/'badminton/hit_kinematics.py',ROOT/'badminton/hit_arm_motion.py',ROOT/'badminton/hit_multimodal.py',
+        ROOT/'badminton/hit_rally_model.py',ROOT/'badminton/hit_wrist.py',ROOT/'data/work/evaluate_guarded_events.py',
+        ROOT/'results/hit_detection/guarded-event-development-v1/evaluation.json',ROOT/'data/work/hit_hard_event_training_v1/training-fit/results.json',
+        ROOT/'results/hit_detection/hard-event-development-v1/objective-audit/verification.json',
+        ROOT/'results/hit_detection/trajectory-fusion-video-v1/background.npz',ROOT/'results/hit_detection/unseen-matches-v3-first/first-report.json',
+        ROOT/'configs/hit-events/unseen-matches-v3.json',ROOT/'configs/hit-events/bfmd.json',ROOT/'configs/hit-events/development-reference-corrections.json']
+    write(WORK/'plan.json',dict(experiment='tree-event-residual-v1',frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        git_head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),sklearn_version=sklearn.__version__,
+        modes={'constant':0,'stump':1,'depth4':4},iterations=80,learning_rate=.1,backtracking=[1.,.5,.25,.125,.0625],
+        seed=8649,min_samples_leaf=128,max_features=1.,response_limit=10.,leaf_limit=2.5,hessian_floor=1e-12,
+        supervised_correction_penalty=.005,background_correction_penalty=.05,
+        cutoffs=[round(float(v),2) for v in np.arange(.35,.951,.05)],threads=2,
+        inputs='269 automatic features: unchanged 244 trajectory/head features, same 24 arm features zeroed where the original automatic gate is false, and that boolean gate. No reference times, source frame IDs, manual rally masks, match IDs or new pixels become model inputs.',
+        baseline='Freeze both background epoch33 neural members. The pooled margin uses their mean correction and remains the baseline for every candidate. Empty trees must reproduce all existing full-source events.',
+        objective='Full-batch .5 weighted positive maximum-logit BCE + .5 weighted negative maximum-logit BCE on current revised groups, applied to the pooled baseline margin plus a shared tree correction. Add .005 weighted mean squared new correction on original165901 rows and .05 mean squared new correction on23089 BFMD unknown-background rows. The23 added raw-positive rows only enter their event groups. These priors preserve the current frozen baseline, not the historical earlier teacher; this is a new full-batch pooled objective, not an exact replay of independent-member neural optimization.',
+        derivatives='Max ties share the logit derivative uniformly; diagonal curvature shares responsibility as a local surrogate. Apply a1e-12 fitting floor, target clip[-10,10], weighted squared-error tree fitting, and leaf clip[-2.5,2.5]. Normalize fitting Hessians to mean1. Constant mode is their weighted constant mean. Same fixed inputs, all rows and parameters across modes; tree split ties use seed8649+iteration.',
+        acceptance='Try fixed step .1*[1,.5,.25,.125,.0625] in order; accept first full training objective decrease >1e-12. If none, record zero update. Never use development performance for a line-search step. Keep all80 attempts and all81 checkpoints.',
+        export='Before line search compare each portable unscaled proposal with clipped scikit-learn predictions on every training and development candidate. Keep every proposal and trial objective in trace. Incremental validation corrections are checked against the complete exported forest at final iteration.',
+        selection='Repeatedly used two BFMD development matches only: F1@100,F1@50,cutoff nearest .65,earlier iteration,smaller cutoff.3*81*13=3159 entries. Original point and interval references unchanged. Raw15 training-source clips,102windows and58pixel contacts remain diagnostics.',
+        limitations='No whole-pipeline independent inference. The comparison isolates tree depth within the new full-batch objective, not architecture alone versus the earlier minibatch neural training. Unknown background receives consistency, not invented negative labels.',
+        primary_docs=['https://scikit-learn.org/stable/modules/generated/sklearn.tree.DecisionTreeRegressor.html','https://scikit-learn.org/stable/modules/ensemble.html#gradient-tree-boosting'],
+        source_files_sha256={p.relative_to(ROOT).as_posix():digest(p) for p in paths}))
+    print('Frozen',digest(WORK/'plan.json'),flush=True)
+
+def build():
+    plan=read(WORK/'plan.json');assert not (WORK/'dataset.json').exists()
+    for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+    torch.set_num_threads(2);nets=load_networks(START);data=read(DATA)
+    shutil.copyfile(DATA,WORK/'data.json');original=[];extras=[];background=[];groups={'positive':[],'negative':[]};records=[]
+    original_offset=0;extra_offset=165901;background_offset=165924;source_weights=[]
+    for row in data['training']:
+        z,blob=frozen_inputs(row,nets);candidate=blob['candidate_frames'];loc=np.full(len(z['times']),-1,int);loc[candidate]=np.arange(len(candidate))
+        old=np.flatnonzero(z['loss_mask']&z['candidates']);new=np.array(row['revised_supervision']['added_supervised_candidate_frames'],int)
+        bg=np.flatnonzero(z['candidates']&~z['loss_mask']) if row['kind']=='bfmd' else np.empty(0,int)
+        inverse=np.full(len(z['times']),-1,int);inverse[old]=np.arange(len(old))+original_offset;inverse[new]=np.arange(len(new))+extra_offset
+        def part(ids):return dict(features=blob['features'][loc[ids]],base_logits=blob['base_logits'][loc[ids]])
+        original.append(part(old));source_weights.append(np.full(len(old),row['weight'],float))
+        if len(new):extras.append(part(new))
+        if len(bg):background.append(part(bg))
+        for bag in row['revised_supervision']['positive_groups']:groups['positive'].append(dict(rows=inverse[bag['frames']].tolist(),weight=row['weight']))
+        for bag in row['revised_supervision']['negative_groups']:groups['negative'].append(dict(rows=inverse[bag].tolist(),weight=row['weight']))
+        records.append(dict(id=row['id'],source_sha256=row['sha256'],original_start=original_offset,original_count=len(old),
+            extra_start=extra_offset,extra_source_frames=new.tolist(),background_start=background_offset,background_count=len(bg)))
+        original_offset+=len(old);extra_offset+=len(new);background_offset+=len(bg)
+    assert original_offset==165901 and extra_offset==165924 and background_offset==189013
+    parts=original+extras+background;arrays={k:np.concatenate([v[k] for v in parts]) for k in original[0]}
+    prior=np.zeros(background_offset,float);weights=np.concatenate(source_weights)
+    prior[:original_offset]=plan['supervised_correction_penalty']*weights/weights.sum();prior[extra_offset:]=plan['background_correction_penalty']/(background_offset-extra_offset)
+    arrays['regularizer']=prior;np.savez_compressed(WORK/'training.npz',**arrays)
+    assert len(groups['positive'])==5721 and len(groups['negative'])==21486
+    assert all(0<=f<extra_offset for group in groups.values() for bag in group for f in bag['rows'])
+    write(WORK/'groups.json',groups);(WORK/'cache').mkdir()
+    eval_rows={}
+    for group in ('validation','raw_evaluation'):
+        for index,row in enumerate(data[group]):
+            _,blob=frozen_inputs(row,nets);path=WORK/'cache'/f'{group}-{index:02d}.npz';np.savez_compressed(path,**blob)
+            eval_rows[row['id']]=dict(cache_path=path.relative_to(WORK).as_posix(),cache_sha256=digest(path),source_sha256=row['sha256'])
+    write(WORK/'dataset.json',dict(plan_sha256=digest(WORK/'plan.json'),data_sha256=digest(DATA),training_sha256=digest(WORK/'training.npz'),
+        groups_sha256=digest(WORK/'groups.json'),records=records,evaluation=eval_rows,rows=background_offset,features=269,
+        original_rows=original_offset,extra_positive_rows=extra_offset-original_offset,background_rows=background_offset-extra_offset))
+    print('Built',background_offset,'rows,',len(groups['positive']),'positive and',len(groups['negative']),'negative groups',flush=True)
+
+if __name__=='__main__':{'freeze':freeze,'build':build}[sys.argv[1]]()

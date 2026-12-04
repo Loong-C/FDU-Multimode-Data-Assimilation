@@ -1,0 +1,53 @@
+"""Paired residual forests on three explicitly bound frozen neural pipelines."""
+from pathlib import Path
+import sys,json
+from hashlib import sha256
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+import numpy as np,torch
+from badminton import hit_tree_residual as tree,hit_tree_package as package,hit_trajectory_package as fusion_package
+from tree_event_common import frozen_inputs,frozen_blob,cached,policy,decode_scores,scores_from_cache,validation_grid,tree_json,json_tree
+from fusion_rebase_common import BASES,CASEFILE
+WORK=ROOT/'data/work/hit_tree_rebase_v1'
+SOURCE=ROOT/'data/work/hit_fusion_rebase_v1'
+OLD=ROOT/'data/work/hit_tree_event_v1'
+ARCHIVED=ROOT/'results/hit_detection/fusion-rebase-development-v1'
+MODES=('parent','full_teacher','hit_offset_anchor')
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+def write(path,value):
+    with Path(path).open('x',encoding='utf-8',newline='\n') as f:json.dump(value,f,indent=2,allow_nan=False);f.write('\n')
+def checked_plan():
+    plan=read(WORK/'plan.json')
+    for p,h in plan['files_sha256'].items():assert digest(ROOT/p)==h,p
+    return plan
+def configuration(mode):
+    weights=read(ARCHIVED/'weight-locations.json');name=f'models/{mode}-selected.npz';row=weights[name]
+    assert row['base']==BASES[mode] and digest(ARCHIVED/name)==row['sha256']
+    return dict(base=row['base'],fusion=dict(path=(ARCHIVED/name).relative_to(ROOT).as_posix(),sha256=row['sha256']),
+        data=dict(path=(SOURCE/mode/'data.json').relative_to(ROOT).as_posix(),sha256=digest(SOURCE/mode/'data.json')))
+def networks(config):
+    return fusion_package.load_model(ROOT/config['fusion']['path'],expected_base_sha256=config['base']['sha256'],device='cpu')
+def read_cache(mode,info):
+    path=WORK/mode/info['cache_path'];assert digest(path)==info['cache_sha256']
+    with np.load(path,allow_pickle=False) as src:return {k:src[k].copy() for k in src.files}
+def save_checkpoint(path,forest,mode,iteration,plan_sha):
+    tree.validate_forest(forest);assert not path.exists();config=configuration(mode)
+    np.savez_compressed(path,version=tree.VERSION,feature_count=tree.FEATURE_COUNT,base_sha256=config['base']['sha256'],
+        fusion_sha256=config['fusion']['sha256'],plan_sha256=plan_sha,mode=mode,iteration=iteration,**forest)
+def load_checkpoint(path,mode):
+    config=configuration(mode)
+    with np.load(path,allow_pickle=False) as src:
+        assert str(src['version'])==tree.VERSION and int(src['feature_count'])==tree.FEATURE_COUNT
+        assert str(src['base_sha256'])==config['base']['sha256'] and str(src['fusion_sha256'])==config['fusion']['sha256']
+        assert str(src['plan_sha256'])==digest(WORK/'plan.json') and str(src['mode'])==mode
+        forest={k:src[k].copy() for k in ('roots',*tree.NODE_KEYS)};forest['depth']=int(src['depth'])
+    tree.validate_forest(forest);return forest
+def export_selected(mode,selection):
+    info=selection['selected'];path=WORK/mode/info['path'];assert digest(path)==info['sha256']
+    target=WORK/mode/'selected.npz';assert not target.exists();config=configuration(mode)
+    package.save_model(target,load_checkpoint(path,mode),score_cutoff=info['score_cutoff'],
+        base_sha256=config['base']['sha256'],fusion_sha256=config['fusion']['sha256'],
+        training_plan_sha256=digest(WORK/'plan.json'),training_iteration=info['iteration'],checkpoint_sha256=info['sha256'])
+    actual=package.load_model(target,expected_base_sha256=config['base']['sha256'],expected_fusion_sha256=config['fusion']['sha256'])
+    assert tree_json(actual['forest'])==tree_json(load_checkpoint(path,mode))
+    return dict(path=target.relative_to(ROOT).as_posix(),sha256=digest(target))

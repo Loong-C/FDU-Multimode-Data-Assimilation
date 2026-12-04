@@ -1,0 +1,117 @@
+"""Check saved common-miss witnesses against sources and actual decoding."""
+from pathlib import Path
+import sys,time,collections
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from audit_common_misses import WORK,PARENT,SOURCE,check_plan,read,write,digest,np,torch,cached,read_cache,networks,package,policy,decode_scores,STAGES
+from tree_rebase_common import configuration
+from audit_background_candidate_stages import peaks_and_kept,minimum_cost_pairs,checked_counts
+from badminton.hit_kinematics import MACRO_GAP_S
+from badminton.event_scores import event_metrics
+from badminton.hit_temporal_calibration import base_logits
+from evaluate_guarded_events import PRED_KEYS,summarize_counts
+
+started=time.perf_counter();check_plan();torch.set_num_threads(2)
+report=read(WORK/'results.json');original=read(PARENT/'combined-complementarity.json')
+checks=dict(original_event_lists=0,complete_condition_assignments=0,reference_witnesses=0,scalar_projected_candidates=0)
+union={match:{ms:set() for ms in ('100','50')} for match in original['matches']}
+for name,result in report['models'].items():
+    kind,mode=name.split('/');config=result['configuration'];p=dict(policy(),score_cutoff=config['selected']['score_cutoff'])
+    data=read(PARENT/mode/'data.json');dataset=read(PARENT/mode/'dataset.json');lookup={r['id']:r for r in data['validation']}
+    bound=configuration(mode)
+    assert bound['base']==config['base'] and bound['fusion']['sha256']==(config['fusion']['sha256'] if kind=='tree' else config['sha256'])
+    fusion=networks(bound)
+    tree=package.load_model(ROOT/config['path'],expected_base_sha256=config['base']['sha256'],expected_fusion_sha256=config['fusion']['sha256']) if kind=='tree' else dict(forest=package.tree.empty_forest())
+    for match,item in result['matches'].items():
+        row=lookup[match];z=cached(row);path=WORK/item['cache_path'];assert digest(path)==item['cache_sha256']
+        with np.load(path,allow_pickle=False) as src:arrays={k:src[k] for k in src.files}
+        t=z['times'];refs=t[row['references']];n=len(t)
+        for k in ('times','candidates','gate',*PRED_KEYS):np.testing.assert_array_equal(arrays[k],z[k])
+        np.testing.assert_array_equal(arrays['reference_frames'],row['references'])
+        scores,_=package.calibrated_scores(z,z['fusion_x'],z['pose_features'],z['gate'],z['candidates'],fusion,tree,p)
+        np.testing.assert_array_equal(arrays['scores'],scores)
+        base,_=base_logits(z,p);np.testing.assert_array_equal(arrays['base_margin'],base)
+        blob=read_cache(mode,dataset['evaluation'][match]);ids=blob['candidate_frames']
+        expected_neural=np.zeros(n);expected_neural[ids]=blob['base_logits']-base[ids]
+        expected_tree=np.zeros(n);expected_tree[ids]=package.tree.predict_correction(blob['features'],tree['forest'])
+        np.testing.assert_array_equal(arrays['neural_correction'],expected_neural);np.testing.assert_array_equal(arrays['tree_correction'],expected_tree)
+        # Scalar enumeration uses an explicit variable-length alternatives list,
+        # unlike the vectorized clipped five-column training projection.
+        projected=np.full(n,-1,int);rows=np.flatnonzero(z['candidates'])
+        for run in np.split(rows,np.flatnonzero((np.diff(rows)>1)|(np.diff(t[rows])>MACRO_GAP_S))+1):
+            if len(run)<3:continue
+            for f in run:
+                alternatives=list(range(max(int(run[0]),int(f)-2),min(int(run[-1]),int(f)+2)+1))
+                target=t[f]+p['offset_gain']*z['offset_s'][f]
+                projected[f]=min(alternatives,key=lambda k:abs(t[k]-target))
+                checks['scalar_projected_candidates']+=1
+        np.testing.assert_array_equal(projected,arrays['projected'])
+        preds={k:z[k] for k in PRED_KEYS};preds['eligible']=z['candidates']
+        peaks,kept,_,suppressed=peaks_and_kept(t,scores,preds,p)
+        np.testing.assert_array_equal(peaks,arrays['peaks']);np.testing.assert_array_equal(kept,arrays['kept'])
+        events=decode_scores(z,scores,p);assert events==item['events'];assert kept.tolist()==[e['peak_frame'] for e in events];checks['original_event_lists']+=1
+        det=np.asarray([e['time_s'] for e in events]);first={r['hits'][0] for r in row['rallies'] if r['hits']}
+        stages=dict(projectable_candidates=np.flatnonzero(projected>=0),local_peaks=peaks,above_cutoff=peaks[scores[peaks]>=p['score_cutoff']],nms_kept=kept)
+        for ms,tolerance in item['tolerances'].items():
+            tol=int(ms)/1000;common={r['reference_index'] for r in original['matches'][match]['tolerances'][ms]['no_existing_prediction_nearby']}
+            pairs=minimum_cost_pairs(refs,det,tol);matched={i for i,j in pairs}
+            assert len(tolerance['references'])==len(refs)
+            for stage,index in stages.items():assert tolerance['stage_coverage'][stage]==checked_counts(refs,t[np.unique(projected[index])],tol)
+            assert tolerance['stage_coverage']['actual_events']==checked_counts(refs,det,tol)
+            for i,ref in enumerate(refs):
+                r=tolerance['references'][i];assert r['reference_index']==i and r['reference_frame']==row['references'][i] and r['time_s']==ref
+                assert r['common_miss']==(i in common) and r['matched']==(i in matched) and r['first_in_manual_rally']==(row['references'][i] in first)
+                near=np.flatnonzero(abs(det-ref)<=tol+1e-12)
+                if len(near):union[match][ms].add(i)
+                assert r['nearby_actual_frames']==[events[j]['frame'] for j in near]
+                if len(det):
+                    j=int(np.argmin(abs(det-ref)));assert r['nearest_actual_event']==dict(events[j],error_ms=float((det[j]-ref)*1000))
+                else:assert r['nearest_actual_event'] is None
+                witnesses={stage:index[abs(t[projected[index]]-ref)<=tol+1e-12] for stage,index in stages.items()}
+                assert r['counts']=={stage:len(index) for stage,index in witnesses.items()}
+                labels=('no_projected_candidate','no_local_peak','below_cutoff','suppressed_by_separation')
+                expected='present_even_if_matching_conflicts' if len(near) else next((label for label,stage in zip(labels,STAGES) if not len(witnesses[stage])),'neighbor_timing_shift')
+                assert r['category']==expected
+                for key,stage in (('best_candidate','projectable_candidates'),('best_local_peak','local_peaks')):
+                    index=witnesses[stage];value=r[key]
+                    if not len(index):assert value is None;continue
+                    order=np.lexsort((index,abs(t[projected[index]]-ref),-scores[index]));f=int(index[order[0]])
+                    expected=dict(peak_frame=f,projected_frame=int(projected[f]),error_ms=float((t[projected[f]]-ref)*1000),score=float(scores[f]),
+                        threshold_margin_deficit=float(np.log(p['score_cutoff']/(1-p['score_cutoff']))-(base[f]+expected_neural[f]+expected_tree[f])),
+                        base_margin=float(base[f]),neural_correction=float(expected_neural[f]),tree_correction=float(expected_tree[f]),
+                        p_hit=float(z['p_hit'][f]),p_serve=float(z['p_serve'][f]),p_bounce=float(z['p_bounce'][f]),p_live=float(z['p_live'][f]),
+                        base_eligible=bool(z['eligible'][f]),clean_seen=bool(z['clean_seen'][f]),pose_gate=bool(z['gate'][f]),suppressed_by=suppressed.get(f,[]))
+                    assert value==expected
+                window=abs(t-ref)<=.25+1e-12
+                assert r['observation_window']==dict(frames=int(window.sum()),clean_seen=int(z['clean_seen'][window].sum()),pose_gate=int(z['gate'][window].sum()),base_eligible=int(z['eligible'][window].sum()))
+                checks['reference_witnesses']+=1
+            assert tolerance['common_categories']==dict(collections.Counter(r['category'] for r in tolerance['references'] if r['common_miss']))
+        for label,cut,sep in (('original',p['score_cutoff'],p['separation_s']),('no_threshold',0.,p['separation_s']),('no_separation',p['score_cutoff'],0.),('neither',0.,0.)):
+            ev=decode_scores(z,scores,dict(p,score_cutoff=cut,separation_s=sep));saved=item['counterfactuals'][label];assert ev==saved['events']
+            d=np.asarray([e['time_s'] for e in ev])
+            for ms in ('100','50'):
+                tol=int(ms)/1000;metric=event_metrics(refs,d,tol);pairs=minimum_cost_pairs(refs,d,tol)
+                assert len(pairs)==metric['tp'] and abs(sum(abs(d[j]-refs[i]) for i,j in pairs)-sum(abs(e) for e in metric['signed_error_s']))<1e-8
+                assert saved['scores'][ms]['counts']=={k:metric[k] for k in ('tp','fp','fn')}
+                common={r['reference_index'] for r in original['matches'][match]['tolerances'][ms]['no_existing_prediction_nearby']}
+                assert saved['scores'][ms]['common_reference_indices_matched']==sorted(common&{i for i,j in pairs});checks['complete_condition_assignments']+=1
+    for ms,total in result['totals'].items():
+        allrows=[r for m in result['matches'].values() for r in m['tolerances'][ms]['references']];cases=[r for r in allrows if r['common_miss']]
+        assert len(cases)==report['common_reference_counts'][ms]
+        assert total['common_categories']==dict(collections.Counter(r['category'] for r in cases))
+        assert total['common_first_in_rally']==sum(r['first_in_manual_rally'] for r in cases)
+        assert total['common_no_seen_in_quarter_second']==sum(r['observation_window']['clean_seen']==0 for r in cases)
+        assert total['common_no_pose_in_quarter_second']==sum(r['observation_window']['pose_gate']==0 for r in cases)
+        for label,c in total['counterfactuals'].items():
+            assert c['counts']==summarize_counts([m['counterfactuals'][label]['scores'][ms]['counts'] for m in result['matches'].values()])
+            assert c['common_recovered']==sum(len(m['counterfactuals'][label]['scores'][ms]['common_reference_indices_matched']) for m in result['matches'].values())
+        for group,rows in (('common_miss',cases),('has_any_of_six_outputs',[r for r in allrows if not r['common_miss']])):
+            values=[r['best_candidate'] for r in rows if r['best_candidate'] is not None];dist=total['candidate_witness_distributions'][group]
+            assert dist['rows']==len(rows) and dist['with_witness']==len(values)
+            for key,quantiles in dist['quantiles_0_25_50_75_100'].items():assert quantiles==np.quantile([v[key] for v in values],[0,.25,.5,.75,1]).tolist()
+    print('Verified',name,flush=True)
+for match,bytol in union.items():
+    for ms,supported in bytol.items():
+        common={r['reference_index'] for r in original['matches'][match]['tolerances'][ms]['no_existing_prediction_nearby']}
+        assert common==set(range(len(original['matches'][match]['references'])))-supported
+check_plan();write(WORK/'verification.json',dict(all_checks_passed=True,checks=checks,elapsed_s=time.perf_counter()-started,report_sha256=digest(WORK/'results.json')))
+print(checks,flush=True)

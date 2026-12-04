@@ -1,0 +1,120 @@
+"""Fixed-model stage witnesses and score components for common dev misses."""
+from pathlib import Path
+import sys,time,collections
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from tree_rebase_common import read,write,digest,WORK as PARENT,SOURCE,MODES,cached,read_cache,package,networks,policy,decode_scores,scores_from_cache,np,torch
+from audit_background_candidate_stages import peaks_and_kept,checked_counts,minimum_cost_pairs
+from scripts.hit_event_projection import isolated_contact_frames
+from badminton import hit_temporal_calibration as context
+from evaluate_guarded_events import PRED_KEYS,summarize_counts
+WORK=ROOT/'data/work/hit_common_miss_v1'
+STAGES=('projectable_candidates','local_peaks','above_cutoff','nms_kept')
+
+def check_plan():
+    plan=read(WORK/'plan.json')
+    for name,h in plan['files_sha256'].items():assert digest(ROOT/name)==h,name
+    return plan
+
+def best(ids,scores,projected,t,ref):
+    if not len(ids):return None
+    return int(min(ids,key=lambda f:(-float(scores[f]),abs(float(t[projected[f]]-ref)),int(f))))
+
+def run():
+    check_plan();torch.set_num_threads(2);started=time.perf_counter()
+    assert not (WORK/'results.json').exists()
+    previous=read(PARENT/'combined-complementarity.json')
+    inputs={kind:read(path)['models'] for kind,path in (('neural',SOURCE/'evaluation.json'),('tree',PARENT/'evaluation.json'))}
+    report=dict(models={},plan_sha256=digest(WORK/'plan.json'),common_reference_counts=previous['unsupported_references'])
+    for mode in MODES:
+        data=read(PARENT/mode/'data.json');dataset=read(PARENT/mode/'dataset.json')
+        tc=inputs['tree'][mode]['configuration']
+        forest=package.load_model(ROOT/tc['path'],expected_base_sha256=tc['base']['sha256'],expected_fusion_sha256=tc['fusion']['sha256'])
+        for kind in ('neural','tree'):
+            name=kind+'/'+mode;result=dict(matches={},configuration=inputs[kind][mode]['configuration'])
+            selected=result['configuration']['selected'];p=dict(policy(),score_cutoff=selected['score_cutoff'])
+            for row in data['validation']:
+                match=row['id'];z=cached(row);t=z['times'];blob=read_cache(mode,dataset['evaluation'][match])
+                scores=scores_from_cache(blob,len(t),forest=forest['forest']) if kind=='tree' else scores_from_cache(blob,len(t),correction=np.zeros(len(blob['candidate_frames'])))
+                events=decode_scores(z,scores,p)
+                expected=next(r for r in inputs[kind][mode]['bfmd'] if r['match']==match)
+                assert events==expected['events'];refs=t[row['references']];assert refs.tolist()==expected['references']==previous['matches'][match]['references']
+                preds={k:z[k] for k in PRED_KEYS};preds['eligible']=z['candidates'].copy()
+                peaks,kept,runs,suppressed=peaks_and_kept(t,scores,preds,p)
+                assert kept.tolist()==[e['peak_frame'] for e in events]
+                projected=isolated_contact_frames(t,z['candidates'],z['offset_s'],offset_gain=p['offset_gain'])
+                ids=np.flatnonzero(projected>=0)
+                stages=dict(projectable_candidates=ids,local_peaks=peaks,above_cutoff=peaks[scores[peaks]>=p['score_cutoff']],nms_kept=kept)
+                base,_=context.base_logits(z,p);neural=np.zeros(len(t));neural[blob['candidate_frames']]=blob['base_logits']-base[blob['candidate_frames']]
+                correction=np.zeros(len(t))
+                if kind=='tree':correction[blob['candidate_frames']]=package.tree.predict_correction(blob['features'],forest['forest'])
+                direct=np.zeros(len(t));direct[blob['candidate_frames']]=1/(1+np.exp(-np.clip(base[blob['candidate_frames']]+neural[blob['candidate_frames']]+correction[blob['candidate_frames']],-30,30)))
+                np.testing.assert_allclose(scores,direct,rtol=0,atol=1e-14)
+                numerical=dict(times=t,reference_frames=np.asarray(row['references'],int),scores=scores,base_margin=base,neural_correction=neural,tree_correction=correction,
+                    projected=projected,peaks=peaks,kept=kept,candidates=z['candidates'],gate=z['gate'],**{k:z[k] for k in PRED_KEYS})
+                cache=WORK/'cache'/kind/mode/(match+'.npz');cache.parent.mkdir(parents=True,exist_ok=True);assert not cache.exists();np.savez_compressed(cache,**numerical)
+                item=dict(cache_path=cache.relative_to(WORK).as_posix(),cache_sha256=digest(cache),events=events,tolerances={},counterfactuals={})
+                first={r['hits'][0] for r in row['rallies'] if r['hits']};det=np.asarray([e['time_s'] for e in events])
+                def evidence(f,ref):
+                    if f is None:return None
+                    return dict(peak_frame=f,projected_frame=int(projected[f]),error_ms=float((t[projected[f]]-ref)*1000),score=float(scores[f]),
+                        threshold_margin_deficit=float(np.log(p['score_cutoff']/(1-p['score_cutoff']))-(base[f]+neural[f]+correction[f])),
+                        base_margin=float(base[f]),neural_correction=float(neural[f]),tree_correction=float(correction[f]),
+                        p_hit=float(z['p_hit'][f]),p_serve=float(z['p_serve'][f]),p_bounce=float(z['p_bounce'][f]),p_live=float(z['p_live'][f]),
+                        base_eligible=bool(z['eligible'][f]),clean_seen=bool(z['clean_seen'][f]),pose_gate=bool(z['gate'][f]),suppressed_by=suppressed.get(f,[]))
+                for ms in ('100','50'):
+                    tol=int(ms)/1000;common={v['reference_index'] for v in previous['matches'][match]['tolerances'][ms]['no_existing_prediction_nearby']}
+                    rows=[];pairs=minimum_cost_pairs(refs,det,tol);matched={i for i,j in pairs}
+                    coverage={stage:checked_counts(refs,t[np.unique(projected[index])],tol) for stage,index in stages.items()}
+                    coverage['actual_events']=checked_counts(refs,det,tol)
+                    assert all(coverage['actual_events'][k]==expected['scores'][ms][k] for k in ('tp','fp','fn'))
+                    assert len(matched)==coverage['actual_events']['tp']
+                    for i,ref in enumerate(refs):
+                        witnesses={stage:index[abs(t[projected[index]]-ref)<=tol+1e-12] for stage,index in stages.items()}
+                        nearby=np.flatnonzero(abs(det-ref)<=tol+1e-12)
+                        categories=('no_projected_candidate','no_local_peak','below_cutoff','suppressed_by_separation')
+                        category='present_even_if_matching_conflicts' if len(nearby) else next((c for c,stage in zip(categories,STAGES) if not len(witnesses[stage])),'neighbor_timing_shift')
+                        if i in common:assert not len(nearby)
+                        window=abs(t-ref)<=.25+1e-12
+                        nearest=int(np.argmin(abs(det-ref))) if len(det) else None
+                        rows.append(dict(reference_index=i,reference_frame=int(row['references'][i]),time_s=float(ref),common_miss=i in common,
+                            first_in_manual_rally=int(row['references'][i]) in first,matched=i in matched,category=category,
+                            counts={s:len(v) for s,v in witnesses.items()},
+                            best_candidate=evidence(best(witnesses['projectable_candidates'],scores,projected,t,ref),ref),
+                            best_local_peak=evidence(best(witnesses['local_peaks'],scores,projected,t,ref),ref),
+                            nearby_actual_frames=[int(events[j]['frame']) for j in nearby],
+                            nearest_actual_event=None if nearest is None else dict(events[nearest],error_ms=float((det[nearest]-ref)*1000)),
+                            observation_window=dict(frames=int(window.sum()),clean_seen=int(z['clean_seen'][window].sum()),pose_gate=int(z['gate'][window].sum()),base_eligible=int(z['eligible'][window].sum()))))
+                    item['tolerances'][ms]=dict(stage_coverage=coverage,references=rows,common_categories=dict(collections.Counter(r['category'] for r in rows if r['common_miss'])))
+                for label,cut,sep in (('original',p['score_cutoff'],p['separation_s']),('no_threshold',0.,p['separation_s']),('no_separation',p['score_cutoff'],0.),('neither',0.,0.)):
+                    ev=decode_scores(z,scores,dict(p,score_cutoff=cut,separation_s=sep));d=np.asarray([e['time_s'] for e in ev])
+                    if label=='original':assert ev==events
+                    details={}
+                    for ms in ('100','50'):
+                        tol=int(ms)/1000;common={v['reference_index'] for v in previous['matches'][match]['tolerances'][ms]['no_existing_prediction_nearby']}
+                        pairs=minimum_cost_pairs(refs,d,tol);cnt=checked_counts(refs,d,tol);assert len(pairs)==cnt['tp']
+                        details[ms]=dict(counts=cnt,common_reference_indices_matched=sorted(common&{i for i,j in pairs}))
+                    item['counterfactuals'][label]=dict(events=ev,scores=details)
+                result['matches'][match]=item
+            result['totals']={}
+            for ms in ('100','50'):
+                all_cases=[r for item in result['matches'].values() for r in item['tolerances'][ms]['references']]
+                cases=[r for r in all_cases if r['common_miss']]
+                assert len(cases)==previous['unsupported_references'][ms]
+                result['totals'][ms]=dict(common_categories=dict(collections.Counter(r['category'] for r in cases)),
+                    common_first_in_rally=sum(r['first_in_manual_rally'] for r in cases),
+                    common_no_seen_in_quarter_second=sum(r['observation_window']['clean_seen']==0 for r in cases),
+                    common_no_pose_in_quarter_second=sum(r['observation_window']['pose_gate']==0 for r in cases),
+                    counterfactuals={label:dict(counts=summarize_counts([m['counterfactuals'][label]['scores'][ms]['counts'] for m in result['matches'].values()]),
+                        common_recovered=sum(len(m['counterfactuals'][label]['scores'][ms]['common_reference_indices_matched']) for m in result['matches'].values()))
+                        for label in ('original','no_threshold','no_separation','neither')})
+                result['totals'][ms]['candidate_witness_distributions']={}
+                for group,group_rows in (('common_miss',cases),('has_any_of_six_outputs',[r for r in all_cases if not r['common_miss']])):
+                    values=[r['best_candidate'] for r in group_rows if r['best_candidate'] is not None]
+                    result['totals'][ms]['candidate_witness_distributions'][group]=dict(rows=len(group_rows),with_witness=len(values),
+                        quantiles_0_25_50_75_100={k:np.quantile([v[k] for v in values],[0,.25,.5,.75,1]).tolist() for k in
+                            ('score','p_hit','base_margin','neural_correction','tree_correction','threshold_margin_deficit')})
+            report['models'][name]=result
+            print(name,result['totals']['100'],flush=True)
+    check_plan();report['elapsed_s']=time.perf_counter()-started;write(WORK/'results.json',report)
+
+if __name__=='__main__':run()
