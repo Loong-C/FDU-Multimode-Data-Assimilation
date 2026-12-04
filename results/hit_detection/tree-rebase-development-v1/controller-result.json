@@ -1,0 +1,316 @@
+{
+  "all_checks_passed": true,
+  "states": {
+    "train:parent": "passed",
+    "train:full_teacher": "passed",
+    "train:hit_offset_anchor": "passed",
+    "evaluate": "passed",
+    "windows": "passed",
+    "verify_trace_parent": "passed",
+    "verify_trace_full_teacher": "passed",
+    "verify_trace_hit_offset_anchor": "passed",
+    "mp4_cli": "passed",
+    "intervals": "passed",
+    "verify_outputs": "passed",
+    "complementarity_tree": "passed",
+    "complementarity_combined": "passed"
+  },
+  "records": {
+    "train:full_teacher": {
+      "command": [
+        "D:\\Users\\hp\\anaconda3\\python.exe",
+        "-u",
+        "data/work/train_tree_rebase.py",
+        "full_teacher"
+      ],
+      "started_utc": "2026-12-04T00:19:49.476123+00:00",
+      "elapsed_s": 2562.8401779000415,
+      "native_returncode": 0,
+      "plan_sha256": "1f4c948e36fdb956231b0d73da28cbac9c9ea740a38e72322ab9c4f6410480c1",
+      "stdout_sha256": "737130df6fabe3dd1216cd568e007122549597132a58e2eb0bca4a9d8e7d9cbd",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "train:parent": {
+      "command": [
+        "D:\\Users\\hp\\anaconda3\\python.exe",
+        "-u",
+        "data/work/train_tree_rebase.py",
+        "parent"
+      ],
+      "started_utc": "2026-12-04T00:19:49.478124+00:00",
+      "elapsed_s": 2571.8158739999635,
+      "native_returncode": 0,
+      "plan_sha256": "1f4c948e36fdb956231b0d73da28cbac9c9ea740a38e72322ab9c4f6410480c1",
+      "stdout_sha256": "916d4a0e30658e18e554960736981b1e2e3e678ce8432079151b33ce03b985c7",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "train:hit_offset_anchor": {
+      "command": [
+        "D:\\Users\\hp\\anaconda3\\python.exe",
+        "-u",
+        "data/work/train_tree_rebase.py",
+        "hit_offset_anchor"
+      ],
+      "started_utc": "2026-12-04T00:19:49.478124+00:00",
+      "elapsed_s": 2580.766355800093,
+      "native_returncode": 0,
+      "plan_sha256": "1f4c948e36fdb956231b0d73da28cbac9c9ea740a38e72322ab9c4f6410480c1",
+      "stdout_sha256": "3f21fe6b2ac54332004b3598c7e544bb52d020511b41ba730756fb8ba097d04d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "evaluate": {
+      "command": [
+        "D:\\Users\\hp\\anaconda3\\python.exe",
+        "-u",
+        "data/work/run_tree_rebase_followups.py",
+        "evaluate"
+      ],
+      "native_wrapper_returncode": 0,
+      "inner_status": {
+        "command": [
+          "D:\\Users\\hp\\anaconda3\\python.exe",
+          "-u",
+          "data/work/evaluate_tree_rebase.py"
+        ],
+        "started_utc": "2026-12-04T01:02:57.273540+00:00",
+        "native_returncode": 0,
+        "elapsed_s": 111.02385400002822,
+        "plan_sha256": "ad1e988166342ffd5a8f5ce2db7ae554ff04039e33cab87f77005b8c7ca4aa29",
+        "stdout_sha256": "36553b8740cb871a62eeff394faab87804642ebfb4550bcdb14604ad71e4c307",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "elapsed_s": 120.04974599997513,
+      "stdout_sha256": "094e4bb90b67117514fa25c60d1ca7e15a9669fa8eb8aab7867623232ebe9aa0",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "windows": {
+      "command": [
+        "D:\\Users\\hp\\anaconda3\\python.exe",
+        "-u",
+        "data/work/run_tree_rebase_followups.py",
+        "windows"
+      ],
+      "native_wrapper_returncode": 0,
+      "inner_status": {
+        "command": [
+          "D:\\Users\\hp\\anaconda3\\python.exe",
+          "-u",
+          "data/work/check_tree_rebase_windows.py"
+        ],
+        "started_utc": "2026-12-04T01:04:57.088240+00:00",
+        "native_returncode": 0,
+        "elapsed_s": 47.32252989988774,
+        "plan_sha256": "ad1e988166342ffd5a8f5ce2db7ae554ff04039e33cab87f77005b8c7ca4aa29",
+        "stdout_sha256": "c576d08fdcfb512aefdb3a08f6a546f772c9a13f96568641fd0fb5914a450c0e",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "elapsed_s": 55.030770200071856,
+      "stdout_sha256": "802cccadfbf405edafb0512f6adcf33d1f272c4f9ae4fa2240512a6a70c9bcdd",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verify_trace_full_teacher": {
+      "command": [
+        "D:\\Users\\hp\\anaconda3\\python.exe",
+        "-u",
+        "data/work/run_tree_rebase_followups.py",
+        "verify_trace_full_teacher"
+      ],
+      "native_wrapper_returncode": 0,
+      "inner_status": {
+        "command": [
+          "D:\\Users\\hp\\anaconda3\\python.exe",
+          "-u",
+          "data/work/verify_tree_rebase_trace.py",
+          "full_teacher"
+        ],
+        "started_utc": "2026-12-04T01:02:36.998034+00:00",
+        "native_returncode": 0,
+        "elapsed_s": 226.28941630001646,
+        "plan_sha256": "ad1e988166342ffd5a8f5ce2db7ae554ff04039e33cab87f77005b8c7ca4aa29",
+        "stdout_sha256": "ffe809937d27183ed9f160157279053b8dfaf6cd956bdb4d32601a194a42b6df",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "elapsed_s": 235.17587939999066,
+      "stdout_sha256": "3f0c1c107db48c6823e14e83c54cbff31d79b9056d9662c5bad52c5073fd82e4",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verify_trace_parent": {
+      "command": [
+        "D:\\Users\\hp\\anaconda3\\python.exe",
+        "-u",
+        "data/work/run_tree_rebase_followups.py",
+        "verify_trace_parent"
+      ],
+      "native_wrapper_returncode": 0,
+      "inner_status": {
+        "command": [
+          "D:\\Users\\hp\\anaconda3\\python.exe",
+          "-u",
+          "data/work/verify_tree_rebase_trace.py",
+          "parent"
+        ],
+        "started_utc": "2026-12-04T01:02:47.182313+00:00",
+        "native_returncode": 0,
+        "elapsed_s": 224.04612900002394,
+        "plan_sha256": "ad1e988166342ffd5a8f5ce2db7ae554ff04039e33cab87f77005b8c7ca4aa29",
+        "stdout_sha256": "26bce5003c042f86346d79994d46ec4f7b92801b4c34e87fee7a27936a8b8552",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "elapsed_s": 230.18550490005873,
+      "stdout_sha256": "ccd84137e9821d5187ad3ab00f5156cd55b26eed344ef4541d26876ad900e71f",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "intervals": {
+      "command": [
+        "D:\\Users\\hp\\anaconda3\\python.exe",
+        "-u",
+        "data/work/run_tree_rebase_followups.py",
+        "intervals"
+      ],
+      "native_wrapper_returncode": 0,
+      "inner_status": {
+        "command": [
+          "D:\\Users\\hp\\anaconda3\\python.exe",
+          "-u",
+          "data/work/check_tree_rebase_intervals.py"
+        ],
+        "started_utc": "2026-12-04T01:06:37.162915+00:00",
+        "native_returncode": 0,
+        "elapsed_s": 5.149521800107323,
+        "plan_sha256": "ad1e988166342ffd5a8f5ce2db7ae554ff04039e33cab87f77005b8c7ca4aa29",
+        "stdout_sha256": "5a0c9f81c8c6a26786683f2835038665518e8e52b6c0b9b38bf098718239e371",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "elapsed_s": 10.00897960003931,
+      "stdout_sha256": "eda19b01cfee04a5e5ffb06fc8f13079720252cf5e3ae9c671702baef609d7f8",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mp4_cli": {
+      "command": [
+        "D:\\Users\\hp\\anaconda3\\python.exe",
+        "-u",
+        "data/work/run_tree_rebase_followups.py",
+        "mp4_cli"
+      ],
+      "native_wrapper_returncode": 0,
+      "inner_status": {
+        "command": [
+          "D:\\Users\\hp\\anaconda3\\python.exe",
+          "-u",
+          "data/work/check_tree_rebase_cli.py"
+        ],
+        "started_utc": "2026-12-04T01:06:32.291113+00:00",
+        "native_returncode": 0,
+        "elapsed_s": 21.208609299967065,
+        "plan_sha256": "ad1e988166342ffd5a8f5ce2db7ae554ff04039e33cab87f77005b8c7ca4aa29",
+        "stdout_sha256": "f47c566edfa6c6e3b842b2ae19575be59917145b7c86eb6633525e50dffdce41",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "elapsed_s": 30.06126420001965,
+      "stdout_sha256": "e91bc1701c71c0dfdef8e9f63f8fe4417318530a694584d7aeed929851719434",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verify_outputs": {
+      "command": [
+        "D:\\Users\\hp\\anaconda3\\python.exe",
+        "-u",
+        "data/work/run_tree_rebase_followups.py",
+        "verify_outputs"
+      ],
+      "native_wrapper_returncode": 0,
+      "inner_status": {
+        "command": [
+          "D:\\Users\\hp\\anaconda3\\python.exe",
+          "-u",
+          "data/work/verify_tree_rebase_outputs.py"
+        ],
+        "started_utc": "2026-12-04T01:06:47.341926+00:00",
+        "native_returncode": 0,
+        "elapsed_s": 22.447299999999814,
+        "plan_sha256": "ad1e988166342ffd5a8f5ce2db7ae554ff04039e33cab87f77005b8c7ca4aa29",
+        "stdout_sha256": "99ee09170cbe05015b362d801c14cd5973df5d85dbf6b6caa0fffa8cef8e03d4",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "elapsed_s": 30.038612099946477,
+      "stdout_sha256": "63de6bc3d960bda8103c2fa048d36528f279a5da1bf288c7b5c54595bef0461c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "complementarity_tree": {
+      "command": [
+        "D:\\Users\\hp\\anaconda3\\python.exe",
+        "-u",
+        "data/work/run_tree_rebase_complementarity.py",
+        "tree"
+      ],
+      "native_wrapper_returncode": 0,
+      "inner_status": {
+        "command": [
+          "D:\\Users\\hp\\anaconda3\\python.exe",
+          "-u",
+          "data/work/analyze_tree_rebase_complementarity.py",
+          "tree"
+        ],
+        "native_returncode": 0,
+        "elapsed_s": 21.06039639993105,
+        "plan_sha256": "02083c37a9f71d98fcccf2285ee1238769eb41cb9682397eb6c0792bad7f93cf",
+        "stdout_sha256": "5b236e4e911c58dcc21897ef199c4d5318951dd65225ba069b03a5d309037956",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "elapsed_s": 30.04159219993744,
+      "stdout_sha256": "8bd62b8cb5141b7cdbcfe3e4603861e3861b87333c54b5b4de4422b11e9a074a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "complementarity_combined": {
+      "command": [
+        "D:\\Users\\hp\\anaconda3\\python.exe",
+        "-u",
+        "data/work/run_tree_rebase_complementarity.py",
+        "combined"
+      ],
+      "native_wrapper_returncode": 0,
+      "inner_status": {
+        "command": [
+          "D:\\Users\\hp\\anaconda3\\python.exe",
+          "-u",
+          "data/work/analyze_tree_rebase_complementarity.py",
+          "combined"
+        ],
+        "native_returncode": 0,
+        "elapsed_s": 50.31418590003159,
+        "plan_sha256": "02083c37a9f71d98fcccf2285ee1238769eb41cb9682397eb6c0792bad7f93cf",
+        "stdout_sha256": "b0e05884263adf2c9003b3593b95a2bfefcf2f7cd91f03c651c5f5c8b2ce4826",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "elapsed_s": 60.03135820000898,
+      "stdout_sha256": "8c20afa384c0f53f2a6cfee7cbc133e4791e88e6528e87335f2e77e2ae570ee3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verify_trace_hit_offset_anchor": {
+      "command": [
+        "D:\\Users\\hp\\anaconda3\\python.exe",
+        "-u",
+        "data/work/run_tree_rebase_followups.py",
+        "verify_trace_hit_offset_anchor"
+      ],
+      "native_wrapper_returncode": 0,
+      "inner_status": {
+        "command": [
+          "D:\\Users\\hp\\anaconda3\\python.exe",
+          "-u",
+          "data/work/verify_tree_rebase_trace.py",
+          "hit_offset_anchor"
+        ],
+        "started_utc": "2026-12-04T01:05:52.132816+00:00",
+        "native_returncode": 0,
+        "elapsed_s": 197.85035179997794,
+        "plan_sha256": "ad1e988166342ffd5a8f5ce2db7ae554ff04039e33cab87f77005b8c7ca4aa29",
+        "stdout_sha256": "7ce26fdccfdf1c2d47e0b6b07c832446927a2515dbf25220a4c90b6598b6da0f",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "elapsed_s": 205.19956609990913,
+      "stdout_sha256": "31f3e7053dadf2ecb032b04382f98b930863016ffc1a43acb3bf6840e8df63ca",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "elapsed_s": 1986.2892208000412
+}

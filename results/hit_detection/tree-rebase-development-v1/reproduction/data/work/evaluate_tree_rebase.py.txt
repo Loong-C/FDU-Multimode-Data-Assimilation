@@ -1,0 +1,54 @@
+"""Selected paired forests on complete source clocks and the production MP4 API."""
+from pathlib import Path
+import sys,time
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from tree_rebase_common import *
+from badminton.hit_video import predict_video
+from badminton.event_scores import event_metrics
+from scipy.optimize import linear_sum_assignment
+from scripts import evaluate_hit_native as scoring
+from evaluate_guarded_events import summarize_counts
+
+def selected_models():
+    models={}
+    for mode in MODES:
+        result=read(WORK/mode/'selection.json');config=configuration(mode)
+        models[mode]=dict(config,selected=result['selected'],**result['portable'])
+    return models
+
+def run():
+    checked_plan();torch.set_num_threads(2);report={};cases={r['tag']:r for r in read(CASEFILE)['rows']}
+    for mode,config in selected_models().items():
+        assert read(WORK/(mode+'-process.json'))['native_returncode']==0
+        started=time.perf_counter();p=dict(policy(),score_cutoff=config['selected']['score_cutoff']);data=read(WORK/mode/'data.json');dataset=read(WORK/mode/'dataset.json')
+        tree_model=package.load_model(ROOT/config['path'],expected_base_sha256=config['base']['sha256'],expected_fusion_sha256=config['fusion']['sha256'])
+        assert tree_model['checkpoint_sha256']==config['selected']['sha256'] and tree_model['training_iteration']==config['selected']['iteration']
+        forest=tree_model['forest'];fusion_model=networks(config);bfmd=[];totals={'100':[],'50':[]};raw=[];all_scores=[]
+        for row in data['validation']:
+            z=cached(row);blob=read_cache(mode,dataset['evaluation'][row['id']]);scores=scores_from_cache(blob,len(z['times']),forest)
+            production_scores,_=package.calibrated_scores(z,z['fusion_x'],z['pose_features'],z['gate'],z['candidates'],fusion_model,tree_model,p)
+            np.testing.assert_array_equal(scores,production_scores)
+            events=decode_scores(z,scores,p);ref=z['times'][row['references']];det=np.array([e['time_s'] for e in events]);matched={}
+            for ms in ('100','50'):
+                tolerance=int(ms)/1000;metric=event_metrics(ref,det,tolerance);d=np.abs(ref[:,None]-det);penalty=len(ref)+1
+                cost=np.column_stack((np.where(d<=tolerance+1e-12,d,penalty*2),np.full((len(ref),len(ref)),penalty)))
+                ii,jj=linear_sum_assignment(cost);pairs=[(i,j) for i,j in zip(ii,jj) if j<len(det)]
+                assert len(pairs)==metric['tp'] and abs(sum(d[i,j] for i,j in pairs)-sum(abs(v) for v in metric['signed_error_s']))<1e-8
+                matched[ms]=metric;totals[ms].append({k:metric[k] for k in ('tp','fp','fn')})
+            bfmd.append(dict(match=row['id'],references=ref.tolist(),events=events,scores=matched))
+        totals={ms:summarize_counts(rows) for ms,rows in totals.items()}
+        for ms in ('100','50'):assert totals[ms]==config['selected']['scores'][ms+'ms']
+        for row in data['raw_evaluation']:
+            z=cached(row);blob=read_cache(mode,dataset['evaluation'][row['id']]);expected=decode_scores(z,scores_from_cache(blob,len(z['times']),forest),p,raw=True)
+            case=cases[row['id']];path=WORK/'predictions'/mode/(row['id']+'.json')
+            prediction=predict_video(ROOT/case['ref']['video'],path,cache_dir=ROOT/case['cache'],model_path=ROOT/config['base']['path'],
+                fusion_model_path=ROOT/config['fusion']['path'],tree_model_path=ROOT/config['path'],checkpoint_dir=Path(read(CASEFILE)['checkpoint_dir']),device='cpu',mode='pose',timing='visual')
+            assert prediction['events']==expected,(mode,row['id'])
+            assert prediction['event_trees']['model_sha256']==config['sha256']
+            scored=scoring.score_clip(row['reference'],prediction,z['times']);all_scores.append(scored)
+            raw.append(dict(clip=row['id'],reference=row['reference'],events=expected,scores=scored,prediction_path=path.relative_to(WORK).as_posix(),prediction_sha256=digest(path)))
+        report[mode]=dict(configuration=config,bfmd=bfmd,bfmd_totals=totals,raw=raw,raw_totals=scoring.aggregate(all_scores),elapsed_s=time.perf_counter()-started)
+        print(mode,totals,{ms:v['all_confirmed'] for ms,v in report[mode]['raw_totals'].items()},flush=True)
+    checked_plan();write(WORK/'evaluation.json',dict(models=report,plan_sha256=digest(WORK/'plan.json'),scope='Same2complete-clock development matches and15training videos; actual strict-bound tree MP4 API exactly equals cached source decoding. No independent test reopened.'))
+
+if __name__=='__main__':run()

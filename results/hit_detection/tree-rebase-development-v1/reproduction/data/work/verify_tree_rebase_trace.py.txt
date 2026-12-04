@@ -1,0 +1,91 @@
+"""Replay all proposals and forests, with independent matching for every cutoff."""
+from pathlib import Path
+import sys,time
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from tree_rebase_common import *
+from scripts.hit_event_tree_training import pack_groups,event_objective
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import maximum_bipartite_matching
+from evaluate_guarded_events import summarize_counts,fast_counts
+
+mode=sys.argv[1];plan=checked_plan();assert mode in MODES;torch.set_num_threads(2);started=time.perf_counter()
+assert read(WORK/(mode+'-process.json'))['native_returncode']==0
+folder=WORK/mode;result=read(folder/'selection.json');dataset=read(folder/'dataset.json');assert len(result['history'])==plan['iterations']+1
+with np.load(folder/'training.npz',allow_pickle=False) as src:x=src['features'];base=src['base_logits'];prior=src['regularizer']
+assert digest(folder/'training.npz')==dataset['training_sha256'] and digest(folder/'groups.json')==dataset['groups_sha256']
+groups=read(folder/'groups.json');positive,negative=[pack_groups(groups[k],len(x)) for k in ('positive','negative')]
+data=read(folder/'data.json');validation=[(r,cached(r),read_cache(mode,dataset['evaluation'][r['id']])) for r in data['validation']]
+forest=tree.empty_forest();delta=np.zeros(len(x));vd=[np.zeros(len(blob['features'])) for _,_,blob in validation]
+hashes={};proposals=trials_checked=accepted_count=matching_checks=0;leaf_error=0.;selected_iteration=result['selected']['iteration'];complete_checks=[]
+for iteration,epoch in enumerate(result['history']):
+    assert epoch['iteration']==iteration and epoch==read(folder/'trace'/f'iteration-{iteration:03d}.json')
+    if iteration:
+        before,g,h,_=event_objective(delta,base,positive,negative,prior);assert before==epoch['before_objective']
+        fitting_h=np.maximum(h,plan['hessian_floor']);response=np.clip(-g/fitting_h,-plan['response_limit'],plan['response_limit']);weights=fitting_h/fitting_h.mean()
+        assert sha256(response.tobytes()).hexdigest()==epoch['response_sha256'] and sha256(weights.tobytes()).hexdigest()==epoch['fitting_weight_sha256']
+        proposal=json_tree(epoch['proposal']);assert proposal['depth']<=plan['max_depth'] and len(proposal['roots'])==1
+        assert len(proposal['value'])<=2**(plan['max_depth']+1)-1
+        nodes=np.zeros(len(x),np.int64);rows=np.arange(len(x))
+        for _ in range(proposal['depth']):
+            left=x[rows,proposal['feature'][nodes]]<=proposal['threshold'][nodes]
+            nodes=np.where(left,proposal['left'][nodes],proposal['right'][nodes])
+        leaves=np.flatnonzero(proposal['left']==np.arange(len(proposal['left'])));counts=np.bincount(nodes,minlength=len(proposal['value']))
+        assert (counts[leaves]>=plan['min_samples_leaf']).all()
+        mass=np.bincount(nodes,weights=weights,minlength=len(proposal['value']));total=np.bincount(nodes,weights=weights*response,minlength=len(proposal['value']))
+        expected=np.clip(total[leaves]/mass[leaves],-plan['leaf_limit'],plan['leaf_limit'])
+        np.testing.assert_allclose(expected,proposal['value'][leaves],rtol=1e-10,atol=1e-10)
+        leaf_error=max(leaf_error,float(np.max(abs(expected-proposal['value'][leaves]))));proposals+=1
+        direction=proposal['value'][nodes];np.testing.assert_array_equal(direction,tree.predict_correction(x,proposal))
+        accepted=0.;observed=[]
+        for factor in plan['backtracking']:
+            rate=plan['learning_rate']*factor;loss,_,_,parts=event_objective(delta+rate*direction,base,positive,negative,prior)
+            observed.append(dict(step=rate,objective=loss,components=parts))
+            if loss<before-1e-12:accepted=rate;break
+        assert observed==epoch['trials'] and accepted==epoch['accepted_step'];trials_checked+=len(observed)
+        if accepted:
+            proposal['value']*=accepted;forest=tree.append_tree(forest,proposal);delta+=tree.predict_correction(x,proposal);accepted_count+=1
+            for i,(_,_,blob) in enumerate(validation):vd[i]+=tree.predict_correction(blob['features'],proposal)
+    checkpoint=epoch['checkpoint'];path=folder/checkpoint['path'];assert digest(path)==checkpoint['sha256'];loaded=load_checkpoint(path,mode)
+    with np.load(path,allow_pickle=False) as metadata:assert int(metadata['iteration'])==iteration
+    assert loaded['depth']==forest['depth']
+    for k in ('roots',*tree.NODE_KEYS):np.testing.assert_array_equal(loaded[k],forest[k])
+    assert len(forest['roots'])==epoch['trees'] and len(forest['value'])==epoch['nodes']
+    assert sha256(delta.tobytes()).hexdigest()==epoch['training_correction_sha256']
+    assert [sha256(v.tobytes()).hexdigest() for v in vd]==epoch['validation_correction_sha256']
+    actual,_,_,parts=event_objective(delta,base,positive,negative,prior);assert actual==epoch['objective'] and parts==epoch['components']
+    assert [v['score_cutoff'] for v in epoch['validation']]==plan['cutoffs'];grids=[]
+    source_scores=[scores_from_cache(blob,len(z['times']),correction=d) for (_,z,blob),d in zip(validation,vd)]
+    for cutoff in plan['cutoffs']:
+        totals={50:[],100:[]}
+        for (row,z,blob),scores in zip(validation,source_scores):
+            events=decode_scores(z,scores,dict(policy(),score_cutoff=cutoff));det=np.array([e['time_s'] for e in events]);ref=z['times'][row['references']]
+            distance=np.abs(ref[:,None]-det)
+            for ms in totals:
+                graph=csr_matrix(distance<=ms/1000+1e-12);pairs=maximum_bipartite_matching(graph,perm_type='column');tp=int((pairs>=0).sum())
+                value=dict(tp=tp,fp=len(det)-tp,fn=len(ref)-tp);assert value==fast_counts(ref,det,ms/1000)
+                totals[ms].append(value);matching_checks+=1
+        grids.append(dict(iteration=iteration,score_cutoff=cutoff,strength=1.,scores={str(ms)+'ms':summarize_counts(values) for ms,values in totals.items()}))
+    assert grids==epoch['validation']
+    if iteration in (0,selected_iteration,plan['iterations']):
+        np.testing.assert_array_equal(tree.predict_correction(x,loaded),delta)
+        for (_,_,blob),d in zip(validation,vd):np.testing.assert_array_equal(tree.predict_correction(blob['features'],loaded),d)
+        complete_checks.append(iteration)
+    hashes[checkpoint['path']]=checkpoint['sha256']
+    if iteration%40==0:print('Verified paired tree',mode,iteration,flush=True)
+entries=[v for epoch in result['history'] for v in epoch['validation']]
+key=lambda v:(v['scores']['100ms']['f1'],v['scores']['50ms']['f1'],-abs(v['score_cutoff']-.65),-v['iteration'],-v['score_cutoff'])
+best=max(entries,key=key);assert all(result['selected'][k]==best[k] for k in best)
+assert hashes[result['selected']['path']]==result['selected']['sha256']
+config=configuration(mode);assert digest(ROOT/result['portable']['path'])==result['portable']['sha256']
+portable=package.load_model(ROOT/result['portable']['path'],expected_base_sha256=config['base']['sha256'],expected_fusion_sha256=config['fusion']['sha256'])
+assert portable['checkpoint_sha256']==result['selected']['sha256'] and portable['training_iteration']==selected_iteration
+assert portable['training_plan_sha256']==digest(WORK/'plan.json') and portable['score_cutoff']==best['score_cutoff']
+assert tree_json(portable['forest'])==tree_json(load_checkpoint(folder/result['selected']['path'],mode))
+assert matching_checks==(plan['iterations']+1)*len(plan['cutoffs'])*4 and proposals==plan['iterations']
+checked_plan();write(WORK/(mode+'-trace-verification.json'),dict(all_checks_passed=True,mode=mode,checkpoints=len(hashes),
+    proposals_replayed=proposals,accepted_trees=accepted_count,backtracking_trials_replayed=trials_checked,
+    all_actual_leaf_means_and_minimum_counts_verified=True,maximum_leaf_mean_error=leaf_error,
+    all_checkpoint_arrays_exact=True,all_correction_hashes_exact=True,complete_forest_recomputations=complete_checks,
+    independently_matched_dev_conditions=matching_checks,selection_entries=len(entries),all_checkpoint_hashes=hashes,
+    selected_portable_arrays_exact=True,elapsed_s=time.perf_counter()-started))
+print('Verified complete paired tree',mode,len(hashes),matching_checks,flush=True)

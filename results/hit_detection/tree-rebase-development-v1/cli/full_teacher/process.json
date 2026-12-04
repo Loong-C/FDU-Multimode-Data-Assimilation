@@ -1,0 +1,29 @@
+{
+  "command": [
+    "D:\\Users\\hp\\anaconda3\\python.exe",
+    "-u",
+    "-m",
+    "badminton.hit_video",
+    "F:\\Personal\\Code\\badminton\\data\\raw\\tracknetv3\\Professional\\match4\\video\\1_03_02.mp4",
+    "--output",
+    "F:\\Personal\\Code\\badminton\\data\\work\\hit_tree_rebase_v1\\cli\\full_teacher\\prediction.json",
+    "--cache-dir",
+    "F:\\Personal\\Code\\badminton\\data\\work\\hit_cut_validation\\1_03_02",
+    "--checkpoint-dir",
+    "F:\\Personal\\Code\\badminton\\data\\work\\stage7\\official_tracknet",
+    "--model",
+    "F:\\Personal\\Code\\badminton\\results\\hit_detection\\context-distillation-development-v1\\models\\full_teacher-epoch-2.npz",
+    "--fusion-model",
+    "F:\\Personal\\Code\\badminton\\results\\hit_detection\\fusion-rebase-development-v1\\models\\full_teacher-selected.npz",
+    "--tree-model",
+    "F:\\Personal\\Code\\badminton\\data\\work\\hit_tree_rebase_v1\\full_teacher\\selected.npz",
+    "--device",
+    "cpu",
+    "--mode",
+    "pose"
+  ],
+  "native_returncode": 0,
+  "elapsed_s": 5.220007499912754,
+  "stdout_sha256": "e4d4478b3815b126a3443fae5697db4df763aac7fa1c34d387e43a3944f05982",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

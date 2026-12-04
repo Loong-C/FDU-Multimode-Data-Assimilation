@@ -1,0 +1,29 @@
+from pathlib import Path
+import gzip,json,hashlib
+ROOT=Path(__file__).resolve().parents[2];ARCHIVE=ROOT/'results/hit_detection/tree-rebase-development-v1';WORK=ROOT/'data/work/hit_tree_rebase_v1'
+def read(p):
+    if not p.exists():p=p.with_suffix(p.suffix+'.gz')
+    raw=p.read_bytes()
+    return json.loads(gzip.decompress(raw) if p.suffix=='.gz' else raw)
+digest=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+ledger=read(ARCHIVE/'integrity.json')['files_sha256'];names={p.relative_to(ARCHIVE).as_posix() for p in ARCHIVE.rglob('*') if p.is_file()}
+assert names==set(ledger)|{'integrity.json'}
+for name,h in ledger.items():assert digest(ARCHIVE/name)==h,name
+for name,row in read(ARCHIVE/'copies.json').items():assert digest(ARCHIVE/name)==row['sha256']==digest(ROOT/row['source'])
+compressed=read(ARCHIVE/'compression.json')
+for name,row in compressed.items():
+    raw=gzip.decompress((ARCHIVE/name).read_bytes());assert len(raw)==row['uncompressed_bytes'] and hashlib.sha256(raw).hexdigest()==row['uncompressed_sha256']
+    assert raw==(ROOT/row['source']).read_bytes()
+for name,row in read(ARCHIVE/'weight-locations.json').items():
+    assert digest(ARCHIVE/name)==row['sha256']==digest(ROOT/row['source'])
+    for kind in ('base','fusion','data'):
+        item=row['configuration'][kind];assert digest(ROOT/item['path'])==item['sha256']
+for name,h in read(ARCHIVE/'trace-file-hashes.json').items():assert digest(WORK/name)==h
+for path in sorted((ARCHIVE/'curves').rglob('manifest.json*')):
+    manifest=read(path);assert manifest['all_metric_formulas_checked']
+    for name,h in manifest['output_sha256'].items():assert digest(path.parent/name)==h
+    for name,h in manifest['trace_files_sha256'].items():assert digest(ROOT/name)==h
+final=read(ARCHIVE/'curves/final/manifest.json')
+assert final['scope']=='final' and set(final['last_iterations'].values())=={320} and len(final['trace_files_sha256'])==963
+assert digest(ROOT/'results/hit_detection/unseen-matches-v3-first/first-report.json')=='a02a2d9378f23fe284c2d1340e7fbef04b171970bd0726a2565a3e03218cf401'
+print(json.dumps(dict(all_checks_passed=True,archive_files=len(names),integrity_entries=len(ledger),compressed_reports=len(compressed),archive_bytes=sum((ARCHIVE/name).stat().st_size for name in names)),indent=2))

@@ -1,0 +1,65 @@
+"""Detection-set complementarity, never an output policy or a label amendment."""
+from pathlib import Path
+import sys,time,itertools
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from tree_rebase_common import *
+from scipy.optimize import linear_sum_assignment
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import maximum_bipartite_matching
+from badminton.event_scores import event_metrics
+from evaluate_guarded_events import summarize_counts
+
+scope=sys.argv[1];assert scope in ('neural','tree','combined');checked_plan();started=time.perf_counter()
+for path,h in read(WORK/'complementarity-plan.json')['files_sha256'].items():assert digest(ROOT/path)==h,path
+models={};inputs={}
+for kind,path in (('neural',SOURCE/'evaluation.json'),('tree',WORK/'evaluation.json')):
+    if scope!='combined' and kind!=scope:continue
+    report=read(path);inputs[path.relative_to(ROOT).as_posix()]=digest(path)
+    for mode,row in report['models'].items():models[kind+'/'+mode]=row
+names=list(models);groups=[(name,) for name in names]+list(itertools.combinations(names,2))+[tuple(names)]
+groups=list(dict.fromkeys(groups));matches={name:{r['match']:r for r in model['bfmd']} for name,model in models.items()}
+match_ids=list(matches[names[0]]);assert all(set(rows)==set(match_ids) for rows in matches.values())
+aggregates={str(ms):{'+'.join(group):[] for group in groups} for ms in (100,50)};details={};checks=0
+for match in match_ids:
+    first=matches[names[0]][match];ref=np.asarray(first['references']);assert np.all(np.diff(ref)>=0)
+    source_events={}
+    for name in names:
+        row=matches[name][match];assert row['references']==first['references'];events=row['events'];assert len({e['frame'] for e in events})==len(events)
+        source_events[name]={int(e['frame']):float(e['time_s']) for e in events}
+    all_frames={}
+    for name,events in source_events.items():
+        for frame,t in events.items():
+            if frame in all_frames:assert all_frames[frame]['time_s']==t
+            item=all_frames.setdefault(frame,dict(time_s=t,models=[]));item['models'].append(name)
+    result={}
+    for ms in (100,50):
+        tol=ms/1000;scored={};support={name:np.zeros(len(ref),bool) for name in names}
+        for group in groups:
+            frames=sorted({frame for name in group for frame in source_events[name]});det=np.asarray([all_frames[f]['time_s'] for f in frames])
+            d=np.abs(ref[:,None]-det);edges=d<=tol+1e-12
+            sparse=maximum_bipartite_matching(csr_matrix(edges),perm_type='column');tp=int((sparse>=0).sum())
+            penalty=len(ref)+1;cost=np.column_stack((np.where(edges,d,2*penalty),np.full((len(ref),len(ref)),penalty)))
+            ii,jj=linear_sum_assignment(cost);pairs=[(int(i),int(j)) for i,j in zip(ii,jj) if j<len(det)]
+            metric=event_metrics(ref,det,tol);assert tp==len(pairs)==metric['tp']
+            assert abs(sum(d[i,j] for i,j in pairs)-sum(abs(e) for e in metric['signed_error_s']))<1e-8
+            counts=dict(tp=tp,fp=len(det)-tp,fn=len(ref)-tp);aggregates[str(ms)]['+'.join(group)].append(counts);checks+=1
+            if len(group)==1:
+                original=matches[group[0]][match]['scores'][str(ms)];assert all(original[k]==v for k,v in counts.items())
+                support[group[0]]=edges.any(axis=1)
+            scored['+'.join(group)]=dict(models=list(group),counts=counts,unique_prediction_frames=frames,
+                matched_reference_indices=[i for i,j in pairs],minimum_absolute_error_s=sum(d[i,j] for i,j in pairs))
+        masks=np.zeros(len(ref),np.int64)
+        for i,name in enumerate(names):masks|=support[name].astype(np.int64)<<i
+        zero=np.flatnonzero(masks==0);union=scored['+'.join(names)]['counts'];assert union['fn']>=len(zero)
+        result[str(ms)]=dict(groups=scored,support_mask_counts={str(int(k)):int(v) for k,v in zip(*np.unique(masks,return_counts=True))},
+            no_existing_prediction_nearby=[dict(reference_index=int(i),time_s=float(ref[i])) for i in zero],
+            additional_union_matching_contention=union['fn']-len(zero))
+    details[match]=dict(references=first['references'],prediction_provenance=[dict(frame=frame,**item) for frame,item in sorted(all_frames.items())],tolerances=result)
+totals={ms:{group:summarize_counts(rows) for group,rows in values.items()} for ms,values in aggregates.items()}
+unsupported={str(ms):sum(len(row['tolerances'][str(ms)]['no_existing_prediction_nearby']) for row in details.values()) for ms in (100,50)}
+write(WORK/(scope+'-complementarity.json'),dict(all_checks_passed=True,scope=scope,
+    interpretation='Read-only union of exact already-detected source frames. All extra predictions count as false positives. Combining existing timestamps cannot recover references with no nearby event; union maximum cardinality is an optimistic recall bound only. This does not bound new predictions, retraining or timing corrections. No selection, inference, label change or independent test.',
+    configurations={name:row['configuration'] for name,row in models.items()},input_sha256=inputs,model_order=names,totals=totals,
+    unsupported_references=unsupported,matches=details,independent_assignments=checks,elapsed_s=time.perf_counter()-started))
+for ms in ('100','50'):
+    print(scope,ms,'all-union',totals[ms]['+'.join(names)],'without any nearby prediction',unsupported[ms],flush=True)

@@ -1,0 +1,22 @@
+"""Adapt the verified independent output checks to the new strict tree binding."""
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]
+WORK=ROOT/'data/work'
+
+def create(source,target,changes):
+    path=WORK/target;assert not path.exists();text=(WORK/source).read_text(encoding='utf-8')
+    for old,new in changes:
+        assert old in text,(source,old);text=text.replace(old,new)
+    path.write_text(text,encoding='utf-8',newline='\n')
+
+common=[('from fusion_rebase_common import *','from tree_rebase_common import *')]
+create('check_fusion_rebase_intervals.py','check_tree_rebase_intervals.py',common)
+create('verify_fusion_rebase_outputs.py','verify_tree_rebase_outputs.py',common+[
+    ('from evaluate_fusion_rebase import selected_models','from evaluate_tree_rebase import selected_models'),
+    ("pred['trajectory_fusion']['model_sha256']==item['sha256']", "pred['event_trees']['model_sha256']==item['sha256'] and pred['trajectory_fusion']['model_sha256']==configs[name]['fusion']['sha256'] and pred['event_trees']['base_model_sha256']==configs[name]['base']['sha256'] and pred['event_trees']['fusion_model_sha256']==configs[name]['fusion']['sha256']")])
+create('check_fusion_rebase_cli.py','check_tree_rebase_cli.py',common+[
+    ('from evaluate_fusion_rebase import selected_models','from evaluate_tree_rebase import selected_models'),
+    ("'--fusion-model',str(ROOT/item['path'])", "'--fusion-model',str(ROOT/item['fusion']['path']),'--tree-model',str(ROOT/item['path'])"),
+    ("actual['trajectory_fusion']['model_sha256']==item['sha256']", "actual['event_trees']['model_sha256']==item['sha256'] and actual['trajectory_fusion']['model_sha256']==item['fusion']['sha256']"),
+    ("assert actual['trajectory_fusion']['base_model_sha256']==item['base']['sha256']", "assert actual['trajectory_fusion']['base_model_sha256']==item['base']['sha256'] and actual['event_trees']['base_model_sha256']==item['base']['sha256'] and actual['event_trees']['fusion_model_sha256']==item['fusion']['sha256']")])
+print('Prepared strict tree output checks')

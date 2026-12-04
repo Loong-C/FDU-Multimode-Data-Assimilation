@@ -118,6 +118,8 @@ python -m badminton.hit_video "比赛片段.mp4" --device cpu --model results/hi
 
 为两组新基础权重重新训练绑定的轨迹／手臂融合层后，完整教师组选中 24 轮 / 0.75，偏移约束组选中 36 轮 / 0.70。两场 BFMD 开发比赛的 ±100 ms 分别为 1298/58/100、1299/61/99，旧基础融合对照为 1298/64/100；±50 ms 分别为 1203/153/195、1212/148/186，对照为 1209/153/189。两组在 15 段训练原片均为 214/0/0 与 201/13/13，但固定原轨迹窗口均比对照少命中一拍，尚无全面改善。同轮次、同阈值的追加比较及逐拍得失另存，未据此重新选模。331 项回归、原对照第一轮精确重放、82 个新检查点、全部阈值评分独立匹配及三组真实 MP4 CLI 通过。本轮未包含树残差，新融合包严格绑定对应基础模型；默认模型、原参考和首次独立结果保持不变，100% 目标尚未达到。[融合重训、完整比较与可运行权重](../results/hit_detection/fusion-rebase-development-v1/README.md)
 
+三组冻结的基础／融合组合随后各训练 320 轮深度 4 树残差。旧基础、完整教师、偏移约束组的 BFMD 开发 ±100 ms 分别为 1299/56/99、1308/65/90、1305/60/93，±50 ms 为 1207/148/191、1209/164/189、1214/151/184；本轮最高 F1@100 为 94.46%，仍低于此前深度 8 方案的 94.66%。15 段训练原片在 ±100 ms 均为 214/0/0，较严时间容差和固定窗口未全面改善。963 个检查点、全部训练步及评分格独立复算，45 次 MP4 API 和三次 CLI 检查通过。六组神经／树输出的并集仍为 1315/227/83，其中 82 个参考附近没有任何已有检出，单纯筛选现有输出不能补齐这些事件。偏移约束组选在第 320 轮，不证明收敛；原参考、默认模型和首次独立结果保持不变，100% 目标仍未达到。[树配对训练、完整曲线与互补性诊断](../results/hit_detection/tree-rebase-development-v1/README.md)
+
 ```powershell
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_v2.npz --mode multimodal --output hits-v2.json
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_raw.npz --mode pose --output hits-pose.json

@@ -1,0 +1,44 @@
+"""Supplemental comparison with committed predecessor manifests, without retraining."""
+from pathlib import Path
+import sys,gzip,datetime,subprocess,time,os
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from tree_rebase_common import *
+action=sys.argv[1];original=ROOT/'results/hit_detection/tree-event-development-v1'
+if action=='freeze':
+    files=[Path(__file__),original/'integrity.json',original/'dataset.json',original/'data.json.gz',original/'groups.json.gz',
+        original/'all-checkpoint-hashes.json',OLD/'dataset.json',OLD/'data.json',OLD/'groups.json',OLD/'training.npz',
+        OLD/'models/depth4-iteration-001.npz',ARCHIVED/'integrity.json',ARCHIVED/'weight-locations.json']
+    write(WORK/'source-binding-plan.json',dict(frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        scope='Additional provenance check declared after tree training started: compare predecessor cache/model bytes with committed manifests, not just this experiment current input hashes. No data, optimization, model-selection or score changes.',
+        files_sha256={p.relative_to(ROOT).as_posix():digest(p) for p in files}));raise SystemExit(0)
+for path,h in read(WORK/'source-binding-plan.json')['files_sha256'].items():assert digest(ROOT/path)==h,path
+if action=='verify':
+    checked_plan();ledger=read(original/'integrity.json')['files_sha256'];checks={}
+    for name in ('dataset.json','data.json.gz','groups.json.gz','all-checkpoint-hashes.json'):assert digest(original/name)==ledger[name]
+    assert (original/'dataset.json').read_bytes()==(OLD/'dataset.json').read_bytes()
+    for name in ('data.json','groups.json'):assert gzip.decompress((original/(name+'.gz')).read_bytes())==(OLD/name).read_bytes()
+    data=read(original/'dataset.json')
+    for name,key in (('training.npz','training_sha256'),('groups.json','groups_sha256'),('data.json','data_sha256')):
+        assert digest(OLD/name)==data[key];checks[(OLD/name).relative_to(ROOT).as_posix()]=data[key]
+    for row in data['evaluation'].values():
+        path=OLD/row['cache_path'];assert digest(path)==row['cache_sha256'];checks[path.relative_to(ROOT).as_posix()]=row['cache_sha256']
+    hashes=read(original/'all-checkpoint-hashes.json');first='models/depth4-iteration-001.npz'
+    assert digest(OLD/first)==hashes[first];checks[(OLD/first).relative_to(ROOT).as_posix()]=hashes[first]
+    previous=read(ARCHIVED/'integrity.json')['files_sha256'];assert digest(ARCHIVED/'weight-locations.json')==previous['weight-locations.json']
+    for mode in MODES:
+        config=configuration(mode)
+        for kind in ('base','fusion'):
+            row=config[kind];assert digest(ROOT/row['path'])==row['sha256'];checks[row['path']]=row['sha256']
+        name=f'models/{mode}-selected.npz';assert digest(ARCHIVED/name)==previous[name]
+    write(WORK/'source-binding-verification.json',dict(all_checks_passed=True,source_files=checks,predecessor_manifests_exact=True,
+        old17evaluation_cache_hashes_exact=True,base_and_fusion_bindings_exact=True))
+    print('Predecessor manifests and',len(checks),'input/model file hashes verified',flush=True);raise SystemExit(0)
+assert action=='run';command=[sys.executable,'-u',str(Path(__file__)),'verify'];started=time.perf_counter()
+with (WORK/'source_bindings.stdout.bin').open('xb') as out,(WORK/'source_bindings.stderr.bin').open('xb') as err:
+    child=subprocess.run(command,cwd=ROOT,stdout=out,stderr=err,env=dict(os.environ,OMP_NUM_THREADS='2',MKL_NUM_THREADS='2'),creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+write(WORK/'source_bindings-process.json',dict(command=command,native_returncode=child.returncode,elapsed_s=time.perf_counter()-started,
+    plan_sha256=digest(WORK/'source-binding-plan.json'),stdout_sha256=digest(WORK/'source_bindings.stdout.bin'),stderr_sha256=digest(WORK/'source_bindings.stderr.bin')))
+print((WORK/'source_bindings.stdout.bin').read_bytes().decode(errors='replace'),end='')
+print('source_bindings native return',child.returncode,flush=True)
+if child.returncode:
+    print((WORK/'source_bindings.stderr.bin').read_bytes().decode(errors='replace'));raise SystemExit(child.returncode)

@@ -1,0 +1,31 @@
+from pathlib import Path
+import sys,subprocess,datetime,time,os
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from tree_rebase_common import *
+checked_plan();action=sys.argv[1]
+commands={'evaluate':['evaluate_tree_rebase.py'],'windows':['check_tree_rebase_windows.py'],
+    **{'verify_trace_'+m:['verify_tree_rebase_trace.py',m] for m in MODES},
+    'intervals':['check_tree_rebase_intervals.py'],'mp4_cli':['check_tree_rebase_cli.py'],'verify_outputs':['verify_tree_rebase_outputs.py']}
+if action=='freeze':
+    files={'data/work/'+v[0] for v in commands.values()}
+    files.update(('data/work/run_tree_rebase_followups.py','data/work/prepare_tree_rebase_followups.py',
+        'data/work/check_fusion_rebase_intervals.py','data/work/check_fusion_rebase_cli.py','data/work/verify_fusion_rebase_outputs.py',
+        'scripts/probe_hit_camera_windows.py','scripts/probe_hit_multimodal.py','scripts/evaluate_hit_native.py',
+        'results/hit_detection/fuzhou-reference-sensitivity/score_model_sensitivity.py',
+        'results/hit_detection/fuzhou-reference-review/proposal.json','results/hit_detection/fuzhou-reference-review/sources.json',
+        'data/work/hit_fusion_rebase_v1/windows.json'))
+    write(WORK/'followup-plan.json',dict(frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        scope='Freeze all320proposal/321checkpoint replays and all13cutoff independent cardinality matching, selected full-clock min-cost matching, all15MP4 API/CLI checks, same102windows and58pixel intervals before any paired tree training. No follow-up selects models or changes references.',
+        files_sha256={p:digest(ROOT/p) for p in sorted(files)}));raise SystemExit(0)
+for p,h in read(WORK/'followup-plan.json')['files_sha256'].items():assert digest(ROOT/p)==h,p
+command=[sys.executable,'-u','data/work/'+commands[action][0],*commands[action][1:]];started=time.perf_counter();when=datetime.datetime.now(datetime.timezone.utc).isoformat()
+with (WORK/(action+'.stdout.bin')).open('xb') as out,(WORK/(action+'.stderr.bin')).open('xb') as err:
+    child=subprocess.Popen(command,cwd=ROOT,stdout=subprocess.PIPE,stderr=err,env=dict(os.environ,OMP_NUM_THREADS='2',MKL_NUM_THREADS='2'),creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+    for line in iter(child.stdout.readline,b''):
+        out.write(line);out.flush();print(line.decode(errors='replace').rstrip(),flush=True)
+    code=child.wait()
+write(WORK/(action+'-process.json'),dict(command=command,started_utc=when,native_returncode=code,elapsed_s=time.perf_counter()-started,
+    plan_sha256=digest(WORK/'followup-plan.json'),stdout_sha256=digest(WORK/(action+'.stdout.bin')),stderr_sha256=digest(WORK/(action+'.stderr.bin'))))
+print(action,'native return',code,flush=True)
+if code:
+    print((WORK/(action+'.stderr.bin')).read_bytes().decode(errors='replace'));raise SystemExit(code)

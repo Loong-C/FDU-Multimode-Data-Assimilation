@@ -1,0 +1,15 @@
+{
+  "first_attempt": {
+    "command": [
+      "D:\\Users\\hp\\anaconda3\\python.exe",
+      "data/work/verify_tree_rebase_archive.py"
+    ],
+    "native_returncode": 1,
+    "source_sha256": "ba3233b64f3f863ff7c6bac23660d02e3d6c067fd6cd6b18d96ac3a78ba5b9bd",
+    "error": "FileNotFoundError: curves/final/manifest.json",
+    "record_kind": "Recorded from the actual exec result; not a substitute for raw terminal bytes."
+  },
+  "cause": "The archiver compressed manifests larger than 50000 bytes; the original verifier assumed plain JSON and skipped compressed manifests during enumeration.",
+  "correction": "The v2 verifier reads both plain JSON and gzip JSON and enumerates both manifest forms. Original verifier preserved verbatim.",
+  "scope": "Archive verification only. No training, weights, predictions, metrics, or previously frozen plans changed."
+}

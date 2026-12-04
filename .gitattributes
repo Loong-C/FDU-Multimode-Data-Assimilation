@@ -66,3 +66,8 @@ results/hit_detection/fusion-rebase-development-v1/** -text whitespace=blank-at-
 results/hit_detection/fusion-rebase-development-v1/reproduction/data/work/fusion_rebase_common.py.txt whitespace=blank-at-eol,-blank-at-eof,space-before-tab,cr-at-eol
 scripts/hit_fusion_rebase.py -text
 scripts/validate_hit_fusion_rebase.py -text
+results/hit_detection/tree-rebase-development-v1/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+# Preserve the frozen source's original terminal blank line.
+results/hit_detection/tree-rebase-development-v1/reproduction/data/work/fusion_rebase_common.py.txt whitespace=blank-at-eol,-blank-at-eof,space-before-tab,cr-at-eol
+# Preserve Matplotlib's generated SVG path whitespace and sealed figure bytes.
+results/hit_detection/tree-rebase-development-v1/curves/**/*.svg -whitespace

@@ -1,0 +1,148 @@
+{
+  "models": {
+    "parent": {
+      "configuration": {
+        "base": {
+          "path": "results/hit_detection/native-backend-boundary-development/boundary/rally_hit_native_boundary.npz",
+          "sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0"
+        },
+        "fusion": {
+          "path": "results/hit_detection/fusion-rebase-development-v1/models/parent-selected.npz",
+          "sha256": "a923a020b13a8689d517b8656fb8902fe5cadd87dcdd12017bc01a0d4ea8a7b0"
+        },
+        "data": {
+          "path": "data/work/hit_fusion_rebase_v1/parent/data.json",
+          "sha256": "e78898066447c0aa6e402a62a3d05efc533089aa59c2b6889e8f8b7df4808075"
+        },
+        "selected": {
+          "iteration": 200,
+          "score_cutoff": 0.75,
+          "strength": 1.0,
+          "scores": {
+            "50ms": {
+              "tp": 1207,
+              "fp": 148,
+              "fn": 191,
+              "precision": 0.8907749077490775,
+              "recall": 0.8633762517882689,
+              "f1": 0.8768616055212496
+            },
+            "100ms": {
+              "tp": 1299,
+              "fp": 56,
+              "fn": 99,
+              "precision": 0.9586715867158672,
+              "recall": 0.9291845493562232,
+              "f1": 0.9436977842353795
+            }
+          },
+          "path": "models/iteration-200.npz",
+          "sha256": "a3138f03b955ee6b85900516420eabf8e107e89817fe3b35de49125a0a599286"
+        },
+        "path": "data/work/hit_tree_rebase_v1/parent/selected.npz",
+        "sha256": "21dbc5c9dd7d8f097977d6993d7818290569e687f40a7927b7470c0ec1e81355"
+      },
+      "clip": "1_03_02",
+      "events": 16,
+      "exact_api_events": true,
+      "native_returncode": 0,
+      "prediction_sha256": "dc1f0e55e90ebc93780499e8016f639cbc70ae894837511f4c17b6ebf8e214b7"
+    },
+    "full_teacher": {
+      "configuration": {
+        "base": {
+          "path": "results/hit_detection/context-distillation-development-v1/models/full_teacher-epoch-2.npz",
+          "sha256": "80af768f29414700624089c8f891983850e67a175574b7bb442a2fe827711d7c"
+        },
+        "fusion": {
+          "path": "results/hit_detection/fusion-rebase-development-v1/models/full_teacher-selected.npz",
+          "sha256": "b31bb1c45c0bcdfbd751c3451542368f3a5ef6f0961a301dfa0601b0884ec768"
+        },
+        "data": {
+          "path": "data/work/hit_fusion_rebase_v1/full_teacher/data.json",
+          "sha256": "0effefdae318debb34d0f434052c297832c073bd6b00b27bfdf8a3c12e90f111"
+        },
+        "selected": {
+          "iteration": 301,
+          "score_cutoff": 0.7,
+          "strength": 1.0,
+          "scores": {
+            "50ms": {
+              "tp": 1209,
+              "fp": 164,
+              "fn": 189,
+              "precision": 0.8805535324107793,
+              "recall": 0.8648068669527897,
+              "f1": 0.8726091663659329
+            },
+            "100ms": {
+              "tp": 1308,
+              "fp": 65,
+              "fn": 90,
+              "precision": 0.9526584122359796,
+              "recall": 0.9356223175965666,
+              "f1": 0.9440635149765427
+            }
+          },
+          "path": "models/iteration-301.npz",
+          "sha256": "d1c1070077b49605aa4258dcc3aaf0a57d20d1800d7c1234a7e650e711f53558"
+        },
+        "path": "data/work/hit_tree_rebase_v1/full_teacher/selected.npz",
+        "sha256": "32e5ffcef21bb0ccec9d7f36d79f2190986a67011852d79650af1cbca9f82915"
+      },
+      "clip": "1_03_02",
+      "events": 16,
+      "exact_api_events": true,
+      "native_returncode": 0,
+      "prediction_sha256": "973bddb7c0e3253c54ad42e6ed74765c1abd02a49ad6209e31c96d1d9ffa0bae"
+    },
+    "hit_offset_anchor": {
+      "configuration": {
+        "base": {
+          "path": "results/hit_detection/hit-focused-distillation-development-v1/models/hit_offset_anchor-epoch-3.npz",
+          "sha256": "d4d5c5bdfc47cc0a2db74579884acbe7ee297ca89ce655a73f6f37daca6d7186"
+        },
+        "fusion": {
+          "path": "results/hit_detection/fusion-rebase-development-v1/models/hit_offset_anchor-selected.npz",
+          "sha256": "fb86f080885ace335ff0f3fa5d44fe4b089a3be2e361dd726297fe3d8794086d"
+        },
+        "data": {
+          "path": "data/work/hit_fusion_rebase_v1/hit_offset_anchor/data.json",
+          "sha256": "e14bce620f2529021d38aae010cd59c6b70bf646f4517bc2c2802298f380f3e4"
+        },
+        "selected": {
+          "iteration": 320,
+          "score_cutoff": 0.7,
+          "strength": 1.0,
+          "scores": {
+            "50ms": {
+              "tp": 1214,
+              "fp": 151,
+              "fn": 184,
+              "precision": 0.8893772893772893,
+              "recall": 0.8683834048640916,
+              "f1": 0.8787549764748461
+            },
+            "100ms": {
+              "tp": 1305,
+              "fp": 60,
+              "fn": 93,
+              "precision": 0.9560439560439561,
+              "recall": 0.9334763948497854,
+              "f1": 0.9446254071661238
+            }
+          },
+          "path": "models/iteration-320.npz",
+          "sha256": "c8bc9cc084e63852910c4aa21d188822d21fcbc8f71d69f21b7706f0b6228ad6"
+        },
+        "path": "data/work/hit_tree_rebase_v1/hit_offset_anchor/selected.npz",
+        "sha256": "add2b89d95596605ca9822d1d9211bb653784e5f2f653cafa70ad7538ca673a5"
+      },
+      "clip": "1_03_02",
+      "events": 16,
+      "exact_api_events": true,
+      "native_returncode": 0,
+      "prediction_sha256": "53d86eb0b4bd4417062732486e873fb387a0a7db0a150a8f7d85322685c8f3a4"
+    }
+  }
+}

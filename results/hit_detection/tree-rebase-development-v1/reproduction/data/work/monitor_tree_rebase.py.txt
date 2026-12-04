@@ -1,0 +1,86 @@
+"""Track verified live training identities, then run only frozen validation tasks."""
+from pathlib import Path
+import sys,time,subprocess,os,datetime,psutil
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from tree_rebase_common import *
+
+def alive(identity):
+    try:
+        process=psutil.Process(identity['pid'])
+        if process.create_time()!=identity['create_time']:return False
+        return process.is_running()
+    except psutil.NoSuchProcess:return False
+    except psutil.AccessDenied:return None
+
+def check_status(path,expected_tail):
+    try:status=read(path)
+    except (FileNotFoundError,json.JSONDecodeError):return None
+    assert status['command'][-len(expected_tail):]==expected_tail
+    return status
+
+def run():
+    plan=read(WORK/'controller-plan.json');checked_plan()
+    for path,h in plan['files_sha256'].items():assert digest(ROOT/path)==h,path
+    assert not (WORK/'controller-result.json').exists();folder=WORK/'controller';folder.mkdir()
+    states={**{'train:'+m:'running' for m in MODES},**{k:'pending' for k in plan['tasks']}}
+    running={};records={};missing_since={};started=time.perf_counter();last_print=0.
+    def snapshot():
+        target=WORK/'controller-progress.json';temp=target.with_suffix('.json.tmp')
+        temp.write_text(json.dumps(dict(updated_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),states=states,
+            running_checks={k:dict(pid=v['process'].pid,command=v['command']) for k,v in running.items()},elapsed_s=time.perf_counter()-started),indent=2)+'\n',encoding='utf-8')
+        temp.replace(target)
+    while True:
+        changed=False
+        for mode,identities in plan['training_processes'].items():
+            key='train:'+mode
+            if states[key]!='running':continue
+            status=check_status(WORK/(mode+'-process.json'),['data/work/train_tree_rebase.py',mode])
+            if status is not None:
+                states[key]='passed' if status['native_returncode']==0 else 'failed';records[key]=status;changed=True
+                print(key,states[key],'native',status['native_returncode'],flush=True);continue
+            live=[alive(p) for p in identities]
+            if any(v is True or v is None for v in live):missing_since.pop(mode,None);continue
+            missing_since.setdefault(mode,time.monotonic())
+            if time.monotonic()-missing_since[mode]>=10:
+                states[key]='failed';records[key]=dict(error='Both recorded process identities exited without a complete native status; no automatic restart.');changed=True
+                print(key,'missing native terminal record after both identities exited',flush=True)
+        for name,info in list(running.items()):
+            code=info['process'].poll()
+            if code is None:continue
+            info['out'].close();info['err'].close();status_path=WORK/(name+'-process.json')
+            native=read(status_path) if status_path.exists() else None
+            ok=code==0 and native is not None and native['native_returncode']==0
+            states[name]='passed' if ok else 'failed';changed=True
+            record=dict(command=info['command'],native_wrapper_returncode=code,inner_status=native,elapsed_s=time.perf_counter()-info['started'],
+                stdout_sha256=digest(info['folder']/'stdout.bin'),stderr_sha256=digest(info['folder']/'stderr.bin'))
+            write(info['folder']/'process.json',record);records[name]=record;del running[name]
+            print(name,states[name],'native wrapper',code,flush=True)
+        for name,task in plan['tasks'].items():
+            if states[name]!='pending':continue
+            if any(states[d] in ('failed','blocked') for d in task['requires']):
+                states[name]='blocked';changed=True;print(name,'blocked by failed prerequisite',flush=True);continue
+            if len(running)>=plan['max_checks'] or not all(states[d]=='passed' for d in task['requires']):continue
+            for path,h in plan['files_sha256'].items():assert digest(ROOT/path)==h,path
+            assert not (WORK/(name+'-process.json')).exists(),name
+            target=folder/name;target.mkdir();out=(target/'stdout.bin').open('xb');err=(target/'stderr.bin').open('xb')
+            command=[sys.executable,'-u',*task['arguments']]
+            process=subprocess.Popen(command,cwd=ROOT,stdout=out,stderr=err,env=dict(os.environ,OMP_NUM_THREADS='2',MKL_NUM_THREADS='2'),creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+            running[name]=dict(process=process,folder=target,out=out,err=err,command=command,started=time.perf_counter())
+            states[name]='running';changed=True;print('Started',name,'PID',process.pid,flush=True)
+        if changed:snapshot()
+        if all(v in ('passed','failed','blocked') for v in states.values()):break
+        if time.monotonic()-last_print>=60:
+            last_print=time.monotonic();snap={}
+            for mode in MODES:
+                paths=sorted((WORK/mode/'trace').glob('iteration-*.json'))
+                if paths:
+                    try:snap[mode]=read(paths[-1])['iteration']
+                    except json.JSONDecodeError:snap[mode]='being_written'
+            print('Verified wait:',{m:[alive(p) for p in plan['training_processes'][m]] for m in MODES if states['train:'+m]=='running'},'iterations',snap,'checks',list(running),flush=True)
+        time.sleep(5)
+    success=all(v=='passed' for v in states.values());snapshot()
+    write(WORK/'controller-result.json',dict(all_checks_passed=success,states=states,records=records,elapsed_s=time.perf_counter()-started))
+    print('Validation graph finished',success,states,flush=True)
+    return 0 if success else 1
+
+if __name__=='__main__':raise SystemExit(run())

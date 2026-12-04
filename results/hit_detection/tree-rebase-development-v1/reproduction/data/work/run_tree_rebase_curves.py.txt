@@ -1,0 +1,20 @@
+from pathlib import Path
+import sys,datetime,subprocess,time,os
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from tree_rebase_common import *
+action=sys.argv[1];checked_plan()
+if action=='freeze':
+    paths=[Path(__file__),ROOT/'data/work/plot_tree_rebase_curves.py',WORK/'plan.json',WORK/'controller-plan.json']
+    write(WORK/'curves-plan.json',dict(frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        scope='Display training loss ratio, cumulative selected development F1@100 and selected FP/FN@100. Interim prefix snapshot while training, and final complete curves after all checks. No model choice or parameter changes.',
+        files_sha256={p.relative_to(ROOT).as_posix():digest(p) for p in paths}));raise SystemExit(0)
+assert action in ('progress','final')
+for path,h in read(WORK/'curves-plan.json')['files_sha256'].items():assert digest(ROOT/path)==h,path
+label=action+'_curves';command=[sys.executable,'-u','data/work/plot_tree_rebase_curves.py',action];started=time.perf_counter()
+with (WORK/(label+'.stdout.bin')).open('xb') as out,(WORK/(label+'.stderr.bin')).open('xb') as err:
+    child=subprocess.run(command,cwd=ROOT,stdout=out,stderr=err,env=dict(os.environ,OMP_NUM_THREADS='2',MKL_NUM_THREADS='2'),creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+write(WORK/(label+'-process.json'),dict(command=command,native_returncode=child.returncode,elapsed_s=time.perf_counter()-started,
+    plan_sha256=digest(WORK/'curves-plan.json'),stdout_sha256=digest(WORK/(label+'.stdout.bin')),stderr_sha256=digest(WORK/(label+'.stderr.bin'))))
+print((WORK/(label+'.stdout.bin')).read_bytes().decode(errors='replace'),end='');print(label,'native return',child.returncode,flush=True)
+if child.returncode:
+    print((WORK/(label+'.stderr.bin')).read_bytes().decode(errors='replace'));raise SystemExit(child.returncode)

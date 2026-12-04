@@ -1,0 +1,176 @@
+{
+  "frozen_utc": "2026-12-04T00:35:56.291360+00:00",
+  "scope": "Monitor already running exact wrapper/trainer PID+creation-time identities. Launch only previously frozen verification/evaluation commands after successful native prerequisites, at most3checks concurrently. Never launch or restart training. Missing or unreadable observations alone do not indicate completion.",
+  "training_processes": {
+    "full_teacher": [
+      {
+        "pid": 39144,
+        "create_time": 1796343585.405249,
+        "cmdline": [
+          "D:\\Users\\hp\\anaconda3\\python.exe",
+          "data/work/run_tree_rebase.py",
+          "full_teacher"
+        ]
+      },
+      {
+        "pid": 51476,
+        "create_time": 1796343589.4774506,
+        "cmdline": [
+          "D:\\Users\\hp\\anaconda3\\python.exe",
+          "-u",
+          "data/work/train_tree_rebase.py",
+          "full_teacher"
+        ]
+      }
+    ],
+    "hit_offset_anchor": [
+      {
+        "pid": 55592,
+        "create_time": 1796343585.3992615,
+        "cmdline": [
+          "D:\\Users\\hp\\anaconda3\\python.exe",
+          "data/work/run_tree_rebase.py",
+          "hit_offset_anchor"
+        ]
+      },
+      {
+        "pid": 45828,
+        "create_time": 1796343589.479088,
+        "cmdline": [
+          "D:\\Users\\hp\\anaconda3\\python.exe",
+          "-u",
+          "data/work/train_tree_rebase.py",
+          "hit_offset_anchor"
+        ]
+      }
+    ],
+    "parent": [
+      {
+        "pid": 62344,
+        "create_time": 1796343585.403782,
+        "cmdline": [
+          "D:\\Users\\hp\\anaconda3\\python.exe",
+          "data/work/run_tree_rebase.py",
+          "parent"
+        ]
+      },
+      {
+        "pid": 56944,
+        "create_time": 1796343589.4790404,
+        "cmdline": [
+          "D:\\Users\\hp\\anaconda3\\python.exe",
+          "-u",
+          "data/work/train_tree_rebase.py",
+          "parent"
+        ]
+      }
+    ]
+  },
+  "tasks": {
+    "evaluate": {
+      "arguments": [
+        "data/work/run_tree_rebase_followups.py",
+        "evaluate"
+      ],
+      "requires": [
+        "train:parent",
+        "train:full_teacher",
+        "train:hit_offset_anchor"
+      ]
+    },
+    "windows": {
+      "arguments": [
+        "data/work/run_tree_rebase_followups.py",
+        "windows"
+      ],
+      "requires": [
+        "train:parent",
+        "train:full_teacher",
+        "train:hit_offset_anchor"
+      ]
+    },
+    "verify_trace_parent": {
+      "arguments": [
+        "data/work/run_tree_rebase_followups.py",
+        "verify_trace_parent"
+      ],
+      "requires": [
+        "train:parent"
+      ]
+    },
+    "verify_trace_full_teacher": {
+      "arguments": [
+        "data/work/run_tree_rebase_followups.py",
+        "verify_trace_full_teacher"
+      ],
+      "requires": [
+        "train:full_teacher"
+      ]
+    },
+    "verify_trace_hit_offset_anchor": {
+      "arguments": [
+        "data/work/run_tree_rebase_followups.py",
+        "verify_trace_hit_offset_anchor"
+      ],
+      "requires": [
+        "train:hit_offset_anchor"
+      ]
+    },
+    "mp4_cli": {
+      "arguments": [
+        "data/work/run_tree_rebase_followups.py",
+        "mp4_cli"
+      ],
+      "requires": [
+        "evaluate"
+      ]
+    },
+    "intervals": {
+      "arguments": [
+        "data/work/run_tree_rebase_followups.py",
+        "intervals"
+      ],
+      "requires": [
+        "evaluate"
+      ]
+    },
+    "verify_outputs": {
+      "arguments": [
+        "data/work/run_tree_rebase_followups.py",
+        "verify_outputs"
+      ],
+      "requires": [
+        "evaluate",
+        "windows"
+      ]
+    },
+    "complementarity_tree": {
+      "arguments": [
+        "data/work/run_tree_rebase_complementarity.py",
+        "tree"
+      ],
+      "requires": [
+        "evaluate"
+      ]
+    },
+    "complementarity_combined": {
+      "arguments": [
+        "data/work/run_tree_rebase_complementarity.py",
+        "combined"
+      ],
+      "requires": [
+        "evaluate"
+      ]
+    }
+  },
+  "max_checks": 3,
+  "files_sha256": {
+    "data/work/run_tree_rebase_controller.py": "82931e950dd3c5c51d9a0b09e030ea3763d75bd45591dda263451c1e0c5a9fd1",
+    "data/work/monitor_tree_rebase.py": "9bb2dc402b21399a34440319277fd09fff67059cf2cb902c95a20d3419bc659c",
+    "data/work/run_tree_rebase_followups.py": "3d1a82e7019573c90984c8d596c254e2847153e54d62edf0151c5fc447adc9f5",
+    "data/work/run_tree_rebase_complementarity.py": "17f11dccf29204d31dafd84880bd668ea0b679c643fa9d3377bcaf5241759797",
+    "data/work/hit_tree_rebase_v1/plan.json": "1f4c948e36fdb956231b0d73da28cbac9c9ea740a38e72322ab9c4f6410480c1",
+    "data/work/hit_tree_rebase_v1/followup-plan.json": "ad1e988166342ffd5a8f5ce2db7ae554ff04039e33cab87f77005b8c7ca4aa29",
+    "data/work/hit_tree_rebase_v1/complementarity-plan.json": "02083c37a9f71d98fcccf2285ee1238769eb41cb9682397eb6c0792bad7f93cf"
+  }
+}

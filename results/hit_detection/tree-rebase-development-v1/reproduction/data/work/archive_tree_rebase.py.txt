@@ -1,0 +1,110 @@
+"""Archive only after all paired optimizations and independent checks finish."""
+from pathlib import Path
+import sys,shutil,gzip
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from tree_rebase_common import *
+ARCHIVE=ROOT/'results/hit_detection/tree-rebase-development-v1'
+plan=checked_plan();assert not ARCHIVE.exists()
+labels=['build','verify_data','preflight','source_bindings','controller','progress_curves','final_curves',*MODES,'evaluate','windows','intervals','mp4_cli','verify_outputs',*['verify_trace_'+m for m in MODES],*['complementarity_'+s for s in ('neural','tree','combined')]]
+for label in labels:
+    status=read(WORK/(label+'-process.json'));assert status['native_returncode']==0,label
+    for suffix in ('stdout','stderr'):assert digest(WORK/(label+'.'+suffix+'.bin'))==status[suffix+'_sha256']
+for name in ('build-verification.json','data-verification.json','preflight-verification.json','source-binding-verification.json','controller-result.json','output-metric-verification.json',*[m+'-trace-verification.json' for m in MODES],*[s+'-complementarity.json' for s in ('neural','tree','combined')]):assert read(WORK/name)['all_checks_passed']
+sources={}
+for file in WORK.glob('*plan.json'):
+    for path,h in read(file)['files_sha256'].items():
+        assert digest(ROOT/path)==h,path
+        if path.endswith('.py'):sources[path]=h
+for mode in MODES:
+    info=read(WORK/mode/'selection.json');path=WORK/mode/'models'/f"iteration-{plan['iterations']:03d}.npz";target=WORK/mode/'final.npz'
+    assert not target.exists();config=configuration(mode)
+    package.save_model(target,load_checkpoint(path,mode),score_cutoff=.65,base_sha256=config['base']['sha256'],fusion_sha256=config['fusion']['sha256'],
+        training_plan_sha256=digest(WORK/'plan.json'),training_iteration=plan['iterations'],checkpoint_sha256=digest(path))
+    model=package.load_model(target,expected_base_sha256=config['base']['sha256'],expected_fusion_sha256=config['fusion']['sha256'])
+    assert tree_json(model['forest'])==tree_json(load_checkpoint(path,mode))
+ARCHIVE.mkdir();copies={};compression={}
+def copy(path,name):
+    raw=path.read_bytes();target=ARCHIVE/name;target.parent.mkdir(parents=True,exist_ok=True);origin=path.relative_to(ROOT).as_posix()
+    if path.suffix=='.json' and len(raw)>50000:
+        target=target.with_suffix(target.suffix+'.gz');target.write_bytes(gzip.compress(raw,compresslevel=9,mtime=0))
+        compression[target.relative_to(ARCHIVE).as_posix()]=dict(source=origin,uncompressed_name=name,uncompressed_sha256=digest(path),uncompressed_bytes=len(raw))
+    else:
+        shutil.copyfile(path,target);assert digest(path)==digest(target);copies[name]=dict(source=origin,sha256=digest(path))
+for path in WORK.iterdir():
+    if path.is_file() and path.suffix!='.npz':copy(path,path.name)
+weights={};trace_hashes={}
+for mode in ('reference',*MODES):
+    for path in (WORK/mode).iterdir():
+        if path.is_file() and path.suffix!='.npz':copy(path,mode+'/'+path.name)
+    if mode=='reference':continue
+    for path in sorted((WORK/mode/'trace').glob('*.json')):trace_hashes[path.relative_to(WORK).as_posix()]=digest(path)
+    for label in ('selected','final'):
+        path=WORK/mode/(label+'.npz');name=f'models/{mode}-{label}.npz';copy(path,name)
+        weights[name]=dict(source=path.relative_to(ROOT).as_posix(),sha256=digest(path),configuration=configuration(mode),selected=label=='selected',
+            note='Selected package uses the chosen cutoff. Final package preserves iteration320 with provisional.65; it is not the chosen configuration.')
+for name in ('predictions','cli','controller','curves'):
+    for path in (WORK/name).rglob('*'):
+        if path.is_file():copy(path,path.relative_to(WORK).as_posix())
+for name in sources:copy(ROOT/name,'reproduction/'+name+'.txt')
+for name in ('archive_tree_rebase.py','verify_tree_rebase_archive.py'):copy(ROOT/'data/work'/name,'reproduction/data/work/'+name+'.txt')
+historical_path=ROOT/'results/hit_detection/tree-capacity-development-v1/evaluation.json.gz'
+copy(historical_path,'comparison-inputs/previous-depth8-evaluation.json.gz')
+historical=json.loads(gzip.decompress(historical_path.read_bytes()))['models']['depth8_leaf128']
+write(ARCHIVE/'copies.json',copies);write(ARCHIVE/'compression.json',compression);write(ARCHIVE/'weight-locations.json',weights);write(ARCHIVE/'trace-file-hashes.json',trace_hashes)
+evaluation=read(WORK/'evaluation.json');windows=read(WORK/'windows.json');intervals=read(WORK/'intervals.json');baseline=read(SOURCE/'evaluation.json')
+write(ARCHIVE/'historical-depth8-comparison.json',dict(source=historical_path.relative_to(ROOT).as_posix(),source_sha256=digest(historical_path),
+    previous_selected=historical['selected'],previous_bfmd=historical['bfmd_global'],
+    current_bfmd={mode:row['bfmd_totals'] for mode,row in evaluation['models'].items()},
+    scope='Descriptive comparison with an already exposed historical development result. Different neural fusion baseline and tree depth; not an isolated base-network or depth effect, and not independent testing.'))
+count=lambda d:'/'.join(str(d[k]) for k in ('tp','fp','fn'))
+lines=['# 新基础与融合组合的树残差配对训练','',
+'本轮在上轮三组冻结的基础网络／神经融合组合上分别从空树开始学习残差，检验前序开发收益能否通过树层继续改善。三组使用相同输入来源、事件监督、超参数和训练轮数；组合本身包含各自已选定的基础及融合权重，不能把差异单独归因于某一个网络。所有资料已用于开发，不能作为独立 100% 证据。','',
+'## 固定方案与输入','',
+'主方案 SHA-256 `'+digest(WORK/'plan.json')+'`，followup 方案在三组树训练开始前冻结。三组各 320 次提议，深度 4、最小叶子 128、学习率 0.1，种子为 8649 加轮次；只按训练目标依次回退 1、0.5、0.25、0.125、0.0625，接受第一个下降超过 1e-12 的步长。轮数预先覆盖历史树约 285 轮的较优区间。','',
+'每组均为 189013 行、269 维自动特征：165901 个原有正则行、23 个仅正监督新增行、23089 个未知背景行。沿用 5721 正组与 21486 负组。全部组、行顺序、正则权重及第 36–268 维特征与原树训练精确一致；只有 36 维头上下文与冻结网络合成的 margin 可以改变。没有加入比赛标识、人工参考或人工回合窗作为输入。','',
+'训练目标仍为正负组各半权的最大分数 BCE，加原行新残差平方先验 0.005、未知背景新残差平方先验 0.05。这些先验围绕各组当前冻结网络的合成分数，未知背景没有新增负标签；它与前序神经训练使用的逐成员旧教师约束不同。原始点、区间及全部像素复核保持不变。','',
+'重建了原 background33 树实验的全部训练数组与 17 个整场／原片缓存，均精确相同。新训练器完整重放其第一棵树，结构、叶子、提议、梯度拟合张量、损失、步长和 13 个阈值结果全部精确复现。三组新输入另逐行独立组装特征和未截断 margin，并用六次真实全量 autograd 检验目标导数。空树逐事件复现全部 51 份上一轮完整来源输出。','',
+'训练开始后追加了单独的来源绑定复核，核对旧树训练输入、17 份缓存和第一轮权重的字节与既有已提交清单一致，三组基础／融合权重的实际散列与绑定一致。source-binding-plan.json 记录这一追加时点；它没有改变数据、训练或选择。','',
+'## 完整比赛与训练原片','',
+'各组从 321 轮 × 13 个固定阈值中，按两场完整时钟 BFMD 开发比赛的 F1@100、F1@50、阈值接近 0.65、较早轮次和较小阈值选模。原片、裁切窗口和像素区间不能选权重。下表均为命中 / 多报 / 漏检。','',
+'| 组合 | 树轮次 | 阈值 | BFMD 100 ms | BFMD 50 ms | 15 原片 100 ms | 15 原片 50 ms |','|---|---:|---:|---|---|---|---|']
+for mode,row in evaluation['models'].items():
+    b=baseline['models'][mode];selection=row['configuration']['selected']
+    lines.append('| '+mode+' 神经基线 | 0 | '+str(b['configuration']['selected']['score_cutoff'])+' | '+' | '.join((count(b['bfmd_totals']['100']),count(b['bfmd_totals']['50']),count(b['raw_totals']['100ms']['all_confirmed']),count(b['raw_totals']['50ms']['all_confirmed'])))+' |')
+    lines.append('| '+mode+' 新树 | '+str(selection['iteration'])+' | '+str(selection['score_cutoff'])+' | '+' | '.join((count(row['bfmd_totals']['100']),count(row['bfmd_totals']['50']),count(row['raw_totals']['100ms']['all_confirmed']),count(row['raw_totals']['50ms']['all_confirmed'])))+' |')
+lines+=['',
+'三组新树相对各自神经基线的 ±100 ms 结果均有所改善：旧基础组多命中 1 拍、少报 8 次；完整教师组多命中 10 拍、也多报 7 次；偏移约束组多命中 6 拍、少报 1 次。偏移约束组选中训练上限第 320 轮，当前实验不证明它已经收敛。','',
+'本轮最高开发 F1@100 为 '+format(max(row['bfmd_totals']['100']['f1'] for row in evaluation['models'].values())*100,'.4f')+'%，此前深度 8 / 叶子 128 方案为 '+format(historical['bfmd_global']['100ms']['f1']*100,'.4f')+'%（'+count(historical['bfmd_global']['100ms'])+'），新组合尚未超过这一既有结果。旧方案使用不同神经融合基线及更深树，这不是单因素比较，不能单独归因于基础网络。来源字节和完整分数保存在 comparison-inputs 及 historical-depth8-comparison.json。','',
+'下图对应全部 320 轮及冻结选模规则；训练目标按各自起点归一化，F1 与误漏检来自截至该轮的已选开发配置。中途快照单独标记，不能代替完整结果。','',
+'![完整训练目标、开发 F1 与误漏检曲线](curves/final/curves.png)','',
+'## 裁切与像素区间','',
+'102 个固定窗口沿用原九段训练来源，先裁切自动观测再重新计算时间特征；不重新运行像素跟踪器，不加腕部补拍。三组神经基线的全部 612 份窗口输出在本轮精确复现。','',
+'| 组合 | 原轨迹 100 ms | 原轨迹 50 ms | 增强轨迹 100 ms | 增强轨迹 50 ms |','|---|---|---|---|---|']
+for mode,row in windows['models'].items():lines.append('| '+mode+' | '+' | '.join(count(row['variants'][v]['totals'][ms]) for v in ('raw','enhanced') for ms in ('100','50'))+' |')
+lines+=['','| 组合 | 福州旧点 100 ms | 最近区间 100 ms | 最远区间 100 ms | 旧点 50 ms | 最近区间 50 ms | 最远区间 50 ms |','|---|---|---|---|---|---|---|']
+for mode,row in intervals['models'].items():lines.append('| '+mode+' | '+' | '.join(count(row['summaries'][ms][kind]) for ms in ('100ms','50ms') for kind in ('current_point','nearest_interval','worst_interval'))+' |')
+lines+=['','裁切和时刻精度没有全面改善：偏移约束组的完整原片 50 ms 命中由神经基线的 201 降为 199；旧基础组在福州最远区间 100 ms 的命中由 56 降为 55。完整比赛的开发 F1 收益不能替代这些退化检查。','',
+'福州 58 拍旧点与既有像素区间存在分歧，最近端和最远端用于界定已有预测的时刻敏感性；不取区间中点，不据此改标，也不将区间最好情况当作独立 100%。','',
+'## 现有检出的互补性','',
+'追加只读诊断分别对三组神经输出、三组新树输出、全部六组输出求源帧并集；精确相同的帧只保留一次，其他额外预测全部计为多报。每个单模型、两两组合和完整并集都作独立最大匹配及最小总时差核验。该方案在树训练过程中声明，没有影响训练或选模。','',
+'| 输出来源 | 并集 100 ms | 无任一检出邻近的参考数 | 并集 50 ms | 无任一检出邻近的参考数 |','|---|---|---:|---|---:|']
+for scope in ('neural','tree','combined'):
+    report=read(WORK/(scope+'-complementarity.json'));key='+'.join(report['model_order'])
+    lines.append('| '+scope+' | '+count(report['totals']['100'][key])+' | '+str(report['unsupported_references']['100'])+' | '+count(report['totals']['50'][key])+' | '+str(report['unsupported_references']['50'])+' |')
+lines+=['','并集匹配仅给出“从已有检出时刻中取子集”的乐观召回上界，不是可用的自动融合方法。邻域内没有任何输出的参考无法仅靠保留、删除现有检出来恢复；这不限制重新定位、新预测或重训能够取得的改善。零支持事件没有从参考或计分中删除。','',
+'## 验证与适用范围','',
+'全部 963 个检查点和 960 次树提议逐次重放：每一片叶子的实际样本数、加权拟合均值、候选目标、回退决定、训练及开发修正散列均核验。每轮完整评分格由独立稀疏二分匹配复算，共 50076 个逐场双容差条件；选定整场结果另核验最大匹配及最小总时差。新训练最后一轮和选定轮的整棵森林输出与累加结果精确一致。','',
+'三组通过全部 15 段 MP4 API，事件与缓存特征上的树解码逐项相同；各组再通过一次公开 CLI，检查基础、融合和树的三层散列绑定。原片复用通过散列验证的像素观测缓存。1224 次窗口匹配和 90 次完整原片匹配另行独立复核。所有执行保存原生退出码和 stdout/stderr 字节。生产代码没有变化，上轮同一代码的 331 项回归已通过，本轮验证聚焦新增训练与组合。','',
+'训练运行期间另冻结了验证进程依赖图；监控器通过 PID 和创建时间持续核对既有包装器及训练子进程，在成功退出后启动既定验证，最多同时运行三个检查。没有启动或重启训练。controller 记录外层原生退出码、各子步骤的原生结果及字节日志，观察不清晰时不自动认定任务结束。','',
+'BFMD 发布数据的轨迹／姿态可用性受人工回合覆盖影响，加载器末端时钟也可能受参考范围影响；因此这里是完整时钟开发比较，不能当作整场像素盲测。全部 15 段原片均已用于训练，固定裁切和训练事件重叠。首次独立六片报告仍为 97/2/1（100 ms）与 96/3/2（50 ms）；本轮未重新打开，不能用本轮开发成绩改写它。该六片还属于上游 TrackNet 训练分区，整个像素流程的隔离不成立。','',
+'默认权重保持不变。每份树包仅接受它绑定的基础和便携融合权重。保存的最终轮包使用暂存 0.65 阈值；运行所选配置应使用 selected 包。当前目标仍未证明达到。','',
+'## 归档与复现','',
+'保存三份所选树和三份最终轮树，完整原生日志、每轮提议、阈值格、全部检查点散列、监督组和来源映射。逐轮不可变 trace 文件合并在 selection 报告中，每个原文件另有散列表；大量重复输入缓存及中间树留在工作目录，可由冻结输入和代码重建。','',
+'恢复 reproduction 文件到对应路径，并在独立检出或统一更换为新空工作目录后执行 prepare_tree_rebase.py freeze。通过 run_tree_rebase.py 依次 build、verify_data、preflight；新树训练前冻结 run_tree_rebase_followups.py freeze，再对三组执行训练和全部后续检查。前序基础／融合归档、原树输入及媒体缓存需要一并恢复。不得覆盖旧产物或伪造旧散列。','',
+'integrity.json 绑定全部归档文件；copies.json 与 compression.json 分别核对原文件与压缩前字节；weight-locations.json 记录完整绑定，trace-file-hashes.json 绑定逐轮来源。','',
+'```powershell',"$env:OMP_NUM_THREADS = '2'","$env:MKL_NUM_THREADS = '2'"]
+for mode in MODES:
+    c=configuration(mode);lines.append('python -m badminton.hit_video "clip.mp4" --device cpu --mode pose --model '+c['base']['path']+' --fusion-model '+c['fusion']['path']+' --tree-model '+(ARCHIVE.relative_to(ROOT)/f'models/{mode}-selected.npz').as_posix()+' --output '+mode+'-tree-hits.json')
+lines+=['```'];(ARCHIVE/'README.md').write_text('\n'.join(lines)+'\n',encoding='utf-8',newline='\n')
+write(ARCHIVE/'integrity.json',dict(files_sha256={p.relative_to(ARCHIVE).as_posix():digest(p) for p in sorted(ARCHIVE.rglob('*')) if p.is_file()}))
+print('Archived tree rebase',len(read(ARCHIVE/'integrity.json')['files_sha256']),'entries',len(weights),'weights',len(compression),'compressed',flush=True)

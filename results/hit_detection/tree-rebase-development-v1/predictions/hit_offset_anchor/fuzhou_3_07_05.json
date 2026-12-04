@@ -1,0 +1,111 @@
+{
+  "status": "ok",
+  "source": "3_07_05.mp4",
+  "video_sha256": "949ff5be9c3605e0cd6b5b455acd68935d0b50f9d734a0b5daa0ec80051d461b",
+  "time_source": "decoded PTS relative to first frame",
+  "frame_index_origin": 0,
+  "fps": 25.0,
+  "source_frames": 167,
+  "visible_shuttle_frames": 147,
+  "image_size": [
+    1280,
+    720
+  ],
+  "detector": "automatic_raw_TrackNetV3",
+  "shuttle_csv_sha256": "2fe327ffa14a3dae1d679dd39b459949c657b5138be2dfed4ca0833b173e1145",
+  "temporal_model_sha256": "d4d5c5bdfc47cc0a2db74579884acbe7ee297ca89ce655a73f6f37daca6d7186",
+  "temporal_model_version": 3,
+  "timing": "visual",
+  "event_count": 5,
+  "events": [
+    {
+      "frame": 18,
+      "time_s": 0.72,
+      "score": 0.9981083812903551,
+      "peak_frame": 18,
+      "peak_time_s": 0.72
+    },
+    {
+      "frame": 50,
+      "time_s": 2.0,
+      "score": 0.9999293892574316,
+      "peak_frame": 51,
+      "peak_time_s": 2.04
+    },
+    {
+      "frame": 66,
+      "time_s": 2.64,
+      "score": 0.9996247942971911,
+      "peak_frame": 66,
+      "peak_time_s": 2.64
+    },
+    {
+      "frame": 90,
+      "time_s": 3.6,
+      "score": 0.9995825632699777,
+      "peak_frame": 91,
+      "peak_time_s": 3.64
+    },
+    {
+      "frame": 117,
+      "time_s": 4.68,
+      "score": 0.9979737138391581,
+      "peak_frame": 118,
+      "peak_time_s": 4.72
+    }
+  ],
+  "contact_model_family": "RallyHitNet",
+  "mode": "pose",
+  "event_trees": {
+    "model_sha256": "add2b89d95596605ca9822d1d9211bb653784e5f2f653cafa70ad7538ca673a5",
+    "base_model_sha256": "d4d5c5bdfc47cc0a2db74579884acbe7ee297ca89ce655a73f6f37daca6d7186",
+    "fusion_model_sha256": "fb86f080885ace335ff0f3fa5d44fe4b089a3be2e361dd726297fe3d8794086d",
+    "score_cutoff": 0.7,
+    "training_plan_sha256": "1f4c948e36fdb956231b0d73da28cbac9c9ea740a38e72322ab9c4f6410480c1",
+    "training_iteration": 320,
+    "checkpoint_sha256": "c8bc9cc084e63852910c4aa21d188822d21fcbc8f71d69f21b7706f0b6228ad6",
+    "tree_version": "trajectory-event-tree-residual-v1",
+    "trees": 320,
+    "nodes": 7970
+  },
+  "trajectory_fusion": {
+    "model_sha256": "fb86f080885ace335ff0f3fa5d44fe4b089a3be2e361dd726297fe3d8794086d",
+    "base_model_sha256": "d4d5c5bdfc47cc0a2db74579884acbe7ee297ca89ce655a73f6f37daca6d7186",
+    "mode": "trajectory_arm",
+    "strength": 1.0,
+    "score_cutoff": 0.7,
+    "training_plan_sha256": "d96db913a7b33247fab43d5d8543d0c0ccd6252b9e24beca9f2991ab28f56cfd",
+    "training_epoch": 36,
+    "fusion_version": "trajectory-arm-calibration-v1",
+    "context_version": "trajectory-head-context-v1",
+    "motion_version": "forward-arm-motion-v1",
+    "ensemble_size": 2
+  },
+  "player_cues_sha256": "0d6161b24e53e32ee47f445828131758d1e287edfa5b7a6a95791351e20ceb00",
+  "heatmap_sha256": "2f5025fa3e084e9f462fda14cd3a74a0841f7b29b01c4af082229bd0d5d179b0",
+  "recovered_shuttle_frames": 9,
+  "stationary_flight_filter": {
+    "enabled": true,
+    "rule_version": "top-flight-stationary-v1",
+    "rejected_frames": [],
+    "evidence": []
+  },
+  "wrist_pose": {
+    "version": 1,
+    "video_sha256": "949ff5be9c3605e0cd6b5b455acd68935d0b50f9d734a0b5daa0ec80051d461b",
+    "pose_sha256": "9d89c599319a18fb7d2e28451a883476164543182bafca5f09eb2cf767ed2f3f",
+    "frames": 167,
+    "player_cues_sha256": "0d6161b24e53e32ee47f445828131758d1e287edfa5b7a6a95791351e20ceb00",
+    "input_boxes_and_view_sha256": "a2767ef6b73d9a54b33b4a9422349226ac2ff14e2170ba41378ff499d91f8d51",
+    "joint_order": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ]
+  },
+  "excluded_camera_frames": 0,
+  "norm_scope": "frame"
+}

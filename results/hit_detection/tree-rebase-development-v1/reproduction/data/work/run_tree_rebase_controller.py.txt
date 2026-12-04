@@ -1,0 +1,44 @@
+"""Bind existing training processes and capture the validation monitor natively."""
+from pathlib import Path
+import sys,psutil,datetime,subprocess,time,os
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from tree_rebase_common import *
+action=sys.argv[1];checked_plan()
+if action=='freeze':
+    identities={}
+    for p in psutil.process_iter(['pid','name']):
+        if 'python' not in (p.info['name'] or '').lower():continue
+        try:
+            command=p.cmdline()
+            if len(command)<3 or command[-2]!='data/work/run_tree_rebase.py' or command[-1] not in MODES:continue
+            mode=command[-1];assert mode not in identities
+            matches=[q for q in p.children() if q.cmdline()[-2:]==['data/work/train_tree_rebase.py',mode]];assert len(matches)==1
+            identities[mode]=[dict(pid=q.pid,create_time=q.create_time(),cmdline=q.cmdline()) for q in (p,matches[0])]
+        except psutil.NoSuchProcess:continue
+    assert set(identities)==set(MODES)
+    trained=['train:'+m for m in MODES]
+    def check(name,requires):return dict(arguments=['data/work/run_tree_rebase_followups.py',name],requires=requires)
+    tasks={'evaluate':check('evaluate',trained),'windows':check('windows',trained),
+        **{'verify_trace_'+m:check('verify_trace_'+m,['train:'+m]) for m in MODES},
+        'mp4_cli':check('mp4_cli',['evaluate']),'intervals':check('intervals',['evaluate']),
+        'verify_outputs':check('verify_outputs',['evaluate','windows']),
+        **{'complementarity_'+s:dict(arguments=['data/work/run_tree_rebase_complementarity.py',s],requires=['evaluate']) for s in ('tree','combined')}}
+    for name in tasks:assert not (WORK/(name+'-process.json')).exists(),name
+    paths=[Path(__file__),ROOT/'data/work/monitor_tree_rebase.py',ROOT/'data/work/run_tree_rebase_followups.py',ROOT/'data/work/run_tree_rebase_complementarity.py',
+        WORK/'plan.json',WORK/'followup-plan.json',WORK/'complementarity-plan.json']
+    write(WORK/'controller-plan.json',dict(frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        scope='Monitor already running exact wrapper/trainer PID+creation-time identities. Launch only previously frozen verification/evaluation commands after successful native prerequisites, at most3checks concurrently. Never launch or restart training. Missing or unreadable observations alone do not indicate completion.',
+        training_processes=identities,tasks=tasks,max_checks=3,files_sha256={p.relative_to(ROOT).as_posix():digest(p) for p in paths}));raise SystemExit(0)
+assert action=='start'
+for path,h in read(WORK/'controller-plan.json')['files_sha256'].items():assert digest(ROOT/path)==h,path
+command=[sys.executable,'-u','data/work/monitor_tree_rebase.py'];started=time.perf_counter()
+with (WORK/'controller.stdout.bin').open('xb') as out,(WORK/'controller.stderr.bin').open('xb') as err:
+    child=subprocess.Popen(command,cwd=ROOT,stdout=subprocess.PIPE,stderr=err,env=dict(os.environ,OMP_NUM_THREADS='2',MKL_NUM_THREADS='2'),creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+    for line in iter(child.stdout.readline,b''):
+        out.write(line);out.flush();print(line.decode(errors='replace').rstrip(),flush=True)
+    code=child.wait()
+write(WORK/'controller-process.json',dict(command=command,native_returncode=code,elapsed_s=time.perf_counter()-started,
+    plan_sha256=digest(WORK/'controller-plan.json'),stdout_sha256=digest(WORK/'controller.stdout.bin'),stderr_sha256=digest(WORK/'controller.stderr.bin')))
+print('controller native return',code,flush=True)
+if code:
+    print((WORK/'controller.stderr.bin').read_bytes().decode(errors='replace'));raise SystemExit(code)

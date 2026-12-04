@@ -1,0 +1,72 @@
+"""Plot frozen selection trajectories without changing any selection or weights."""
+from pathlib import Path
+import sys,datetime,csv
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from tree_rebase_common import *
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+
+scope=sys.argv[1];assert scope in ('progress','final');plan=checked_plan()
+for path,h in read(WORK/'curves-plan.json')['files_sha256'].items():assert digest(ROOT/path)==h,path
+if scope=='final':assert read(WORK/'controller-result.json')['all_checks_passed']
+stamp=datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
+folder=WORK/'curves'/('final' if scope=='final' else 'progress-'+stamp);folder.mkdir(parents=True)
+labels={'parent':'Original base','full_teacher':'Full-context base','hit_offset_anchor':'Hit + offset base'}
+colors={'parent':'#2864b4','full_teacher':'#d26a26','hit_offset_anchor':'#2c8b61'}
+key=lambda v:(v['scores']['100ms']['f1'],v['scores']['50ms']['f1'],-abs(v['score_cutoff']-.65),-v['iteration'],-v['score_cutoff'])
+allrows=[];hashes={};last={};selected={}
+for mode in MODES:
+    paths=sorted((WORK/mode/'trace').glob('iteration-*.json'))
+    if scope=='progress':paths=paths[:-1] # Skip the newest file, which might still be written.
+    else:assert len(paths)==plan['iterations']+1
+    assert paths;best=None;start=None
+    for iteration,path in enumerate(paths):
+        row=read(path);assert row['iteration']==iteration and row['objective']>0
+        hashes[path.relative_to(ROOT).as_posix()]=digest(path)
+        assert len(row['validation'])==len(plan['cutoffs'])
+        for entry in row['validation']:
+            assert entry['iteration']==iteration
+            for ms,counts in entry['scores'].items():
+                tp,fp,fn=(counts[k] for k in ('tp','fp','fn'));assert tp+fn==1398
+                assert counts['precision']==tp/(tp+fp) and counts['recall']==tp/(tp+fn)
+                assert counts['f1']==2*tp/(2*tp+fp+fn)
+            if best is None or key(entry)>key(best):best=entry
+        if start is None:start=row['objective']
+        counts=best['scores']['100ms']
+        allrows.append(dict(mode=mode,iteration=iteration,objective=row['objective'],relative_objective=row['objective']/start,
+            selected_iteration=best['iteration'],selected_cutoff=best['score_cutoff'],**counts,selected_f1_50ms=best['scores']['50ms']['f1']))
+    last[mode]=iteration;selected[mode]=best
+    if scope=='final':
+        official=read(WORK/mode/'selection.json')['selected'];assert all(official[k]==v for k,v in best.items())
+with (folder/'curves.csv').open('x',encoding='utf-8',newline='') as out:
+    writer=csv.DictWriter(out,fieldnames=list(allrows[0]));writer.writeheader();writer.writerows(allrows)
+plt.rcParams.update({'font.family':'DejaVu Sans','font.size':10,'svg.hashsalt':'tree-rebase-curves-v1'})
+fig,axes=plt.subplots(1,3,figsize=(14,4.5));fig.subplots_adjust(top=.77,bottom=.19,left=.06,right=.98,wspace=.29)
+handles=[]
+for mode in MODES:
+    rows=[r for r in allrows if r['mode']==mode];it=[r['iteration'] for r in rows];color=colors[mode]
+    handles.append(Line2D([0],[0],color=color,lw=2,label=labels[mode]))
+    axes[0].plot(it,[r['relative_objective'] for r in rows],color=color,lw=1.8)
+    axes[1].plot(it,[100*r['f1'] for r in rows],color=color,lw=1.8)
+    axes[2].plot(it,[r['fp'] for r in rows],color=color,lw=1.8)
+    axes[2].plot(it,[r['fn'] for r in rows],color=color,lw=1.8,ls='--')
+for ax in axes:
+    ax.set_xlabel('Boosting iteration');ax.grid(alpha=.2);ax.spines[['top','right']].set_visible(False);ax.set_xlim(0,max(last.values()))
+axes[0].set_title('Training objective');axes[0].set_ylabel('Relative to iteration 0');axes[0].set_ylim(0,1.05)
+axes[1].set_title('Development F1 at 100 ms');axes[1].set_ylabel('Selected so far (%)')
+values=[100*r['f1'] for r in allrows];axes[1].set_ylim(min(values)-.12,max(values)+.12)
+axes[2].set_title('Development errors at 100 ms');axes[2].set_ylabel('Selected so far (events)');axes[2].set_ylim(0,max(max(r['fp'],r['fn']) for r in allrows)*1.13)
+axes[2].legend(handles=[Line2D([0],[0],color='#444444',lw=1.7,label='False positives'),Line2D([0],[0],color='#444444',lw=1.7,ls='--',label='Missed events')],loc='upper right',frameon=False,fontsize=8)
+title='Paired tree training — '+('complete development run' if scope=='final' else 'interim snapshot')
+fig.suptitle(title,y=.98,fontsize=15,fontweight='bold');fig.legend(handles=handles,loc='upper center',bbox_to_anchor=(.5,.91),ncol=3,frameon=False)
+coverage=', '.join(labels[m]+': '+str(last[m])+'/320' for m in MODES)
+fig.text(.06,.065,coverage,fontsize=9)
+fig.text(.06,.025,'Development data, not an independent test. Selection follows the frozen 100 ms / 50 ms F1 rule; zero errors is still required.',fontsize=9,color='#555555')
+fig.savefig(folder/'curves.png',dpi=150);fig.savefig(folder/'curves.svg',metadata={'Date':None});plt.close(fig)
+write(folder/'manifest.json',dict(scope=scope,created_utc=stamp,all_metric_formulas_checked=True,trace_files_sha256=hashes,last_iterations=last,
+    selected_so_far=selected,source_sha256=digest(Path(__file__)),matplotlib_version=matplotlib.__version__,
+    output_sha256={name:digest(folder/name) for name in ('curves.csv','curves.png','curves.svg')},
+    note='Interim snapshots skip the newest possibly in-progress trace file. Final curves require all training and verification tasks passed. Plotting never changes selection or input data.'))
+print('Curves',scope,folder.relative_to(ROOT).as_posix(),last,flush=True)

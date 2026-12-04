@@ -1,0 +1,41 @@
+"""Replay the historical first tree and real full-batch objective derivatives."""
+from pathlib import Path
+import sys,time
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from tree_rebase_common import *
+from train_tree_rebase import step
+from scripts.hit_event_tree_training import pack_groups,event_objective
+from scripts.hit_event_training import weighted_peak_bce
+from tree_event_common import load_forest as old_load
+
+plan=checked_plan();torch.set_num_threads(2);started=time.perf_counter();assert read(WORK/'data-verification.json')['all_checks_passed']
+folder=WORK/'reference'
+with np.load(folder/'training.npz',allow_pickle=False) as src:x=src['features'];base=src['base_logits'];prior=src['regularizer']
+groups=read(folder/'groups.json');positive,negative=[pack_groups(groups[k],len(x)) for k in ('positive','negative')]
+data=read(folder/'data.json');dataset=read(folder/'dataset.json');validation=[(r,cached(r),read_cache('reference',dataset['evaluation'][r['id']])) for r in data['validation']]
+delta=np.zeros(len(x));vd=[np.zeros(len(blob['features'])) for _,_,blob in validation]
+forest,info=step(x,base,prior,positive,negative,delta,tree.empty_forest(),vd,validation,plan,1)
+previous=read(OLD/'depth4-selection.json')['epochs'][1]
+for k,v in info.items():
+    if k!='fitting_seconds':assert v==previous[k],k
+assert tree_json(forest)==tree_json(old_load(OLD/'models/depth4-iteration-001.npz'))
+assert validation_grid(validation,vd,plan['cutoffs'],1)==previous['validation']
+assert sha256(delta.tobytes()).hexdigest()==previous['training_correction_sha256']
+assert [sha256(v.tobytes()).hexdigest() for v in vd]==previous['validation_correction_sha256']
+derivatives=[]
+for mode in MODES:
+    with np.load(WORK/mode/'training.npz',allow_pickle=False) as src:base=src['base_logits'];prior=src['regularizer']
+    for pattern in ('zero','nonzero'):
+        d=np.zeros(len(base)) if pattern=='zero' else .03*np.sin(np.arange(len(base)))
+        loss,g,h,parts=event_objective(d,base,positive,negative,prior)
+        v=torch.tensor(d,requires_grad=True);logits=v+torch.from_numpy(base);expected=torch.dot(torch.from_numpy(prior),v*v)
+        for group,label in ((positive,1.),(negative,0.)):
+            expected=expected+.5*weighted_peak_bce(logits[torch.from_numpy(group['indices'])],torch.from_numpy(group['valid']),
+                torch.full((len(group['weights']),),label,dtype=torch.float64),torch.from_numpy(group['weights']))
+        gradient=torch.autograd.grad(expected,v)[0].numpy()
+        np.testing.assert_allclose(g,gradient,rtol=1e-12,atol=1e-15);np.testing.assert_allclose(loss,float(expected.detach()),rtol=1e-12,atol=1e-15)
+        assert np.isfinite(h).all() and (h>=0).all()
+        derivatives.append(dict(mode=mode,pattern=pattern,objective=loss,max_gradient_error=float(np.max(abs(g-gradient)))))
+checked_plan();write(WORK/'preflight-verification.json',dict(all_checks_passed=True,original_first_tree_exact=True,original_first_step_trace_exact=True,
+    original13cutoff_entries_exact=True,derivatives=derivatives,elapsed_s=time.perf_counter()-started))
+print('Historical first tree/trace/grid exact;6real full-batch autograd checks passed',flush=True)

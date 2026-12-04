@@ -1,0 +1,51 @@
+"""Preserve the initial verifier and add a compression-aware verifier."""
+from pathlib import Path
+import hashlib
+import json
+
+ROOT = Path(__file__).resolve().parents[2]
+ARCHIVE = ROOT / 'results/hit_detection/tree-rebase-development-v1'
+SOURCE = ROOT / 'data/work/verify_tree_rebase_archive.py'
+TARGET = ROOT / 'data/work/verify_tree_rebase_archive_v2.py'
+assert not TARGET.exists()
+original = SOURCE.read_text(encoding='utf-8')
+updated = original.replace(
+    'read=lambda p:json.loads(p.read_bytes())',
+    "def read(p):\n    if not p.exists():p=p.with_suffix(p.suffix+'.gz')\n    raw=p.read_bytes()\n    return json.loads(gzip.decompress(raw) if p.suffix=='.gz' else raw)",
+).replace(
+    "for path in (ARCHIVE/'curves').rglob('manifest.json'):",
+    "for path in sorted((ARCHIVE/'curves').rglob('manifest.json*')):",
+)
+assert updated != original
+TARGET.write_text(updated, encoding='utf-8', newline='\n')
+digest = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+write = lambda p, x: p.write_text(json.dumps(x, indent=2, ensure_ascii=False)+'\n', encoding='utf-8', newline='\n')
+write(ARCHIVE/'archive-verifier-correction.json', {
+    'first_attempt': {
+        'command': ['D:\\Users\\hp\\anaconda3\\python.exe', 'data/work/verify_tree_rebase_archive.py'],
+        'native_returncode': 1,
+        'source_sha256': digest(SOURCE),
+        'error': 'FileNotFoundError: curves/final/manifest.json',
+        'record_kind': 'Recorded from the actual exec result; not a substitute for raw terminal bytes.',
+    },
+    'cause': 'The archiver compressed manifests larger than 50000 bytes; the original verifier assumed plain JSON and skipped compressed manifests during enumeration.',
+    'correction': 'The v2 verifier reads both plain JSON and gzip JSON and enumerates both manifest forms. Original verifier preserved verbatim.',
+    'scope': 'Archive verification only. No training, weights, predictions, metrics, or previously frozen plans changed.',
+})
+copies = json.loads((ARCHIVE/'copies.json').read_bytes())
+for source in (TARGET, Path(__file__).resolve()):
+    name = 'reproduction/'+source.relative_to(ROOT).as_posix()+'.txt'
+    path = ARCHIVE/name
+    assert not path.exists()
+    path.write_bytes(source.read_bytes())
+    copies[name] = {'source': source.relative_to(ROOT).as_posix(), 'sha256': digest(source)}
+write(ARCHIVE/'copies.json', copies)
+readme = ARCHIVE/'README.md'
+text = readme.read_text(encoding='utf-8')
+text += '\n归档首次复核因检查器只查找未压缩曲线清单而退出 1；原检查器保留。v2 兼容 JSON 与 gzip JSON，并检查两份曲线清单的资产和全部 trace 散列。修正记录见 archive-verifier-correction.json，未改训练、权重或评分。\n'
+readme.write_text(text, encoding='utf-8', newline='\n')
+write(ARCHIVE/'integrity.json', {'files_sha256': {
+    p.relative_to(ARCHIVE).as_posix():digest(p)
+    for p in sorted(ARCHIVE.rglob('*')) if p.is_file() and p.name!='integrity.json'
+}})
+print('Preserved first verifier; added compression-aware v2 and correction record.')
