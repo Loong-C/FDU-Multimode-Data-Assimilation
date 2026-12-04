@@ -61,3 +61,8 @@ scripts/validate_hit_context_distillation.py -text
 results/hit_detection/hit-focused-distillation-development-v1/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 scripts/hit_context_objectives.py -text
 scripts/validate_hit_context_objectives.py -text
+results/hit_detection/fusion-rebase-development-v1/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+# Preserve the frozen source's original terminal blank line.
+results/hit_detection/fusion-rebase-development-v1/reproduction/data/work/fusion_rebase_common.py.txt whitespace=blank-at-eol,-blank-at-eof,space-before-tab,cr-at-eol
+scripts/hit_fusion_rebase.py -text
+scripts/validate_hit_fusion_rebase.py -text

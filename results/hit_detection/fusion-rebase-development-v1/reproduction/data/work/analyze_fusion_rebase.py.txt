@@ -1,0 +1,58 @@
+"""Post-selection attribution of cutoff/epoch changes; no new model selection."""
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from fusion_rebase_common import *
+
+checked_plan()
+for path,h in read(WORK/'analysis-plan.json')['files_sha256'].items():assert digest(ROOT/path)==h,path
+old=read(SOURCE/'selection.json')
+histories={'parent':old['histories']['revised_control']['epochs']}
+selected={'parent':old['selected']['revised_control']}
+for mode in checked_plan()['modes']:
+    result=read(WORK/mode/'selection.json');histories[mode]=result['history'];selected[mode]=result['selected']
+
+def entry(mode,epoch,cutoff):
+    rows=[r for r in histories[mode] if r['epoch']==epoch];assert len(rows)==1
+    grid=[r for r in rows[0]['validation'] if r['score_cutoff']==cutoff];assert len(grid)==1
+    return dict(mode=mode,epoch=epoch,score_cutoff=cutoff,scores=grid[0]['scores'])
+
+comparisons={}
+for mode in checked_plan()['modes']:
+    epoch=selected[mode]['epoch']
+    # Each prespecified query uses already verified grid entries; none reselects.
+    comparisons[mode]=dict(
+        selected_epoch_by_cutoff=[entry(name,selected[name]['epoch'],cutoff)
+            for name in ('parent',mode) for cutoff in (.65,.7,.75)],
+        matched_epoch_and_cutoff=[entry(name,epoch,cutoff)
+            for name in ('parent',mode) for cutoff in (.65,.7,.75)],
+        original_control_epoch_and_cutoff=[entry(name,selected['parent']['epoch'],selected['parent']['score_cutoff']) for name in ('parent',mode)])
+
+evaluation=read(WORK/'evaluation.json');transitions={}
+parents={r['match']:r for r in evaluation['models']['parent']['bfmd']}
+for mode in checked_plan()['modes']:
+    results={}
+    for ms in ('100','50'):
+        details=[];gained=lost=retained=missed=0
+        for row in evaluation['models'][mode]['bfmd']:
+            old=parents[row['match']];assert row['references']==old['references']
+            n=len(row['references']);previous={int(i) for i,j in old['scores'][ms]['matches']};current={int(i) for i,j in row['scores'][ms]['matches']}
+            assert len(previous)==old['scores'][ms]['tp'] and len(current)==row['scores'][ms]['tp']
+            gained+=len(current-previous);lost+=len(previous-current);retained+=len(current&previous);missed+=n-len(current|previous)
+            details.append(dict(match=row['match'],recovered=[dict(reference_index=i,time_s=row['references'][i]) for i in sorted(current-previous)],
+                newly_missed=[dict(reference_index=i,time_s=row['references'][i]) for i in sorted(previous-current)]))
+        parent_score=evaluation['models']['parent']['bfmd_totals'][ms];score=evaluation['models'][mode]['bfmd_totals'][ms]
+        assert gained-lost==score['tp']-parent_score['tp']
+        assert retained+lost==parent_score['tp'] and missed+gained==parent_score['fn']
+        results[ms]=dict(recovered=gained,newly_missed=lost,retained=retained,still_missed=missed,
+            delta_fp=score['fp']-parent_score['fp'],details=details)
+    transitions[mode]=results
+
+report=dict(scope='Post-selection development diagnosis only. Same-cutoff, same-epoch queries of verified frozen grids and matched-reference identities. No inference, parameter/label changes or new model selection.',
+    plan_sha256=digest(WORK/'analysis-plan.json'),comparisons=comparisons,selected_reference_transitions=transitions,all_checks_passed=True)
+write(WORK/'selection-analysis.json',report)
+for mode in checked_plan()['modes']:
+    print(mode,'matched epoch',selected[mode]['epoch'],flush=True)
+    for row in comparisons[mode]['matched_epoch_and_cutoff']:
+        print(row['mode'],row['score_cutoff'],{ms:'/'.join(str(s[k]) for k in ('tp','fp','fn')) for ms,s in row['scores'].items()},flush=True)
+    print('transitions',{ms:{k:v for k,v in item.items() if k!='details'} for ms,item in transitions[mode].items()},flush=True)

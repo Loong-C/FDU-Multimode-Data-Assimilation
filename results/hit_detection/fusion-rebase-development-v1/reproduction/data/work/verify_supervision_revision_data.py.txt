@@ -1,0 +1,75 @@
+"""Independently enumerate only the authorized supervision differences."""
+from pathlib import Path
+from hashlib import sha256
+import copy,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+from prepare_supervision_revision import WORK,PREVIOUS,read,write,digest
+from evaluate_guarded_events import cached
+plan=read(WORK/'plan.json');data=read(WORK/'data.json');old=read(PREVIOUS/'data.json');checks=[]
+assert not (WORK/'data-verification.json').exists()
+corrections=read(ROOT/'configs/hit-events/development-reference-corrections.json')['corrections']
+raw={r['id']:r for r in old['raw_evaluation']};assert len(data['revisions'])==4
+for spec in data['revisions']:
+    case=raw[spec['clip']]
+    with np.load(ROOT/case['path'],allow_pickle=False) as src:clock=src['times']
+    if spec['kind']=='existing_reviewed_point':
+        entry=next(c for c in corrections if c['clip']==spec['clip'] and [c['reviewed_frame']]*2==spec['source_range_inclusive'])
+        assert entry['source_sha256']==case['reference']['video_sha256'] and entry['original_frame']==spec['old_visual_frame']
+        assert any(c['frame']==entry['reviewed_frame'] for c in case['reference']['contacts'])
+        assert entry['supported_frame_interval']==spec['evidence_supported_range_inclusive']
+    else:assert any(c['range_inclusive']==spec['source_range_inclusive'] for c in case['reference']['interval_only_contacts'])
+    assert spec['output_interval_s']==clock[spec['source_range_inclusive']].tolist()
+for group in ('training','validation','raw_evaluation'):
+    assert len(data[group])==len(old[group])
+    for row,prior in zip(data[group],old[group]):
+        assert {k:v for k,v in row.items() if k!='revised_supervision'}==prior
+        assert digest(ROOT/row['path'])==row['sha256']
+        if group!='training':continue
+        z=cached(row);t=z['times'];amended=row['revised_supervision'];revisions=amended['applied_revisions']
+        for revision in revisions:
+            spec=next(s for s in data['revisions'] if s['id']==revision['id'])
+            assert row['kind']=='raw' and row['id'].startswith(spec['clip']+'/') and revision['output_interval_s']==spec['output_interval_s']
+            expected_retired=sorted({d-row['source_start_frame'] for conversion in row['conversions'] for d,v in zip(conversion['source_departure'],conversion['source_visual']) if v==spec['old_visual_frame']})
+            assert revision['retire_reference_frames']==expected_retired
+        with np.load(ROOT/row['projection']['path'],allow_pickle=False) as src:projection=src['frames']
+        retired={v for r in revisions for v in r['retire_reference_frames']}
+        positives=[copy.deepcopy(b) for b in prior['positive_bags'] if b['reference_frame'] not in retired]
+        protected=set();introduced=set();missing=[]
+        for revision in revisions:
+            lo,hi=revision['output_interval_s'];members=[]
+            for frame in range(len(t)):
+                if not z['candidates'][frame] or projection[frame]<0:continue
+                out=t[projection[frame]];distance=lo-out if out<lo else out-hi if out>hi else 0.
+                if distance<=plan['negative_guard_s']+1e-9:protected.add(frame)
+                if distance<=plan['positive_radius_s']+1e-9:members.append(frame)
+            if members:positives.append(dict(revision_id=revision['id'],output_interval_s=revision['output_interval_s'],frames=members));introduced.update(members)
+            else:missing.append(revision['id'])
+        negatives=[];removed=set()
+        for bag in prior['negative_bags']['legacy']:
+            segment=[]
+            for f in bag:
+                if f in protected:
+                    removed.add(f)
+                    if segment:negatives.append(segment);segment=[]
+                else:segment.append(f)
+            if segment:negatives.append(segment)
+        ranking=[];dropped=[]
+        for pair in prior['local_ranking']['pairs']:
+            if pair['reference_frame'] in retired or set(pair['negative_frames'])&protected:dropped.append(pair['reference_frame'])
+            else:ranking.append(pair)
+        added=sorted(f for f in introduced if not z['loss_mask'][f]);mask=z['loss_mask'].copy();mask[added]=True
+        expected=dict(positive_groups=positives,negative_groups=negatives,ranking_pairs=ranking,added_supervised_candidate_frames=added,
+            retired_reference_frames=sorted(retired),removed_negative_frames=sorted(removed),dropped_ranking_reference_frames=dropped,
+            unrepresented_revisions=missing,effective_loss_mask_sha256=sha256(mask.tobytes()).hexdigest(),applied_revisions=revisions)
+        assert amended==expected,row['id']
+        assert not set(f for b in positives for f in b['frames'])&set(f for b in negatives for f in b)
+        checks.append(dict(id=row['id'],amendments=len(revisions),new_positive_groups=sum('revision_id' in b for b in positives),
+            original_positive_groups=len(prior['positive_bags']),revised_positive_groups=len(positives),added_supervised_candidate_frames=added,
+            removed_negative_memberships=len(removed),removed_ranking_pairs=len(dropped),unrepresented=missing))
+assert all(not c['unrepresented'] for c in checks)
+for name,h in plan['source_files_sha256'].items():assert digest(ROOT/name)==h,name
+write(WORK/'data-verification.json',dict(all_checks_passed=True,all_original_records_arrays_and_evaluation_references_unchanged=True,
+    independent_enumeration=True,checks=checks,totals=data['revision_totals']))
+print('Independently verified',len(checks),'records;',data['revision_totals'],flush=True)

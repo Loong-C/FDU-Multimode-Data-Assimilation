@@ -1,0 +1,26 @@
+from pathlib import Path
+import sys,subprocess,datetime,time,os
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from fusion_rebase_common import *
+checked_plan();action=sys.argv[1]
+commands={'windows':'check_fusion_rebase_windows.py','verify_training':'verify_fusion_rebase_training.py',
+    'intervals':'check_fusion_rebase_intervals.py','mp4_cli':'check_fusion_rebase_cli.py','verify_outputs':'verify_fusion_rebase_outputs.py'}
+if action=='freeze':
+    files=['data/work/'+v for v in commands.values()]+['data/work/run_fusion_rebase_followups.py','data/work/prepare_fusion_rebase_followups.py',
+        'scripts/probe_hit_camera_windows.py','data/work/hit_supervision_revision_windows/results.json',
+        'results/hit_detection/fuzhou-reference-sensitivity/score_model_sensitivity.py','results/hit_detection/fuzhou-reference-review/proposal.json','results/hit_detection/fuzhou-reference-review/sources.json']
+    write(WORK/'followup-plan.json',dict(frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        scope='Freeze all-checkpoint portable verification and independent cutoff matching, same102window diagnostics, MP4 CLI/API agreement and old58pixel-interval sensitivity before either new fusion is trained. No follow-up metric selects weights.',
+        files_sha256={p:digest(ROOT/p) for p in files}));raise SystemExit(0)
+for p,h in read(WORK/'followup-plan.json')['files_sha256'].items():assert digest(ROOT/p)==h,p
+command=[sys.executable,'-u','data/work/'+commands[action]];started=time.perf_counter()
+with (WORK/(action+'.stdout.bin')).open('xb') as out,(WORK/(action+'.stderr.bin')).open('xb') as err:
+    child=subprocess.Popen(command,cwd=ROOT,stdout=subprocess.PIPE,stderr=err,env=dict(os.environ,OMP_NUM_THREADS='2',MKL_NUM_THREADS='2',CUBLAS_WORKSPACE_CONFIG=':4096:8'),creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+    for line in iter(child.stdout.readline,b''):
+        out.write(line);out.flush();print(line.decode(errors='replace').rstrip(),flush=True)
+    code=child.wait()
+write(WORK/(action+'-process.json'),dict(command=command,native_returncode=code,elapsed_s=time.perf_counter()-started,
+    plan_sha256=digest(WORK/'followup-plan.json'),stdout_sha256=digest(WORK/(action+'.stdout.bin')),stderr_sha256=digest(WORK/(action+'.stderr.bin'))))
+print(action,'native return',code,flush=True)
+if code:
+    print((WORK/(action+'.stderr.bin')).read_bytes().decode(errors='replace'));raise SystemExit(code)

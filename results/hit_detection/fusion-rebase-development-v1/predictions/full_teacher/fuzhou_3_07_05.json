@@ -1,0 +1,99 @@
+{
+  "status": "ok",
+  "source": "3_07_05.mp4",
+  "video_sha256": "949ff5be9c3605e0cd6b5b455acd68935d0b50f9d734a0b5daa0ec80051d461b",
+  "time_source": "decoded PTS relative to first frame",
+  "frame_index_origin": 0,
+  "fps": 25.0,
+  "source_frames": 167,
+  "visible_shuttle_frames": 147,
+  "image_size": [
+    1280,
+    720
+  ],
+  "detector": "automatic_raw_TrackNetV3",
+  "shuttle_csv_sha256": "2fe327ffa14a3dae1d679dd39b459949c657b5138be2dfed4ca0833b173e1145",
+  "temporal_model_sha256": "80af768f29414700624089c8f891983850e67a175574b7bb442a2fe827711d7c",
+  "temporal_model_version": 3,
+  "timing": "visual",
+  "event_count": 5,
+  "events": [
+    {
+      "frame": 18,
+      "time_s": 0.72,
+      "score": 0.9948715233290014,
+      "peak_frame": 18,
+      "peak_time_s": 0.72
+    },
+    {
+      "frame": 50,
+      "time_s": 2.0,
+      "score": 0.9993959637145222,
+      "peak_frame": 51,
+      "peak_time_s": 2.04
+    },
+    {
+      "frame": 66,
+      "time_s": 2.64,
+      "score": 0.9984609819519366,
+      "peak_frame": 66,
+      "peak_time_s": 2.64
+    },
+    {
+      "frame": 90,
+      "time_s": 3.6,
+      "score": 0.9979265711695251,
+      "peak_frame": 91,
+      "peak_time_s": 3.64
+    },
+    {
+      "frame": 117,
+      "time_s": 4.68,
+      "score": 0.9952682352619653,
+      "peak_frame": 118,
+      "peak_time_s": 4.72
+    }
+  ],
+  "contact_model_family": "RallyHitNet",
+  "mode": "pose",
+  "trajectory_fusion": {
+    "model_sha256": "b31bb1c45c0bcdfbd751c3451542368f3a5ef6f0961a301dfa0601b0884ec768",
+    "base_model_sha256": "80af768f29414700624089c8f891983850e67a175574b7bb442a2fe827711d7c",
+    "mode": "trajectory_arm",
+    "strength": 1.0,
+    "score_cutoff": 0.75,
+    "training_plan_sha256": "d96db913a7b33247fab43d5d8543d0c0ccd6252b9e24beca9f2991ab28f56cfd",
+    "training_epoch": 24,
+    "fusion_version": "trajectory-arm-calibration-v1",
+    "context_version": "trajectory-head-context-v1",
+    "motion_version": "forward-arm-motion-v1",
+    "ensemble_size": 2
+  },
+  "player_cues_sha256": "0d6161b24e53e32ee47f445828131758d1e287edfa5b7a6a95791351e20ceb00",
+  "heatmap_sha256": "2f5025fa3e084e9f462fda14cd3a74a0841f7b29b01c4af082229bd0d5d179b0",
+  "recovered_shuttle_frames": 9,
+  "stationary_flight_filter": {
+    "enabled": true,
+    "rule_version": "top-flight-stationary-v1",
+    "rejected_frames": [],
+    "evidence": []
+  },
+  "wrist_pose": {
+    "version": 1,
+    "video_sha256": "949ff5be9c3605e0cd6b5b455acd68935d0b50f9d734a0b5daa0ec80051d461b",
+    "pose_sha256": "9d89c599319a18fb7d2e28451a883476164543182bafca5f09eb2cf767ed2f3f",
+    "frames": 167,
+    "player_cues_sha256": "0d6161b24e53e32ee47f445828131758d1e287edfa5b7a6a95791351e20ceb00",
+    "input_boxes_and_view_sha256": "a2767ef6b73d9a54b33b4a9422349226ac2ff14e2170ba41378ff499d91f8d51",
+    "joint_order": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ]
+  },
+  "excluded_camera_frames": 0,
+  "norm_scope": "frame"
+}

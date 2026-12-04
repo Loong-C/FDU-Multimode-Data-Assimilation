@@ -1,0 +1,131 @@
+"""Task-train new fusion bindings; replay an original epoch before new training."""
+from pathlib import Path
+import sys,time
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from fusion_rebase_common import *
+import numpy as np
+import torch
+from badminton import hit_temporal_calibration as context,hit_trajectory_package as package
+from scripts.hit_event_training import weighted_peak_bce
+from train_guarded_events import pack,validation_grid
+
+def configure():
+    torch.set_num_threads(2);torch.use_deterministic_algorithms(True)
+    torch.backends.cuda.matmul.allow_tf32=False;torch.backends.cudnn.allow_tf32=False
+    torch.backends.cudnn.benchmark=False;torch.backends.cudnn.deterministic=True
+    assert torch.cuda.is_available()
+
+def assemble(mode):
+    data=read(WORK/mode/'data.json');pieces=[];extras=[];background=[]
+    groups={k:[] for k in ('positive','negative','rank_positive','rank_negative')}
+    offset=0;extra_offset=165901;p=policy();hashes={}
+    for row in data['training']:
+        assert row['split']=='train';z=cached(row);keep=z['loss_mask']&z['candidates'];ids=np.flatnonzero(keep)
+        inverse=np.full(len(keep),-1,int);inverse[ids]=np.arange(len(ids))+offset
+        revised=row['revised_supervision'];additional=np.array(revised['added_supervised_candidate_frames'],int)
+        assert not keep[additional].any();inverse[additional]=np.arange(len(additional))+extra_offset;extra_offset+=len(additional)
+        base,_=context.base_logits(z,p);weight=float(z['weight'])
+        def piece(selected):return dict(x=z['fusion_x'][selected],pose=z['pose_features'][selected],gate=z['gate'][selected],
+            weight=np.full(len(selected),weight,np.float32),base=base[selected].astype(np.float32))
+        pieces.append(piece(ids))
+        if len(additional):extras.append(piece(additional))
+        for b in revised['positive_groups']:groups['positive'].append(dict(rows=inverse[b['frames']],weight=weight))
+        for b in revised['negative_groups']:groups['negative'].append(dict(rows=inverse[b],weight=weight))
+        for b in revised['ranking_pairs']:
+            groups['rank_positive'].append(dict(rows=inverse[b['positive_frames']],weight=weight))
+            groups['rank_negative'].append(dict(rows=inverse[b['negative_frames']],weight=weight))
+        if 'background' in row:
+            info=row['background'];assert row['kind']=='bfmd' and digest(BACKGROUND/info['path'])==info['sha256']
+            with np.load(BACKGROUND/info['path'],allow_pickle=False) as src:bi=src['source_frames'];teacher=src['teacher_residual']
+            np.testing.assert_array_equal(bi,np.flatnonzero(z['candidates']&~z['loss_mask']))
+            background.append(dict(x=z['fusion_x'][bi],pose=z['pose_features'][bi],gate=z['gate'][bi],teacher=teacher.T))
+        hashes[row['path']]=row['sha256'];offset+=len(ids)
+    assert offset==165901 and extra_offset-offset==data['revision_totals']['added_supervised_candidate_frames']
+    assert all((b['rows']>=0).all() for bags in groups.values() for b in bags)
+    packed={k:pack(v) for k,v in groups.items()}
+    tensors={k:torch.from_numpy(np.concatenate([v[k] for v in pieces+extras])).cuda() for k in pieces[0]}
+    bg={k:torch.from_numpy(np.concatenate([v[k] for v in background])).cuda() for k in background[0]}
+    assert len(tensors['x'])==extra_offset and len(bg['x'])==23089
+    meta=dict(original_regularized_rows=offset,total_tensor_rows=extra_offset,background_rows=len(bg['x']),
+        group_counts={k:len(v) for k,v in groups.items()},optimizer_input_sha256=hashes)
+    return tensors,bg,packed,meta
+
+def setup(plan):
+    nets=[n.cuda() for n in start_networks()]
+    opts=[torch.optim.AdamW(n.parameters(),lr=plan['learning_rate'],weight_decay=plan['weight_decay']) for n in nets]
+    rngs=[np.random.default_rng(s) for s in plan['seeds']]
+    bgrngs=[np.random.default_rng(s+100000) for s in plan['seeds']]
+    rankrngs=[np.random.default_rng(s+plan['rank_rng_seed_offset']) for s in plan['seeds']]
+    return nets,opts,rngs,bgrngs,rankrngs
+
+def update_epoch(plan,tensors,bg,packed,state):
+    nets,opts,rngs,bgrngs,rankrngs=state;losses=[];bg_losses=[];orders=[];draw_hashes=[];uniform_hashes=[];first_steps=[]
+    def forward(net,blob,ids):return net(blob['x'][ids],blob['pose'][ids],blob['gate'][ids])
+    for member,(net,opt,rng,bgrng,rankrng) in enumerate(zip(nets,opts,rngs,bgrngs,rankrngs)):
+        net.train();order=rng.permutation(165901);orders.append(sha256(order.tobytes()).hexdigest())
+        sampling=sha256();uniform=sha256();total=bg_total=0.;denom=0
+        for first in range(0,165901,plan['batch_size']):
+            ids=torch.from_numpy(order[first:first+plan['batch_size']]).cuda()
+            delta=forward(net,tensors,ids);weights=tensors['weight'][ids]
+            loss=plan['residual_square_penalty']*(delta.square()*weights).sum()/weights.sum()
+            for group,label in ((packed['positive'],1.),(packed['negative'],0.)):
+                draws=rng.random(plan['bags_per_class_per_step']);uniform.update(draws.tobytes())
+                choice=(draws*len(group[0])).astype(np.int64);sampling.update(choice.tobytes())
+                bi,bm,bw=(v[torch.from_numpy(choice)].cuda() for v in group);flat=bi.flatten()
+                logits=(tensors['base'][flat]+forward(net,tensors,flat)).reshape(bi.shape)
+                loss=loss+.5*weighted_peak_bce(logits,bm,torch.full((len(choice),),label,device='cuda'),bw)
+            draws=bgrng.random(plan['background_per_step']);uniform.update(draws.tobytes());choice=(draws*len(bg['x'])).astype(np.int64);sampling.update(choice.tobytes())
+            bi=torch.from_numpy(choice).cuda();penalty=(forward(net,bg,bi)-bg['teacher'][bi,member]).square().mean()
+            loss=loss+plan['background_penalty']*penalty
+            draws=rankrng.random(plan['rank_pairs_per_step']);uniform.update(draws.tobytes());choice=(draws*len(packed['rank_positive'][0])).astype(np.int64);sampling.update(choice.tobytes())
+            opt.zero_grad(set_to_none=True);loss.backward();norm=torch.nn.utils.clip_grad_norm_(net.parameters(),4.)
+            assert torch.isfinite(loss) and torch.isfinite(norm);opt.step()
+            if first==0:first_steps.append(dict(member=member,loss=float(loss.detach()),background_mse=float(penalty.detach()),gradient_norm=float(norm)))
+            total+=float(loss.detach())*len(ids);bg_total+=float(penalty.detach())*len(ids);denom+=len(ids)
+        losses.append(total/denom);bg_losses.append(bg_total/denom);draw_hashes.append(sampling.hexdigest());uniform_hashes.append(uniform.hexdigest())
+    for net in nets:net.eval()
+    return dict(member_losses=losses,background_square_errors=bg_losses,row_permutation_sha256=orders,
+        all_sampling_draws_sha256=draw_hashes,uniform_draw_sha256=uniform_hashes,first_steps=first_steps)
+
+def preflight():
+    plan=checked_plan();configure();assert read(WORK/'data-verification.json')['all_checks_passed']
+    tensors,bg,packed,meta=assemble('parent');state=setup(plan);row=update_epoch(plan,tensors,bg,packed,state)
+    original=read(SOURCE/'selection.json')['histories']['revised_control']
+    for key in ('row_permutation_sha256','all_sampling_draws_sha256','uniform_draw_sha256'):assert row[key]==original[key][1],key
+    for key in ('member_losses','background_square_errors'):assert row[key]==original['epochs'][1][key],key
+    path=SOURCE/'models/revised_control-epoch-01.npz';arrays=0
+    with np.load(path,allow_pickle=False) as old:
+        for member,net in enumerate(state[0]):
+            for key,value in net.state_dict().items():
+                np.testing.assert_array_equal(value.detach().cpu().numpy(),old[f'm{member}_'+key]);arrays+=1
+    validation=[(r,cached(r)) for r in read(WORK/'parent/data.json')['validation']]
+    entries=validation_grid(validation,policy(),[n.cpu() for n in state[0]],plan['cutoffs'],1)
+    assert entries==original['epochs'][1]['validation']
+    write(WORK/'preflight-verification.json',dict(all_checks_passed=True,original_epoch1_parameters_exact=arrays,
+        original_cutoff_entries_exact=len(entries),row=row,tensors=meta,previous_checkpoint_sha256=digest(path)))
+    print('Old-base epoch1 exact replay',arrays,'parameter arrays;',len(entries),'cutoff entries',flush=True)
+
+def train(mode):
+    plan=checked_plan();assert mode in plan['modes'];configure();target=WORK/mode
+    assert not (target/'selection.json').exists() and read(WORK/'preflight-verification.json')['all_checks_passed']
+    tensors,bg,packed,meta=assemble(mode);state=setup(plan);validation=[(r,cached(r)) for r in read(target/'data.json')['validation']]
+    previous=read(SOURCE/'selection.json')['histories']['revised_control'];history=[];best=None;started=time.perf_counter();(target/'models').mkdir()
+    for epoch in range(plan['epochs']+1):
+        row=update_epoch(plan,tensors,bg,packed,state) if epoch else dict(member_losses=[],background_square_errors=[],row_permutation_sha256=[],all_sampling_draws_sha256=[],uniform_draw_sha256=[],first_steps=[])
+        for key in ('row_permutation_sha256','uniform_draw_sha256'):assert row[key]==previous[key][epoch],(mode,epoch,key)
+        path=target/'models'/f'epoch-{epoch:02d}.npz'
+        package.save_model(path,state[0],strength=1.,score_cutoff=.65,base_sha256=BASES[mode]['sha256'],training_plan_sha256=digest(WORK/'plan.json'),training_epoch=epoch)
+        entries=validation_grid(validation,policy(),load_networks(path,mode),plan['cutoffs'],epoch)
+        for entry in entries:
+            s=entry['scores'];cut=entry['score_cutoff'];key=(s['100ms']['f1'],s['50ms']['f1'],-abs(cut-.65),-epoch,-cut)
+            if best is None or key>best[0]:best=(key,dict(entry,path=path.relative_to(ROOT).as_posix(),sha256=digest(path)))
+        row.update(epoch=epoch,validation=entries,path=path.relative_to(ROOT).as_posix(),sha256=digest(path));history.append(row)
+        write(target/f'epoch-{epoch:02d}.json',row)
+        print(mode,epoch,'best',best[1]['epoch'],best[1]['score_cutoff'],best[1]['scores']['100ms'],flush=True)
+    picked=best[1];package.save_model(target/'selected.npz',load_networks(ROOT/picked['path'],mode),strength=1.,score_cutoff=picked['score_cutoff'],
+        base_sha256=BASES[mode]['sha256'],training_plan_sha256=digest(WORK/'plan.json'),training_epoch=picked['epoch'])
+    checked_plan();write(target/'selection.json',dict(plan_sha256=digest(WORK/'plan.json'),mode=mode,base=BASES[mode],selected=picked,
+        portable_path=(target/'selected.npz').relative_to(ROOT).as_posix(),portable_sha256=digest(target/'selected.npz'),history=history,training=meta,elapsed_s=time.perf_counter()-started))
+    print('Completed fusion rebase',mode,time.perf_counter()-started,flush=True)
+
+if __name__=='__main__':preflight() if sys.argv[1]=='preflight' else train(sys.argv[1])

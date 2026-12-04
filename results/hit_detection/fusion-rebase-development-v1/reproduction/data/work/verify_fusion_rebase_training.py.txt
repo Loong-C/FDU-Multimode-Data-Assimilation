@@ -1,0 +1,60 @@
+"""Check every portable checkpoint and every development cutoff with sparse matching."""
+from pathlib import Path
+import sys,time
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from fusion_rebase_common import *
+import numpy as np
+import torch
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import maximum_bipartite_matching
+from badminton import hit_rally_model as rally,hit_trajectory_fusion as fusion,hit_trajectory_package as package
+plan=checked_plan();torch.set_num_threads(2);started=time.perf_counter();previous=read(SOURCE/'selection.json')['histories']['revised_control']
+assert read(WORK/'preflight-verification.json')['all_checks_passed']
+for label in ('build','regression','verify_data','preflight',*plan['modes']):
+    status=read(WORK/(label+'-process.json'));assert status['native_returncode']==0
+    for stream in ('stdout','stderr'):assert digest(WORK/(label+'.'+stream+'.bin'))==status[stream+'_sha256']
+checks=0;archives=0;grids=[];starts=start_networks()
+for mode in plan['modes']:
+    selection=read(WORK/mode/'selection.json');assert selection['base']==BASES[mode] and len(selection['history'])==41
+    assert selection['plan_sha256']==digest(WORK/'plan.json')
+    validation=[(r,cached(r)) for r in read(WORK/mode/'data.json')['validation']];all_entries=[]
+    for epoch,row in enumerate(selection['history']):
+        assert row['epoch']==epoch and digest(ROOT/row['path'])==row['sha256']
+        assert row==read(WORK/mode/f'epoch-{epoch:02d}.json')
+        for key in ('row_permutation_sha256','uniform_draw_sha256'):assert row[key]==previous[key][epoch]
+        assert all(np.isfinite(row[k]).all() for k in ('member_losses','background_square_errors'))
+        model=package.load_model(ROOT/row['path'],expected_base_sha256=BASES[mode]['sha256'],device='cpu');archives+=1
+        assert model['strength']==1. and model['score_cutoff']==.65 and model['training_epoch']==epoch and model['training_plan_sha256']==digest(WORK/'plan.json')
+        if epoch==0:
+            for current,original in zip(model['networks'],starts):
+                for key,tensor in current.state_dict().items():np.testing.assert_array_equal(tensor.numpy(),original.state_dict()[key].numpy())
+        predicted=[]
+        for record,z in validation:
+            scores,preds=fusion.calibrated_scores(z,z['fusion_x'],z['pose_features'],z['gate'],z['candidates'],model['networks'],policy(),strength=1.)
+            predicted.append((record,z,scores,preds))
+        for item in row['validation']:
+            assert item['epoch']==epoch and item['score_cutoff'] in plan['cutoffs'];total={ms:dict(tp=0,fp=0,fn=0) for ms in ('100ms','50ms')}
+            for record,z,scores,preds in predicted:
+                events=rally.decode_events(z['times'],scores,preds,score_cutoff=item['score_cutoff'],separation_s=policy()['separation_s'],offset_gain=policy()['offset_gain'])
+                assert all(z['times'][e['frame']]==e['time_s'] and z['times'][e['peak_frame']]==e['peak_time_s'] for e in events)
+                ref=z['times'][record['references']];det=np.array([e['time_s'] for e in events]);distance=np.abs(ref[:,None]-det)
+                for ms in ('100ms','50ms'):
+                    matching=maximum_bipartite_matching(csr_matrix(distance<=int(ms[:-2])/1000+1e-12),perm_type='column');tp=int((matching>=0).sum())
+                    values=dict(tp=tp,fp=len(det)-tp,fn=len(ref)-tp)
+                    for key in values:total[ms][key]+=values[key]
+                    checks+=1
+            for ms,counts in total.items():assert summarize_counts([counts])==item['scores'][ms]
+            all_entries.append(dict(item,path=row['path'],sha256=row['sha256']))
+        grids.append(dict(mode=mode,epoch=epoch,verified_cutoffs=len(row['validation']),model_sha256=row['sha256']))
+    best=max(all_entries,key=lambda r:(r['scores']['100ms']['f1'],r['scores']['50ms']['f1'],-abs(r['score_cutoff']-.65),-r['epoch'],-r['score_cutoff']))
+    assert best==selection['selected']
+    assert digest(ROOT/selection['portable_path'])==selection['portable_sha256']
+    selected=package.load_model(ROOT/selection['portable_path'],expected_base_sha256=BASES[mode]['sha256'],device='cpu')
+    assert selected['score_cutoff']==best['score_cutoff'] and selected['training_epoch']==best['epoch']
+    original=package.load_model(ROOT/best['path'],expected_base_sha256=BASES[mode]['sha256'],device='cpu')
+    for a,b in zip(selected['networks'],original['networks']):
+        for key,tensor in a.state_dict().items():np.testing.assert_array_equal(tensor.numpy(),b.state_dict()[key].numpy())
+    print('Verified all checkpoints and cutoff grids',mode,flush=True)
+checked_plan();write(WORK/'training-verification.json',dict(all_checks_passed=True,checkpoint_archives=archives,
+    independently_matched_dev_conditions=checks,grids=grids,selected_portable_parameters_exact=True,elapsed_s=time.perf_counter()-started))
+print('Fusion training verified',archives,checks,flush=True)

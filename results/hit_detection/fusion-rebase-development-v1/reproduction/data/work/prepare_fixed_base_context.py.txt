@@ -1,0 +1,50 @@
+"""Freeze only the added sequence branch experiment, reusing verified inputs."""
+from pathlib import Path
+import datetime,json,subprocess,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+from prepare_ordered_context import OLD,BASE,BASE_SHA,CASEFILE,SOURCE,START,START_SHA,read,write,digest
+from prepare_ordered_context import start_networks as original_start
+WORK=ROOT/'data/work/hit_fixed_base_context_v1'
+PREVIOUS=ROOT/'data/work/hit_ordered_context_v1'
+def start_networks(mode):
+    nets=original_start(mode)
+    for net in nets:
+        for parameter in net.base.parameters():parameter.requires_grad_(False)
+    return nets
+def freeze():
+    assert not WORK.exists();WORK.mkdir()
+    previous=read(PREVIOUS/'plan.json')
+    source=tuple(previous['source_files_sha256'])+(
+        'data/work/prepare_fixed_base_context.py','data/work/train_fixed_base_context.py','data/work/evaluate_fixed_base_context.py',
+        'data/work/hit_ordered_context_v1/plan.json','data/work/hit_ordered_context_v1/data.json',
+        'data/work/hit_ordered_context_v1/selection.json','data/work/hit_ordered_context_v1/data-verification.json',
+        'results/hit_detection/ordered-context-development-v1/verification.json')
+    plan=dict(previous,experiment='fixed-base-ordered-context-v1',
+        frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        git_head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+        previous_plan_sha256=digest(PREVIOUS/'plan.json'),previous_selection_sha256=digest(PREVIOUS/'selection.json'),
+        motivation='The jointly trained ordered branch removed eight development extras when compared with its own co-trained base at the selected .75 cutoff, but the best overall score still traded recall for precision. Hold the original background calibration fixed to isolate the added branch while preserving identical inputs, capacity, RNG schedules and loss.',
+        architecture=previous['architecture'].replace('Trainable selected trajectory_arm base','Frozen selected trajectory_arm base'),
+        optimization='Only new encoder, temporal convolution and output head train. Set every original base parameter requires_grad=False, omit it from AdamW and require no base gradients and exact base tensors after every epoch. All other settings, original teacher, penalties, batches and paired RNGs match the previous joint experiment.',
+        prior_regression=dict(tests=238,archive='results/hit_detection/ordered-context-development-v1/regression-process.json',
+            sha256=digest(ROOT/'results/hit_detection/ordered-context-development-v1/regression-process.json'),
+            note='Production and experimental core unchanged; do not rerun the full suite solely for training-script changes. Run optimizer immutability checks and actual baseline replay.'),
+        source_files_sha256={p:digest(ROOT/p) for p in source})
+    write(WORK/'plan.json',plan);print('Frozen',digest(WORK/'plan.json'),flush=True)
+def build():
+    plan=read(WORK/'plan.json');assert not (WORK/'data.json').exists()
+    for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+    previous=read(PREVIOUS/'data.json');checks=[]
+    assert read(PREVIOUS/'data-verification.json')['all_checks_passed']
+    for group in ('training','validation','raw_evaluation'):
+        for row in previous[group]:
+            for item in (row,row['ordered']):assert digest(ROOT/item['path'])==item['sha256']
+            checks.append(dict(group=group,id=row['id'],original_cache_sha256=row['sha256'],context_indices_sha256=row['ordered']['sha256']))
+    data=dict(previous,plan_sha256=digest(WORK/'plan.json'),previous_ordered_data_sha256=digest(PREVIOUS/'data.json'))
+    write(WORK/'data.json',data)
+    write(WORK/'data-verification.json',dict(all_checks_passed=True,all_prior_records_targets_masks_candidates_indices_exact=True,
+        previous_verification_sha256=digest(PREVIOUS/'data-verification.json'),previous_sampled_rows=5553,
+        previous_independent_source_tokens=175193,checks=checks))
+    print('Reused all',len(checks),'verified records without feature or supervision changes',flush=True)
+if __name__=='__main__':{'freeze':freeze,'build':build}[sys.argv[1]]()

@@ -1,0 +1,45 @@
+"""Same102fixed crop diagnostics for each newly bound fusion ensemble."""
+from pathlib import Path
+import sys,time
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from fusion_rebase_common import *
+from evaluate_fusion_rebase import selected_models
+import numpy as np
+import torch
+from badminton import hit_rally_model as rally,hit_trajectory_package as package,hit_trajectory_fusion as fusion,hit_multimodal as visual,hit_wrist
+from scripts.probe_hit_camera_windows import collect,score_window
+from scripts.probe_hit_multimodal import clips
+checked_plan();torch.set_num_threads(2);started=time.perf_counter();models=selected_models();cases=collect(ROOT/'data/work/hit_cut_validation')
+assert sum(len(c['windows']) for c in cases)==102
+videos={tag:video for _,tag,video,_,_ in clips()};poses={}
+for case in cases:
+    cache=ROOT/'data/work/hit_cut_validation'/case['tag'];cues,h=visual.read_player_cue_cache(cache,case['source']['video_sha256'])
+    poses[case['tag']]=hit_wrist.extract_wrist_pose(videos[case['tag']],cues,cache_dir=cache,player_cues_sha256=h,expected_video_sha256=case['source']['video_sha256'])
+    np.testing.assert_allclose(poses[case['tag']]['times'],case['times'],rtol=0,atol=.001)
+results={}
+for mode,config in models.items():
+    base=rally.load_model(ROOT/config['base']['path'],device='cpu');model=package.load_model(ROOT/config['path'],expected_base_sha256=config['base']['sha256'],device='cpu')
+    variants={}
+    for variant in ('raw','enhanced'):
+        rows=[];totals={}
+        for case in cases:
+            for a,b in case['windows']:
+                clock=case['times'][a:b];xy=case[variant][a:b];view=np.ones(b-a,bool)
+                pose={k:poses[case['tag']][k][a:b] for k in ('times','xy','quality','height')}
+                preds,x,pp,gate,candidates=package.video_features(clock,xy,case['size'],view,pose,base)
+                scores,preds=fusion.calibrated_scores(preds,x,pp,gate,candidates,model['networks'],base,strength=1.)
+                events=rally.decode_events(clock,scores,preds,score_cutoff=model['score_cutoff'],separation_s=float(base['separation_s']),offset_gain=float(base['offset_gain']))
+                events=rally.align_visual_contacts(clock,preds['clean_seen'],events)
+                refs=case['refs'][(case['refs']>=a)&(case['refs']<b)];scored=score_window(clock,refs-a,events)
+                for ms,values in scored.items():
+                    total=totals.setdefault(ms,{k:0 for k in values})
+                    for k,v in values.items():total[k]+=v
+                rows.append(dict(clip=case['tag'],window=[a,b],references=refs.tolist(),candidate_frames=int(candidates.sum()),
+                    events=[dict(e,frame=e['frame']+a,peak_frame=e['peak_frame']+a) for e in events],scores=scored))
+        variants[variant]=dict(totals=totals,rows=rows)
+    if mode=='parent':
+        expected=read(ROOT/'data/work/hit_supervision_revision_windows/results.json')['models']['supervision_revision/revised_control']
+        assert variants==expected
+    results[mode]=dict(configuration=config,variants=variants);print(mode,{v:r['totals'] for v,r in variants.items()},flush=True)
+checked_plan();write(WORK/'windows.json',dict(models=results,windows=102,elapsed_s=time.perf_counter()-started,
+    parent_exact_reproduction=True,scope='Existing cached observations cropped before temporal inference. Same fixed102windows and original references, no wrist rescue, no fresh pixel tracker or model selection.'))

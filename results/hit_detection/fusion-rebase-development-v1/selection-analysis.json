@@ -1,0 +1,1011 @@
+{
+  "scope": "Post-selection development diagnosis only. Same-cutoff, same-epoch queries of verified frozen grids and matched-reference identities. No inference, parameter/label changes or new model selection.",
+  "plan_sha256": "b00b11269cfdf1c298d33e43959ebed216d235a68c441bb393e18548b0ae369d",
+  "comparisons": {
+    "full_teacher": {
+      "selected_epoch_by_cutoff": [
+        {
+          "mode": "parent",
+          "epoch": 6,
+          "score_cutoff": 0.65,
+          "scores": {
+            "50ms": {
+              "tp": 1212,
+              "fp": 162,
+              "fn": 186,
+              "precision": 0.8820960698689956,
+              "recall": 0.8669527896995708,
+              "f1": 0.8744588744588745
+            },
+            "100ms": {
+              "tp": 1303,
+              "fp": 71,
+              "fn": 95,
+              "precision": 0.9483260553129549,
+              "recall": 0.9320457796852647,
+              "f1": 0.9401154401154401
+            }
+          }
+        },
+        {
+          "mode": "parent",
+          "epoch": 6,
+          "score_cutoff": 0.7,
+          "scores": {
+            "50ms": {
+              "tp": 1209,
+              "fp": 153,
+              "fn": 189,
+              "precision": 0.8876651982378855,
+              "recall": 0.8648068669527897,
+              "f1": 0.8760869565217392
+            },
+            "100ms": {
+              "tp": 1298,
+              "fp": 64,
+              "fn": 100,
+              "precision": 0.9530102790014684,
+              "recall": 0.9284692417739628,
+              "f1": 0.9405797101449276
+            }
+          }
+        },
+        {
+          "mode": "parent",
+          "epoch": 6,
+          "score_cutoff": 0.75,
+          "scores": {
+            "50ms": {
+              "tp": 1196,
+              "fp": 145,
+              "fn": 202,
+              "precision": 0.8918717375093214,
+              "recall": 0.8555078683834049,
+              "f1": 0.873311427528295
+            },
+            "100ms": {
+              "tp": 1281,
+              "fp": 60,
+              "fn": 117,
+              "precision": 0.9552572706935123,
+              "recall": 0.9163090128755365,
+              "f1": 0.9353778751369113
+            }
+          }
+        },
+        {
+          "mode": "full_teacher",
+          "epoch": 24,
+          "score_cutoff": 0.65,
+          "scores": {
+            "50ms": {
+              "tp": 1208,
+              "fp": 174,
+              "fn": 190,
+              "precision": 0.874095513748191,
+              "recall": 0.8640915593705293,
+              "f1": 0.8690647482014389
+            },
+            "100ms": {
+              "tp": 1307,
+              "fp": 75,
+              "fn": 91,
+              "precision": 0.9457308248914617,
+              "recall": 0.9349070100143062,
+              "f1": 0.9402877697841726
+            }
+          }
+        },
+        {
+          "mode": "full_teacher",
+          "epoch": 24,
+          "score_cutoff": 0.7,
+          "scores": {
+            "50ms": {
+              "tp": 1207,
+              "fp": 163,
+              "fn": 191,
+              "precision": 0.881021897810219,
+              "recall": 0.8633762517882689,
+              "f1": 0.8721098265895953
+            },
+            "100ms": {
+              "tp": 1302,
+              "fp": 68,
+              "fn": 96,
+              "precision": 0.9503649635036496,
+              "recall": 0.9313304721030042,
+              "f1": 0.9407514450867052
+            }
+          }
+        },
+        {
+          "mode": "full_teacher",
+          "epoch": 24,
+          "score_cutoff": 0.75,
+          "scores": {
+            "50ms": {
+              "tp": 1203,
+              "fp": 153,
+              "fn": 195,
+              "precision": 0.8871681415929203,
+              "recall": 0.8605150214592274,
+              "f1": 0.8736383442265795
+            },
+            "100ms": {
+              "tp": 1298,
+              "fp": 58,
+              "fn": 100,
+              "precision": 0.9572271386430679,
+              "recall": 0.9284692417739628,
+              "f1": 0.9426289034132171
+            }
+          }
+        }
+      ],
+      "matched_epoch_and_cutoff": [
+        {
+          "mode": "parent",
+          "epoch": 24,
+          "score_cutoff": 0.65,
+          "scores": {
+            "50ms": {
+              "tp": 1213,
+              "fp": 169,
+              "fn": 185,
+              "precision": 0.877713458755427,
+              "recall": 0.8676680972818311,
+              "f1": 0.8726618705035971
+            },
+            "100ms": {
+              "tp": 1304,
+              "fp": 78,
+              "fn": 94,
+              "precision": 0.9435600578871202,
+              "recall": 0.932761087267525,
+              "f1": 0.9381294964028777
+            }
+          }
+        },
+        {
+          "mode": "parent",
+          "epoch": 24,
+          "score_cutoff": 0.7,
+          "scores": {
+            "50ms": {
+              "tp": 1210,
+              "fp": 163,
+              "fn": 188,
+              "precision": 0.8812818645302258,
+              "recall": 0.8655221745350501,
+              "f1": 0.8733309274630098
+            },
+            "100ms": {
+              "tp": 1299,
+              "fp": 74,
+              "fn": 99,
+              "precision": 0.9461034231609614,
+              "recall": 0.9291845493562232,
+              "f1": 0.937567665102851
+            }
+          }
+        },
+        {
+          "mode": "parent",
+          "epoch": 24,
+          "score_cutoff": 0.75,
+          "scores": {
+            "50ms": {
+              "tp": 1207,
+              "fp": 145,
+              "fn": 191,
+              "precision": 0.8927514792899408,
+              "recall": 0.8633762517882689,
+              "f1": 0.8778181818181818
+            },
+            "100ms": {
+              "tp": 1292,
+              "fp": 60,
+              "fn": 106,
+              "precision": 0.9556213017751479,
+              "recall": 0.9241773962804005,
+              "f1": 0.9396363636363636
+            }
+          }
+        },
+        {
+          "mode": "full_teacher",
+          "epoch": 24,
+          "score_cutoff": 0.65,
+          "scores": {
+            "50ms": {
+              "tp": 1208,
+              "fp": 174,
+              "fn": 190,
+              "precision": 0.874095513748191,
+              "recall": 0.8640915593705293,
+              "f1": 0.8690647482014389
+            },
+            "100ms": {
+              "tp": 1307,
+              "fp": 75,
+              "fn": 91,
+              "precision": 0.9457308248914617,
+              "recall": 0.9349070100143062,
+              "f1": 0.9402877697841726
+            }
+          }
+        },
+        {
+          "mode": "full_teacher",
+          "epoch": 24,
+          "score_cutoff": 0.7,
+          "scores": {
+            "50ms": {
+              "tp": 1207,
+              "fp": 163,
+              "fn": 191,
+              "precision": 0.881021897810219,
+              "recall": 0.8633762517882689,
+              "f1": 0.8721098265895953
+            },
+            "100ms": {
+              "tp": 1302,
+              "fp": 68,
+              "fn": 96,
+              "precision": 0.9503649635036496,
+              "recall": 0.9313304721030042,
+              "f1": 0.9407514450867052
+            }
+          }
+        },
+        {
+          "mode": "full_teacher",
+          "epoch": 24,
+          "score_cutoff": 0.75,
+          "scores": {
+            "50ms": {
+              "tp": 1203,
+              "fp": 153,
+              "fn": 195,
+              "precision": 0.8871681415929203,
+              "recall": 0.8605150214592274,
+              "f1": 0.8736383442265795
+            },
+            "100ms": {
+              "tp": 1298,
+              "fp": 58,
+              "fn": 100,
+              "precision": 0.9572271386430679,
+              "recall": 0.9284692417739628,
+              "f1": 0.9426289034132171
+            }
+          }
+        }
+      ],
+      "original_control_epoch_and_cutoff": [
+        {
+          "mode": "parent",
+          "epoch": 6,
+          "score_cutoff": 0.7,
+          "scores": {
+            "50ms": {
+              "tp": 1209,
+              "fp": 153,
+              "fn": 189,
+              "precision": 0.8876651982378855,
+              "recall": 0.8648068669527897,
+              "f1": 0.8760869565217392
+            },
+            "100ms": {
+              "tp": 1298,
+              "fp": 64,
+              "fn": 100,
+              "precision": 0.9530102790014684,
+              "recall": 0.9284692417739628,
+              "f1": 0.9405797101449276
+            }
+          }
+        },
+        {
+          "mode": "full_teacher",
+          "epoch": 6,
+          "score_cutoff": 0.7,
+          "scores": {
+            "50ms": {
+              "tp": 1204,
+              "fp": 160,
+              "fn": 194,
+              "precision": 0.8826979472140762,
+              "recall": 0.8612303290414879,
+              "f1": 0.8718320057929037
+            },
+            "100ms": {
+              "tp": 1300,
+              "fp": 64,
+              "fn": 98,
+              "precision": 0.9530791788856305,
+              "recall": 0.9298998569384835,
+              "f1": 0.941346850108617
+            }
+          }
+        }
+      ]
+    },
+    "hit_offset_anchor": {
+      "selected_epoch_by_cutoff": [
+        {
+          "mode": "parent",
+          "epoch": 6,
+          "score_cutoff": 0.65,
+          "scores": {
+            "50ms": {
+              "tp": 1212,
+              "fp": 162,
+              "fn": 186,
+              "precision": 0.8820960698689956,
+              "recall": 0.8669527896995708,
+              "f1": 0.8744588744588745
+            },
+            "100ms": {
+              "tp": 1303,
+              "fp": 71,
+              "fn": 95,
+              "precision": 0.9483260553129549,
+              "recall": 0.9320457796852647,
+              "f1": 0.9401154401154401
+            }
+          }
+        },
+        {
+          "mode": "parent",
+          "epoch": 6,
+          "score_cutoff": 0.7,
+          "scores": {
+            "50ms": {
+              "tp": 1209,
+              "fp": 153,
+              "fn": 189,
+              "precision": 0.8876651982378855,
+              "recall": 0.8648068669527897,
+              "f1": 0.8760869565217392
+            },
+            "100ms": {
+              "tp": 1298,
+              "fp": 64,
+              "fn": 100,
+              "precision": 0.9530102790014684,
+              "recall": 0.9284692417739628,
+              "f1": 0.9405797101449276
+            }
+          }
+        },
+        {
+          "mode": "parent",
+          "epoch": 6,
+          "score_cutoff": 0.75,
+          "scores": {
+            "50ms": {
+              "tp": 1196,
+              "fp": 145,
+              "fn": 202,
+              "precision": 0.8918717375093214,
+              "recall": 0.8555078683834049,
+              "f1": 0.873311427528295
+            },
+            "100ms": {
+              "tp": 1281,
+              "fp": 60,
+              "fn": 117,
+              "precision": 0.9552572706935123,
+              "recall": 0.9163090128755365,
+              "f1": 0.9353778751369113
+            }
+          }
+        },
+        {
+          "mode": "hit_offset_anchor",
+          "epoch": 36,
+          "score_cutoff": 0.65,
+          "scores": {
+            "50ms": {
+              "tp": 1214,
+              "fp": 158,
+              "fn": 184,
+              "precision": 0.8848396501457726,
+              "recall": 0.8683834048640916,
+              "f1": 0.8765342960288809
+            },
+            "100ms": {
+              "tp": 1302,
+              "fp": 70,
+              "fn": 96,
+              "precision": 0.9489795918367347,
+              "recall": 0.9313304721030042,
+              "f1": 0.940072202166065
+            }
+          }
+        },
+        {
+          "mode": "hit_offset_anchor",
+          "epoch": 36,
+          "score_cutoff": 0.7,
+          "scores": {
+            "50ms": {
+              "tp": 1212,
+              "fp": 148,
+              "fn": 186,
+              "precision": 0.8911764705882353,
+              "recall": 0.8669527896995708,
+              "f1": 0.8788977519941987
+            },
+            "100ms": {
+              "tp": 1299,
+              "fp": 61,
+              "fn": 99,
+              "precision": 0.9551470588235295,
+              "recall": 0.9291845493562232,
+              "f1": 0.9419869470630892
+            }
+          }
+        },
+        {
+          "mode": "hit_offset_anchor",
+          "epoch": 36,
+          "score_cutoff": 0.75,
+          "scores": {
+            "50ms": {
+              "tp": 1205,
+              "fp": 138,
+              "fn": 193,
+              "precision": 0.8972449739389426,
+              "recall": 0.8619456366237482,
+              "f1": 0.8792411528639182
+            },
+            "100ms": {
+              "tp": 1290,
+              "fp": 53,
+              "fn": 108,
+              "precision": 0.960536113179449,
+              "recall": 0.9227467811158798,
+              "f1": 0.9412623130244436
+            }
+          }
+        }
+      ],
+      "matched_epoch_and_cutoff": [
+        {
+          "mode": "parent",
+          "epoch": 36,
+          "score_cutoff": 0.65,
+          "scores": {
+            "50ms": {
+              "tp": 1211,
+              "fp": 162,
+              "fn": 187,
+              "precision": 0.8820101966496723,
+              "recall": 0.8662374821173104,
+              "f1": 0.8740526885600867
+            },
+            "100ms": {
+              "tp": 1299,
+              "fp": 74,
+              "fn": 99,
+              "precision": 0.9461034231609614,
+              "recall": 0.9291845493562232,
+              "f1": 0.937567665102851
+            }
+          }
+        },
+        {
+          "mode": "parent",
+          "epoch": 36,
+          "score_cutoff": 0.7,
+          "scores": {
+            "50ms": {
+              "tp": 1208,
+              "fp": 156,
+              "fn": 190,
+              "precision": 0.8856304985337243,
+              "recall": 0.8640915593705293,
+              "f1": 0.8747284576393918
+            },
+            "100ms": {
+              "tp": 1296,
+              "fp": 68,
+              "fn": 102,
+              "precision": 0.9501466275659824,
+              "recall": 0.927038626609442,
+              "f1": 0.9384503982621288
+            }
+          }
+        },
+        {
+          "mode": "parent",
+          "epoch": 36,
+          "score_cutoff": 0.75,
+          "scores": {
+            "50ms": {
+              "tp": 1202,
+              "fp": 144,
+              "fn": 196,
+              "precision": 0.8930163447251115,
+              "recall": 0.8597997138769671,
+              "f1": 0.8760932944606414
+            },
+            "100ms": {
+              "tp": 1288,
+              "fp": 58,
+              "fn": 110,
+              "precision": 0.9569093610698366,
+              "recall": 0.9213161659513591,
+              "f1": 0.9387755102040817
+            }
+          }
+        },
+        {
+          "mode": "hit_offset_anchor",
+          "epoch": 36,
+          "score_cutoff": 0.65,
+          "scores": {
+            "50ms": {
+              "tp": 1214,
+              "fp": 158,
+              "fn": 184,
+              "precision": 0.8848396501457726,
+              "recall": 0.8683834048640916,
+              "f1": 0.8765342960288809
+            },
+            "100ms": {
+              "tp": 1302,
+              "fp": 70,
+              "fn": 96,
+              "precision": 0.9489795918367347,
+              "recall": 0.9313304721030042,
+              "f1": 0.940072202166065
+            }
+          }
+        },
+        {
+          "mode": "hit_offset_anchor",
+          "epoch": 36,
+          "score_cutoff": 0.7,
+          "scores": {
+            "50ms": {
+              "tp": 1212,
+              "fp": 148,
+              "fn": 186,
+              "precision": 0.8911764705882353,
+              "recall": 0.8669527896995708,
+              "f1": 0.8788977519941987
+            },
+            "100ms": {
+              "tp": 1299,
+              "fp": 61,
+              "fn": 99,
+              "precision": 0.9551470588235295,
+              "recall": 0.9291845493562232,
+              "f1": 0.9419869470630892
+            }
+          }
+        },
+        {
+          "mode": "hit_offset_anchor",
+          "epoch": 36,
+          "score_cutoff": 0.75,
+          "scores": {
+            "50ms": {
+              "tp": 1205,
+              "fp": 138,
+              "fn": 193,
+              "precision": 0.8972449739389426,
+              "recall": 0.8619456366237482,
+              "f1": 0.8792411528639182
+            },
+            "100ms": {
+              "tp": 1290,
+              "fp": 53,
+              "fn": 108,
+              "precision": 0.960536113179449,
+              "recall": 0.9227467811158798,
+              "f1": 0.9412623130244436
+            }
+          }
+        }
+      ],
+      "original_control_epoch_and_cutoff": [
+        {
+          "mode": "parent",
+          "epoch": 6,
+          "score_cutoff": 0.7,
+          "scores": {
+            "50ms": {
+              "tp": 1209,
+              "fp": 153,
+              "fn": 189,
+              "precision": 0.8876651982378855,
+              "recall": 0.8648068669527897,
+              "f1": 0.8760869565217392
+            },
+            "100ms": {
+              "tp": 1298,
+              "fp": 64,
+              "fn": 100,
+              "precision": 0.9530102790014684,
+              "recall": 0.9284692417739628,
+              "f1": 0.9405797101449276
+            }
+          }
+        },
+        {
+          "mode": "hit_offset_anchor",
+          "epoch": 6,
+          "score_cutoff": 0.7,
+          "scores": {
+            "50ms": {
+              "tp": 1211,
+              "fp": 151,
+              "fn": 187,
+              "precision": 0.8891336270190896,
+              "recall": 0.8662374821173104,
+              "f1": 0.8775362318840579
+            },
+            "100ms": {
+              "tp": 1297,
+              "fp": 65,
+              "fn": 101,
+              "precision": 0.9522760646108663,
+              "recall": 0.9277539341917024,
+              "f1": 0.9398550724637681
+            }
+          }
+        }
+      ]
+    }
+  },
+  "selected_reference_transitions": {
+    "full_teacher": {
+      "100": {
+        "recovered": 6,
+        "newly_missed": 6,
+        "retained": 1292,
+        "still_missed": 94,
+        "delta_fp": -6,
+        "details": [
+          {
+            "match": "malaysia_shi_antonsen",
+            "recovered": [
+              {
+                "reference_index": 354,
+                "time_s": 1541.7333333333333
+              },
+              {
+                "reference_index": 412,
+                "time_s": 1724.0
+              }
+            ],
+            "newly_missed": []
+          },
+          {
+            "match": "china_wang_antonsen",
+            "recovered": [
+              {
+                "reference_index": 214,
+                "time_s": 1464.8
+              },
+              {
+                "reference_index": 253,
+                "time_s": 1634.6333333333334
+              },
+              {
+                "reference_index": 479,
+                "time_s": 2667.0
+              },
+              {
+                "reference_index": 482,
+                "time_s": 2683.633333333333
+              }
+            ],
+            "newly_missed": [
+              {
+                "reference_index": 9,
+                "time_s": 609.4
+              },
+              {
+                "reference_index": 132,
+                "time_s": 1068.7666666666667
+              },
+              {
+                "reference_index": 239,
+                "time_s": 1551.3666666666666
+              },
+              {
+                "reference_index": 363,
+                "time_s": 2204.266666666667
+              },
+              {
+                "reference_index": 635,
+                "time_s": 3333.366666666667
+              },
+              {
+                "reference_index": 641,
+                "time_s": 3338.4
+              }
+            ]
+          }
+        ]
+      },
+      "50": {
+        "recovered": 6,
+        "newly_missed": 12,
+        "retained": 1197,
+        "still_missed": 183,
+        "delta_fp": 0,
+        "details": [
+          {
+            "match": "malaysia_shi_antonsen",
+            "recovered": [
+              {
+                "reference_index": 412,
+                "time_s": 1724.0
+              },
+              {
+                "reference_index": 448,
+                "time_s": 1803.9666666666667
+              },
+              {
+                "reference_index": 685,
+                "time_s": 2631.6666666666665
+              }
+            ],
+            "newly_missed": [
+              {
+                "reference_index": 250,
+                "time_s": 1138.9
+              },
+              {
+                "reference_index": 450,
+                "time_s": 1805.7666666666667
+              }
+            ]
+          },
+          {
+            "match": "china_wang_antonsen",
+            "recovered": [
+              {
+                "reference_index": 10,
+                "time_s": 610.7333333333333
+              },
+              {
+                "reference_index": 258,
+                "time_s": 1690.2666666666667
+              },
+              {
+                "reference_index": 505,
+                "time_s": 2853.9
+              }
+            ],
+            "newly_missed": [
+              {
+                "reference_index": 58,
+                "time_s": 765.6666666666666
+              },
+              {
+                "reference_index": 132,
+                "time_s": 1068.7666666666667
+              },
+              {
+                "reference_index": 171,
+                "time_s": 1237.7333333333333
+              },
+              {
+                "reference_index": 239,
+                "time_s": 1551.3666666666666
+              },
+              {
+                "reference_index": 338,
+                "time_s": 1966.1
+              },
+              {
+                "reference_index": 363,
+                "time_s": 2204.266666666667
+              },
+              {
+                "reference_index": 364,
+                "time_s": 2204.9
+              },
+              {
+                "reference_index": 419,
+                "time_s": 2415.8
+              },
+              {
+                "reference_index": 626,
+                "time_s": 3311.766666666667
+              },
+              {
+                "reference_index": 635,
+                "time_s": 3333.366666666667
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hit_offset_anchor": {
+      "100": {
+        "recovered": 8,
+        "newly_missed": 7,
+        "retained": 1291,
+        "still_missed": 92,
+        "delta_fp": -3,
+        "details": [
+          {
+            "match": "malaysia_shi_antonsen",
+            "recovered": [
+              {
+                "reference_index": 412,
+                "time_s": 1724.0
+              }
+            ],
+            "newly_missed": []
+          },
+          {
+            "match": "china_wang_antonsen",
+            "recovered": [
+              {
+                "reference_index": 112,
+                "time_s": 1006.6
+              },
+              {
+                "reference_index": 214,
+                "time_s": 1464.8
+              },
+              {
+                "reference_index": 253,
+                "time_s": 1634.6333333333334
+              },
+              {
+                "reference_index": 303,
+                "time_s": 1833.7
+              },
+              {
+                "reference_index": 479,
+                "time_s": 2667.0
+              },
+              {
+                "reference_index": 482,
+                "time_s": 2683.633333333333
+              },
+              {
+                "reference_index": 625,
+                "time_s": 3311.1666666666665
+              }
+            ],
+            "newly_missed": [
+              {
+                "reference_index": 9,
+                "time_s": 609.4
+              },
+              {
+                "reference_index": 239,
+                "time_s": 1551.3666666666666
+              },
+              {
+                "reference_index": 363,
+                "time_s": 2204.266666666667
+              },
+              {
+                "reference_index": 582,
+                "time_s": 3069.3
+              },
+              {
+                "reference_index": 640,
+                "time_s": 3337.5666666666666
+              },
+              {
+                "reference_index": 641,
+                "time_s": 3338.4
+              },
+              {
+                "reference_index": 664,
+                "time_s": 3463.3333333333335
+              }
+            ]
+          }
+        ]
+      },
+      "50": {
+        "recovered": 10,
+        "newly_missed": 7,
+        "retained": 1202,
+        "still_missed": 179,
+        "delta_fp": -5,
+        "details": [
+          {
+            "match": "malaysia_shi_antonsen",
+            "recovered": [
+              {
+                "reference_index": 412,
+                "time_s": 1724.0
+              },
+              {
+                "reference_index": 448,
+                "time_s": 1803.9666666666667
+              },
+              {
+                "reference_index": 685,
+                "time_s": 2631.6666666666665
+              }
+            ],
+            "newly_missed": [
+              {
+                "reference_index": 614,
+                "time_s": 2354.9
+              }
+            ]
+          },
+          {
+            "match": "china_wang_antonsen",
+            "recovered": [
+              {
+                "reference_index": 10,
+                "time_s": 610.7333333333333
+              },
+              {
+                "reference_index": 112,
+                "time_s": 1006.6
+              },
+              {
+                "reference_index": 139,
+                "time_s": 1133.0666666666666
+              },
+              {
+                "reference_index": 303,
+                "time_s": 1833.7
+              },
+              {
+                "reference_index": 481,
+                "time_s": 2668.4
+              },
+              {
+                "reference_index": 597,
+                "time_s": 3113.5
+              },
+              {
+                "reference_index": 625,
+                "time_s": 3311.1666666666665
+              }
+            ],
+            "newly_missed": [
+              {
+                "reference_index": 171,
+                "time_s": 1237.7333333333333
+              },
+              {
+                "reference_index": 239,
+                "time_s": 1551.3666666666666
+              },
+              {
+                "reference_index": 338,
+                "time_s": 1966.1
+              },
+              {
+                "reference_index": 363,
+                "time_s": 2204.266666666667
+              },
+              {
+                "reference_index": 419,
+                "time_s": 2415.8
+              },
+              {
+                "reference_index": 582,
+                "time_s": 3069.3
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "all_checks_passed": true
+}

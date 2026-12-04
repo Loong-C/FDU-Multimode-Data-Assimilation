@@ -1,0 +1,24 @@
+"""Adapt established independent assignment and frozen-interval checks."""
+from pathlib import Path
+import py_compile
+ROOT=Path(__file__).resolve().parents[2];folder=ROOT/'data/work'
+src=(folder/'check_focus_intervals.py').read_text(encoding='utf-8')
+src=src.replace('from hit_focus_common import *','from fusion_rebase_common import *')
+old="clips=read(WORK/'clips.json');models={};checks=0"
+new="evaluation=read(WORK/'evaluation.json');clips={'models':{name:dict(rows=row['raw'],model=row['configuration']) for name,row in evaluation['models'].items()}};models={};checks=0"
+assert old in src;src=src.replace(old,new)
+path=folder/'check_fusion_rebase_intervals.py';assert not path.exists();path.write_text(src,encoding='utf-8',newline='\n');py_compile.compile(str(path),doraise=True)
+src=(folder/'verify_focus_output_metrics.py').read_text(encoding='utf-8')
+src=src.replace('from hit_focus_common import *','from fusion_rebase_common import *').replace('from evaluate_focus_outputs import selected_models','from evaluate_fusion_rebase import selected_models')
+old="checked_plan();started=time.perf_counter();models,aliases=selected_models();windows=read(WORK/'windows.json');clips=read(WORK/'clips.json')"
+new="""checked_plan();started=time.perf_counter();configs=selected_models();aliases={}
+models={name:dict(path=item['path'],sha256=item['sha256']) for name,item in configs.items()}
+original_windows=read(WORK/'windows.json');evaluation=read(WORK/'evaluation.json')
+windows={'models':{configs[name]['sha256']:dict(variants=row['variants']) for name,row in original_windows['models'].items()}}
+clips=dict(models={name:dict(rows=row['raw'],totals=row['raw_totals']) for name,row in evaluation['models'].items()},aliases={})"""
+assert old in src;src=src.replace(old,new)
+old="pred['temporal_model_sha256']==item['sha256']"
+new="pred['trajectory_fusion']['model_sha256']==item['sha256'] and pred['temporal_model_sha256']==configs[name]['base']['sha256']"
+assert old in src;src=src.replace(old,new)
+path=folder/'verify_fusion_rebase_outputs.py';assert not path.exists();path.write_text(src,encoding='utf-8',newline='\n');py_compile.compile(str(path),doraise=True)
+print('Prepared independent assignment and pixel interval follow-ups')

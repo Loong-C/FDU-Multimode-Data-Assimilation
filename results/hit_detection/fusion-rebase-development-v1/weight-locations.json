@@ -1,0 +1,49 @@
+{
+  "models/parent-selected.npz": {
+    "source": "data/work/hit_fusion_rebase_v1/parent/selected.npz",
+    "sha256": "a923a020b13a8689d517b8656fb8902fe5cadd87dcdd12017bc01a0d4ea8a7b0",
+    "base": {
+      "path": "results/hit_detection/native-backend-boundary-development/boundary/rally_hit_native_boundary.npz",
+      "sha256": "0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0"
+    },
+    "selected": true
+  },
+  "models/full_teacher-selected.npz": {
+    "source": "data/work/hit_fusion_rebase_v1/full_teacher/selected.npz",
+    "sha256": "b31bb1c45c0bcdfbd751c3451542368f3a5ef6f0961a301dfa0601b0884ec768",
+    "base": {
+      "path": "results/hit_detection/context-distillation-development-v1/models/full_teacher-epoch-2.npz",
+      "sha256": "80af768f29414700624089c8f891983850e67a175574b7bb442a2fe827711d7c"
+    },
+    "selected": true
+  },
+  "models/full_teacher-final.npz": {
+    "source": "data/work/hit_fusion_rebase_v1/full_teacher/models/epoch-40.npz",
+    "sha256": "4c84fdb7f4f6d8a7097b138e36d215ad13f78370f0dcc42e470b73adb1eab935",
+    "base": {
+      "path": "results/hit_detection/context-distillation-development-v1/models/full_teacher-epoch-2.npz",
+      "sha256": "80af768f29414700624089c8f891983850e67a175574b7bb442a2fe827711d7c"
+    },
+    "selected": false,
+    "note": "Final optimization checkpoint retains provisional .65 cutoff; use selected package for the chosen cutoff."
+  },
+  "models/hit_offset_anchor-selected.npz": {
+    "source": "data/work/hit_fusion_rebase_v1/hit_offset_anchor/selected.npz",
+    "sha256": "fb86f080885ace335ff0f3fa5d44fe4b089a3be2e361dd726297fe3d8794086d",
+    "base": {
+      "path": "results/hit_detection/hit-focused-distillation-development-v1/models/hit_offset_anchor-epoch-3.npz",
+      "sha256": "d4d5c5bdfc47cc0a2db74579884acbe7ee297ca89ce655a73f6f37daca6d7186"
+    },
+    "selected": true
+  },
+  "models/hit_offset_anchor-final.npz": {
+    "source": "data/work/hit_fusion_rebase_v1/hit_offset_anchor/models/epoch-40.npz",
+    "sha256": "4b2f1631edd8c22e60ad2adfce858bbd3652db2db2e14f3f5ce0053e62c72984",
+    "base": {
+      "path": "results/hit_detection/hit-focused-distillation-development-v1/models/hit_offset_anchor-epoch-3.npz",
+      "sha256": "d4d5c5bdfc47cc0a2db74579884acbe7ee297ca89ce655a73f6f37daca6d7186"
+    },
+    "selected": false,
+    "note": "Final optimization checkpoint retains provisional .65 cutoff; use selected package for the chosen cutoff."
+  }
+}

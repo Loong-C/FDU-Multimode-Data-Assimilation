@@ -1,0 +1,62 @@
+"""Complete source-clock development outputs and the real bound MP4 API."""
+from pathlib import Path
+import sys,time
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from fusion_rebase_common import *
+import numpy as np
+import torch
+from scipy.optimize import linear_sum_assignment
+from badminton import hit_trajectory_package as package
+from badminton.hit_video import predict_video
+from badminton.event_scores import event_metrics
+from scripts import evaluate_hit_native as scoring
+
+def selected_models():
+    models={}
+    old=read(SOURCE/'selection.json')['selected']['revised_control']
+    models['parent']=dict(base=BASES['parent'],selected=old,path=(WORK/'parent/selected.npz').relative_to(ROOT).as_posix(),sha256=digest(WORK/'parent/selected.npz'))
+    for mode in checked_plan()['modes']:
+        result=read(WORK/mode/'selection.json')
+        models[mode]=dict(base=BASES[mode],selected=result['selected'],path=result['portable_path'],sha256=result['portable_sha256'])
+    return models
+
+def run():
+    plan=checked_plan();assert not (WORK/'evaluation.json').exists();torch.set_num_threads(2)
+    for mode in plan['modes']:assert read(WORK/(mode+'-process.json'))['native_returncode']==0
+    old=read(SOURCE/'selection.json')['selected']['revised_control'];path=SOURCE/old['path'];assert digest(path)==old['sha256']
+    from evaluate_guarded_events import load_networks as original_networks
+    package.save_model(WORK/'parent/selected.npz',original_networks(path),strength=1.,score_cutoff=old['score_cutoff'],
+        base_sha256=BASES['parent']['sha256'],training_plan_sha256=digest(SOURCE/'plan.json'),training_epoch=old['epoch'])
+    configs=selected_models();prior=read(SOURCE/'evaluation.json')['models']['revised_control'];report={};cases={r['tag']:r for r in read(CASEFILE)['rows']}
+    for mode,config in configs.items():
+        started=time.perf_counter();p=dict(policy(),score_cutoff=config['selected']['score_cutoff']);nets=load_networks(ROOT/config['path'],mode)
+        data=read(WORK/mode/'data.json');bfmd=[];totals={'100':[],'50':[]};raw=[];all_scores=[]
+        for row in data['validation']:
+            z=cached(row);events=decode(z,p,nets,1.);refs=z['times'][row['references']];det=np.array([e['time_s'] for e in events]);scores={}
+            if mode=='parent':assert events==prior['bfmd_events'][row['id']]
+            for ms in ('100','50'):
+                tolerance=int(ms)/1000;score=event_metrics(refs,det,tolerance);d=np.abs(refs[:,None]-det);penalty=len(refs)+1
+                cost=np.column_stack((np.where(d<=tolerance+1e-12,d,2*penalty),np.full((len(refs),len(refs)),penalty)))
+                ii,jj=linear_sum_assignment(cost);pairs=[(i,j) for i,j in zip(ii,jj) if j<len(det)]
+                assert len(pairs)==score['tp'] and abs(sum(d[i,j] for i,j in pairs)-sum(abs(x) for x in score['signed_error_s']))<1e-8
+                scores[ms]=score;totals[ms].append({k:score[k] for k in ('tp','fp','fn')})
+            bfmd.append(dict(match=row['id'],references=refs.tolist(),events=events,scores=scores))
+        totals={ms:summarize_counts(values) for ms,values in totals.items()}
+        for ms in ('100','50'):assert totals[ms]==config['selected']['scores'][ms+'ms']
+        for row in data['raw_evaluation']:
+            z=cached(row);expected=decode(z,p,nets,1.,raw=True);case=cases[row['id']]
+            path=WORK/'predictions'/mode/(row['id']+'.json')
+            prediction=predict_video(ROOT/case['ref']['video'],path,cache_dir=ROOT/case['cache'],
+                model_path=ROOT/config['base']['path'],fusion_model_path=ROOT/config['path'],
+                checkpoint_dir=Path(read(CASEFILE)['checkpoint_dir']),device='cpu',mode='pose',timing='visual')
+            assert prediction['events']==expected,row['id']
+            if mode=='parent':assert expected==prior['raw_clips'][row['id']]['events']
+            scores=scoring.score_clip(row['reference'],prediction,z['times']);all_scores.append(scores)
+            raw.append(dict(clip=row['id'],reference=row['reference'],events=expected,scores=scores,
+                prediction_path=path.relative_to(WORK).as_posix(),prediction_sha256=digest(path)))
+        report[mode]=dict(configuration=config,bfmd=bfmd,bfmd_totals=totals,raw=raw,raw_totals=scoring.aggregate(all_scores),elapsed_s=time.perf_counter()-started)
+        print(mode,totals,{ms:v['all_confirmed'] for ms,v in report[mode]['raw_totals'].items()},flush=True)
+    checked_plan();write(WORK/'evaluation.json',dict(plan_sha256=digest(WORK/'plan.json'),models=report,
+        scope='Two reused full-clock development matches and15training videos. All raw cached-feature event objects match the actual bound MP4 API. No independent test opened.'))
+
+if __name__=='__main__':run()
