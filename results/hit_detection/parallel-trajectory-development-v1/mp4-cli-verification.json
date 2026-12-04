@@ -1,0 +1,124 @@
+{
+  "models": {
+    "parent": {
+      "configuration": {
+        "base": {
+          "path": "results/hit_detection/hit-focused-distillation-development-v1/models/hit_offset_anchor-epoch-3.npz",
+          "sha256": "d4d5c5bdfc47cc0a2db74579884acbe7ee297ca89ce655a73f6f37daca6d7186"
+        },
+        "path": "results/hit_detection/fusion-rebase-development-v1/models/hit_offset_anchor-selected.npz",
+        "sha256": "fb86f080885ace335ff0f3fa5d44fe4b089a3be2e361dd726297fe3d8794086d",
+        "selected": {
+          "epoch": 36,
+          "score_cutoff": 0.7,
+          "strength": 1.0,
+          "scores": {
+            "50ms": {
+              "tp": 1212,
+              "fp": 148,
+              "fn": 186,
+              "precision": 0.8911764705882353,
+              "recall": 0.8669527896995708,
+              "f1": 0.8788977519941987
+            },
+            "100ms": {
+              "tp": 1299,
+              "fp": 61,
+              "fn": 99,
+              "precision": 0.9551470588235295,
+              "recall": 0.9291845493562232,
+              "f1": 0.9419869470630892
+            }
+          },
+          "path": "data/work/hit_fusion_rebase_v1/hit_offset_anchor/models/epoch-36.npz",
+          "sha256": "95595a75d83e93325b1fd198df82287cb776abbf003cafb380c6f5d541a7175d"
+        }
+      },
+      "clip": "1_03_02",
+      "events": 16,
+      "exact_api_events": true,
+      "native_returncode": 0,
+      "prediction_sha256": "2a960361a9d309324c0bb936ad4f733fbacf0991506d07b5453e7e9cb94300c0"
+    },
+    "clean": {
+      "configuration": {
+        "base": {
+          "path": "results/hit_detection/hit-focused-distillation-development-v1/models/hit_offset_anchor-epoch-3.npz",
+          "sha256": "d4d5c5bdfc47cc0a2db74579884acbe7ee297ca89ce655a73f6f37daca6d7186"
+        },
+        "path": "data/work/hit_parallel_trajectory_v1/clean/selected.npz",
+        "sha256": "5e1d63ef0ac906b185dffeb691dc6e7e96c0587437b5025c2c6e954fff47c836",
+        "selected": {
+          "epoch": 36,
+          "score_cutoff": 0.75,
+          "strength": 1.0,
+          "scores": {
+            "50ms": {
+              "tp": 1211,
+              "fp": 151,
+              "fn": 187,
+              "precision": 0.8891336270190896,
+              "recall": 0.8662374821173104,
+              "f1": 0.8775362318840579
+            },
+            "100ms": {
+              "tp": 1301,
+              "fp": 61,
+              "fn": 97,
+              "precision": 0.9552129221732746,
+              "recall": 0.9306151645207439,
+              "f1": 0.9427536231884058
+            }
+          },
+          "path": "data/work/hit_parallel_trajectory_v1/clean/models/epoch-36.npz",
+          "sha256": "74a31ab57f2703d2aed6d7ca3183a804b97f338e08589e8d9da24417fc77c701"
+        }
+      },
+      "clip": "1_03_02",
+      "events": 16,
+      "exact_api_events": true,
+      "native_returncode": 0,
+      "prediction_sha256": "419af593f3d5ba106c0274249a306ddc31e24c0a5f77c0bfc83e37d91933d4e1"
+    },
+    "raw": {
+      "configuration": {
+        "base": {
+          "path": "results/hit_detection/hit-focused-distillation-development-v1/models/hit_offset_anchor-epoch-3.npz",
+          "sha256": "d4d5c5bdfc47cc0a2db74579884acbe7ee297ca89ce655a73f6f37daca6d7186"
+        },
+        "path": "data/work/hit_parallel_trajectory_v1/raw/selected.npz",
+        "sha256": "07fefc9d0f7046e296fa85f1fb745d9532349dcb674dea04a21cb5011082c5c3",
+        "selected": {
+          "epoch": 14,
+          "score_cutoff": 0.7,
+          "strength": 1.0,
+          "scores": {
+            "50ms": {
+              "tp": 1211,
+              "fp": 150,
+              "fn": 187,
+              "precision": 0.8897869213813373,
+              "recall": 0.8662374821173104,
+              "f1": 0.8778542950344328
+            },
+            "100ms": {
+              "tp": 1301,
+              "fp": 60,
+              "fn": 97,
+              "precision": 0.9559147685525349,
+              "recall": 0.9306151645207439,
+              "f1": 0.943095324392896
+            }
+          },
+          "path": "data/work/hit_parallel_trajectory_v1/raw/models/epoch-14.npz",
+          "sha256": "a4f0fcdd07b34279bb8919fccfb7d06a43ab96f1313261dd7c20c6e11e1b047f"
+        }
+      },
+      "clip": "1_03_02",
+      "events": 16,
+      "exact_api_events": true,
+      "native_returncode": 0,
+      "prediction_sha256": "a07995cbc28d12c771914e235338c1436a243e804daf1e30ae866f310a4eba5a"
+    }
+  }
+}

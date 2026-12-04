@@ -126,6 +126,8 @@ python -m badminton.hit_video "比赛片段.mp4" --device cpu --model results/hi
 
 固定偏移约束基础／融合／树后，四组轨迹清理对照显示：只在树的融合特征中恢复被删球心，开发 ±100 ms 从 1305/60/93 变为 1304/55/94，F1 从 94.46% 到 94.60%，仍未超过先前深树结果；恢复基础层观测则整体退步。82 个共同漏检中，±100 ms 内原轨迹无球心的有 13 拍，清理后为 14 拍，清理不能解释多数漏检。4113 个参考附近二次拟合以中心化岭回归及独立增广最小二乘复核，加速度最大差异仅为原特征 scale 的 0.003495。136 组完整事件、272 组评分复算一致，原片参考与首次独立结果保持原字节。本轮没有替换默认模型；下一步检验同时保留原始与清理后轨迹的表示，100% 目标仍未达到。[清理四组对照、逐拍得失与数值核验](../results/hit_detection/track-cleaning-audit-v1/README.md)
 
+随后增加并行轨迹输入，保留原清理基础链路，并与重复清理特征的等容量网络各训练额外 40 轮。原始轨迹组选定额外第 14 轮／0.70，开发 ±100 ms 为 1301/60/97、±50 ms 为 1211/150/187；等容量对照为 1301/61/97、1211/151/187，改善仍很小，较严容差未超过旧融合。原始组仅补回 1 个既有共同漏检，同时相对旧融合新命中 5 拍、新漏 3 拍。344 项回归、112 组初始分数精确复现、全部 82 个检查点／1066 阈值格、45 次 MP4 API、3 次 CLI、窗口与区间核验通过。版本 2 融合包显式绑定并行输入类型，仍使用 `--fusion-model`，旧树组合会提前拒绝。15 段训练原片两种输入特征相同，不能用其零错结果证明原始观测信息有效；默认模型和首次独立报告保持不变，100% 目标未达到。[并行表示配对训练、完整曲线和逐拍得失](../results/hit_detection/parallel-trajectory-development-v1/README.md)
+
 ```powershell
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_v2.npz --mode multimodal --output hits-v2.json
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_raw.npz --mode pose --output hits-pose.json

@@ -1,0 +1,154 @@
+"""Seal the complete parallel-input experiment and its explicit model formats."""
+from pathlib import Path
+from hashlib import sha256
+import gzip,json,sys
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from parallel_training import *
+
+ARCHIVE=ROOT/'results/hit_detection/parallel-trajectory-development-v1'
+PHASES=('build','preflight','clean','raw','verify_training','evaluate','windows','cli','intervals','outputs')
+
+def counts(v):return '/'.join(str(v[k]) for k in ('tp','fp','fn'))
+
+def create():
+    plan=checked_plan();assert not ARCHIVE.exists();verification=read(WORK/'training-verification.json')
+    assert verification['all_checks_passed'] and verification['checkpoint_archives']==82 and verification['independent_dev_assignments']==4264
+    output=read(WORK/'output-metric-verification.json');assert output['all_checks_passed'] and output['window_assignments']==1224 and output['full_video_assignments']==90
+    for name in PHASES:
+        p=read(WORK/(name+'-process.json'));assert p['native_returncode']==0
+        for stream in ('stdout','stderr'):assert digest(WORK/(name+'.'+stream+'.bin'))==p[stream+'_sha256']
+    assert read(ROOT/'data/work/parallel-training-freeze-process.json')['native_returncode']==0
+    diagnostics=read(WORK/'diagnostics.json');evaluation=read(WORK/'evaluation.json');windows=read(WORK/'windows.json');intervals=read(WORK/'intervals.json')
+    for p,h in diagnostics['sources_sha256'].items():assert digest(ROOT/p)==h
+    ARCHIVE.mkdir();bindings={}
+    def copy(source,rel):
+        content=source.read_bytes();compressed=source.suffix=='.json' and len(content)>500000
+        if compressed:rel+='.gz'
+        target=ARCHIVE/rel;target.parent.mkdir(parents=True,exist_ok=True)
+        target.write_bytes(gzip.compress(content,compresslevel=9,mtime=0) if compressed else content)
+        bindings[rel]=dict(source=source.relative_to(ROOT).as_posix(),source_sha256=sha256(content).hexdigest(),stored_sha256=digest(target),compressed=compressed)
+    for source in sorted(WORK.rglob('*')):
+        if not source.is_file() or 'cache' in source.relative_to(WORK).parts or source.suffix=='.npz':continue
+        copy(source,source.relative_to(WORK).as_posix())
+    for suffix in ('-process.json','.stdout.bin','.stderr.bin'):copy(ROOT/('data/work/parallel-training-freeze'+suffix),'freeze'+suffix)
+    for stream in ('stdout','stderr'):copy(ROOT/('data/work/parallel-preflight-regression.'+stream+'.log'),'regression.'+stream+'.log')
+    sources=[ROOT/p for p in plan['files_sha256'] if p.endswith('.py')]
+    sources.extend((Path(__file__),ROOT/'data/work/summarize_parallel_training.py',ROOT/'data/work/create_parallel_followups.py'))
+    for source in sorted(set(sources)):copy(source,'reproduction/'+source.relative_to(ROOT).as_posix()+'.txt')
+    weights={}
+    for mode,config in selected_models().items():
+        source=ROOT/config['path'];rel=f'models/{mode}-selected.npz';copy(source,rel)
+        weights[rel]=dict(source=config['path'],sha256=digest(source),base=BASE,selection=config['selected'],parallel_input=None if mode=='parent' else mode)
+        if mode!='parent':
+            source=WORK/mode/'models/epoch-40.npz';rel=f'models/{mode}-final-epoch-40.npz';copy(source,rel)
+            weights[rel]=dict(source=source.relative_to(ROOT).as_posix(),sha256=digest(source),base=BASE,parallel_input=mode,epoch=40,diagnostic_final_not_selected=True)
+    write(ARCHIVE/'weight-locations.json',weights)
+    write(ARCHIVE/'all-checkpoint-hashes.json',{p.relative_to(WORK).as_posix():digest(p) for m in MODES for p in sorted((WORK/m/'models').glob('*.npz'))})
+    write(ARCHIVE/'local-array-inventory.json',dict(scope='Large derived input arrays remain local; no raw research dataset or video redistributed.',files={p.relative_to(ROOT).as_posix():dict(sha256=digest(p),bytes=p.stat().st_size) for p in sorted(WORK.rglob('*.npz')) if 'cache' in p.relative_to(WORK).parts or p.name=='optimizer-parallel.npz'}))
+    write(ARCHIVE/'source-bindings.json',bindings)
+    table=[];windowtable=[];intervaltable=[];transitions=[]
+    for mode,item in evaluation['models'].items():
+        s=item['configuration']['selected'];select='旧选定36 / 0.70' if mode=='parent' else f"额外{s['epoch']} / {s['score_cutoff']}"
+        table.append(f"| {mode} | {select} | {counts(item['bfmd_totals']['100'])} | {counts(item['bfmd_totals']['50'])} | {counts(item['raw_totals']['100ms']['all_confirmed'])} | {counts(item['raw_totals']['50ms']['all_confirmed'])} |")
+        ww=windows['models'][mode]['variants'];windowtable.append(f"| {mode} | {counts(ww['raw']['totals']['100'])} | {counts(ww['raw']['totals']['50'])} | {counts(ww['enhanced']['totals']['100'])} | {counts(ww['enhanced']['totals']['50'])} |")
+        ii=intervals['models'][mode]['summaries'];intervaltable.append('| '+mode+' | '+' | '.join(counts(ii[ms][kind]) for ms in ('100ms','50ms') for kind in ('current_point','nearest_interval','worst_interval'))+' |')
+        if mode!='parent':
+            for ms,v in diagnostics['models'][mode]['changes'].items():
+                d=v['totals'];transitions.append(f"| {mode} | {ms} | {d['gained']} | {d['lost']} | {d['common_recovered']} |")
+    paired=[]
+    for r in diagnostics['same_epoch_cutoff']:paired.append(f"| {r['mode']} | {r['epoch']} | {r['score_cutoff']} | {counts(r['scores']['100ms'])} | {counts(r['scores']['50ms'])} |")
+    text=f'''# 原始与清理后轨迹的并行输入
+
+上一轮直接恢复被删除球心能补回少数共同漏检，但会损失更多已命中事件。本轮保留清理后的基础推理和融合输入，检验并行读取原始观测是否有益。所有训练／开发数据已暴露，未进行新的独立测试。
+
+方案 SHA-256 `{digest(WORK/'plan.json')}`，两组训练前冻结。旧基础为 hit_offset_anchor epoch3，旧融合为该基础下选定的 epoch36。两组均从这个已选融合模型开始，新增矩阵置零，重新初始化 AdamW；这里的轮次表示额外训练轮次，不能与旧优化器状态连续训练混为一谈。
+
+## 控制与训练
+
+原244维输入、姿态24维、基础头和偏移、候选及清理后观测不变。新增208维轨迹特征，经零初始化的208×96及208×64投影，分别加入原轨迹／手臂分支的第一层激活前。每成员增加33280参数，两组容量完全相同，原融合权重也参与训练。
+
+clean 对照重复输入原清理后208维；raw 组使用保留有限球心的208维，绕过三轮尖峰／跳点剔除，同时将 glitch 标志置零，宏段短碎片过滤保留。两者使用相同原归一化。这里 raw 指并行表示；原片输入仍沿用既有热图增强，未绕过上游像素滤波。
+
+两组各40轮，种子8649/18649，AdamW学习率0.0003、权重衰减0.0001。沿用165901个正则行、23个仅正事件监督附加行、5721正组、21486负组、23089未知背景教师行及5692未使用排序对。组包含重复原片视图，不能当成独立事件计数。原最大logit事件BCE、残差平方0.005、背景一致性0.05保持不变；背景不是新增负标签。
+
+56份清理特征精确复现，17份既有清理对照的原始特征精确复现。112组初始分数和26组初始开发阈值结果与旧融合一致；189013行优化器输入按源帧独立重组。每轮实际行顺序、正负组／背景／未用排序抽样与旧协议散列一致。
+
+输入诊断显示，训练190538个候选中29815行的原始／清理特征最大差异大于0.01，开发48016个候选中为8595行。15段原片的6216个候选上，两种特征完全相同：其既有上游增强已使本轮尖峰过滤没有额外影响。因此这组原片能验证接口和训练后参数行为，不能单独证明新增原始观测信息对真实视频有效。
+
+## 完整结果
+
+每组在41检查点×13阈值中按 F1@100、F1@50、阈值距0.65、较早轮次、较小阈值选择。原片和窗口仅诊断。计数均为命中／多报／漏检。
+
+| 模型 | 轮次 / 阈值 | BFMD ±100 ms | BFMD ±50 ms | 15训练原片 ±100 ms | 15训练原片 ±50 ms |
+|---|---|---|---|---|---|
+{chr(10).join(table)}
+
+raw 组 F1@100 为94.3095%，对照为94.2754%，旧融合为94.1987%。两组命中相同，raw少1次误报，尚未显示足以解决主要漏检的提升；两组选定的轮次和阈值不同。±50 ms 两组均少于旧融合的1212次命中。本轮未替换默认模型，也未将旧树绑定到新融合。
+
+从已完整核验的评分格事后提取两组选定配置处的配对结果，不重新选模：
+
+| 额外输入 | 额外轮次 | 阈值 | ±100 ms | ±50 ms |
+|---|---:|---:|---|---|
+{chr(10).join(paired)}
+
+![训练目标与固定0.70阈值下的开发F1曲线](curves/curves.png)
+
+曲线固定阈值0.70，不能把图上的某个点误认成使用其他阈值的选定结果。全部阈值格和检查点散列保留。
+
+| 模型 | 原轨迹窗口100 ms | 原轨迹窗口50 ms | 增强轨迹窗口100 ms | 增强轨迹窗口50 ms |
+|---|---|---|---|---|
+{chr(10).join(windowtable)}
+
+窗口为原102个60帧裁切，先裁切再提取各类时序特征，不启用手腕补拍。这里表头原／增强轨迹是窗口输入版本，与模型名 raw 的并行表示含义不同。
+
+| 模型 | 福州旧点100 ms | 最近区间100 ms | 最远区间100 ms | 旧点50 ms | 最近区间50 ms | 最远区间50 ms |
+|---|---|---|---|---|---|---|
+{chr(10).join(intervaltable)}
+
+沿用58拍原像素复核区间，不增删参考；区间最近／最远仅表示已有定时不确定性的敏感度，不能当作新盲测。
+
+## 逐拍变化与限制
+
+下表相对旧融合，使用完整一对一分配。既有共同漏检固定为此前六组模型都没有邻近输出的82／166拍；补回数量与相对单个模型的新命中数量不同。
+
+| 模型 | 容差ms | 新命中 | 新漏检 | 补回既有共同漏检 |
+|---|---:|---:|---:|---:|
+{chr(10).join(transitions)}
+
+全部参考索引和输入变化统计见 diagnostics.json。两场BFMD使用发布方轨迹，其观测覆盖受到人工回合窗口限制；这些分数不能替代从完整转播像素衡量准备期和重播误报。15段原片都参与过训练，不是独立测试。首次独立报告和全部参考保持原字节，100%目标仍未达到。
+
+## 实现与验证
+
+新增 `badminton/hit_parallel_trajectory.py`，通过显式版本2融合包记录 `parallel_input` 和 `parallel_version`。原版本1仍按原行为加载。并行包使用同一 `--fusion-model` 入口；缺失或错误输入版本、混合输入类型、错误基础散列和畸形权重均拒绝。旧树没有对应的并行输入格式，API与CLI会在像素跟踪前拒绝该组合。
+
+344项回归通过，新增7项覆盖CPU／GPU零初始化精确输出、额外权重梯度、相机及源时钟边界、特征与输入绑定、畸形包及提前拒绝。82检查点、1066阈值格的4264比赛／容差条件独立匹配，选定参数逐数组一致；45次真实MP4 API与3次CLI输出核对，1224组窗口和90组完整原片评分独立核验，既有像素区间54组赋值检查通过。各原生子进程返回0。
+
+复现原片命令（该权重为开发实验，默认入口未更换）：
+
+```powershell
+python -m badminton.hit_video "比赛片段.mp4" --mode pose --model results/hit_detection/hit-focused-distillation-development-v1/models/hit_offset_anchor-epoch-3.npz --fusion-model results/hit_detection/parallel-trajectory-development-v1/models/raw-selected.npz --output hits-parallel.json
+```
+
+权重见 weight-locations.json，源码与模型／缓存散列见 plan.json、source-bindings.json。大型派生输入留在本地并列入 local-array-inventory.json，原始研究数据和视频未重新分发。归档包含两组选定及最终权重、旧融合对照、全部逐轮评分、完整原片与窗口输出、原生进程记录及冻结源码。新目录可运行 reproduction 中的 run_parallel_training.py；已有目录的脚本拒绝覆盖。hit_kinematics.py保持其既有CRLF工作区字节，由Git属性显式还原，其余新绑定源码保留原字节。
+'''
+    (ARCHIVE/'README.md').write_text(text,encoding='utf-8',newline='\n')
+    write(ARCHIVE/'integrity.json',{p.relative_to(ARCHIVE).as_posix():digest(p) for p in sorted(ARCHIVE.rglob('*')) if p.is_file()})
+    print('Archived',sum(p.is_file() for p in ARCHIVE.rglob('*')),'files',sum(p.stat().st_size for p in ARCHIVE.rglob('*') if p.is_file()),flush=True)
+
+def verify():
+    checked_plan();manifest=read(ARCHIVE/'integrity.json')
+    assert {p.relative_to(ARCHIVE).as_posix() for p in ARCHIVE.rglob('*') if p.is_file()}==set(manifest)|{'integrity.json'}
+    for p,h in manifest.items():assert digest(ARCHIVE/p)==h,p
+    for p,v in read(ARCHIVE/'source-bindings.json').items():
+        b=(ARCHIVE/p).read_bytes();assert sha256(b).hexdigest()==v['stored_sha256']
+        if v['compressed']:b=gzip.decompress(b)
+        assert sha256(b).hexdigest()==v['source_sha256']==digest(ROOT/v['source'])
+    for p,h in read(ARCHIVE/'all-checkpoint-hashes.json').items():assert digest(WORK/p)==h
+    for p,v in read(ARCHIVE/'local-array-inventory.json')['files'].items():assert digest(ROOT/p)==v['sha256'] and (ROOT/p).stat().st_size==v['bytes']
+    for p,v in read(ARCHIVE/'weight-locations.json').items():
+        assert digest(ARCHIVE/p)==v['sha256']
+        model=package.load_model(ARCHIVE/p,expected_base_sha256=BASE['sha256'])
+        assert model.get('parallel_input')==v['parallel_input']
+    print('Archive verified',len(manifest)+1,'files',flush=True)
+
+if __name__=='__main__':{'create':create,'verify':verify}[sys.argv[1]]()

@@ -152,6 +152,8 @@ def predict_video(video, output, *, cache_dir=None, device="auto", model_path=DE
     tree_model = None
     tree_sha = None
     if tree_model_path is not None:
+        if fusion_model.get("parallel_input") is not None:
+            raise ValueError("Event trees do not support parallel trajectory fusion")
         tree_sha = digest(tree_model_path)
         tree_model = hit_tree_package.load_model(
             tree_model_path, expected_base_sha256=model_sha, expected_fusion_sha256=fusion_sha)
@@ -174,6 +176,9 @@ def predict_video(video, output, *, cache_dir=None, device="auto", model_path=DE
             **{key: fusion_model[key] for key in ("mode", "strength", "score_cutoff", "training_plan_sha256",
                                                  "training_epoch", "fusion_version", "context_version", "motion_version")},
             ensemble_size=len(fusion_model["networks"]))
+        if fusion_model.get("parallel_input") is not None:
+            provenance["trajectory_fusion"].update(
+                parallel_input=fusion_model["parallel_input"], parallel_version=fusion_model["parallel_version"])
     if arm_model is not None:
         provenance["arm_fusion"] = dict(model_sha256=arm_sha, base_model_sha256=model_sha,
                                        mode=arm_model["mode"], strength=arm_model["strength"],

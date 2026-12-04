@@ -1,0 +1,83 @@
+"""Freeze a 2x2 test of guarded negatives and unlabeled background consistency."""
+from pathlib import Path
+from hashlib import sha256
+import json,sys,subprocess
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+import torch
+from badminton import hit_trajectory_fusion as fusion
+from scripts.hit_event_negatives import guarded_negative_bags
+from prepare_event_bags import BASE,BASE_SHA,CASEFILE,START_SHA,start_networks
+WORK=ROOT/'data/work/hit_guarded_events_v1'
+OLD=ROOT/'data/work/hit_primary_events_v1'
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+def write(p,v):Path(p).write_text(json.dumps(v,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+
+
+def freeze():
+    WORK.mkdir(exist_ok=True);assert not (WORK/'plan.json').exists()
+    plan=dict(version='guarded-primary-event-loss-v1',git_head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+        base_sha256=BASE_SHA,start_sha256=START_SHA,start_strength=.25,
+        objectives={'legacy_control':dict(bags='legacy',background=0.),'guarded':dict(bags='guarded',background=0.),
+                    'background':dict(bags='legacy',background=.05),'guarded_background':dict(bags='guarded',background=.05)},
+        seeds=[8649,18649],epochs=60,batch_size=2048,bags_per_class_per_step=64,background_per_step=512,
+        learning_rate=.0003,weight_decay=.0001,residual_square_penalty=.005,threads=2,device='cpu',
+        cutoffs=[round(float(x),2) for x in np.arange(.35,.951,.05)],
+        positive='Exactly the prior 5715 source-clock positive bags; no reference/mask changes. Keep all original 165901 supervised rows and raw weight 4.',
+        negative='Legacy uses original Gaussian target <1e-4. Guarded replaces only negative membership: projected output farther than 100 ms from every original reference, not in any existing positive bag, and output within same known candidate/supervision run. Reference clocks use original visual labels for raw and departure for BFMD.',
+        projection='Reuse frozen primary-event projections, which were tested against real isolated decoding; this still ignores neighboring peak ordering and wrist rescue.',
+        background='BFMD TRAINING candidates outside original loss_mask only. No negative labels inferred. Sample 512 uniformly and penalize mean squared difference from each warm-start member residual with coefficient .05. Raw unsupervised/uncertain regions are excluded from this consistency term.',
+        matching='Same architecture, start, original row permutations and positive/negative uniform draws. Background RNG is separate seed+100000 and sampled in every mode. Legacy control must reproduce all prior event_source parameter arrays exactly; record checks for every epoch.',
+        selection='Existing repeatedly used BFMD validation only: F1@100ms, F1@50ms, cutoff closest .45, earlier epoch, smaller cutoff. All 13 cutoffs and 61 epochs per mode planned now. Strength 1, otherwise fixed decoder.',
+        limitations='Known development experiment. Stronger negatives may penalize imperfect original reference timing. Background consistency may retain teacher mistakes. No new interval-positive training or raw reference corrections yet. No independent test.',
+        source_files_sha256={p:digest(ROOT/p) for p in ('scripts/hit_event_negatives.py','scripts/validate_hit_event_negatives.py',
+            'scripts/hit_event_training.py','scripts/hit_event_projection.py','badminton/hit_trajectory_fusion.py','badminton/hit_rally_model.py',
+            'data/work/prepare_guarded_events.py','data/work/train_guarded_events.py','data/work/evaluate_guarded_events.py',
+            'data/work/prepare_event_bags.py','data/work/hit_primary_events_v1/data.json','data/work/hit_primary_events_v1/selection.json',
+            'data/work/hit_primary_events_v1/calibration/selection.json',
+            'results/hit_detection/trajectory-fusion-development-v1/evaluation.json')})
+    write(WORK/'plan.json',plan);print('Frozen guarded-event plan',digest(WORK/'plan.json'),flush=True)
+
+
+def build():
+    plan=read(WORK/'plan.json');assert not (WORK/'data.json').exists()
+    for rel,h in plan['source_files_sha256'].items():assert digest(ROOT/rel)==h,rel
+    old=read(OLD/'data.json');torch.set_num_threads(2);nets=start_networks()
+    report=dict(plan_sha256=digest(WORK/'plan.json'),training=[],validation=old['validation'],raw_evaluation=old['raw_evaluation'],
+                training_supervised_rows=old['training_supervised_rows'])
+    (WORK/'background').mkdir(exist_ok=True)
+    for i,row in enumerate(old['training']):
+        assert digest(ROOT/row['path'])==row['sha256']
+        with np.load(ROOT/row['path']) as src:z={k:src[k] for k in src.files}
+        pp=OLD/row['projection']['path'];assert digest(pp)==row['projection']['sha256']
+        with np.load(pp) as src:projection=src['frames']
+        refs=np.asarray(row['output_reference_frames'],int);positive=row['bags']['source']['positive']
+        negative=guarded_negative_bags(z['times'],refs,z['candidates'],z['loss_mask'],positive,projection)
+        info={k:v for k,v in row.items() if k not in ('bags','projection')}
+        info.update(positive_bags=positive,negative_bags=dict(legacy=row['bags']['source']['negative'],guarded=negative),
+                    projection=dict(path=pp.relative_to(ROOT).as_posix(),sha256=row['projection']['sha256']))
+        if row['kind']=='bfmd':
+            indices=np.flatnonzero(z['candidates']&~z['loss_mask'])
+            x,pose=fusion.combine_inputs(z['context'],z['trajectory'],z['geometry'],z['motion'])
+            teachers=[]
+            with torch.inference_mode():
+                for net in nets:
+                    values=[]
+                    for a in range(0,len(indices),2048):
+                        ids=indices[a:a+2048];values.append(net(torch.from_numpy(x[ids]),torch.from_numpy(pose[ids]),torch.from_numpy(z['gate'][ids])).numpy())
+                    teachers.append(np.concatenate(values))
+            dest=WORK/'background'/f'{i:02d}.npz'
+            np.savez_compressed(dest,source_frames=indices,teacher_residual=np.stack(teachers))
+            info['background']=dict(path=dest.relative_to(WORK).as_posix(),sha256=digest(dest),rows=len(indices))
+        report['training'].append(info)
+    report['positive_bags']=sum(len(r['positive_bags']) for r in report['training'])
+    report['negative_bags']={kind:sum(len(r['negative_bags'][kind]) for r in report['training']) for kind in ('legacy','guarded')}
+    report['background_rows']=sum(r.get('background',{}).get('rows',0) for r in report['training'])
+    assert report['positive_bags']==5715 and report['negative_bags']['legacy']==21486
+    write(WORK/'data.json',report)
+    print({k:v for k,v in report.items() if k not in ('training','validation','raw_evaluation')},flush=True)
+
+
+if __name__=='__main__':{'freeze':freeze,'build':build}[sys.argv[1]]()

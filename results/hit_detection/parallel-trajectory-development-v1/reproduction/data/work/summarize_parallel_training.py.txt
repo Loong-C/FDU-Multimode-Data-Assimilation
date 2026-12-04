@@ -1,0 +1,59 @@
+"""Post-training diagnostics; selections remain those in the frozen protocol."""
+from pathlib import Path
+import sys,json
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from parallel_training import *
+from audit_background_candidate_stages import minimum_cost_pairs
+
+checked_plan();report=read(WORK/'evaluation.json');common=read(ROOT/'data/work/hit_tree_rebase_v1/combined-complementarity.json')
+result=dict(scope='Post-hoc full-output paired transitions and fixed-grid comparisons. No reselection or independent test.',models={},same_epoch_cutoff=[])
+parent=report['models']['parent'];controls={r['match']:r for r in parent['bfmd']}
+for name,item in report['models'].items():
+    changes={}
+    for ms in ('100','50'):
+        rows=[]
+        for row in item['bfmd']:
+            ref=np.array(row['references']);det=np.array([e['time_s'] for e in row['events']]);old=np.array([e['time_s'] for e in controls[row['match']]['events']])
+            before={i for i,j in minimum_cost_pairs(ref,old,int(ms)/1000)};after={i for i,j in minimum_cost_pairs(ref,det,int(ms)/1000)}
+            c={r['reference_index'] for r in common['matches'][row['match']]['tolerances'][ms]['no_existing_prediction_nearby']}
+            rows.append(dict(match=row['match'],gained=sorted(after-before),lost=sorted(before-after),common_recovered=sorted(c & after)))
+        changes[ms]=dict(matches=rows,totals={k:sum(len(r[k]) for r in rows) for k in ('gained','lost','common_recovered')})
+    result['models'][name]=dict(bfmd=item['bfmd_totals'],raw={ms:v['all_confirmed'] for ms,v in item['raw_totals'].items()},changes=changes)
+selections={mode:read(WORK/mode/'selection.json') for mode in MODES}
+conditions=sorted({(s['selected']['epoch'],s['selected']['score_cutoff']) for s in selections.values()})
+for epoch,cut in conditions:
+    for mode,s in selections.items():
+        entry=next(r for r in s['history'][epoch]['validation'] if r['score_cutoff']==cut)
+        result['same_epoch_cutoff'].append(dict(mode=mode,**entry))
+# Differences are measured without labels; duplicated clean is exactly redundant.
+differences={}
+for group,infos in read(WORK/'dataset.json')['groups'].items():
+    rows=[]
+    for info in infos:
+        z=cached(info['row'])
+        with np.load(ROOT/info['path'],allow_pickle=False) as src:raw=src['parallel_trajectory']
+        selected=z['candidates'];delta=np.abs(raw[selected]-z['trajectory'][selected]);maximum=delta.max(axis=1) if len(delta) else np.array([])
+        rows.append(dict(id=info['row']['id'],candidates=int(selected.sum()),changed_any=int((maximum>0).sum()),changed_over_01=int((maximum>.01).sum()),changed_over_1=int((maximum>1).sum()),max_abs_delta=float(maximum.max()) if len(maximum) else 0.))
+    differences[group]=dict(records=rows,totals={key:sum(r[key] for r in rows) for key in ('candidates','changed_any','changed_over_01','changed_over_1')})
+result['input_differences']=differences
+result['sources_sha256']={p.relative_to(ROOT).as_posix():digest(p) for p in (WORK/'evaluation.json',WORK/'dataset.json',*(WORK/m/'selection.json' for m in MODES),Path(__file__))}
+write(WORK/'diagnostics.json',result)
+
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+fig,axes=plt.subplots(1,3,figsize=(15,4),constrained_layout=True)
+for mode,s in selections.items():
+    epochs=list(range(len(s['history'])))
+    axes[0].plot(epochs[1:],[np.mean(r['member_losses']) for r in s['history'][1:]],label=mode)
+    for ax,ms in zip(axes[1:],('100ms','50ms')):
+        values=[next(v for v in r['validation'] if v['score_cutoff']==.7)['scores'][ms]['f1']*100 for r in s['history']]
+        ax.plot(epochs,values,label=mode)
+axes[0].set(title='Training objective (mean of two members)',ylabel='Loss')
+for ax,ms in zip(axes[1:],('100','50')):
+    ax.axhline(parent['bfmd_totals'][ms]['f1']*100,color='gray',linestyle='--',label='Frozen parent')
+    ax.set(title=f'Development F1 @ {ms} ms; fixed cutoff 0.70',ylabel='F1 (%)')
+for ax in axes:ax.set_xlabel('Additional epoch');ax.grid(alpha=.25);ax.legend()
+folder=WORK/'curves';folder.mkdir();fig.savefig(folder/'curves.png',dpi=150);fig.savefig(folder/'curves.svg');plt.close(fig)
+write(folder/'manifest.json',dict(scope='Post-hoc training loss and fixed0.70cutoff development curves; no selection changes.',sha256={p.name:digest(p) for p in folder.iterdir() if p.is_file()},source_sha256={m:digest(WORK/m/'selection.json') for m in MODES}))
+print(json.dumps(result['models'],ensure_ascii=False),flush=True)

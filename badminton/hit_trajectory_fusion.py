@@ -15,13 +15,15 @@ POSE_WIDTH = 24
 MODES = ("trajectory", "trajectory_arm", "trajectory_gate_control")
 
 
-def trajectory_features(times_s, xy_px, image_size, norm, main_view=None):
+def trajectory_features(times_s, xy_px, image_size, norm, main_view=None, *, remove_spikes=True):
     """Extract automatic trajectory features and normalize with the frozen base.
 
     Extend pre-serve feature support by the same 800 ms as the context candidate
     window. Camera/clock segments remain separate. Missing-value indicators refer
     only to trajectory observations; no pose availability is encoded here.
     """
+    if not isinstance(remove_spikes, (bool, np.bool_)):
+        raise ValueError("Expected a boolean spike-removal option")
     t = np.asarray(times_s, dtype=float)
     xy = np.asarray(xy_px, dtype=float)
     n = len(t)
@@ -42,7 +44,9 @@ def trajectory_features(times_s, xy_px, image_size, norm, main_view=None):
     if len(rows):
         cuts = np.flatnonzero((np.diff(rows) > 1) | (np.diff(t[rows]) > .050000001)) + 1
         for run in np.split(rows, cuts):
-            f, _, _ = kin.kinematic_features(t[run], xy[run], size, pre_serve_window_s=pre)
+            options = {} if remove_spikes else dict(remove_spikes=False)
+            f, _, _ = kin.kinematic_features(t[run], xy[run], size, pre_serve_window_s=pre,
+                                           **options)
             raw[run] = f
     observed = np.isfinite(raw)
     values = np.where(observed, np.clip((raw - center) / scale, -8, 8), 0).astype(np.float32)
@@ -73,6 +77,8 @@ def _mlp(width, first, second):
 class TrajectoryFusion(nn.Module):
     """An ungated trajectory path and optional arm/gate-control correction."""
 
+    input_width = INPUT_WIDTH
+
     def __init__(self, mode="trajectory_arm"):
         super().__init__()
         if mode not in MODES:
@@ -99,8 +105,9 @@ def calibrated_scores(preds, features, pose_features, arm_gate, candidates, netw
     pose = np.asarray(pose_features, dtype=np.float32)
     gate, candidate = np.asarray(arm_gate), np.asarray(candidates)
     n = len(preds["eligible"])
-    if (not networks or len({net.mode for net in networks}) != 1
-            or x.shape != (n, INPUT_WIDTH) or pose.shape != (n, POSE_WIDTH)
+    if (not networks or len({(net.mode, net.input_width, getattr(net, "parallel_input", None))
+                             for net in networks}) != 1
+            or x.shape != (n, networks[0].input_width) or pose.shape != (n, POSE_WIDTH)
             or not np.isfinite(x).all() or not np.isfinite(pose).all()
             or gate.shape != (n,) or gate.dtype != bool or candidate.shape != (n,) or candidate.dtype != bool
             or not np.isfinite(strength) or not 0 <= strength <= 1):

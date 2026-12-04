@@ -1,0 +1,25 @@
+"""Sequential native processes with durable output and terminal status ledgers."""
+from pathlib import Path
+from hashlib import sha256
+import datetime,json,subprocess,sys,time
+ROOT=Path(__file__).resolve().parents[2]
+WORK=ROOT/'data/work/hit_parallel_trajectory_v1'
+
+def call(name,command):
+    prefix=WORK/name if WORK.exists() else ROOT/'data/work/parallel-training-freeze'
+    started=time.perf_counter();stamp=datetime.datetime.now(datetime.timezone.utc).isoformat()
+    stdout=Path(str(prefix)+'.stdout.bin');stderr=Path(str(prefix)+'.stderr.bin')
+    with stdout.open('xb') as out,stderr.open('xb') as err:
+        process=subprocess.Popen(command,cwd=ROOT,stdout=out,stderr=err,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+        code=process.wait()
+    ledger=dict(command=command,pid=process.pid,started_utc=stamp,native_returncode=code,elapsed_s=time.perf_counter()-started,
+        stdout_sha256=sha256(stdout.read_bytes()).hexdigest(),stderr_sha256=sha256(stderr.read_bytes()).hexdigest())
+    with Path(str(prefix)+'-process.json').open('x',encoding='utf-8',newline='\n') as f:json.dump(ledger,f,indent=2);f.write('\n')
+    print(name,ledger,flush=True)
+    if code:raise SystemExit(code)
+
+if __name__=='__main__':
+    for name in ('freeze','build','preflight','clean','raw','verify_training','evaluate'):
+        call(name,[sys.executable,'-u',str(ROOT/'data/work/parallel_training.py'),name])
+    for name in ('windows','cli','intervals','outputs'):
+        call(name,[sys.executable,'-u',str(ROOT/('data/work/check_parallel_'+name+'.py'))])

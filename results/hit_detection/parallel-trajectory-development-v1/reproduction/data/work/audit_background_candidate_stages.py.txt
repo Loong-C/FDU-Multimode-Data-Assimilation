@@ -1,0 +1,171 @@
+"""Localize fixed-background development misses without fitting any parameters."""
+from pathlib import Path
+from hashlib import sha256
+import collections,datetime,json,subprocess,sys,time
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+import torch
+from scipy.signal import find_peaks
+from scipy.optimize import linear_sum_assignment
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import maximum_bipartite_matching
+from badminton import hit_trajectory_fusion as fusion,hit_rally_model as rhm,hit_kinematics as kin
+from scripts.hit_event_projection import isolated_contact_frames
+from evaluate_guarded_events import cached,load_networks,decode,policy,fast_counts,summarize_counts,PRED_KEYS
+
+WORK=ROOT/'data/work/hit_background_candidate_stages_v1'
+DATA=ROOT/'data/work/hit_guarded_events_v1/data.json'
+MODEL=ROOT/'results/hit_detection/guarded-event-development-v1/models/background-epoch-33.npz'
+EXPECTED=ROOT/'results/hit_detection/guarded-event-development-v1/evaluation.json'
+TRAIN_FIT=ROOT/'data/work/hit_fixed_base_context_v1/training-fit/results.json'
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+def write(p,v):
+    with Path(p).open('x',encoding='utf-8',newline='\n') as f:json.dump(v,f,indent=2,allow_nan=False);f.write('\n')
+def canonical(v):return sha256(json.dumps(v,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
+
+def freeze():
+    assert not WORK.exists();WORK.mkdir()
+    data=read(DATA);rows=[r for r in data['training'] if r['kind']=='bfmd']+data['validation']
+    paths=[Path(__file__),ROOT/'data/work/run_background_candidate_stages.py',DATA,MODEL,EXPECTED,TRAIN_FIT,ROOT/'badminton/hit_rally_model.py',ROOT/'badminton/hit_trajectory_fusion.py',
+           ROOT/'badminton/hit_temporal_calibration.py',ROOT/'scripts/hit_event_projection.py',ROOT/'data/work/evaluate_guarded_events.py',
+           ROOT/'configs/hit-events/bfmd.json',ROOT/'results/hit_detection/unseen-matches-v3-first/first-report.json']
+    paths.append(ROOT/'results/hit_detection/unseen-matches-v3-first/integrity.json')
+    paths.extend(ROOT/r['path'] for r in rows)
+    write(WORK/'plan.json',dict(experiment='background-candidate-stage-audit-v1',frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        git_head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+        scope='Post-hoc diagnosis of five BFMD training and two repeatedly used development matches. No model update, raw-video inference or independent test.',
+        policy=dict(policy(),score_cutoff=.65),
+        stages=['projectable_candidates','local_peaks','above_cutoff','nms_kept','actual_events'],
+        projection='Every candidate is projected as an isolated event using frozen offset and native +/-2-frame bounds. No visual-frame advance for BFMD. Candidate/peak coverage ignores competition and is an upper bound for this fixed projection, not achievable accuracy.',
+        misses='For each actual unmatched reference, record the first stage with no individual nearby witness. A nearby actual event already consumed by another reference is one_to_one_conflict. Isolated vs actual output changes are neighbor_timing_shift. Categories diagnose observed witnesses and are not causal proofs.',
+        counterfactuals={'original':dict(score_cutoff=.65,separation_s=.22),'no_threshold':dict(score_cutoff=0.,separation_s=.22),
+                         'no_separation':dict(score_cutoff=.65,separation_s=0.),'neither':dict(score_cutoff=0.,separation_s=0.)},
+        counterfactual_note='Predetermined decoder diagnostics only, not deployable policies and not model selection. Their extra predictions remain counted.',
+        verification='Reconstruct all original peak indices, greedy suppression and final event objects. Compare archived development events and canonical training-event hashes. Independent sparse maximum matching checks all stage counts; Hungarian checks original timing assignments.',
+        source_files_sha256={p.relative_to(ROOT).as_posix():digest(p) for p in paths}))
+    print('Frozen',digest(WORK/'plan.json'),flush=True)
+
+def peaks_and_kept(times,scores,preds,p):
+    rows=np.flatnonzero(preds['eligible']);all_peaks=[];all_kept=[];runs=[];suppressed={}
+    if not len(rows):return np.array([],int),np.array([],int),runs,suppressed
+    splits=np.flatnonzero((np.diff(rows)>1)|(np.diff(times[rows])>kin.MACRO_GAP_S))+1
+    for run in np.split(rows,splits):
+        if len(run)<3:continue
+        runs.append(run)
+        tie=scores[run].copy();tie[1:-1]+=1e-4*(tie[:-2]+tie[2:])
+        peaks=run[find_peaks(np.r_[-1.,tie,-1.],height=1e-6)[0]-1]
+        all_peaks.extend(peaks.tolist());accepted=peaks[scores[peaks]>=p['score_cutoff']]
+        kept=[]
+        for idx in accepted[np.argsort(-scores[accepted],kind='stable')]:
+            blockers=[k for k in kept if abs(times[idx]-times[k])<p['separation_s']-1e-9]
+            if blockers:suppressed[int(idx)]=list(map(int,blockers))
+            else:kept.append(int(idx))
+        all_kept.extend(sorted(kept))
+    return np.array(all_peaks,int),np.array(all_kept,int),runs,suppressed
+
+def checked_counts(ref,det,tol):
+    det=np.sort(np.asarray(det,float));ref=np.asarray(ref,float)
+    counts=fast_counts(ref,det,tol)
+    indices=[];indptr=[0]
+    for value in ref:
+        lo,hi=np.searchsorted(det,[value-tol-1e-12,value+tol+1e-12],side='left')
+        # Include an exact upper endpoint by an explicit right-side search.
+        hi=int(np.searchsorted(det,value+tol+1e-12,side='right'))
+        indices.extend(range(int(lo),hi));indptr.append(len(indices))
+    graph=csr_matrix((np.ones(len(indices),np.int8),np.array(indices,int),np.array(indptr,int)),shape=(len(ref),len(det)))
+    matching=maximum_bipartite_matching(graph,perm_type='column')
+    assert int((matching>=0).sum())==counts['tp']
+    return counts
+
+def minimum_cost_pairs(ref,det,tol):
+    cost=abs(ref[:,None]-det[None,:]);dummy=1+(len(ref)+1)*tol
+    ri,di=linear_sum_assignment(np.column_stack((np.where(cost<=tol+1e-12,cost,2*dummy),np.full((len(ref),len(ref)),dummy))))
+    return [(int(i),int(j)) for i,j in zip(ri,di) if j<len(det)]
+
+def run():
+    plan=read(WORK/'plan.json');assert not (WORK/'results.json').exists()
+    for name,h in plan['source_files_sha256'].items():assert digest(ROOT/name)==h,name
+    torch.set_num_threads(2);nets=load_networks(MODEL);p=plan['policy'];data=read(DATA)
+    expected=read(EXPECTED)['models']['background'];fit=read(TRAIN_FIT)['models']['frozen_background']
+    rows=[('training',r) for r in data['training'] if r['kind']=='bfmd']+[('development',r) for r in data['validation']]
+    report=dict(plan_sha256=digest(WORK/'plan.json'),matches={},totals={});start=time.perf_counter();checked=0
+    for split,row in rows:
+        z=cached(row);t=z['times'];ref_frames=np.asarray(row['references'],int);refs=t[ref_frames]
+        preds={k:z[k] for k in PRED_KEYS}
+        scores,preds=fusion.calibrated_scores(preds,z['fusion_x'],z['pose_features'],z['gate'],z['candidates'],nets,p,strength=1.)
+        events=rhm.decode_events(t,scores,preds,**{k:p[k] for k in ('score_cutoff','separation_s','offset_gain')})
+        assert events==decode(z,p,nets,1.)
+        if split=='development':assert events==expected['bfmd_events'][row['id']]
+        else:assert canonical(events)==fit['matches'][row['id']]['events_sha256']
+        peaks,kept,runs,suppressed=peaks_and_kept(t,scores,preds,p)
+        assert kept.tolist()==[e['peak_frame'] for e in events]
+        projected=isolated_contact_frames(t,preds['eligible'],preds['offset_s'],offset_gain=p['offset_gain'])
+        eligible=np.flatnonzero(projected>=0);accepted=peaks[scores[peaks]>=p['score_cutoff']]
+        stage_ids=dict(projectable_candidates=eligible,local_peaks=peaks,above_cutoff=accepted,nms_kept=kept)
+        all_stage_times={name:t[np.unique(projected[ids])] for name,ids in stage_ids.items()}
+        all_stage_times['actual_events']=np.array([e['time_s'] for e in events])
+        first_frames={int(r['hits'][0]) for r in row['rallies'] if r['hits']}
+        changed=[dict(peak_frame=int(e['peak_frame']),isolated_frame=int(projected[e['peak_frame']]),actual_frame=e['frame']) for e in events if projected[e['peak_frame']]!=e['frame']]
+        item=dict(split=split,reference_count=len(refs),source_frames=len(t),events=events,
+            counts=dict(projectable_candidates=len(eligible),local_peaks=len(peaks),above_cutoff=len(accepted),nms_kept=len(kept)),
+            retained_isolated_projection_changes=changed,scores_sha256=sha256(scores.tobytes()).hexdigest(),
+            stage_coverage={},misses={},extras={},categories={},counterfactuals={})
+        for ms in (100,50):
+            key=str(ms)+'ms';tol=ms/1000
+            coverage={name:checked_counts(refs,det,tol) for name,det in all_stage_times.items()};checked+=len(coverage)
+            item['stage_coverage'][key]=coverage
+            det=all_stage_times['actual_events'];pairs=minimum_cost_pairs(refs,det,tol)
+            assert len(pairs)==coverage['actual_events']['tp'];mr={i for i,j in pairs};md={j for i,j in pairs}
+            errors=[]
+            for i,frame in enumerate(ref_frames):
+                if i in mr:continue
+                witnesses={name:ids[abs(t[projected[ids]]-refs[i])<=tol+1e-12] for name,ids in stage_ids.items()}
+                nearby_actual=np.flatnonzero(abs(det-refs[i])<=tol+1e-12)
+                if len(nearby_actual):category='one_to_one_conflict'
+                elif not len(witnesses['projectable_candidates']):category='no_projected_candidate'
+                elif not len(witnesses['local_peaks']):category='no_local_peak'
+                elif not len(witnesses['above_cutoff']):category='below_cutoff'
+                elif not len(witnesses['nms_kept']):category='suppressed_by_separation'
+                else:category='neighbor_timing_shift'
+                evidence={}
+                for name,ids in witnesses.items():
+                    order=sorted(ids,key=lambda f:(-float(scores[f]),abs(float(t[projected[f]]-refs[i])),int(f)))[:5]
+                    evidence[name]=dict(count=len(ids),highest_scores=[dict(peak_frame=int(f),projected_frame=int(projected[f]),score=float(scores[f]),
+                        p_hit=float(preds['p_hit'][f]),p_serve=float(preds['p_serve'][f]),p_live=float(preds['p_live'][f]),p_bounce=float(preds['p_bounce'][f]),
+                        suppressed_by=suppressed.get(int(f),[])) for f in order])
+                nearest=sorted(range(len(events)),key=lambda j:abs(det[j]-refs[i]))[:2]
+                errors.append(dict(reference_frame=int(frame),first_in_manual_rally=int(frame) in first_frames,category=category,witnesses=evidence,
+                    nearest_events=[dict(events[j],error_ms=float((det[j]-refs[i])*1000)) for j in nearest]))
+            item['misses'][key]=errors;item['categories'][key]=dict(collections.Counter(e['category'] for e in errors))
+            item['extras'][key]=[dict(events[j],nearest_reference_frame=int(ref_frames[np.argmin(abs(refs-det[j]))]),
+                nearest_error_ms=float((det[j]-refs[np.argmin(abs(refs-det[j]))])*1000),p_hit=float(preds['p_hit'][e['peak_frame']]),
+                p_serve=float(preds['p_serve'][e['peak_frame']]),p_bounce=float(preds['p_bounce'][e['peak_frame']]),p_live=float(preds['p_live'][e['peak_frame']])) for j,e in enumerate(events) if j not in md]
+            assert len(errors)==coverage['actual_events']['fn'] and len(item['extras'][key])==coverage['actual_events']['fp']
+        for name,delta in plan['counterfactuals'].items():
+            ep=dict(p,**delta);ev=rhm.decode_events(t,scores,preds,**{k:ep[k] for k in ('score_cutoff','separation_s','offset_gain')})
+            if name=='original':assert ev==events
+            times=np.array([e['time_s'] for e in ev]);item['counterfactuals'][name]=dict(events_sha256=canonical(ev),events=len(ev),
+                strictly_increasing=bool(np.all(np.diff(times)>0)),scores={str(ms)+'ms':checked_counts(refs,times,ms/1000) for ms in (100,50)})
+            checked+=2
+        report['matches'][row['id']]=item
+        print(split,row['id'],item['categories'],flush=True)
+    for split in ('training','development'):
+        group=[r for r in report['matches'].values() if r['split']==split];result={}
+        for key in ('100ms','50ms'):
+            categories=collections.Counter();first_categories=collections.Counter()
+            for r in group:
+                categories.update(r['categories'][key]);first_categories.update(e['category'] for e in r['misses'][key] if e['first_in_manual_rally'])
+            result[key]=dict(stages={name:summarize_counts([r['stage_coverage'][key][name] for r in group]) for name in plan['stages']},
+                missed_categories=dict(categories),first_missed_categories=dict(first_categories),
+                counterfactuals={name:summarize_counts([r['counterfactuals'][name]['scores'][key] for r in group]) for name in plan['counterfactuals']})
+        report['totals'][split]=result
+    assert report['totals']['development']['100ms']['stages']['actual_events']==expected['bfmd_global']['100ms']
+    for name,h in plan['source_files_sha256'].items():assert digest(ROOT/name)==h,name
+    report['verification']=dict(all_original_events_exact=True,all_original_peak_indices_exact=True,independent_sparse_count_checks=checked,
+        all_inputs_unchanged=True,new_independent_inference=False,elapsed_seconds=time.perf_counter()-start)
+    write(WORK/'results.json',report)
+    print(json.dumps(report['totals']['development'],indent=2),flush=True)
+
+if __name__=='__main__':{'freeze':freeze,'run':run}[sys.argv[1]]()

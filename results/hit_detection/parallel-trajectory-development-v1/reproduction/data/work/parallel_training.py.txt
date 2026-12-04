@@ -1,0 +1,257 @@
+"""Matched-capacity training of raw and duplicate-clean parallel observations."""
+from pathlib import Path
+from hashlib import sha256
+import datetime,json,subprocess,sys,time
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+import numpy as np
+import torch
+from badminton import hit_trajectory_fusion as fusion,hit_trajectory_package as package,hit_parallel_trajectory as parallel,hit_rally_model as rally
+from fusion_rebase_common import BASES,CASEFILE
+from prepare_fusion_rebase import source_inputs
+from evaluate_guarded_events import cached,policy,decode,summarize_counts,PRED_KEYS
+from train_fusion_rebase import assemble as original_assemble,configure,update_epoch
+from train_guarded_events import validation_grid
+from audit_background_candidate_stages import checked_counts,minimum_cost_pairs
+from scripts import evaluate_hit_native as scoring
+from badminton.event_scores import event_metrics
+
+WORK=ROOT/'data/work/hit_parallel_trajectory_v1'
+PARENT=ROOT/'data/work/hit_fusion_rebase_v1'
+BASE_MODE='hit_offset_anchor';BASE=BASES[BASE_MODE]
+DATA=PARENT/BASE_MODE/'data.json'
+START=ROOT/'results/hit_detection/fusion-rebase-development-v1/models/hit_offset_anchor-selected.npz'
+MODES=('clean','raw')
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+
+def write(p,value):
+    with Path(p).open('x',encoding='utf-8',newline='\n') as f:json.dump(value,f,indent=2,allow_nan=False);f.write('\n')
+
+def checked_plan():
+    plan=read(WORK/'plan.json')
+    for p,h in plan['files_sha256'].items():assert digest(ROOT/p)==h,p
+    return plan
+
+def load(path):return package.load_model(path,expected_base_sha256=BASE['sha256'],device='cpu')['networks']
+
+def freeze():
+    assert not WORK.exists();assert digest(ROOT/BASE['path'])==BASE['sha256']
+    files={Path(__file__),ROOT/'data/work/run_parallel_training.py',DATA,START,PARENT/BASE_MODE/'selection.json',PARENT/'evaluation.json',PARENT/'windows.json',CASEFILE,
+        ROOT/BASE['path'],ROOT/'results/hit_detection/native-backend-boundary-development/boundary/rally_hit_native_boundary.npz',
+        ROOT/'results/hit_detection/unseen-matches-v3-first/first-report.json',
+        ROOT/'results/hit_detection/track-cleaning-audit-v1/plan.json',ROOT/'results/hit_detection/track-cleaning-audit-v1/source-bindings.json',
+        ROOT/'data/work/hit_track_cleaning_v1/results.json',ROOT/'data/work/hit_trajectory_fusion_v1/data.json',
+        ROOT/'configs/hit-events/bfmd.json',ROOT/'data/work/parallel-preflight-regression.stdout.log',ROOT/'data/work/parallel-preflight-regression.stderr.log',
+        ROOT/'scripts/validate_hit_parallel_trajectory.py',ROOT/'badminton/hit_video.py',
+        ROOT/'results/hit_detection/fuzhou-reference-review/proposal.json',ROOT/'results/hit_detection/fuzhou-reference-review/sources.json',ROOT/'results/hit_detection/fuzhou-reference-sensitivity/score_model_sensitivity.py'}
+    for m in list(sys.modules.values()):
+        p=Path(getattr(m,'__file__','') or '').resolve()
+        if p.is_file() and p.suffix=='.py' and p.is_relative_to(ROOT):files.add(p)
+    for name in ('windows','cli','intervals','outputs'):
+        files.add(ROOT/('data/work/check_parallel_'+name+'.py'))
+    for row in read(DATA)['training']+read(DATA)['validation']+read(DATA)['raw_evaluation']:
+        p=ROOT/row['path'];assert digest(p)==row['sha256'];files.add(p)
+        if 'background' in row:
+            p=ROOT/'data/work/hit_guarded_events_v1'/row['background']['path'];assert digest(p)==row['background']['sha256'];files.add(p)
+    WORK.mkdir()
+    write(WORK/'plan.json',dict(frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),git_head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+        scope='Two previously exposed BFMD development matches; original five training matches and15training videos. No new labels, independent test, or default model selection.',
+        base=BASE,start=dict(path=START.relative_to(ROOT).as_posix(),sha256=digest(START)),modes=list(MODES),epochs=40,
+        seeds=[8649,18649],batch_size=2048,bags_per_class_per_step=64,background_per_step=512,rank_pairs_per_step=64,rank_rng_seed_offset=700000,
+        learning_rate=.0003,weight_decay=.0001,residual_square_penalty=.005,background_penalty=.05,
+        cutoffs=[round(float(x),2) for x in np.arange(.35,.951,.05)],threads=2,device='cuda',
+        hypothesis='Raw/clean replacement recovered several misses but lost more. Preserve clean base and both clean fusion branches, add208parallel trajectory features through96/64zero-initialized projections before the existing first SiLU. Compare raw retained finite observations against duplicated clean208features at identical capacity, initial outputs, optimizer, data, groups and RNG. All old fusion weights also train; neither branch is a label-dependent switch.',
+        inputs='Keep original clocks, clean base heads/offset/eligible/candidates,36head context, clean208kinematics, pose24,gate,supervision and background teacher. Additional raw208features bypass only three spike passes, retain macro short-fragment filtering and existing normalization. Clean control duplicates original208features. Raw video input remains upstream-enhanced as before.',
+        supervision='Same165901regularized rows+23positive-only extras,5721positive and21486negative groups. Same23089unknown-background teacher rows and5692unused ranking draws. No Gaussian target regeneration or synthetic negatives.',
+        initialization='Warm-start both members from selected anchor fusion epoch36, not background33. Original parameters copied exactly, extra matrices zero. AdamW state starts fresh in both conditions. This is continued development from an already selected model.',
+        selection='41epochs*13thresholds per condition; F1@100,F1@50,nearest.65,earlier epoch,smaller cutoff. Fifteen raw videos,102windows,pixel interval sensitivities are diagnostics only. Keep all outcomes, no new blind claim.',
+        verification='344pre-freeze regressions passed. Require original56record clean features exact; raw features of17audited records equal prior saved bypass arrays. Reassemble all optimizer rows and source membership. Epoch0 old and new corrections/events exact; every checkpoint and cutoff independently matched; selected45MP4API outputs,3CLIs,102windows and existing58pixel intervals. Production code explicitly versions parallel features and rejects legacy trees.',
+        files_sha256={p.relative_to(ROOT).as_posix():digest(p) for p in sorted(files)}))
+    print('Frozen parallel training',digest(WORK/'plan.json'),flush=True)
+
+def build():
+    checked_plan();assert not (WORK/'dataset.json').exists();torch.set_num_threads(2);started=time.perf_counter()
+    data=read(DATA);inputs=source_inputs(data);base=rally.load_model(ROOT/BASE['path'],device='cpu');report=dict(groups={},clean_records_exact=0,prior_raw_records_exact=0)
+    (WORK/'cache').mkdir();train=[];extra=[];background=[]
+    audit=read(ROOT/'data/work/hit_track_cleaning_v1/results.json')
+    for group in ('training','validation','raw_evaluation'):
+        report['groups'][group]=[]
+        for i,row in enumerate(data[group]):
+            z=cached(row);t,xy,size=inputs[group,row['id']];np.testing.assert_allclose(t,z['times'],rtol=0,atol=1e-8)
+            clean,_=fusion.trajectory_features(z['times'],xy,size,base,z.get('main_view'))
+            np.testing.assert_array_equal(clean,z['trajectory']);report['clean_records_exact']+=1
+            raw,_=fusion.trajectory_features(z['times'],xy,size,base,z.get('main_view'),remove_spikes=False)
+            if group!='training':
+                prior=ROOT/'data/work/hit_track_cleaning_v1/cache'/row['id']/'raw_fusion.npz'
+                assert digest(prior)==audit['matches'][row['id']]['conditions']['raw_fusion']['sha256']
+                with np.load(prior,allow_pickle=False) as src:np.testing.assert_array_equal(raw,src['trajectory'])
+                report['prior_raw_records_exact']+=1
+            path=WORK/'cache'/f'{group}-{i:02d}.npz';np.savez_compressed(path,parallel_trajectory=raw)
+            info=dict(row=row,path=path.relative_to(ROOT).as_posix(),sha256=digest(path),source_clock_sha256=sha256(np.asarray(z['times']).tobytes()).hexdigest(),input_xy_sha256=sha256(np.asarray(xy).tobytes()).hexdigest(),size=np.asarray(size).tolist())
+            report['groups'][group].append(info)
+            if group=='training':
+                ids=np.flatnonzero(z['candidates']&z['loss_mask']);additional=np.array(row['revised_supervision']['added_supervised_candidate_frames'],int)
+                train.append(raw[ids]);extra.append(raw[additional])
+                if 'background' in row:background.append(raw[np.flatnonzero(z['candidates']&~z['loss_mask'])])
+            print(group,row['id'],len(raw),flush=True)
+    train=np.concatenate(train+extra);background=np.concatenate(background)
+    assert train.shape==(165924,208) and background.shape==(23089,208)
+    np.savez_compressed(WORK/'optimizer-parallel.npz',training=train,background=background)
+    report.update(optimizer_parallel_sha256=digest(WORK/'optimizer-parallel.npz'),elapsed_s=time.perf_counter()-started)
+    checked_plan();write(WORK/'dataset.json',report)
+
+def records(group,mode):
+    result=[]
+    for info in read(WORK/'dataset.json')['groups'][group]:
+        row=info['row'];z=cached(row)
+        if mode!='parent':
+            if mode=='raw':
+                assert digest(ROOT/info['path'])==info['sha256']
+                with np.load(ROOT/info['path'],allow_pickle=False) as src:extra=src['parallel_trajectory']
+            else:extra=z['trajectory']
+            z['fusion_x']=parallel.combine_inputs(z['fusion_x'],extra)
+        result.append((row,z))
+    return result
+
+def assemble(mode):
+    tensors,bg,packed,meta=original_assemble(BASE_MODE)
+    if mode=='raw':
+        data=read(WORK/'dataset.json');assert digest(WORK/'optimizer-parallel.npz')==data['optimizer_parallel_sha256']
+        with np.load(WORK/'optimizer-parallel.npz',allow_pickle=False) as src:
+            extra=torch.from_numpy(src['training']).cuda();bgextra=torch.from_numpy(src['background']).cuda()
+    else:extra=tensors['x'][:,fusion.CONTEXT_WIDTH:];bgextra=bg['x'][:,fusion.CONTEXT_WIDTH:]
+    tensors['x']=torch.cat((tensors['x'],extra),dim=1);bg['x']=torch.cat((bg['x'],bgextra),dim=1)
+    return tensors,bg,packed,meta
+
+def setup(mode,plan):
+    nets=[parallel.ParallelTrajectoryFusion.from_fusion(n,mode).cuda() for n in load(START)]
+    opts=[torch.optim.AdamW(n.parameters(),lr=plan['learning_rate'],weight_decay=plan['weight_decay']) for n in nets]
+    return nets,opts,[np.random.default_rng(s) for s in plan['seeds']],[np.random.default_rng(s+100000) for s in plan['seeds']],[np.random.default_rng(s+plan['rank_rng_seed_offset']) for s in plan['seeds']]
+
+def preflight():
+    plan=checked_plan();configure();data=read(WORK/'dataset.json');old=load(START);checks=0;tensor_rows=0
+    for group in ('training','validation','raw_evaluation'):
+        original=records(group,'parent')
+        for mode in MODES:
+            nets=[parallel.ParallelTrajectoryFusion.from_fusion(n,mode) for n in old]
+            for (row,z),(newrow,zz) in zip(original,records(group,mode)):
+                assert row==newrow
+                for key in z:
+                    if key!='fusion_x':np.testing.assert_array_equal(z[key],zz[key])
+                a,_=fusion.calibrated_scores(z,z['fusion_x'],z['pose_features'],z['gate'],z['candidates'],old,policy())
+                b,_=fusion.calibrated_scores(zz,zz['fusion_x'],zz['pose_features'],zz['gate'],zz['candidates'],nets,policy())
+                np.testing.assert_array_equal(a,b);checks+=1
+            if group=='validation':
+                values=validation_grid(records(group,mode),policy(),nets,plan['cutoffs'],0)
+                expected=read(PARENT/BASE_MODE/'selection.json')['history'][36]['validation']
+                assert values==[dict(r,epoch=0) for r in expected]
+    # Reconstruct train/extra/background membership separately from builder concatenation.
+    with np.load(WORK/'optimizer-parallel.npz',allow_pickle=False) as src:
+        pos=0;extra_pos=165901;bg_pos=0
+        for info in data['groups']['training']:
+            row=info['row'];z=cached(row)
+            with np.load(ROOT/info['path'],allow_pickle=False) as zz:raw=zz['parallel_trajectory']
+            ids=[i for i in range(len(raw)) if z['candidates'][i] and z['loss_mask'][i]]
+            np.testing.assert_array_equal(src['training'][pos:pos+len(ids)],raw[ids]);pos+=len(ids)
+            ids=row['revised_supervision']['added_supervised_candidate_frames']
+            np.testing.assert_array_equal(src['training'][extra_pos:extra_pos+len(ids)],raw[ids]);extra_pos+=len(ids)
+            if 'background' in row:
+                path=ROOT/'data/work/hit_guarded_events_v1'/row['background']['path']
+                with np.load(path,allow_pickle=False) as bg:ids=bg['source_frames']
+                np.testing.assert_array_equal(src['background'][bg_pos:bg_pos+len(ids)],raw[ids]);bg_pos+=len(ids)
+        assert (pos,extra_pos,bg_pos)==(165901,165924,23089);tensor_rows=extra_pos+bg_pos
+    checked_plan();write(WORK/'preflight-verification.json',dict(all_checks_passed=True,initial_source_score_arrays_exact=checks,optimizer_parallel_rows_independently_reassembled=tensor_rows,initial_grids_exact=26,clean_records_exact=data['clean_records_exact'],prior_raw_records_exact=data['prior_raw_records_exact']))
+    print('Preflight passed',checks,tensor_rows,flush=True)
+
+def train(mode):
+    plan=checked_plan();configure();assert mode in MODES and read(WORK/'preflight-verification.json')['all_checks_passed']
+    target=WORK/mode;assert not target.exists();(target/'models').mkdir(parents=True)
+    tensors,bg,packed,meta=assemble(mode);state=setup(mode,plan);validation=records('validation',mode)
+    previous=read(PARENT/BASE_MODE/'selection.json')['history'];history=[];best=None;started=time.perf_counter()
+    for epoch in range(plan['epochs']+1):
+        row=update_epoch(plan,tensors,bg,packed,state) if epoch else dict(member_losses=[],background_square_errors=[],row_permutation_sha256=[],all_sampling_draws_sha256=[],uniform_draw_sha256=[],first_steps=[])
+        for key in ('row_permutation_sha256','all_sampling_draws_sha256','uniform_draw_sha256'):assert row[key]==previous[epoch][key],(mode,epoch,key)
+        path=target/'models'/f'epoch-{epoch:02d}.npz'
+        package.save_model(path,state[0],strength=1.,score_cutoff=.65,base_sha256=BASE['sha256'],training_plan_sha256=digest(WORK/'plan.json'),training_epoch=epoch)
+        entries=validation_grid(validation,policy(),load(path),plan['cutoffs'],epoch)
+        if epoch==0:assert entries==[dict(v,epoch=0) for v in previous[36]['validation']]
+        for v in entries:
+            s=v['scores'];cut=v['score_cutoff'];key=(s['100ms']['f1'],s['50ms']['f1'],-abs(cut-.65),-epoch,-cut)
+            if best is None or key>best[0]:best=(key,dict(v,path=path.relative_to(ROOT).as_posix(),sha256=digest(path)))
+        row.update(epoch=epoch,validation=entries,path=path.relative_to(ROOT).as_posix(),sha256=digest(path));history.append(row);write(target/f'epoch-{epoch:02d}.json',row)
+        print(mode,epoch,'best',best[1]['epoch'],best[1]['score_cutoff'],best[1]['scores']['100ms'],flush=True)
+    picked=best[1];package.save_model(target/'selected.npz',load(ROOT/picked['path']),strength=1.,score_cutoff=picked['score_cutoff'],base_sha256=BASE['sha256'],training_plan_sha256=digest(WORK/'plan.json'),training_epoch=picked['epoch'])
+    checked_plan();write(target/'selection.json',dict(plan_sha256=digest(WORK/'plan.json'),base=BASE,mode=mode,selected=picked,portable_path=(target/'selected.npz').relative_to(ROOT).as_posix(),portable_sha256=digest(target/'selected.npz'),history=history,training=meta,elapsed_s=time.perf_counter()-started))
+
+def selected_models():
+    old=read(PARENT/BASE_MODE/'selection.json')
+    result=dict(parent=dict(base=BASE,path=START.relative_to(ROOT).as_posix(),sha256=digest(START),selected=old['selected']))
+    for mode in MODES:
+        s=read(WORK/mode/'selection.json');result[mode]=dict(base=BASE,path=s['portable_path'],sha256=s['portable_sha256'],selected=s['selected'])
+    return result
+
+def evaluate():
+    from badminton.hit_video import predict_video
+    checked_plan();torch.set_num_threads(2);started=time.perf_counter();report={};cases={c['tag']:c for c in read(CASEFILE)['rows']}
+    prior=read(PARENT/'evaluation.json')['models'][BASE_MODE]
+    for mode,config in selected_models().items():
+        nets=load(ROOT/config['path']);p=dict(policy(),score_cutoff=config['selected']['score_cutoff']);bfmd=[];raw=[];totals={ms:[] for ms in ('100','50')}
+        for row,z in records('validation',mode):
+            events=decode(z,p,nets,1.);ref=z['times'][row['references']];det=np.array([e['time_s'] for e in events]);scores={}
+            for ms in totals:
+                tolerance=int(ms)/1000;score=event_metrics(ref,det,tolerance);pairs=minimum_cost_pairs(ref,det,tolerance)
+                assert checked_counts(ref,det,tolerance)=={k:score[k] for k in ('tp','fp','fn')}
+                assert len(pairs)==score['tp'] and abs(sum(abs(ref[i]-det[j]) for i,j in pairs)-sum(abs(x) for x in score['signed_error_s']))<1e-8
+                scores[ms]=score;totals[ms].append({k:score[k] for k in ('tp','fp','fn')})
+            if mode=='parent':assert events==next(r for r in prior['bfmd'] if r['match']==row['id'])['events']
+            bfmd.append(dict(match=row['id'],references=ref.tolist(),events=events,scores=scores))
+        totals={ms:summarize_counts(v) for ms,v in totals.items()}
+        for ms in totals:assert totals[ms]==config['selected']['scores'][ms+'ms']
+        for row,z in records('raw_evaluation',mode):
+            expected=decode(z,p,nets,1.,raw=True);case=cases[row['id']];output=WORK/'predictions'/mode/(row['id']+'.json')
+            prediction=predict_video(ROOT/case['ref']['video'],output,cache_dir=ROOT/case['cache'],model_path=ROOT/BASE['path'],fusion_model_path=ROOT/config['path'],checkpoint_dir=Path(read(CASEFILE)['checkpoint_dir']),device='cpu',mode='pose',timing='visual')
+            assert prediction['events']==expected
+            if mode=='parent':assert expected==next(r for r in prior['raw'] if r['clip']==row['id'])['events']
+            else:assert prediction['trajectory_fusion']['parallel_input']==mode and prediction['trajectory_fusion']['parallel_version']==parallel.VERSION
+            raw.append(dict(clip=row['id'],reference=row['reference'],events=expected,scores=scoring.score_clip(row['reference'],prediction,z['times']),prediction_path=output.relative_to(WORK).as_posix(),prediction_sha256=digest(output)))
+        report[mode]=dict(configuration=config,bfmd=bfmd,bfmd_totals=totals,raw=raw,raw_totals=scoring.aggregate([v['scores'] for v in raw]))
+        print(mode,totals,{k:v['all_confirmed'] for k,v in report[mode]['raw_totals'].items()},flush=True)
+    checked_plan();write(WORK/'evaluation.json',dict(models=report,elapsed_s=time.perf_counter()-started))
+
+def verify_training():
+    plan=checked_plan();torch.set_num_threads(2);checks=0;archives=0;previous=read(PARENT/BASE_MODE/'selection.json')['history']
+    for mode in MODES:
+        s=read(WORK/mode/'selection.json');assert len(s['history'])==41;validation=records('validation',mode);entries=[]
+        for epoch,row in enumerate(s['history']):
+            assert row==read(WORK/mode/f'epoch-{epoch:02d}.json') and digest(ROOT/row['path'])==row['sha256']
+            for key in ('row_permutation_sha256','all_sampling_draws_sha256','uniform_draw_sha256'):assert row[key]==previous[epoch][key]
+            assert all(np.isfinite(row[k]).all() for k in ('member_losses','background_square_errors'))
+            model=package.load_model(ROOT/row['path'],expected_base_sha256=BASE['sha256']);archives+=1
+            assert model['parallel_input']==mode and model['training_epoch']==epoch and model['training_plan_sha256']==digest(WORK/'plan.json') and model['score_cutoff']==.65
+            if epoch==0:
+                for old,new in zip(load(START),model['networks']):
+                    for k,v in old.state_dict().items():np.testing.assert_array_equal(new.state_dict()[k],v)
+                    assert not new.parallel_trajectory.weight.any() and not new.parallel_arm.weight.any()
+            scored=[]
+            for record,z in validation:
+                scores,preds=fusion.calibrated_scores(z,z['fusion_x'],z['pose_features'],z['gate'],z['candidates'],model['networks'],policy());scored.append((record,z,scores,preds))
+            assert len(row['validation'])==len(plan['cutoffs'])
+            for v in row['validation']:
+                assert v['epoch']==epoch and v['score_cutoff'] in plan['cutoffs'];total={ms:[] for ms in ('100ms','50ms')}
+                for record,z,scores,preds in scored:
+                    events=rally.decode_events(z['times'],scores,preds,score_cutoff=v['score_cutoff'],separation_s=policy()['separation_s'],offset_gain=policy()['offset_gain'])
+                    ref=z['times'][record['references']];det=np.array([e['time_s'] for e in events])
+                    for ms in total:total[ms].append(checked_counts(ref,det,int(ms[:-2])/1000));checks+=1
+                assert {ms:summarize_counts(values) for ms,values in total.items()}==v['scores']
+                entries.append(dict(v,path=row['path'],sha256=row['sha256']))
+        best=max(entries,key=lambda r:(r['scores']['100ms']['f1'],r['scores']['50ms']['f1'],-abs(r['score_cutoff']-.65),-r['epoch'],-r['score_cutoff']))
+        assert best==s['selected'] and digest(ROOT/s['portable_path'])==s['portable_sha256']
+        selected=package.load_model(ROOT/s['portable_path'],expected_base_sha256=BASE['sha256']);assert selected['score_cutoff']==best['score_cutoff'] and selected['training_epoch']==best['epoch']
+        for a,b in zip(selected['networks'],load(ROOT/best['path'])):
+            for k,v in a.state_dict().items():np.testing.assert_array_equal(v,b.state_dict()[k])
+        print('Verified checkpoints',mode,flush=True)
+    checked_plan();write(WORK/'training-verification.json',dict(all_checks_passed=True,checkpoint_archives=archives,independent_dev_assignments=checks,selected_parameters_exact=True))
+
+if __name__=='__main__':
+    if sys.argv[1] in MODES:train(sys.argv[1])
+    else:{'freeze':freeze,'build':build,'preflight':preflight,'evaluate':evaluate,'verify_training':verify_training}[sys.argv[1]]()

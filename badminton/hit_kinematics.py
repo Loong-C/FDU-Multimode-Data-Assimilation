@@ -25,8 +25,7 @@ QUAD_WINDOWS_S = (0.16, 0.28, 0.45)
 FEATURE_COUNT = 18 + 13 * len(WINDOWS_S) + 3 * len(QUAD_WINDOWS_S) + 12  # 104
 
 
-def clean_shuttle_track(times_s, xy_px, image_size):
-    """Return (clean_xy_px, glitch_mask) after removing supersonic tracker excursions."""
+def _validated_track(times_s, xy_px, image_size):
     t = np.asarray(times_s, dtype=float)
     size = np.asarray(image_size, dtype=float)
     if t.ndim != 1 or np.asarray(xy_px).shape != (len(t), 2):
@@ -35,13 +34,18 @@ def clean_shuttle_track(times_s, xy_px, image_size):
         raise ValueError("Source timestamps must be finite and strictly increasing")
     if size.shape != (2,) or not np.isfinite(size).all() or np.any(size <= 0):
         raise ValueError("Expected a positive finite image width and height")
+    return t, np.asarray(xy_px, dtype=float), size
+
+
+def clean_shuttle_track(times_s, xy_px, image_size):
+    """Return (clean_xy_px, glitch_mask) after removing supersonic tracker excursions."""
+    t, raw_xy, size = _validated_track(times_s, xy_px, image_size)
     # Subtract the source origin before window arithmetic. Nanosecond rounding
     # removes cancellation noise from long source clocks while preserving native
     # frame spacing, including variable-rate timestamps.
     if len(t):
         t = np.round(t - t[0], decimals=9)
 
-    raw_xy = np.asarray(xy_px, dtype=float)
     xy = raw_xy / size
     seen = np.isfinite(xy).all(axis=1)
     clean = seen.copy()
@@ -390,13 +394,25 @@ def _macro_segment_features(t, xy, seen, glitch, allow_pre_serve,
     return feat, eligible, interp_xy
 
 
-def kinematic_features(times_s, xy_px, image_size, *, pre_serve_window_s=PRE_SERVE_WINDOW_S):
-    """Compute (features [N, FEATURE_COUNT], candidate_mask [N], clean_xy_px [N, 2])."""
+def kinematic_features(times_s, xy_px, image_size, *, pre_serve_window_s=PRE_SERVE_WINDOW_S,
+                       remove_spikes=True):
+    """Compute features, eligibility and retained coordinates on the native clock.
+
+    Disabling spike removal keeps finite input points and zeros the glitch flag;
+    macro segmentation and isolated microfragment filtering still apply.
+    """
     if not np.isfinite(pre_serve_window_s) or pre_serve_window_s < 0:
         raise ValueError("Pre-serve window must be finite and nonnegative")
+    if not isinstance(remove_spikes, (bool, np.bool_)):
+        raise ValueError("Expected a boolean spike-removal option")
     source_t = np.asarray(times_s, dtype=float)
     t = source_t
-    clean_xy, glitch = clean_shuttle_track(t, xy_px, image_size)
+    if remove_spikes:
+        clean_xy, glitch = clean_shuttle_track(t, xy_px, image_size)
+    else:
+        _, raw_xy, _ = _validated_track(t, xy_px, image_size)
+        clean_xy = np.where(np.isfinite(raw_xy).all(axis=1)[:, None], raw_xy, np.nan)
+        glitch = np.zeros(len(t), dtype=bool)
     if len(t):
         t = np.round(t - t[0], decimals=9)
     size = np.asarray(image_size, dtype=float)

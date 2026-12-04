@@ -1,0 +1,25 @@
+"""Exercise the public MP4 CLI with each explicitly paired base/fusion package."""
+from pathlib import Path
+import sys,subprocess,os,time
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from parallel_training import *
+checked_plan();models=selected_models();cases=read(CASEFILE);case=cases['rows'][0];report={}
+for name,item in models.items():
+    folder=WORK/'cli'/name;folder.mkdir(parents=True)
+    command=[sys.executable,'-u','-m','badminton.hit_video',str(ROOT/case['ref']['video']),
+        '--output',str(folder/'prediction.json'),'--cache-dir',str(ROOT/case['cache']),'--checkpoint-dir',cases['checkpoint_dir'],
+        '--model',str(ROOT/item['base']['path']),'--fusion-model',str(ROOT/item['path']),'--device','cpu','--mode','pose']
+    started=time.perf_counter()
+    with (folder/'stdout.bin').open('xb') as out,(folder/'stderr.bin').open('xb') as err:
+        process=subprocess.run(command,cwd=ROOT,stdout=out,stderr=err,env=dict(os.environ,OMP_NUM_THREADS='2',MKL_NUM_THREADS='2'),creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+    write(folder/'process.json',dict(command=command,native_returncode=process.returncode,elapsed_s=time.perf_counter()-started,
+        stdout_sha256=digest(folder/'stdout.bin'),stderr_sha256=digest(folder/'stderr.bin')))
+    assert process.returncode==0
+    actual=read(folder/'prediction.json');expected=read(WORK/'predictions'/name/(case['tag']+'.json'))
+    assert actual['events']==expected['events']
+    if name!='parent':assert actual['trajectory_fusion']['parallel_input']==name
+    assert actual['temporal_model_sha256']==item['base']['sha256'] and actual['trajectory_fusion']['model_sha256']==item['sha256']
+    assert actual['trajectory_fusion']['base_model_sha256']==item['base']['sha256']
+    report[name]=dict(configuration=item,clip=case['tag'],events=len(actual['events']),exact_api_events=True,native_returncode=0,prediction_sha256=digest(folder/'prediction.json'))
+    print('Bound MP4 CLI exact',name,case['tag'],len(actual['events']),flush=True)
+checked_plan();write(WORK/'mp4-cli-verification.json',dict(models=report))

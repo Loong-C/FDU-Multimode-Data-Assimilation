@@ -1,0 +1,21 @@
+"""Adapt previously audited diagnostic protocols before freezing this experiment."""
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]
+
+def save(name,source):
+    path=ROOT/('data/work/check_parallel_'+name+'.py');assert not path.exists()
+    path.write_text(source,encoding='utf-8',newline='\n')
+
+source=(ROOT/'data/work/check_fusion_rebase_windows.py').read_text(encoding='utf-8')
+source=source.replace('from fusion_rebase_common import *','from parallel_training import *').replace('from evaluate_fusion_rebase import selected_models\n','')
+source=source.replace('package.video_features(clock,xy,case[\'size\'],view,pose,base)',"package.video_features(clock,xy,case['size'],view,pose,base,**({} if mode=='parent' else dict(parallel_input=mode)))")
+source=source.replace("read(ROOT/'data/work/hit_supervision_revision_windows/results.json')['models']['supervision_revision/revised_control']","read(PARENT/'windows.json')['models']['hit_offset_anchor']['variants']")
+save('windows',source)
+source=(ROOT/'data/work/check_fusion_rebase_cli.py').read_text(encoding='utf-8')
+source=source.replace('from fusion_rebase_common import *','from parallel_training import *').replace('from evaluate_fusion_rebase import selected_models\n','')
+source=source.replace("assert actual['events']==expected['events']","assert actual['events']==expected['events']\n    if name!='parent':assert actual['trajectory_fusion']['parallel_input']==name")
+save('cli',source)
+source=(ROOT/'data/work/check_confidence_aug_intervals.py').read_text(encoding='utf-8').replace('from confidence_aug_common import *','from parallel_training import *')
+save('intervals',source)
+source=(ROOT/'data/work/verify_confidence_aug_outputs.py').read_text(encoding='utf-8').replace('from confidence_aug_common import *','from parallel_training import *').replace('from evaluate_confidence_augmentation import selected_models\n','')
+save('outputs',source)
