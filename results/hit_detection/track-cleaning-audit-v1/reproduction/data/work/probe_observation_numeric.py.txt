@@ -1,0 +1,48 @@
+"""Exploratory raw/clean support and centered quadratic reconstruction."""
+from pathlib import Path
+import sys,json
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+import numpy as np
+from scripts.hit_training_data import iter_matches
+from badminton import hit_kinematics as kin
+from badminton import hit_trajectory_fusion as fusion
+from tree_rebase_common import read,WORK as TREE,cached,digest
+
+data=read(TREE/'parent/data.json');rows={r['id']:r for r in data['validation']}
+basepath=ROOT/'results/hit_detection/native-backend-boundary-development/boundary/rally_hit_native_boundary.npz'
+with np.load(basepath,allow_pickle=False) as src:norm={k:src[k] for k in ('center','scale','pre_serve_window_s')}
+for source in iter_matches('validation'):
+    row=rows[source['match']];z=cached(row);t=z['times'];xy=source['xy_px'];size=source['image_size']
+    features,eligible,clean=kin.kinematic_features(t,xy,size,pre_serve_window_s=float(norm['pre_serve_window_s'])+.8)
+    normalized,_=fusion.trajectory_features(t,xy,size,norm);np.testing.assert_array_equal(normalized,z['trajectory'])
+    seen=np.isfinite(clean).all(axis=1);raw_seen=np.isfinite(xy).all(axis=1);vis=np.flatnonzero(seen);clock=np.round(t-t[0],9)
+    groups=np.split(vis,np.flatnonzero(np.diff(clock[vis])>kin.MACRO_GAP_S+1e-9)+1);starts=np.full(len(t),-1,int);stops=np.full(len(t),-1,int)
+    previous=-np.inf
+    for g in groups:
+        if len(g)<3:continue
+        allow=clock[g[0]]-previous>=kin.SERVE_SILENCE_S-1e-9
+        lo=int(np.searchsorted(clock,clock[g[0]]-(float(norm['pre_serve_window_s'])+.8 if allow else 0)-1e-9))
+        if np.isfinite(previous):lo=max(lo,int(np.searchsorted(clock,previous,side='right')))
+        hi=int(np.searchsorted(clock,clock[g[-1]]+kin.POST_TAIL_S+1e-9,side='right'))
+        starts[lo:hi]=lo;stops[lo:hi]=hi;previous=clock[g[-1]]
+    records=[]
+    for frame in row['references']:
+        a=starts[frame];b=stops[frame]
+        if a<0:continue
+        tt=np.round(t[a:b]-t[a],9);clean_local=clean[a:b]/size;observed=seen[a:b];i=frame-a
+        for j,w in enumerate(kin.QUAD_WINDOWS_S):
+            lo=np.searchsorted(tt,tt[i]-w);hi=np.searchsorted(tt,tt[i]+w,side='right');ids=np.arange(lo,hi)[observed[lo:hi]]
+            if len(ids)<4:continue
+            dt=tt[ids]-tt[ids].mean();u2=sum(dt**2);u3=sum(dt**3);u4=sum(dt**4)
+            if u4*u2-u3*u3<=1e-11:continue
+            X=np.column_stack((np.ones(len(ids)),dt,dt*dt));Y=clean_local[ids]
+            A=X.T@X+np.eye(3)*1e-8;coef=np.linalg.solve(A,X.T@Y)
+            rms=np.sqrt((np.square(Y-X@coef).sum()+1e-8*np.square(coef).sum())/len(ids));ay=2*coef[2,1]
+            old=features[frame,83+3*j:86+3*j]
+            if not np.isfinite(old[[0,2]]).all():continue
+            records.append(dict(frame=int(frame),window=w,relative_t=float(tt[i]),old_rms=float(old[0]),rms=float(rms),old_ay=float(old[2]),ay=float(ay),
+                normalized_ay_difference=float(abs(old[2]-ay)/norm['scale'][85+3*j])))
+    removed=np.flatnonzero(raw_seen&~seen);refs=np.asarray(row['references']);near_removed=sum(np.any(abs(t[removed]-t[f])<=.1+1e-12) for f in refs)
+    largest=sorted(records,key=lambda r:r['normalized_ay_difference'],reverse=True)[:5]
+    print(json.dumps(dict(match=source['match'],references=len(refs),raw_seen=int(raw_seen.sum()),clean_seen=int(seen.sum()),removed=len(removed),references_near_removed=int(near_removed),
+        compared_fits=len(records),normalized_ay_error_quantiles=np.quantile([r['normalized_ay_difference'] for r in records],[.5,.9,.99,1]).tolist(),largest=largest)),flush=True)

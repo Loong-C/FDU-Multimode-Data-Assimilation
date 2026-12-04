@@ -124,6 +124,8 @@ python -m badminton.hit_video "比赛片段.mp4" --device cpu --model results/hi
 
 随后对训练输入作一致的击球 logit 下调，并设置等强度干净事件损失对照。增强组正常 BFMD 开发输出为 1303/69/95（±100 ms）、1216/156/182（±50 ms）；相对原对照多命中 4 拍，也多报 8 次，F1@100 从 94.20% 降到 94.08%。人工弱置信度压力下的开发召回率由 24.68% 提升到 91.13%，但正常输入仅补回两个既有共同漏检，15 段训练原片的 ±50 ms 命中从 201 降到 200，尚不能替代默认模型。337 项回归、原对照第一轮精确重放、82 个新检查点及全部评分格、45 次 MP4 API、三组 CLI 和原片／窗口独立匹配通过。完整记录保留人工压力与正常输入的区别及全部得失；原参考和首次独立结果不变，目标仍未达到。[置信度增强配对训练与压力对照](../results/hit_detection/confidence-augmentation-development-v1/README.md)
 
+固定偏移约束基础／融合／树后，四组轨迹清理对照显示：只在树的融合特征中恢复被删球心，开发 ±100 ms 从 1305/60/93 变为 1304/55/94，F1 从 94.46% 到 94.60%，仍未超过先前深树结果；恢复基础层观测则整体退步。82 个共同漏检中，±100 ms 内原轨迹无球心的有 13 拍，清理后为 14 拍，清理不能解释多数漏检。4113 个参考附近二次拟合以中心化岭回归及独立增广最小二乘复核，加速度最大差异仅为原特征 scale 的 0.003495。136 组完整事件、272 组评分复算一致，原片参考与首次独立结果保持原字节。本轮没有替换默认模型；下一步检验同时保留原始与清理后轨迹的表示，100% 目标仍未达到。[清理四组对照、逐拍得失与数值核验](../results/hit_detection/track-cleaning-audit-v1/README.md)
+
 ```powershell
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_v2.npz --mode multimodal --output hits-v2.json
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_raw.npz --mode pose --output hits-pose.json

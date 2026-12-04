@@ -1,0 +1,23 @@
+"""Capture each native process before advancing the cleaning diagnostic."""
+from pathlib import Path
+import datetime, json, subprocess, sys, time
+
+ROOT=Path(__file__).resolve().parents[2]
+WORK=ROOT/'data/work/hit_track_cleaning_v1'
+
+def call(name):
+    cmd=[sys.executable,str(ROOT/'data/work/audit_track_cleaning.py'),name]
+    # Freeze is short and has no model evaluation; preserve its output separately.
+    prefix=WORK/name if WORK.exists() else ROOT/'data/work/track-cleaning-freeze'
+    started=time.perf_counter();stamp=datetime.datetime.now(datetime.timezone.utc).isoformat()
+    with Path(str(prefix)+'.stdout.bin').open('xb') as out,Path(str(prefix)+'.stderr.bin').open('xb') as err:
+        process=subprocess.Popen(cmd,cwd=ROOT,stdout=out,stderr=err)
+        code=process.wait()
+    ledger=dict(command=cmd,pid=process.pid,started_utc=stamp,native_returncode=code,elapsed_s=time.perf_counter()-started)
+    with Path(str(prefix)+'-process.json').open('x',encoding='utf-8',newline='\n') as f:
+        json.dump(ledger,f,indent=2);f.write('\n')
+    print(name,ledger,flush=True)
+    if code:raise SystemExit(code)
+
+if __name__=='__main__':
+    for name in ('freeze','run','verify'):call(name)

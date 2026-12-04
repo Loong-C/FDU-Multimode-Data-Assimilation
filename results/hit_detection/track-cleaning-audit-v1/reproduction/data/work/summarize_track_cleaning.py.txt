@@ -1,0 +1,31 @@
+"""Post-hoc tables from the complete frozen cleaning diagnostic."""
+from pathlib import Path
+import sys,json
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from audit_track_cleaning import WORK,read,write,check,digest,np,BASE
+
+check();report=read(WORK/'results.json')
+with np.load(BASE,allow_pickle=False) as src:scale=src['scale']
+rows=[];fits=[];matches={}
+for match,item in report['matches'].items():
+    if 'observations' not in item:continue
+    obs=item['observations'];matches[match]=obs['counts']
+    rows.extend(dict(r,match=match) for r in obs['references'])
+    for r in obs['fits']:
+        j=r['window_index']
+        fits.append(dict(r,match=match,normalized_ay_error=abs(r['old_ay']-r['centered_ay'])/float(scale[85+3*j]),normalized_rms_error=abs(r['old_rms']-r['centered_rms'])/float(scale[83+3*j])))
+groups={}
+for label,selected in [('all',rows),('common100',[r for r in rows if r['common']['100']]),('common50',[r for r in rows if r['common']['50']]),('not_common100',[r for r in rows if not r['common']['100']])]:
+    groups[label]=dict(references=len(selected),windows={})
+    for w in ('0.1','0.25','0.52'):
+        values=[r['windows'][w] for r in selected]
+        groups[label]['windows'][w]=dict(raw_zero=sum(v['raw']==0 for v in values),spike_clean_zero=sum(v['spike_clean']==0 for v in values),macro_clean_zero=sum(v['macro_clean']==0 for v in values),any_removed_spike=sum(v['removed_spike']>0 for v in values),any_removed_macro=sum(v['removed_macro']>0 for v in values),raw_present_clean_absent=sum(v['raw']>0 and v['macro_clean']==0 for v in values),median_counts={k:float(np.median([v[k] for v in values])) for k in ('raw','spike_clean','macro_clean')})
+models={}
+for kind,conditions in report['models'].items():
+    models[kind]={}
+    for name,item in conditions.items():
+        models[kind][name]=dict(bfmd=item['bfmd_totals'],raw={ms:v['all_confirmed'] for ms,v in item['raw_totals'].items()},transitions={ms:{key:sum(len(r[key]) for r in rr) for key in ('gained','lost','common_recovered')} for ms,rr in item['transitions'].items()})
+summary=dict(scope='Post-hoc summary of all fixed conditions; no selection or accuracy claim from oracle/reference-conditioned fits.',plan_sha256=digest(WORK/'plan.json'),results_sha256=digest(WORK/'results.json'),matches=matches,observations=groups,
+    quadratic=dict(compared_fits=len(fits),quantiles=[.5,.9,.99,1.],normalized_ay_error=np.quantile([r['normalized_ay_error'] for r in fits],[.5,.9,.99,1.]).tolist(),normalized_rms_error=np.quantile([r['normalized_rms_error'] for r in fits],[.5,.9,.99,1.]).tolist(),largest_ay=sorted(fits,key=lambda r:r['normalized_ay_error'],reverse=True)[:10]),models=models)
+write(WORK/'summary.json',summary)
+print(json.dumps(summary,ensure_ascii=False,indent=2))

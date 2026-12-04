@@ -1,0 +1,74 @@
+"""Freeze and construct training-only event bags on unchanged cached observations."""
+from pathlib import Path
+from hashlib import sha256
+import sys,json,subprocess
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np
+import torch
+from scripts.hit_event_training import event_bags
+from prepare_trajectory_fusion import WORK as OLD,BASE,BASE_SHA,CASEFILE
+from evaluate_trajectory_fusion import load_networks
+WORK=ROOT/'data/work/hit_event_bags_v1'
+START=ROOT/'results/hit_detection/trajectory-fusion-development-v1/models/trajectory_arm-epoch-58.npz'
+START_SHA='bf3f5abdd4f350f735aea195d5caf2d4c677ef03a26151a7c833e6e697ce31c0'
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+def write(p,v):Path(p).write_text(json.dumps(v,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+
+def start_networks():
+    assert digest(START)==START_SHA
+    nets=load_networks(START)
+    with torch.no_grad():
+        for net in nets:
+            for branch in (net.trajectory,net.arm):
+                branch[-1].weight.mul_(.25);branch[-1].bias.mul_(.25)
+    return nets
+
+def freeze():
+    WORK.mkdir(exist_ok=True);assert not (WORK/'plan.json').exists()
+    plan=dict(version='candidate-event-bags-v1',git_head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+        base_sha256=BASE_SHA,start_sha256=START_SHA,start_strength=.25,
+        starting_choice='Known development/training choice. Fine-tune the prior joint trajectory+arm detector; its final layers are scaled by .25 to preserve the starting predictions at strength 1.',
+        objectives={'frame_control':0.,'event_005':.05,'event_020':.2},
+        seeds=[8649,18649],epochs=60,batch_size=2048,bags_per_class_per_step=64,
+        learning_rate=.0003,weight_decay=.0001,residual_square_penalty=.005,threads=2,device='cpu',
+        positives='One max-logit bag within +/-50 ms of each training reference in its candidate and known-supervision run; nearest-reference ownership, earlier on 1 ns ties.',
+        negatives='Only original Gaussian target <1e-4, outside positive bags; contiguous <=220 ms chunks. Never cross excluded frames or >50 ms source gaps.',
+        loss='Original weighted focal BCE plus alpha times half the weighted mean positive-bag BCE plus half the weighted mean negative-bag BCE. The .005 total-residual square penalty remains. Randomly sample 64 bags per class with replacement per original row minibatch; raw source weight stays 4.',
+        control='Same warm start, row permutations, bag RNG draws and original focal loss; alpha 0 skips bag inference only. Same 244/24 features, gates, labels, masks, candidate and decode policy. No timing refiner.',
+        selection='Existing BFMD validation only: F1@100ms then F1@50ms then earlier epoch. Inference strength fixed to 1. Keep all three objective histories. No independent test.',
+        limitations='Bag loss is a surrogate on peak-frame logits, not the exact ordered decoder objective. It may move peaks or change wrist rescue decisions; all final events must be independently rescored.',
+        source_files_sha256={p:digest(ROOT/p) for p in (
+            'scripts/hit_event_training.py','scripts/validate_hit_event_training.py','badminton/hit_trajectory_fusion.py',
+            'data/work/prepare_event_bags.py','data/work/train_event_bags.py','data/work/evaluate_event_bags.py',
+            'data/work/hit_trajectory_fusion_v1/data.json','data/work/hit_timing_refinement_v1/data.json',
+            'results/hit_detection/trajectory-fusion-development-v1/evaluation.json')})
+    write(WORK/'plan.json',plan);print('Frozen event plan',digest(WORK/'plan.json'),flush=True)
+
+def build():
+    plan=read(WORK/'plan.json');assert not (WORK/'data.json').exists()
+    for p,h in plan['source_files_sha256'].items():assert digest(ROOT/p)==h,p
+    old=read(OLD/'data.json')
+    timing={r['id']:r for r in read(ROOT/'data/work/hit_timing_refinement_v1/data.json')['training']}
+    report=dict(plan_sha256=digest(WORK/'plan.json'),training=[],validation=[],raw_evaluation=[])
+    for group in ('training','validation','raw_evaluation'):
+        for row in old[group]:
+            path=OLD/row['path'];assert digest(path)==row['sha256']
+            info=dict(row,path=path.relative_to(ROOT).as_posix())
+            if group=='training':
+                with np.load(path) as z:
+                    refs=np.asarray(timing[row['id']]['timing_reference_frames'],dtype=int)
+                    refs=np.unique(refs)
+                    np.testing.assert_array_equal(refs,np.flatnonzero(z['targets']==1.))
+                    info['event_bags']=event_bags(z['times'],refs,z['candidates'],z['loss_mask'],z['targets'])
+                    info['reference_frames_for_bags']=refs.tolist()
+            report[group].append(info)
+    report['training_supervised_rows']=old['training_supervised_rows']
+    report['positive_bags']=sum(len(r['event_bags']['positive']) for r in report['training'])
+    report['negative_bags']=sum(len(r['event_bags']['negative']) for r in report['training'])
+    report['unrepresented_training_references']={r['id']:r['event_bags']['unrepresented_references'] for r in report['training'] if r['event_bags']['unrepresented_references']}
+    write(WORK/'data.json',report)
+    print({k:v for k,v in report.items() if k not in ('training','validation','raw_evaluation')},flush=True)
+
+if __name__=='__main__':{'freeze':freeze,'build':build}[sys.argv[1]]()

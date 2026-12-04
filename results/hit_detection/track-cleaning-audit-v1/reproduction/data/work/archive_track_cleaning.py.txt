@@ -1,0 +1,129 @@
+"""Archive frozen scripts, reports and byte-verified provenance without raw datasets."""
+from pathlib import Path
+from hashlib import sha256
+import gzip, json, shutil, sys, time
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from audit_track_cleaning import WORK,read,write,check,digest
+
+ARCHIVE=ROOT/'results/hit_detection/track-cleaning-audit-v1'
+
+
+def count(v):return '/'.join(str(v[k]) for k in ('tp','fp','fn'))
+
+
+def create():
+    plan=check();assert not ARCHIVE.exists();verification=read(WORK/'verification.json')
+    assert verification['all_checks_passed'] and verification['report_sha256']==digest(WORK/'results.json')
+    for label in ('run','verify'):assert read(WORK/(label+'-process.json'))['native_returncode']==0
+    assert read(ROOT/'data/work/track-cleaning-freeze-process.json')['native_returncode']==0
+    summary=read(WORK/'summary.json');result=read(WORK/'results.json')
+    assert summary['results_sha256']==digest(WORK/'results.json')
+    assert summary['plan_sha256']==digest(WORK/'plan.json')
+    # Check every table count independently of summary writer aggregation.
+    for kind,conditions in summary['models'].items():
+        for name,v in conditions.items():
+            source=result['models'][kind][name]
+            assert v['bfmd']==source['bfmd_totals']
+            assert v['raw']=={ms:r['all_confirmed'] for ms,r in source['raw_totals'].items()}
+            for ms,row in v['transitions'].items():
+                assert row=={k:sum(len(r[k]) for r in source['transitions'][ms]) for k in ('gained','lost','common_recovered')}
+    ARCHIVE.mkdir();bindings={}
+    def copy(source,relative,compressed=False):
+        target=ARCHIVE/relative;target.parent.mkdir(parents=True,exist_ok=True)
+        content=source.read_bytes()
+        target.write_bytes(gzip.compress(content,compresslevel=9,mtime=0) if compressed else content)
+        bindings[relative]=dict(source=source.relative_to(ROOT).as_posix(),source_sha256=sha256(content).hexdigest(),stored_sha256=digest(target),compressed=compressed)
+    for source in WORK.iterdir():
+        if source.is_file():
+            compressed=source.suffix=='.json' and source.stat().st_size>500000
+            copy(source,source.name+('.gz' if compressed else ''),compressed)
+    for suffix in ('-process.json','.stdout.bin','.stderr.bin'):
+        copy(ROOT/('data/work/track-cleaning-freeze'+suffix),'freeze'+suffix)
+    sources=[ROOT/p for p in plan['files_sha256'] if p.endswith('.py')]
+    sources.extend([Path(__file__),ROOT/'data/work/summarize_track_cleaning.py'])
+    for source in sorted(set(sources)):
+        copy(source,'reproduction/'+source.relative_to(ROOT).as_posix()+'.txt')
+    for suffix in ('stdout.log','stderr.log'):
+        copy(ROOT/('data/work/probe_observation_numeric.'+suffix),'exploratory/'+suffix)
+    write(ARCHIVE/'local-cache-inventory.json',dict(scope='Derived arrays retained locally, not included in Git; no raw dataset or redistributed media included.',files={p.relative_to(ROOT).as_posix():dict(sha256=digest(p),bytes=p.stat().st_size) for p in sorted((WORK/'cache').rglob('*')) if p.is_file()}))
+    write(ARCHIVE/'source-bindings.json',bindings)
+    q=summary['quadratic'];obs=summary['observations']['common100']['windows']
+    rows=[]
+    for kind,conditions in summary['models'].items():
+        for name,v in conditions.items():
+            rows.append(f"| {kind} / {name} | {count(v['bfmd']['100'])} | {count(v['bfmd']['50'])} | {count(v['raw']['100ms'])} | {count(v['raw']['50ms'])} |")
+    transitions=[]
+    for kind,conditions in summary['models'].items():
+        for name,v in conditions.items():
+            if name=='clean':continue
+            for ms,d in v['transitions'].items():
+                transitions.append(f"| {kind} / {name} | {ms} | {d['gained']} | {d['lost']} | {d['common_recovered']} |")
+    text=f'''# 轨迹清理与局部拟合数值检查
+
+本轮检查既有共同漏检是否来自轨迹清理删除了触拍附近的观测，以及局部二次拟合的数值误差。两场 BFMD 开发比赛和15段原片均已暴露；本轮没有训练、阈值选择、新参考或独立测试。
+
+方案在运行四组对照前冻结，SHA-256 `{digest(WORK/'plan.json')}`。冻结前做过4113个参考附近拟合的探索检查，其源码和完整输出保留在 reproduction 与 exploratory。正式检查捕获生产实现实际使用的宏段和窗口样本，未凭参考改变推理输入。
+
+## 固定的四组对照
+
+基础模型、融合层和树均使用此前选定的 hit_offset_anchor 绑定，参数与原阈值不变。clean 为原清理；raw_fusion 只在融合轨迹特征中绕过三轮尖峰／跳点清理；raw_base 只在基础网络轨迹提取中绕过；raw_both 两处都绕过。恢复点的同时将 glitch 标志置零，宏段中的短碎片过滤仍保留。
+
+基础层干预会重算四头、偏移、eligible、clean_seen、上下文及候选。姿态、几何、运动和 gate 始终冻结，包括可能新增的候选；原片手腕补拍输入也冻结。原片输入仍是原有热图增强轨迹，没有绕过上游滤波。这些条件用于诊断，不能当作新兼容的部署包。
+
+所有完整时钟上的额外输出均计入误报。计数为命中／多报／漏检。
+
+| 管线 / 条件 | BFMD ±100 ms | BFMD ±50 ms | 15训练原片 ±100 ms | 15训练原片 ±50 ms |
+|---|---|---|---|---|
+{chr(10).join(rows)}
+
+tree/raw_fusion 的 F1@100 从94.4625%变为94.5956%，少报5次但多漏1拍；仍低于先前历史深树结果94.6604%。基础层恢复全部点时，两种管线均退步。原片各条件的事件与评分均保留，训练原片的100%不能代表开发比赛或独立测试的100%。本轮没有更换默认模型。
+
+## 逐参考得失
+
+使用完整一对一分配；新命中和新漏检相对同一管线 clean。既有共同漏检来自此前六组模型，无邻近输出的集合为82拍（100 ms）、166拍（50 ms），不是当前单个模型的漏检集合。
+
+| 管线 / 条件 | 容差 ms | 新命中 | 新漏检 | 补回既有共同漏检 |
+|---|---:|---:|---:|---:|
+{chr(10).join(transitions)}
+
+单看补回数量会掩盖更多新漏检。恢复全部观测没有解决整体问题，但 raw_fusion 的若干新命中提示原始与清理后观测可包含互补线索。后续可检验同时保留两种表示的训练，不能把这个推测当成已经验证的提升。
+
+## 观测支持与数值检查
+
+马来西亚源轨迹21054个有限球心清理掉24个，中国站18183个清理掉448个；这两场没有额外宏段短碎片删除。1398个参考中68拍在±100 ms内遇到被删除点；其中只有3拍从有原球心变成没有清理后球心。
+
+82个共同漏检中，±100 ms内原本无球心的有{obs['0.1']['raw_zero']}拍，清理后为{obs['0.1']['macro_clean_zero']}拍；{obs['0.1']['any_removed_spike']}拍附近存在被删除点。±250 ms内7拍完全无观测，原轨迹与清理后数量相同；±520 ms内仍有2拍原本无观测。是否删除点、有没有点不能直接证明点就是羽毛球；缺少这些比赛的原像素时不据此修改参考。
+
+在{q['compared_fits']}个有效参考附近二次拟合上，以相同样本、相同1e-8岭项直接构建中心化矩阵，再用增加正则行的最小二乘独立验证。加速度差异除以原模型特征 scale 的中位数为{q['normalized_ay_error'][0]:.3g}、99分位为{q['normalized_ay_error'][2]:.3g}、最大为{q['normalized_ay_error'][3]:.6g}；RMS归一化差异最大为{q['normalized_rms_error'][3]:.6g}。这些已检查拟合没有显示可解释大量漏检的严重数值误差，结论不外推到所有输入和所有时刻。
+
+## 验证与复现
+
+17个源记录重建，原始清理条件的基础头、轨迹特征、事件逐项精确复现。{verification['counts']['condition_event_lists']}组完整事件列表重算一致，{verification['counts']['bfmd_assignments']}组BFMD评分与稀疏最大匹配、Hungarian最小时差分配一致，{verification['counts']['raw_score_conditions']}组原片点／区间评分独立核验；4113个二次拟合通过增广最小二乘核验。freeze、run、verify原生进程均返回0。无生产代码改动，已有337项回归属于上一次提交，本次未冒称重新执行。
+
+`results.json.gz` 保存全部事件、参考窗口、逐拟合样本帧和逐拍得失。`summary.json` 是事后汇总；`plan.json` 绑定推理前源码、输入缓存和权重。`source-bindings.json` 核对归档压缩前后字节，`local-cache-inventory.json` 列出本地派生数组的散列。原始研究数据、视频和大型重复缓存未重新分发。
+
+恢复 reproduction 中的脚本到对应仓库路径并具备已绑定的本地研究缓存后，可运行 `python data/work/audit_track_cleaning.py verify`；全新实验目录使用 `python data/work/run_track_cleaning.py`。脚本拒绝覆盖已有冻结目录或结果。模型文件使用 plan 中指向的既有归档，严格核对基础／融合／树 SHA。
+
+首次独立测试记录及全部参考保持原字节，未重新打开独立测试。100%目标仍未达到。
+'''
+    (ARCHIVE/'README.md').write_text(text,encoding='utf-8',newline='\n')
+    files={p.relative_to(ARCHIVE).as_posix():digest(p) for p in sorted(ARCHIVE.rglob('*')) if p.is_file()}
+    write(ARCHIVE/'integrity.json',files)
+    print('Archived',len(files)+1,'files',sum(p.stat().st_size for p in ARCHIVE.rglob('*') if p.is_file()),flush=True)
+
+
+def verify():
+    check();integrity=read(ARCHIVE/'integrity.json')
+    assert {p.relative_to(ARCHIVE).as_posix() for p in ARCHIVE.rglob('*') if p.is_file()}==set(integrity)|{'integrity.json'}
+    for rel,h in integrity.items():assert digest(ARCHIVE/rel)==h,rel
+    bindings=read(ARCHIVE/'source-bindings.json')
+    for rel,entry in bindings.items():
+        data=(ARCHIVE/rel).read_bytes();assert sha256(data).hexdigest()==entry['stored_sha256']
+        if entry['compressed']:data=gzip.decompress(data)
+        assert sha256(data).hexdigest()==entry['source_sha256']==digest(ROOT/entry['source']),rel
+    for rel,info in read(ARCHIVE/'local-cache-inventory.json')['files'].items():
+        assert digest(ROOT/rel)==info['sha256'] and (ROOT/rel).stat().st_size==info['bytes']
+    print('Verified archive',len(integrity)+1,'files;',len(bindings),'source bindings',flush=True)
+
+
+if __name__=='__main__':{'create':create,'verify':verify}[sys.argv[1]]()

@@ -1,0 +1,65 @@
+"""Freeze and index actual source observations; preserve all prior supervision."""
+from pathlib import Path
+from hashlib import sha256
+import datetime,json,subprocess,sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(Path(__file__).parent))
+import numpy as np,torch
+from badminton import hit_ordered_context as ordered
+from evaluate_guarded_events import cached as old_cached,load_networks as old_networks
+from prepare_guarded_events import WORK as OLD,BASE,BASE_SHA,CASEFILE
+WORK=ROOT/'data/work/hit_ordered_context_v1'
+SOURCE=ROOT/'results/hit_detection/guarded-event-development-v1'
+START=SOURCE/'models/background-epoch-33.npz'
+START_SHA='977fbde75059a1259478793761daa9ed912d0d4929074fb8dd51239afd35e368'
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+def write(p,v):Path(p).write_text(json.dumps(v,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+def start_networks(mode):
+    assert digest(START)==START_SHA
+    originals=old_networks(START);nets=[]
+    for seed,original in zip((8649,18649),originals):
+        torch.manual_seed(seed+500000);net=ordered.OrderedContextFusion(mode)
+        net.base.load_state_dict(original.state_dict(),strict=True);nets.append(net.eval())
+    return nets
+def freeze():
+    assert not WORK.exists();WORK.mkdir()
+    plan=dict(version=ordered.VERSION,frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        git_head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+        base_sha256=BASE_SHA,start_sha256=START_SHA,start_epoch=33,start_cutoff=.65,modes=list(ordered.MODES),
+        offsets_s=list(ordered.OFFSETS_S),seeds=[8649,18649],epochs=40,batch_size=2048,bags_per_class_per_step=64,
+        background_per_step=512,background_penalty=.05,learning_rate=.0003,weight_decay=.0001,
+        residual_square_penalty=.005,threads=2,training_device='cuda',evaluation_device='cpu',evaluation_context_batch_size=512,
+        deterministic=True,tf32=False,cublas_workspace_config=':4096:8',
+        cutoffs=[round(float(x),2) for x in np.arange(.35,.951,.05)],
+        motivation='Simple serve-dependent one-frame alignment was rejected by existing development clips. Prior pooled-head and future-arm summaries also failed. Test whether ordered source-frame context supplies phase information that averaging or current-frame capacity does not.',
+        inputs='33 nearest actual native observations at nominal 50ms offsets over +/-0.8s, maximum distance 25ms. No interpolation. Automatic camera flags and clock gaps >50ms isolate segments. Each frame supplies 4 current head logits, 208 frozen normalized trajectory values/observation flags, 24 gated original arm features, and one arm-availability flag. Actual age/.8 and observation availability are appended. No reference input or candidate expansion.',
+        architecture='Trainable selected trajectory_arm base plus identical new branches: 239->16 SiLU per token, Conv1d 16->16 kernel3 padded SiLU, flatten 33*16->32 SiLU->1 with zero final layer. Current repeats the central values; mean repeats the available frame-value mean; ordered keeps source order. All retain the same availability and actual-age channels and have equal parameter counts. Paired seed+500000.',
+        supervision='Exactly the original 39 training records, 165901 supervised rows, 5715 positive bags, 21486 legacy negative bags and raw weight4. Original 23089 BFMD background rows and teacher residuals remain fixed. Full unsupervised context is input only; targets/masks/candidates unchanged.',
+        optimization='New AdamW state, same event max-BCE and residual/background penalties as previous selected background experiment; jointly train base and new branch. Pair row and bag RNG sequences across modes. GPU FP32 with deterministic algorithms and no TF32, original CPU full-candidate base batch during selection.',
+        selection='Existing BFMD validation only: F1@100ms then F1@50ms, cutoff closest .65, earlier epoch, smaller cutoff. 3*41*13=1599 entries. No changed model is run on the six opened v3 clips. Full raw training clips, fixed windows and pixel intervals remain development diagnostics.',
+        source_files_sha256={p:digest(ROOT/p) for p in (
+            'badminton/hit_ordered_context.py','scripts/validate_hit_ordered_context.py','badminton/hit_trajectory_fusion.py',
+            'badminton/hit_temporal_calibration.py','badminton/hit_rally_model.py','scripts/hit_event_training.py',
+            'data/work/prepare_ordered_context.py','data/work/train_ordered_context.py','data/work/evaluate_ordered_context.py',
+            'data/work/hit_guarded_events_v1/data.json','data/work/hit_guarded_events_v1/selection.json',
+            'results/hit_detection/guarded-event-development-v1/evaluation.json',
+            'results/hit_detection/unseen-matches-v3-first/first-report.json')})
+    write(WORK/'plan.json',plan);print('Frozen',digest(WORK/'plan.json'),flush=True)
+def build():
+    plan=read(WORK/'plan.json');assert not (WORK/'data.json').exists()
+    for rel,h in plan['source_files_sha256'].items():assert digest(ROOT/rel)==h,rel
+    old=read(OLD/'data.json');result={k:v for k,v in old.items() if k not in ('training','validation','raw_evaluation','plan_sha256')}
+    result.update(plan_sha256=digest(WORK/'plan.json'),previous_data_sha256=digest(OLD/'data.json'))
+    (WORK/'indices').mkdir()
+    for group in ('training','validation','raw_evaluation'):
+        result[group]=[]
+        for i,row in enumerate(old[group]):
+            z=old_cached(row);view=z.get('main_view',np.ones(len(z['times']),bool))
+            indices,ages=ordered.source_indices(z['times'],view)
+            path=WORK/'indices'/f'{group}-{i:02d}.npz';assert not path.exists()
+            np.savez_compressed(path,indices=indices,ages=ages)
+            result[group].append(dict(row,ordered=dict(path=path.relative_to(ROOT).as_posix(),sha256=digest(path))))
+            print(group,row['id'],len(indices),flush=True)
+    write(WORK/'data.json',result)
+if __name__=='__main__':{'freeze':freeze,'build':build}[sys.argv[1]]()

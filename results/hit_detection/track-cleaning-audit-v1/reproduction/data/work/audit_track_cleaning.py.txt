@@ -1,0 +1,356 @@
+"""Read-only paired cleaning ablation; never exports a deployable model."""
+from pathlib import Path
+from hashlib import sha256
+from unittest.mock import patch
+import datetime, json, sys, subprocess, time
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT), str(Path(__file__).parent)]
+import numpy as np
+import torch
+from scipy.optimize import linear_sum_assignment
+from badminton import hit_kinematics as kin, hit_rally_model as rally
+from badminton import hit_trajectory_fusion as fusion, hit_temporal_calibration as context
+from badminton import hit_trajectory_package as fp, hit_tree_package as tp
+from badminton.event_scores import event_metrics
+from scripts.hit_training_data import iter_matches
+from scripts import evaluate_hit_native as raw_scoring
+from evaluate_guarded_events import cached, policy, PRED_KEYS, summarize_counts
+from prepare_arm_fusion_v1 import raw_case, score_camera_runs
+from tree_event_common import decode_scores
+from audit_background_candidate_stages import minimum_cost_pairs, checked_counts
+
+WORK = ROOT / 'data/work/hit_track_cleaning_v1'
+DATA = ROOT / 'data/work/hit_fusion_rebase_v1/hit_offset_anchor/data.json'
+OLD_NEURAL = ROOT / 'data/work/hit_fusion_rebase_v1/evaluation.json'
+OLD_TREE = ROOT / 'data/work/hit_tree_rebase_v1/evaluation.json'
+COMMON = ROOT / 'data/work/hit_tree_rebase_v1/combined-complementarity.json'
+CASEFILE = ROOT / 'data/work/hit_camera_adaptation/evaluate_15/cases.json'
+OBS = ROOT / 'data/work/hit_trajectory_fusion_v1/data.json'
+BASE = ROOT / 'results/hit_detection/hit-focused-distillation-development-v1/models/hit_offset_anchor-epoch-3.npz'
+FUSION = ROOT / 'results/hit_detection/fusion-rebase-development-v1/models/hit_offset_anchor-selected.npz'
+TREE = ROOT / 'results/hit_detection/tree-rebase-development-v1/models/hit_offset_anchor-selected.npz'
+CONDITIONS = ('clean', 'raw_fusion', 'raw_base', 'raw_both')
+read = lambda p: json.loads(Path(p).read_bytes())
+digest = lambda p: sha256(Path(p).read_bytes()).hexdigest()
+
+
+def write(p, obj):
+    with Path(p).open('x', encoding='utf-8', newline='\n') as f:
+        json.dump(obj, f, indent=2, allow_nan=False)
+        f.write('\n')
+
+
+def check():
+    plan = read(WORK / 'plan.json')
+    for p, h in plan['files_sha256'].items():
+        assert digest(ROOT / p) == h, p
+    return plan
+
+
+def freeze():
+    assert not WORK.exists()
+    paths = {Path(__file__), DATA, OLD_NEURAL, OLD_TREE, COMMON, CASEFILE, OBS, BASE, FUSION, TREE,
+             ROOT / 'data/work/run_track_cleaning.py',
+             ROOT / 'results/hit_detection/native-backend-boundary-development/boundary/rally_hit_native_boundary.npz',
+             ROOT / 'configs/hit-events/bfmd.json',
+             ROOT / 'results/hit_detection/unseen-matches-v3-first/first-report.json',
+             ROOT / 'data/work/probe_observation_numeric.py',
+             ROOT / 'data/work/probe_observation_numeric.stdout.log',
+             ROOT / 'data/work/probe_observation_numeric.stderr.log'}
+    # Bind all currently imported repository modules, including helper dependencies.
+    for module in list(sys.modules.values()):
+        p = Path(getattr(module, '__file__', '') or '').resolve()
+        if p.is_file() and p.suffix == '.py' and p.is_relative_to(ROOT):
+            paths.add(p)
+    data = read(DATA)
+    for row in data['validation'] + data['raw_evaluation']:
+        assert digest(ROOT / row['path']) == row['sha256']
+        paths.add(ROOT / row['path'])
+    for tag, row in read(ROOT / 'configs/hit-events/bfmd.json').items():
+        if row['split'] == 'validation':
+            for kind in ('shuttle', 'shot_type'):
+                p = ROOT / 'data/raw/bfmd' / tag / (kind + '.json')
+                assert digest(p) == row['files'][kind]['sha256']
+                paths.add(p)
+    for case in read(CASEFILE)['rows']:
+        cache = ROOT / case['cache']
+        paths.update(p for p in cache.iterdir() if p.is_file())
+    WORK.mkdir()
+    write(WORK / 'plan.json', dict(
+        frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        git_head=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
+        scope='Post-hoc diagnostic on two exposed BFMD development matches and15training clips. No training, selection, new labels, defaults, independent testing or deployment.',
+        exploratory='Before freeze,4113reference-centered quadratic fits were compared with centered ridge solves. Maximum normalized acceleration difference was0.003495. Exploratory source/output retained; the frozen audit records all fits and verifies with augmented least squares.',
+        models={k:dict(path=p.relative_to(ROOT).as_posix(), sha256=digest(p)) for k,p in [('base',BASE),('fusion',FUSION),('tree',TREE)]},
+        conditions=list(CONDITIONS),
+        intervention='Bypass only clean_shuttle_track three spike/excursion passes: keep every finite input point and zero the glitch flag. Keep macro microfragment filtering, normalization, weights and thresholds. Four fixed combinations of cleaned/raw base extraction and cleaned/raw fusion trajectory extraction. Base interventions recompute heads, offsets, eligibility, clean_seen and context candidates/anchors. Pose/geometry/motion/gate and cached visual rescue input remain fixed in every combination, including newly eligible candidates. These are diagnostic conditions, not newly compatible deployment packages.',
+        input='BFMD published tracks;15raw clips use unchanged previously enhanced input tracks. Does not bypass upstream heatmap filtering. Original clocks/references/view flags fixed; all extra detections counted.',
+        observation='For every BFMD reference, raw finite, spike-cleaned and macro-cleaned counts in fixed +/-0.1,0.25,0.52s windows. Intersect with existing six-pipeline common misses; reference use is diagnostic only.',
+        numeric='Capture exact original macro segments. At every reference and each0.16/0.28/0.45s window, compare published quadratic RMS/acceleration with a directly centered ridge solve, retaining window membership. Verification uses augmented least squares and independent production fit checks. Findings apply only to these reference-centered fits.',
+        verification='Exact clean cache heads/trajectory/event reproduction; hash and raw input provenance checks; paired reference transitions; all BFMD conditions independently matched by sparse maximum matching and minimum-cost Hungarian vs production metrics. All raw outputs checked with existing original scoring. Independent verifier rebuilds interventions and fits. Native process ledger, frozen sources and outputs archived.',
+        files_sha256={p.relative_to(ROOT).as_posix():digest(p) for p in sorted(paths)}))
+    print('Frozen', digest(WORK / 'plan.json'), flush=True)
+
+
+def without_spike_filter(t, xy, size):
+    value = np.asarray(xy, float)
+    return np.where(np.isfinite(value).all(axis=1)[:,None], value, np.nan).copy(), np.zeros(len(t), bool)
+
+
+def source_inputs(data):
+    result = {}
+    for match in iter_matches('validation'):
+        result[match['match']] = (np.arange(len(match['xy_px'])) / match['fps'], match['xy_px'], match['image_size'])
+    observations = read(OBS)
+    for case in read(CASEFILE)['rows']:
+        t, raw, enhanced, filtered, cues, pose, src = raw_case(case)
+        assert src == observations['sources'][case['tag']]
+        result[case['tag']] = (t, enhanced, cues['image_size'])
+    assert set(result) == {r['id'] for r in data['validation'] + data['raw_evaluation']}
+    return result
+
+
+def models():
+    base = rally.load_model(BASE, device='cpu')
+    neural = fp.load_model(FUSION, expected_base_sha256=digest(BASE), device='cpu')
+    tree = tp.load_model(TREE, expected_base_sha256=digest(BASE), expected_fusion_sha256=digest(FUSION))
+    assert neural['strength'] == 1.
+    return base, neural, tree
+
+
+def rebuild(z, xy, size, base, raw):
+    t = z['times']
+    score = lambda: score_camera_runs(t, xy, size, z['main_view'], base) if raw else rally.score_track(t, xy, size, base)
+    pred = score()
+    for key in PRED_KEYS:
+        np.testing.assert_array_equal(pred[key], z[key], err_msg=key)
+    old, _ = fusion.trajectory_features(t, xy, size, base, z.get('main_view'))
+    np.testing.assert_array_equal(old, z['trajectory'])
+    with patch.object(kin, 'clean_shuttle_track', without_spike_filter):
+        new_pred = score()
+        new_traj, _ = fusion.trajectory_features(t, xy, size, base, z.get('main_view'))
+    values = {}
+    for name in CONDITIONS:
+        value = dict(z)
+        if name in ('raw_base', 'raw_both'):
+            value.update(new_pred)
+            value['context'], value['candidates'], value['context_anchors'] = context.head_context(t, value, z.get('main_view'))
+        if name in ('raw_fusion', 'raw_both'):
+            value['trajectory'] = new_traj
+        value['fusion_x'], value['pose_features'] = fusion.combine_inputs(value['context'], value['trajectory'], value['geometry'], value['motion'])
+        values[name] = value
+    return values
+
+
+def observations(z, xy, size, base, row):
+    t = z['times']
+    clean1, glitches = kin.clean_shuttle_track(t, xy, size)
+    records = []
+    segments = []
+    original = kin._macro_segment_features
+    def capture(st, sx, seen, glitch, pre, pre_window):
+        result = original(st, sx, seen, glitch, pre, pre_window)
+        segments.append((st.copy(), sx.copy(), seen.copy(), result[0].copy()))
+        return result
+    with patch.object(kin, '_macro_segment_features', capture):
+        features, eligible, clean2 = kin.kinematic_features(t, xy, size, pre_serve_window_s=float(base['pre_serve_window_s']) + .8)
+    raw_seen = np.isfinite(xy).all(axis=1)
+    spike_seen = np.isfinite(clean1).all(axis=1)
+    final_seen = np.isfinite(clean2).all(axis=1)
+    common = read(COMMON)['matches'][row['id']]['tolerances']
+    common = {ms:{r['reference_index'] for r in v['no_existing_prediction_nearby']} for ms,v in common.items()}
+    for i,f in enumerate(row['references']):
+        bywindow = {}
+        for w in (.1,.25,.52):
+            ids = abs(t-t[f]) <= w+1e-12
+            bywindow[str(w)] = dict(raw=int(raw_seen[ids].sum()), spike_clean=int(spike_seen[ids].sum()), macro_clean=int(final_seen[ids].sum()), removed_spike=int((raw_seen & ~spike_seen)[ids].sum()), removed_macro=int((spike_seen & ~final_seen)[ids].sum()))
+        records.append(dict(reference_index=i, frame=f, common={ms:i in v for ms,v in common.items()}, windows=bywindow))
+    # Capture exact native slices instead of reconstructing segment boundaries.
+    fits = []
+    for st,sx,seen,ff in segments:
+        tt = np.round(st-st[0],9)
+        origin = int(np.searchsorted(t,st[0]))
+        refs = [f for f in row['references'] if origin <= f < origin+len(st)]
+        for f in refs:
+            i = f-origin
+            for j,w in enumerate(kin.QUAD_WINDOWS_S):
+                lo = int(np.searchsorted(tt,tt[i]-w)); hi = int(np.searchsorted(tt,tt[i]+w,side='right'))
+                ids = np.arange(lo,hi)[seen[lo:hi]]
+                if len(ids)<4:
+                    continue
+                dt = tt[ids]-tt[ids].mean()
+                if sum(dt**4)*sum(dt**2)-sum(dt**3)**2 <= 1e-11:
+                    continue
+                X = np.column_stack((np.ones(len(ids)),dt,dt*dt)); Y = sx[ids]
+                coef = np.linalg.solve(X.T@X+np.eye(3)*1e-8,X.T@Y)
+                rms = np.sqrt((np.square(Y-X@coef).sum()+1e-8*np.square(coef).sum())/len(ids))
+                old_rms,old_ay = float(ff[i,83+3*j]),float(ff[i,85+3*j])
+                if not np.isfinite([old_rms,old_ay]).all():
+                    continue
+                fits.append(dict(frame=f, window_index=j, segment_start=origin, segment_stop=origin+len(st), sample_frames=(ids+origin).tolist(), old_rms=old_rms, old_ay=old_ay, centered_rms=float(rms), centered_ay=float(2*coef[2,1])))
+    counts = dict(source_frames=len(t), raw_seen=int(raw_seen.sum()), spike_clean_seen=int(spike_seen.sum()), macro_clean_seen=int(final_seen.sum()), removed_spike=int(glitches.sum()), removed_macro=int((spike_seen & ~final_seen).sum()))
+    return dict(counts=counts, references=records, fits=fits), dict(input_xy=xy, image_size=np.asarray(size), clean_xy=clean2, raw_features=features)
+
+
+def score_condition(z, neural, tree, kind, p, raw):
+    if kind == 'neural':
+        scores,_ = fusion.calibrated_scores(z,z['fusion_x'],z['pose_features'],z['gate'],z['candidates'],neural['networks'],p)
+    else:
+        scores,_ = tp.calibrated_scores(z,z['fusion_x'],z['pose_features'],z['gate'],z['candidates'],neural,tree,p)
+    return scores, decode_scores(z,scores,p,raw=raw)
+
+
+def metrics(refs, events):
+    det = np.array([e['time_s'] for e in events])
+    out = {}
+    for ms in ('100','50'):
+        tol = int(ms)/1000
+        metric = event_metrics(refs,det,tol)
+        pairs = minimum_cost_pairs(refs,det,tol)
+        cnt = checked_counts(refs,det,tol)
+        assert cnt == {k:metric[k] for k in ('tp','fp','fn')}
+        assert len(pairs)==metric['tp'] and abs(sum(abs(refs[i]-det[j]) for i,j in pairs)-sum(abs(x) for x in metric['signed_error_s']))<1e-8
+        out[ms] = dict(counts=cnt, pairs=pairs, metric=metric)
+    return out
+
+
+def raw_metrics(row, events, t):
+    ref = row['reference']
+    prediction = dict(events=events, source_frames=len(t), frame_index_origin=0, fps=ref['fps'])
+    return raw_scoring.score_clip(ref, prediction, t)
+
+
+def verify_raw_assignment(row, events, t, saved):
+    ref = row['reference']; frames = [e['frame'] for e in events]
+    refs, intervals = raw_scoring.reference_frames(ref)
+    det = np.array([e['time_s'] for e in events])
+    assert all(t[e['frame']]==e['time_s'] and t[e['peak_frame']]==e['peak_time_s'] for e in events)
+    for ms in ('100ms','50ms'):
+        tol=int(ms[:-2])/1000; s=saved['scores'][ms]
+        pairs=[(refs.index(v['reference_frame']),frames.index(v['detected_frame'])) for v in s['point_matches']]
+        oracle=minimum_cost_pairs(t[refs],det,tol)
+        assert len(oracle)==len(pairs)==checked_counts(t[refs],det,tol)['tp']
+        assert abs(sum(abs(t[refs[i]]-det[j]) for i,j in pairs)-sum(abs(t[refs[i]]-det[j]) for i,j in oracle))<1e-8
+        remaining=[j for j in range(len(det)) if j not in {j for i,j in pairs}]
+        count=0
+        if intervals:
+            bounds=t[np.asarray(intervals)];dist=np.maximum(0,np.maximum(bounds[:,0,None]-det[remaining],det[remaining]-bounds[:,1,None]))
+            penalty=len(intervals)+1
+            rr,cc=linear_sum_assignment(np.column_stack((np.where(dist<=tol+1e-12,dist,penalty*2),np.full((len(intervals),len(intervals)),penalty))))
+            count=int((cc<len(remaining)).sum())
+        expected=dict(tp=len(pairs)+count,fp=len(det)-len(pairs)-count,fn=len(refs)+len(intervals)-len(pairs)-count)
+        assert count==s['interval_only_found'] and all(s['all_confirmed'][k]==v for k,v in expected.items())
+
+
+def run():
+    check(); assert not (WORK/'results.json').exists(); torch.set_num_threads(2)
+    started = time.perf_counter(); data = read(DATA); sources = source_inputs(data)
+    base,neural,tree = models()
+    prior = {'neural':read(OLD_NEURAL)['models']['hit_offset_anchor'], 'tree':read(OLD_TREE)['models']['hit_offset_anchor']}
+    report = dict(plan_sha256=digest(WORK/'plan.json'), matches={}, models={kind:{name:dict(bfmd=[],raw=[]) for name in CONDITIONS} for kind in prior})
+    for row in data['validation'] + data['raw_evaluation']:
+        z=cached(row); raw=row['kind']=='raw'; clock,xy,size=sources[row['id']]
+        np.testing.assert_allclose(clock,z['times'],rtol=0,atol=1e-8)
+        values=rebuild(z,xy,size,base,raw)
+        cache=WORK/'cache'/row['id'];cache.mkdir(parents=True)
+        np.savez_compressed(cache/'source.npz',times=z['times'],input_xy=xy,image_size=np.asarray(size))
+        item=dict(source_sha256=digest(cache/'source.npz'),conditions={})
+        if not raw:
+            item['observations'],arrays=observations(z,xy,size,base,row)
+            np.savez_compressed(cache/'observations.npz',**arrays)
+            item['observations_sha256']=digest(cache/'observations.npz')
+        for name,value in values.items():
+            arrays={k:value[k] for k in (*PRED_KEYS,'trajectory','context','context_anchors','candidates')}
+            np.savez_compressed(cache/(name+'.npz'),**arrays)
+            item['conditions'][name]=dict(sha256=digest(cache/(name+'.npz')),eligible=int(value['eligible'].sum()),candidates=int(value['candidates'].sum()),newly_eligible=int((value['eligible'] & ~z['eligible']).sum()),no_longer_eligible=int((z['eligible'] & ~value['eligible']).sum()))
+            for kind in prior:
+                p=dict(policy(),score_cutoff=float(neural['score_cutoff'] if kind=='neural' else tree['score_cutoff']))
+                scores,events=score_condition(value,neural,tree,kind,p,raw)
+                np.savez_compressed(cache/(kind+'-'+name+'-scores.npz'),scores=scores)
+                if name=='clean':
+                    expected=next(r for r in prior[kind]['raw' if raw else 'bfmd'] if r['clip' if raw else 'match']==row['id'])
+                    assert events==expected['events'],(kind,row['id'])
+                entry=dict(id=row['id'],events=events,scores_sha256=digest(cache/(kind+'-'+name+'-scores.npz')))
+                if raw:
+                    entry['scores']=raw_metrics(row,events,z['times'])
+                else:
+                    entry['scores']=metrics(z['times'][row['references']],events)
+                report['models'][kind][name]['raw' if raw else 'bfmd'].append(entry)
+        report['matches'][row['id']]=item
+        print('Completed',row['id'],flush=True)
+    aggregate(report)
+    report['elapsed_s']=time.perf_counter()-started
+    check();write(WORK/'results.json',report)
+    for kind,conditions in report['models'].items():
+        for name,result in conditions.items():
+            print(kind,name,result['bfmd_totals'],{ms:v['all_confirmed'] for ms,v in result['raw_totals'].items()},flush=True)
+
+
+def aggregate(report):
+    for kind,conditions in report['models'].items():
+        control=conditions['clean']
+        for name,result in conditions.items():
+            result['bfmd_totals']={ms:summarize_counts([r['scores'][ms]['counts'] for r in result['bfmd']]) for ms in ('100','50')}
+            result['raw_totals']=raw_scoring.aggregate([r['scores'] for r in result['raw']])
+            result['transitions']={}
+            for ms in ('100','50'):
+                values=[]
+                for old,new in zip(control['bfmd'],result['bfmd']):
+                    assert old['id']==new['id']
+                    before={p[0] for p in old['scores'][ms]['pairs']};after={p[0] for p in new['scores'][ms]['pairs']}
+                    common={r['reference_index'] for r in report['matches'][new['id']]['observations']['references'] if r['common'][ms]}
+                    values.append(dict(match=new['id'],gained=sorted(after-before),lost=sorted(before-after),common_recovered=sorted(after & common)))
+                result['transitions'][ms]=values
+
+
+def verify():
+    check();torch.set_num_threads(2);started=time.perf_counter();report=read(WORK/'results.json')
+    data=read(DATA);base,neural,tree=models();sources=source_inputs(data)
+    counts=dict(source_records=0,condition_event_lists=0,bfmd_assignments=0,quadratic_fits=0,raw_score_conditions=0)
+    for row in data['validation']+data['raw_evaluation']:
+        z=cached(row);raw=row['kind']=='raw';cache=WORK/'cache'/row['id'];item=report['matches'][row['id']]
+        assert digest(cache/'source.npz')==item['source_sha256']
+        with np.load(cache/'source.npz',allow_pickle=False) as src:
+            np.testing.assert_array_equal(src['times'],z['times']);xy=src['input_xy'];size=src['image_size']
+            np.testing.assert_array_equal(xy,sources[row['id']][1]);np.testing.assert_array_equal(size,sources[row['id']][2])
+        values=rebuild(z,xy,size,base,raw)
+        counts['source_records']+=1
+        for name,value in values.items():
+            assert digest(cache/(name+'.npz'))==item['conditions'][name]['sha256']
+            with np.load(cache/(name+'.npz'),allow_pickle=False) as src:
+                for key in src.files:np.testing.assert_array_equal(src[key],value[key])
+            for key in ('times','geometry','motion','gate','pose_features'):
+                np.testing.assert_array_equal(value[key],z[key])
+            for kind in ('neural','tree'):
+                p=dict(policy(),score_cutoff=float(neural['score_cutoff'] if kind=='neural' else tree['score_cutoff']))
+                scores,events=score_condition(value,neural,tree,kind,p,raw)
+                saved=next(r for r in report['models'][kind][name]['raw' if raw else 'bfmd'] if r['id']==row['id'])
+                assert events==saved['events'];counts['condition_event_lists']+=1
+                assert digest(cache/(kind+'-'+name+'-scores.npz'))==saved['scores_sha256']
+                with np.load(cache/(kind+'-'+name+'-scores.npz'),allow_pickle=False) as src:np.testing.assert_array_equal(src['scores'],scores)
+                if raw:
+                    assert raw_metrics(row,events,z['times'])==saved['scores'];counts['raw_score_conditions']+=2
+                    verify_raw_assignment(row,events,z['times'],saved['scores'])
+                else:
+                    assert json.loads(json.dumps(metrics(z['times'][row['references']],events)))==saved['scores'];counts['bfmd_assignments']+=2
+        if not raw:
+            assert digest(cache/'observations.npz')==item['observations_sha256']
+            with np.load(cache/'observations.npz',allow_pickle=False) as src:clean=src['clean_xy'];features=src['raw_features']
+            observation,arrays=observations(z,xy,size,base,row)
+            assert observation==item['observations'];np.testing.assert_array_equal(clean,arrays['clean_xy']);np.testing.assert_array_equal(features,arrays['raw_features'])
+            for r in observation['fits']:
+                ids=np.array(r['sample_frames']);a=r['segment_start'];b=r['segment_stop'];t=np.round(z['times'][a:b]-z['times'][a],9);local=ids-a
+                dt=t[local]-np.mean(t[local]);X=np.column_stack((np.ones(len(ids)),dt,dt**2));Y=clean[ids]/size
+                coef=np.linalg.lstsq(np.vstack((X,np.eye(3)*1e-4)),np.vstack((Y,np.zeros((3,2)))),rcond=None)[0]
+                rms=np.sqrt((np.square(Y-X@coef).sum()+1e-8*np.square(coef).sum())/len(ids))
+                np.testing.assert_allclose([rms,2*coef[2,1]],[r['centered_rms'],r['centered_ay']],rtol=1e-8,atol=1e-8)
+                assert r['old_rms']==float(features[r['frame'],83+3*r['window_index']]) and r['old_ay']==float(features[r['frame'],85+3*r['window_index']])
+                counts['quadratic_fits']+=1
+    clone=json.loads(json.dumps(report));aggregate(clone);assert clone==report
+    check();write(WORK/'verification.json',dict(all_checks_passed=True,counts=counts,report_sha256=digest(WORK/'results.json'),elapsed_s=time.perf_counter()-started))
+    print(counts,flush=True)
+
+
+if __name__=='__main__':
+    {'freeze':freeze,'run':run,'verify':verify}[sys.argv[1]]()
