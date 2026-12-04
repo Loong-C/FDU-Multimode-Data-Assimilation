@@ -1,0 +1,36 @@
+from pathlib import Path
+from hashlib import sha256
+import json,sys
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+WORK=ROOT/'data/work/hit_fusion_rebase_v1'
+SOURCE=ROOT/'data/work/hit_supervision_revision_v1'
+OBSERVATIONS=ROOT/'data/work/hit_trajectory_fusion_v1/data.json'
+BACKGROUND=ROOT/'data/work/hit_guarded_events_v1'
+CASEFILE=ROOT/'data/work/hit_camera_adaptation/evaluate_15/cases.json'
+START=ROOT/'results/hit_detection/guarded-event-development-v1/models/background-epoch-33.npz'
+START_SHA='977fbde75059a1259478793761daa9ed912d0d4929074fb8dd51239afd35e368'
+BASES={
+ 'parent':dict(path='results/hit_detection/native-backend-boundary-development/boundary/rally_hit_native_boundary.npz',sha256='0cf71dbc974d8e6e3feb9330f9fa1583bf3dda02d49317ef796e51286d8cead0'),
+ 'full_teacher':dict(path='results/hit_detection/context-distillation-development-v1/models/full_teacher-epoch-2.npz',sha256='80af768f29414700624089c8f891983850e67a175574b7bb442a2fe827711d7c'),
+ 'hit_offset_anchor':dict(path='results/hit_detection/hit-focused-distillation-development-v1/models/hit_offset_anchor-epoch-3.npz',sha256='d4d5c5bdfc47cc0a2db74579884acbe7ee297ca89ce655a73f6f37daca6d7186'),
+}
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+def write(p,value):
+    with Path(p).open('x',encoding='utf-8',newline='\n') as f:json.dump(value,f,indent=2,allow_nan=False);f.write('\n')
+def checked_plan():
+    plan=read(WORK/'plan.json')
+    for path,h in plan['files_sha256'].items():assert digest(ROOT/path)==h,path
+    return plan
+def start_networks():
+    from evaluate_guarded_events import load_networks
+    assert digest(START)==START_SHA
+    return load_networks(START)
+def load_networks(path,mode):
+    from badminton.hit_trajectory_package import load_model
+    return load_model(path,expected_base_sha256=BASES[mode]['sha256'],device='cpu')['networks']
+def policy():
+    from evaluate_guarded_events import policy as old_policy
+    return old_policy()
+from evaluate_guarded_events import cached,decode,fast_counts,summarize_counts,PRED_KEYS
+

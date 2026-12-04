@@ -122,6 +122,8 @@ python -m badminton.hit_video "比赛片段.mp4" --device cpu --model results/hi
 
 固定上述六组继续逐拍诊断：±100 ms 的 82 个共同漏检、±50 ms 的 166 个共同漏检均有孤立候选覆盖。以偏移约束树为例，100 ms 下 74 个有局部峰但分数低于阈值，6 个无合适峰，2 个受间隔抑制；50 ms 下则为 69、96、1。取消阈值在完整时钟补回 50 个共同漏检，但计分变为 1363/3325/35，不能作为改进。100 ms 共同漏检有 27 个回合首拍，只有 7 个在前后 0.25 秒无 clean_seen 球心，提示需继续检查已有观测下的低置信度表示及峰定位。全部原事件、16776 组参考见证、288096 次标量投影和 96 组完整对照匹配已复核；没有改变参考、模型或首次独立结果。[共同漏检阶段、分数组成与完整解码对照](../results/hit_detection/common-miss-audit-v1/README.md)
 
+随后对训练输入作一致的击球 logit 下调，并设置等强度干净事件损失对照。增强组正常 BFMD 开发输出为 1303/69/95（±100 ms）、1216/156/182（±50 ms）；相对原对照多命中 4 拍，也多报 8 次，F1@100 从 94.20% 降到 94.08%。人工弱置信度压力下的开发召回率由 24.68% 提升到 91.13%，但正常输入仅补回两个既有共同漏检，15 段训练原片的 ±50 ms 命中从 201 降到 200，尚不能替代默认模型。337 项回归、原对照第一轮精确重放、82 个新检查点及全部评分格、45 次 MP4 API、三组 CLI 和原片／窗口独立匹配通过。完整记录保留人工压力与正常输入的区别及全部得失；原参考和首次独立结果不变，目标仍未达到。[置信度增强配对训练与压力对照](../results/hit_detection/confidence-augmentation-development-v1/README.md)
+
 ```powershell
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_v2.npz --mode multimodal --output hits-v2.json
 python -m badminton.hit_video "比赛片段.mp4" --model results/hit_detection/rally_hit_raw.npz --mode pose --output hits-pose.json

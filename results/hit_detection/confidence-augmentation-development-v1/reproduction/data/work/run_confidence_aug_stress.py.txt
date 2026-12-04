@@ -1,0 +1,22 @@
+from pathlib import Path
+import sys,time,subprocess,os,datetime
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from confidence_aug_common import *
+if sys.argv[1]=='freeze':
+    paths=[Path(__file__).resolve(),ROOT/'data/work/check_confidence_aug_stress.py',ROOT/'data/work/audit_background_candidate_stages.py',
+        ROOT/'data/work/hit_tree_rebase_v1/combined-complementarity.json',WORK/'plan.json']
+    write(WORK/'stress-plan.json',dict(frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        declaration='Added during the main training run after seeing partial progress through clean_extra14/weak_hit10. No recipe or selection change.',
+        scope='Five BFMD training and the same two exposed development full clocks. Compare selected models on normal inputs and artificial -2 hit-logit inputs. All labels/offsets/observations unchanged. Synthetic scores are stress diagnostics only, never actual video accuracy or selection. Also report original-input gained/lost references against the old selected fusion and recovery of the fixed six-output common-miss sets.',
+        files_sha256={p.relative_to(ROOT).as_posix():digest(p) for p in paths}))
+    print('Frozen additional stress diagnostic',digest(WORK/'stress-plan.json'));sys.exit(0)
+assert sys.argv[1]=='run';checked_plan();follow=read(WORK/'stress-plan.json')
+for name,h in follow['files_sha256'].items():assert digest(ROOT/name)==h,name
+cmd=[sys.executable,'-u','data/work/check_confidence_aug_stress.py'];started=time.perf_counter()
+with (WORK/'stress.stdout.bin').open('xb') as out,(WORK/'stress.stderr.bin').open('xb') as err:
+    process=subprocess.run(cmd,cwd=ROOT,stdout=out,stderr=err,env=dict(os.environ,OMP_NUM_THREADS='2',MKL_NUM_THREADS='2'),creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+write(WORK/'stress-process.json',dict(command=cmd,native_returncode=process.returncode,elapsed_s=time.perf_counter()-started,plan_sha256=digest(WORK/'stress-plan.json'),
+    stdout_sha256=digest(WORK/'stress.stdout.bin'),stderr_sha256=digest(WORK/'stress.stderr.bin')))
+print((WORK/'stress.stdout.bin').read_text(encoding='utf-8'),end='')
+if process.returncode:print((WORK/'stress.stderr.bin').read_text(encoding='utf-8'))
+print('stress native return',process.returncode,flush=True);sys.exit(process.returncode)

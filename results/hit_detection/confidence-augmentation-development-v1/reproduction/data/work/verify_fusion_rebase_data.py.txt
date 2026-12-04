@@ -1,0 +1,51 @@
+"""Re-infer every new base cache and independently reconstruct context samples."""
+from pathlib import Path
+import sys,time
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from fusion_rebase_common import *
+import numpy as np
+import torch
+from badminton import hit_rally_model as rally,hit_multimodal as visual
+from scripts.hit_fusion_rebase import REPLACED_KEYS
+from scripts.hit_event_projection import isolated_contact_frames
+from prepare_fusion_rebase import source_inputs,amended
+
+plan=checked_plan();torch.set_num_threads(2);started=time.perf_counter();original=read(SOURCE/'data.json');inputs=source_inputs(original)
+dataset=read(WORK/'dataset.json');checks=[];rows_checked=0
+assert read(WORK/'parent/data.json')==original
+for mode in plan['modes']:
+    assert digest(WORK/mode/'data.json')==dataset['models'][mode]['data_sha256']
+    data=read(WORK/mode/'data.json');model=rally.load_model(ROOT/BASES[mode]['path'],device='cpu')
+    for group in ('training','validation','raw_evaluation'):
+        assert [r['id'] for r in data[group]]==[r['id'] for r in original[group]]
+        for row,old in zip(data[group],original[group]):
+            assert digest(ROOT/old['path'])==old['sha256'] and digest(ROOT/row['path'])==row['sha256']
+            with np.load(ROOT/old['path'],allow_pickle=False) as src:previous={k:src[k].copy() for k in src.files}
+            with np.load(ROOT/row['path'],allow_pickle=False) as src:z={k:src[k].copy() for k in src.files}
+            assert set(z)==set(previous)
+            for key in set(z)-set(REPLACED_KEYS):np.testing.assert_array_equal(z[key],previous[key],err_msg=mode+'/'+row['id']+'/'+key)
+            clock,xy,size=inputs[group,row['id']];np.testing.assert_allclose(clock,z['times'],rtol=0,atol=1e-8)
+            runs=visual.main_view_runs(z['main_view']) if row['kind']=='raw' else [slice(0,len(clock))]
+            expected={k:np.zeros(len(clock),dtype=bool if k in ('eligible','clean_seen') else float) for k in PRED_KEYS}
+            for run in runs:
+                if run.stop-run.start<3:continue
+                values=rally.score_track(z['times'][run],xy[run],size,model)
+                for key in expected:expected[key][run]=values[key]
+            for key in expected:np.testing.assert_array_equal(z[key],expected[key],err_msg=mode+'/'+row['id']+'/'+key)
+            probabilities=np.clip(np.column_stack([z[k] for k in ('p_hit','p_serve','p_bounce','p_live')]),1e-6,1-1e-6)
+            heads=(np.clip(np.log(probabilities/(1-probabilities)),-8,8)/4).astype(np.float32)
+            view=z.get('main_view',np.ones(len(clock),bool));encoded=np.zeros_like(z['context'])
+            encoded[view]=heads[z['context_anchors'][view]].reshape(int(view.sum()),36)
+            np.testing.assert_array_equal(encoded,z['context'])
+            if group=='training':
+                kwargs=dict(main_view=z['main_view'],clean_seen=z['clean_seen']) if row['kind']=='raw' else {}
+                projection=isolated_contact_frames(z['times'],z['candidates'],z['offset_s'],**kwargs)
+                assert digest(ROOT/row['projection']['path'])==row['projection']['sha256']
+                with np.load(ROOT/row['projection']['path'],allow_pickle=False) as src:np.testing.assert_array_equal(projection,src['frames'])
+                assert amended(old,z,projection)==row['revised_supervision']
+                assert row['positive_bags']==old['positive_bags'] and row['negative_bags']==old['negative_bags']
+            checks.append(dict(mode=mode,group=group,id=row['id'],source_rows=len(clock)));rows_checked+=len(clock)
+        print('Verified',mode,group,flush=True)
+checked_plan();write(WORK/'data-verification.json',dict(all_checks_passed=True,checks=checks,source_rows_reinferred=rows_checked,
+    independent_context_sampling=True,elapsed_s=time.perf_counter()-started,plan_sha256=digest(WORK/'plan.json')))
+print('Fusion rebase data verified',len(checks),rows_checked,flush=True)

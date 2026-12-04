@@ -1,0 +1,23 @@
+from pathlib import Path
+import sys,json
+from hashlib import sha256
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from fusion_rebase_common import BASES,START,START_SHA,cached,policy,CASEFILE
+from evaluate_guarded_events import decode,summarize_counts
+WORK=ROOT/'data/work/hit_confidence_aug_v1'
+PARENT=ROOT/'data/work/hit_fusion_rebase_v1'
+BASE_MODE='hit_offset_anchor'
+BASE=BASES[BASE_MODE]
+MODES=('clean_extra','weak_hit')
+read=lambda p:json.loads(Path(p).read_bytes())
+digest=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+def write(path,value):
+    with Path(path).open('x',encoding='utf-8',newline='\n') as f:json.dump(value,f,indent=2,allow_nan=False);f.write('\n')
+def checked_plan():
+    plan=read(WORK/'plan.json')
+    for name,h in plan['files_sha256'].items():assert digest(ROOT/name)==h,name
+    return plan
+def load_networks(path,mode=None):
+    from badminton.hit_trajectory_package import load_model
+    return load_model(path,expected_base_sha256=BASE['sha256'],device='cpu')['networks']
+

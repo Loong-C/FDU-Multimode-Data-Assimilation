@@ -1,0 +1,94 @@
+"""Preserve all paired outcomes, including regressions and artificial stress."""
+from pathlib import Path
+import sys,gzip,shutil
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from confidence_aug_common import *
+ARCHIVE=ROOT/'results/hit_detection/confidence-augmentation-development-v1';assert not ARCHIVE.exists();plan=checked_plan()
+labels=('build','regression','verify_data','preflight',*MODES,'evaluate','windows','verify_training','mp4_cli','intervals','verify_outputs','stress')
+for label in labels:
+    status=read(WORK/(label+'-process.json'));assert status['native_returncode']==0,label
+    for suffix in ('stdout','stderr'):assert digest(WORK/(label+'.'+suffix+'.bin'))==status[suffix+'_sha256']
+for name in ('data-verification.json','preflight-verification.json','training-verification.json','output-metric-verification.json','stress-results.json'):assert read(WORK/name)['all_checks_passed']
+sources={}
+for file in WORK.glob('*plan.json'):
+    for name,h in read(file)['files_sha256'].items():
+        assert digest(ROOT/name)==h,name
+        if name.endswith('.py'):sources[name]=h
+ARCHIVE.mkdir();copies={};compression={};weights={};hashes={}
+def copy(path,name):
+    raw=path.read_bytes();target=ARCHIVE/name;target.parent.mkdir(parents=True,exist_ok=True)
+    if path.suffix=='.json' and len(raw)>50000:
+        target=target.with_suffix(target.suffix+'.gz');target.write_bytes(gzip.compress(raw,compresslevel=9,mtime=0))
+        compression[target.relative_to(ARCHIVE).as_posix()]=dict(source=path.relative_to(ROOT).as_posix(),uncompressed_sha256=digest(path),uncompressed_bytes=len(raw))
+    else:
+        shutil.copyfile(path,target);assert digest(path)==digest(target);copies[name]=dict(source=path.relative_to(ROOT).as_posix(),sha256=digest(path))
+for path in WORK.iterdir():
+    if path.is_file() and path.suffix!='.npz':copy(path,path.name)
+for name in ('predictions','cli'):
+    for path in (WORK/name).rglob('*'):
+        if path.is_file():copy(path,path.relative_to(WORK).as_posix())
+for mode in ('control',*MODES):
+    directory=PARENT/BASE_MODE if mode=='control' else WORK/mode
+    selection=read(directory/'selection.json');copy(directory/'selection.json',mode+'/selection.json')
+    for row in selection['history']:hashes[row['path']]=row['sha256']
+    targets=[('selected',ROOT/selection['portable_path'])]
+    if mode!='control':targets.append(('final',ROOT/selection['history'][-1]['path']))
+    for label,path in targets:
+        name=f'models/{mode}-{label}.npz';copy(path,name);weights[name]=dict(source=path.relative_to(ROOT).as_posix(),sha256=digest(path),base=BASE,
+            selected=label=='selected',note='Selected uses its chosen cutoff; final preserves epoch40 with provisional.65.')
+for name in sources:copy(ROOT/name,'reproduction/'+name+'.txt')
+for name in ('archive_confidence_augmentation.py','verify_confidence_aug_archive.py'):copy(ROOT/'data/work'/name,'reproduction/data/work/'+name+'.txt')
+write(ARCHIVE/'copies.json',copies);write(ARCHIVE/'compression.json',compression);write(ARCHIVE/'weight-locations.json',weights);write(ARCHIVE/'all-checkpoint-hashes.json',hashes)
+evaluation=read(WORK/'evaluation.json');windows=read(WORK/'windows.json');intervals=read(WORK/'intervals.json');stress=read(WORK/'stress-results.json')
+selections={mode:read((PARENT/BASE_MODE if mode=='control' else WORK/mode)/'selection.json') for mode in ('control',*MODES)}
+points=sorted({(r['selected']['epoch'],r['selected']['score_cutoff']) for r in selections.values()});paired=[]
+for epoch,cut in points:
+    for mode,selection in selections.items():
+        entry=next(r for r in selection['history'][epoch]['validation'] if r['score_cutoff']==cut)
+        paired.append(dict(mode=mode,epoch=epoch,cutoff=cut,scores=entry['scores'],checkpoint_sha256=selection['history'][epoch]['sha256']))
+write(ARCHIVE/'paired-score-grid.json',dict(scope='Post-hoc descriptive extraction at the union of the three selected epoch/cutoff pairs, from all retained previously verified score grids. No reselection or inference.',rows=paired))
+count=lambda row:'/'.join(str(row[k]) for k in ('tp','fp','fn'))
+lines=['# 击球置信度增强与等强度事件损失对照','',
+'上轮固定六组模型的共同漏检表现出偏低的基础击球分数。本轮在选定的偏移约束基础网络上训练融合层，检验一致降低训练输入的击球置信度，是否能改善模型对球路与姿态证据的利用。全部数据已用于训练或开发，不是独立测试。','',
+'## 固定训练方案','',
+'主方案 SHA-256 `'+digest(WORK/'plan.json')+'`，在新训练前冻结。两组均从旧 background33 的两个成员开始，40 轮 AdamW、学习率 0.0003、权重衰减 0.0001，种子 8649/18649。基础网络、输入观测、源时钟、候选、offset、正负组及所有参考不变。','',
+'control 复用上轮相同基础下的无新增事件损失训练；clean_extra 在原正负最大 logit BCE 上增加 0.5 倍相同事件项；weak_hit 增加等强度事件项，但只在这个新增项中使用衰减的击球头及其一致重算的基础 prior。两组额外项使用同一批正负组。原干净输入上的残差平方约束 0.005、未知背景教师约束 0.05 保留，未知背景没有新增标签。','',
+'衰减使用 p/(p+(1-p)exp(2))，只作用于基础模型 eligible 帧，保留精确 0/1 端点；每个训练来源全部时刻采用相同变换。九个采样时刻的击球头特征及基础复合 logit 都重算，包括与发球加分的交互；其他头、轨迹与手臂特征、门控、校时和监督均不变。输入变换本身不读取标签。正常推理没有这项扰动。','',
+'5721 个训练正组中，原最高 p_hit 低于 0.3 的有 171 组，增强后为 4646 组；中位数从 0.6734 降至 0.2181。这些是已有训练组，包含原片重复视图，不能当成新独立事件。165924 行输入逐行独立重组核验，其中 23 行仍只参与正事件监督。','',
+'先精确重放原对照完整第一轮 GPU 训练：24 组参数数组、全部损失与 RNG 散列、13 个阈值结果一致。新两组每轮行顺序和实际正负／背景／未用排序抽样与旧对照一致。模型始终绑定相同基础 SHA，不把旧树接到新融合包上。','',
+'## 原输入完整输出','',
+'选模只使用原始未扰动输入的两场 BFMD 完整开发时钟，在 41 轮 × 13 阈值中按 F1@100、F1@50、阈值接近 0.65、较早轮次、较小阈值选择。原片、窗口和区间仅诊断。计数为命中 / 多报 / 漏检。','',
+'| 训练 | 轮次 / 阈值 | BFMD 100 ms | BFMD 50 ms | 15 训练原片 100 ms | 15 训练原片 50 ms |','|---|---|---|---|---|---|']
+for mode,row in evaluation['models'].items():
+    selected=row['configuration']['selected'];lines.append('| '+mode+' | '+str(selected['epoch'])+' / '+str(selected['score_cutoff'])+' | '+' | '.join((count(row['bfmd_totals']['100']),count(row['bfmd_totals']['50']),count(row['raw_totals']['100ms']['all_confirmed']),count(row['raw_totals']['50ms']['all_confirmed'])))+' |')
+lines+=['',
+'弱击球增强选定 33 轮 / 0.65，100 ms 相对无新增项对照多命中 4 拍、也多报 8 次，F1 从 94.1987% 降至 94.0794%；等强度干净对照为 94.0963%。因此本轮未证明这种增强改善正常完整比赛检测。所选轮次与阈值不同，不能将配置差异全部归因于单一训练机制。','',
+'事后从完整已核验评分格提取同轮次、同阈值的六个条件，保存在 paired-score-grid.json，未重新选模。统一 33 / 0.65 时，旧对照为 1298/65/100、增强为 1303/69/95，有少量命中收益；统一 36 / 0.70 时，两者均命中 1299，但增强多报由 61 增至 72，未显示稳定改善。','',
+'| 训练 | 原轨迹窗口 100 ms | 原轨迹窗口 50 ms | 增强轨迹窗口 100 ms | 增强轨迹窗口 50 ms |','|---|---|---|---|---|']
+for mode,row in windows['models'].items():lines.append('| '+mode+' | '+' | '.join(count(row['variants'][v]['totals'][ms]) for v in ('raw','enhanced') for ms in ('100','50'))+' |')
+lines+=['',
+'窗口仍为九段训练来源的原 102 个 60 帧裁切，先裁切观测再重算时间特征，不启用手腕补拍，不重新运行像素跟踪器。控制组全部既有窗口逐项复现。','',
+'| 训练 | 福州旧点 100 ms | 最近区间 100 ms | 最远区间 100 ms | 旧点 50 ms | 最近区间 50 ms | 最远区间 50 ms |','|---|---|---|---|---|---|---|']
+for mode,row in intervals['models'].items():lines.append('| '+mode+' | '+' | '.join(count(row['summaries'][ms][kind]) for ms in ('100ms','50ms') for kind in ('current_point','nearest_interval','worst_interval'))+' |')
+lines+=['',
+'58 拍的既有像素区间不改为中点，也不据此修改参考。最近端与最远端是时刻敏感性，不是独立准确率。','',
+'## 人工弱置信度压力与逐拍得失','',
+'这一追加方案在主训练进行时、已观察到部分开发进度后单独冻结，明确是事后诊断；不改变训练或选模。在五场训练及两场开发的完整时钟比较原输入和同一种 -2 logit 输入，所有新增预测仍计分。人工扰动成绩不能替代实际视频成绩。','',
+'| 模型 | 来源 | 原输入 100 ms | 弱输入 100 ms | 原输入 50 ms | 弱输入 50 ms |','|---|---|---|---|---|---|']
+for mode,model in stress['models'].items():
+    for split,total in model['totals'].items():lines.append('| '+mode+' | '+split+' | '+' | '.join(count(total[c][ms]) for ms in ('100','50') for c in ('clean','weak_hit'))+' |')
+lines+=['','| 新训练 | 容差 ms | 相对 control 新命中 | 新漏检 | 补回原六组共同漏检 |','|---|---:|---:|---:|---:|']
+for mode,values in stress['transitions'].items():
+    for ms,row in values.items():lines.append('| '+mode+' | '+ms+' | '+str(row['gained'])+' | '+str(row['lost'])+' | '+str(row['old_common_recovered'])+' |')
+lines+=['',
+'人工衰减后的开发 100 ms 召回率，旧对照为 24.68%，增强组为 91.13%，其人工压力鲁棒性确实改善。但正常输入未改善，说明这一一致分数衰减并未充分覆盖真实难例。增强组在原输入下补回 2 个旧共同漏检，同时相对单一 control 新命中 11 拍、新漏 7 拍；不能把这两个集合混为一谈。下一步应检查真实观测与事件表示的缺口，不能继续只靠整体分数平移推定达到目标。','',
+'逐拍得失使用固定完整一对一分配，均来自原输入；共同漏检集合沿用前次六组输出的 82/166 个参考。不能只报告补回的拍数而忽略新漏检与多报。','',
+'## 核验与复现','',
+'337 项回归通过，包括六项输入衰减、上下文边界和复合 prior 一致性检查。82 个新检查点与全部 1066 项评分格由独立稀疏最大匹配复算，共 4264 个逐场双容差条件；选模和所选便携数组一致。45 次真实 MP4 API 事件列表与缓存解码逐项相同，三组 CLI 检查基础及融合散列绑定；1224 次窗口、90 次完整原片匹配独立复核。压力诊断另有 84 个完整比赛条件，核对最大匹配和最小总时差。所有执行保存原生退出码与字节日志。','',
+'全部 15 原片都用于训练，BFMD 发布观测受人工回合覆盖影响，本轮不能证明端到端整场盲测准确率。首次六片独立报告仍为 100 ms 97/2/1、50 ms 96/3/2，未重开；上游 TrackNet 已见过原片的限制保留。默认模型和参考未改，100% 目标尚未达到。','',
+'保存三组所选包及两份新末轮包；末轮包使用暂存 0.65 阈值，正式复算本轮所选配置应使用 selected。all-checkpoint-hashes.json 保留新旧全部 123 个逐轮包的来源散列。大量重复训练输入留在工作目录，可按冻结脚本和前序缓存重建。','',
+'恢复 reproduction 对应源码及方案所列前序数据，在新的空工作目录运行 prepare_confidence_augmentation.py freeze，随后用 run_confidence_augmentation.py 执行 build、verify_data、regression、preflight，再训练 clean_extra 和 weak_hit，完成 evaluate、windows、verify_training、mp4_cli、intervals、verify_outputs。追加压力诊断使用单独方案。禁止覆盖原结果或伪造旧散列。','',
+'integrity.json 核对归档文件，copies.json、compression.json 核对原文件与解压字节，weight-locations.json 保存权重绑定。','']
+(ARCHIVE/'README.md').write_text('\n'.join(lines),encoding='utf-8',newline='\n')
+write(ARCHIVE/'integrity.json',dict(files_sha256={p.relative_to(ARCHIVE).as_posix():digest(p) for p in sorted(ARCHIVE.rglob('*')) if p.is_file()}))
+print('Archived confidence augmentation',len(read(ARCHIVE/'integrity.json')['files_sha256'])+1,'files',len(weights),'weights',flush=True)

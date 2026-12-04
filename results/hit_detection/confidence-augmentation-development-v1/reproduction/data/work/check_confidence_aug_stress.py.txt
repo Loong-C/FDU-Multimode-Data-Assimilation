@@ -1,0 +1,59 @@
+"""Post-selection clean/synthetic diagnostics on five train and two dev clocks."""
+from pathlib import Path
+import sys,time,collections
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from confidence_aug_common import *
+import numpy as np
+import torch
+from scripts.hit_confidence_augmentation import weakened_fusion_inputs
+from evaluate_confidence_augmentation import selected_models
+from badminton import hit_trajectory_fusion as fusion
+from badminton.event_scores import event_metrics
+from audit_background_candidate_stages import minimum_cost_pairs,checked_counts
+
+plan=checked_plan();follow=read(WORK/'stress-plan.json')
+for name,h in follow['files_sha256'].items():assert digest(ROOT/name)==h,name
+torch.set_num_threads(2);started=time.perf_counter();data=read(PARENT/BASE_MODE/'data.json');models={};checks=0
+common=read(ROOT/'data/work/hit_tree_rebase_v1/combined-complementarity.json')['matches'];expected=read(WORK/'evaluation.json')['models']
+for mode,config in selected_models().items():
+    nets=load_networks(ROOT/config['path']);p=dict(policy(),score_cutoff=config['selected']['score_cutoff']);rows=[]
+    for split,record in [('train',r) for r in data['training'] if r['kind']=='bfmd']+[('development',r) for r in data['validation']]:
+        source=cached(record);refs=source['times'][record['references']];aug=weakened_fusion_inputs(source,p,logit_shift=plan['logit_shift']);conditions={}
+        for condition in ('clean','weak_hit'):
+            z=source if condition=='clean' else dict(source,p_hit=aug['p_hit'],fusion_x=aug['features'])
+            events=decode(z,p,nets,1.);det=np.asarray([e['time_s'] for e in events]);scores={}
+            if split=='development' and condition=='clean':assert events==next(r['events'] for r in expected[mode]['bfmd'] if r['match']==record['id'])
+            for ms in ('100','50'):
+                tol=int(ms)/1000;metric=event_metrics(refs,det,tol);pairs=minimum_cost_pairs(refs,det,tol);counts=checked_counts(refs,det,tol)
+                assert counts=={k:metric[k] for k in ('tp','fp','fn')} and len(pairs)==metric['tp']
+                assert abs(sum(abs(det[j]-refs[i]) for i,j in pairs)-sum(abs(e) for e in metric['signed_error_s']))<1e-8;checks+=1
+                matched={i for i,j in pairs};result=dict(counts=counts,matched_reference_indices=sorted(matched))
+                if split=='development':
+                    misses={r['reference_index'] for r in common[record['id']]['tolerances'][ms]['no_existing_prediction_nearby']}
+                    result['old_common_recovered']=sorted(misses&matched)
+                scores[ms]=result
+            conditions[condition]=dict(events=events,scores=scores)
+        rows.append(dict(id=record['id'],split=split,references=refs.tolist(),conditions=conditions))
+    totals={}
+    for split in ('train','development'):
+        totals[split]={condition:{ms:summarize_counts([r['conditions'][condition]['scores'][ms]['counts'] for r in rows if r['split']==split]) for ms in ('100','50')} for condition in ('clean','weak_hit')}
+    models[mode]=dict(configuration=config,rows=rows,totals=totals)
+    print(mode,totals,flush=True)
+transitions={}
+for mode in MODES:
+    result={}
+    for ms in ('100','50'):
+        details=[]
+        for old,new in zip(models['control']['rows'],models[mode]['rows']):
+            if old['split']!='development':continue
+            assert old['id']==new['id'] and old['references']==new['references']
+            a=old['conditions']['clean']['scores'][ms];b=new['conditions']['clean']['scores'][ms]
+            gained=sorted(set(b['matched_reference_indices'])-set(a['matched_reference_indices']));lost=sorted(set(a['matched_reference_indices'])-set(b['matched_reference_indices']))
+            details.append(dict(match=old['id'],gained_reference_indices=gained,lost_reference_indices=lost,old_common_recovered=b['old_common_recovered']))
+        result[ms]=dict(gained=sum(len(r['gained_reference_indices']) for r in details),lost=sum(len(r['lost_reference_indices']) for r in details),
+            old_common_recovered=sum(len(r['old_common_recovered']) for r in details),matches=details)
+    transitions[mode]=result
+for name,h in follow['files_sha256'].items():assert digest(ROOT/name)==h,name
+write(WORK/'stress-results.json',dict(all_checks_passed=True,models=models,transitions=transitions,independent_conditions=checks,
+    scope=follow['scope'],elapsed_s=time.perf_counter()-started,main_plan_sha256=digest(WORK/'plan.json'),stress_plan_sha256=digest(WORK/'stress-plan.json')))
+print('Clean-reference transitions',transitions,flush=True)

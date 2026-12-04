@@ -1,0 +1,124 @@
+{
+  "models": {
+    "control": {
+      "configuration": {
+        "base": {
+          "path": "results/hit_detection/hit-focused-distillation-development-v1/models/hit_offset_anchor-epoch-3.npz",
+          "sha256": "d4d5c5bdfc47cc0a2db74579884acbe7ee297ca89ce655a73f6f37daca6d7186"
+        },
+        "selected": {
+          "epoch": 36,
+          "score_cutoff": 0.7,
+          "strength": 1.0,
+          "scores": {
+            "50ms": {
+              "tp": 1212,
+              "fp": 148,
+              "fn": 186,
+              "precision": 0.8911764705882353,
+              "recall": 0.8669527896995708,
+              "f1": 0.8788977519941987
+            },
+            "100ms": {
+              "tp": 1299,
+              "fp": 61,
+              "fn": 99,
+              "precision": 0.9551470588235295,
+              "recall": 0.9291845493562232,
+              "f1": 0.9419869470630892
+            }
+          },
+          "path": "data/work/hit_fusion_rebase_v1/hit_offset_anchor/models/epoch-36.npz",
+          "sha256": "95595a75d83e93325b1fd198df82287cb776abbf003cafb380c6f5d541a7175d"
+        },
+        "path": "data/work/hit_fusion_rebase_v1/hit_offset_anchor/selected.npz",
+        "sha256": "fb86f080885ace335ff0f3fa5d44fe4b089a3be2e361dd726297fe3d8794086d"
+      },
+      "clip": "1_03_02",
+      "events": 16,
+      "exact_api_events": true,
+      "native_returncode": 0,
+      "prediction_sha256": "2a960361a9d309324c0bb936ad4f733fbacf0991506d07b5453e7e9cb94300c0"
+    },
+    "clean_extra": {
+      "configuration": {
+        "base": {
+          "path": "results/hit_detection/hit-focused-distillation-development-v1/models/hit_offset_anchor-epoch-3.npz",
+          "sha256": "d4d5c5bdfc47cc0a2db74579884acbe7ee297ca89ce655a73f6f37daca6d7186"
+        },
+        "selected": {
+          "epoch": 36,
+          "score_cutoff": 0.7,
+          "strength": 1.0,
+          "scores": {
+            "50ms": {
+              "tp": 1212,
+              "fp": 151,
+              "fn": 186,
+              "precision": 0.8892149669845928,
+              "recall": 0.8669527896995708,
+              "f1": 0.877942774357117
+            },
+            "100ms": {
+              "tp": 1299,
+              "fp": 64,
+              "fn": 99,
+              "precision": 0.9530447542186353,
+              "recall": 0.9291845493562232,
+              "f1": 0.9409634190510685
+            }
+          },
+          "path": "data/work/hit_confidence_aug_v1/clean_extra/models/epoch-36.npz",
+          "sha256": "595d88c833f683bbb24545736ff8fd115a80c8fa7d40476e687e6294575c67f9"
+        },
+        "path": "data/work/hit_confidence_aug_v1/clean_extra/selected.npz",
+        "sha256": "7409b26e4c9d6986680eabe35941fa92925c7c448dc4a08b8a73e62b0c911f0a"
+      },
+      "clip": "1_03_02",
+      "events": 16,
+      "exact_api_events": true,
+      "native_returncode": 0,
+      "prediction_sha256": "7b11b0e337f9675ff66ef87afd380dcb0117086c692362f5e49af2b2d7ab5c04"
+    },
+    "weak_hit": {
+      "configuration": {
+        "base": {
+          "path": "results/hit_detection/hit-focused-distillation-development-v1/models/hit_offset_anchor-epoch-3.npz",
+          "sha256": "d4d5c5bdfc47cc0a2db74579884acbe7ee297ca89ce655a73f6f37daca6d7186"
+        },
+        "selected": {
+          "epoch": 33,
+          "score_cutoff": 0.65,
+          "strength": 1.0,
+          "scores": {
+            "50ms": {
+              "tp": 1216,
+              "fp": 156,
+              "fn": 182,
+              "precision": 0.8862973760932945,
+              "recall": 0.8698140200286123,
+              "f1": 0.8779783393501805
+            },
+            "100ms": {
+              "tp": 1303,
+              "fp": 69,
+              "fn": 95,
+              "precision": 0.9497084548104956,
+              "recall": 0.9320457796852647,
+              "f1": 0.9407942238267148
+            }
+          },
+          "path": "data/work/hit_confidence_aug_v1/weak_hit/models/epoch-33.npz",
+          "sha256": "423cc0ff98f2c05c63134260d0f5bee9d52c75971b9b3f2b83bc2d130531f299"
+        },
+        "path": "data/work/hit_confidence_aug_v1/weak_hit/selected.npz",
+        "sha256": "423cc0ff98f2c05c63134260d0f5bee9d52c75971b9b3f2b83bc2d130531f299"
+      },
+      "clip": "1_03_02",
+      "events": 16,
+      "exact_api_events": true,
+      "native_returncode": 0,
+      "prediction_sha256": "c71764f9aeac012782b8278729f87dfc017ac5610ddbadaae422cb44a9b6d12b"
+    }
+  }
+}

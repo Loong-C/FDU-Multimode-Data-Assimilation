@@ -1,0 +1,56 @@
+"""Verify every checkpoint, selection, RNG trace and independent score grid."""
+from pathlib import Path
+import sys,time
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from confidence_aug_common import *
+import numpy as np
+import torch
+from badminton import hit_trajectory_package as package,hit_trajectory_fusion as fusion
+from audit_background_candidate_stages import checked_counts
+plan=checked_plan();torch.set_num_threads(2);started=time.perf_counter();previous=read(PARENT/BASE_MODE/'selection.json');data=read(PARENT/BASE_MODE/'data.json')
+validation=[(r,cached(r)) for r in data['validation']];checks=0;models={}
+for mode in MODES:
+    assert read(WORK/(mode+'-process.json'))['native_returncode']==0
+    selection=read(WORK/mode/'selection.json');assert len(selection['history'])==plan['epochs']+1
+    best=None;array_count=0
+    for epoch,row in enumerate(selection['history']):
+        assert row['epoch']==epoch and digest(ROOT/row['path'])==row['sha256']
+        for key in ('row_permutation_sha256','all_sampling_draws_sha256','uniform_draw_sha256'):assert row[key]==previous['history'][epoch][key]
+        for key in ('member_losses','background_square_errors','extra_event_losses'):
+            assert all(np.isfinite(v) and v>=0 for v in row[key])
+        with np.load(ROOT/row['path'],allow_pickle=False) as z:
+            for k in z.files:
+                if k.startswith(('m0_','m1_')):assert np.isfinite(z[k]).all();array_count+=1
+        model=package.load_model(ROOT/row['path'],expected_base_sha256=BASE['sha256'],device='cpu')
+        assert model['training_plan_sha256']==digest(WORK/'plan.json') and model['training_epoch']==epoch
+        if epoch==0:
+            old=package.load_model(ROOT/previous['history'][0]['path'],expected_base_sha256=BASE['sha256'],device='cpu')
+            for a,b in zip(model['networks'],old['networks']):
+                for key,value in a.state_dict().items():np.testing.assert_array_equal(value.numpy(),b.state_dict()[key].numpy())
+        scored=[]
+        for source,z in validation:
+            score,pred=fusion.calibrated_scores(z,z['fusion_x'],z['pose_features'],z['gate'],z['candidates'],model['networks'],policy(),strength=1.)
+            scored.append((source,z,score,pred))
+        assert len(row['validation'])==len(plan['cutoffs'])
+        for entry,cut in zip(row['validation'],plan['cutoffs']):
+            assert entry['epoch']==epoch and entry['score_cutoff']==cut
+            totals={'50ms':[],'100ms':[]}
+            from badminton.hit_rally_model import decode_events
+            p=dict(policy(),score_cutoff=cut)
+            for source,z,score,pred in scored:
+                events=decode_events(z['times'],score,pred,**{k:p[k] for k in ('score_cutoff','separation_s','offset_gain')})
+                refs=z['times'][source['references']];det=np.asarray([e['time_s'] for e in events])
+                for ms in (50,100):totals[str(ms)+'ms'].append(checked_counts(refs,det,ms/1000));checks+=1
+            actual={key:summarize_counts(v) for key,v in totals.items()};assert actual==entry['scores']
+            key=(actual['100ms']['f1'],actual['50ms']['f1'],-abs(cut-.65),-epoch,-cut)
+            if best is None or key>best[0]:best=(key,dict(entry,path=row['path'],sha256=row['sha256']))
+        if epoch%10==0:print('Verified',mode,epoch,flush=True)
+    assert best[1]==selection['selected']
+    picked=package.load_model(ROOT/selection['selected']['path'],expected_base_sha256=BASE['sha256'],device='cpu')
+    final=package.load_model(ROOT/selection['portable_path'],expected_base_sha256=BASE['sha256'],device='cpu')
+    assert digest(ROOT/selection['portable_path'])==selection['portable_sha256'] and final['score_cutoff']==selection['selected']['score_cutoff']
+    for a,b in zip(picked['networks'],final['networks']):
+        for key,value in a.state_dict().items():np.testing.assert_array_equal(value.numpy(),b.state_dict()[key].numpy())
+    models[mode]=dict(checkpoints=len(selection['history']),finite_parameter_arrays=array_count,selected=selection['selected'])
+checked_plan();write(WORK/'training-verification.json',dict(all_checks_passed=True,models=models,independent_match_conditions=checks,elapsed_s=time.perf_counter()-started))
+print('All training products verified',checks,flush=True)

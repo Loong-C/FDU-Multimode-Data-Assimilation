@@ -1,0 +1,23 @@
+from pathlib import Path
+import sys,subprocess,datetime,time,os
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from confidence_aug_common import *
+label=sys.argv[1];checked_plan()
+commands={'build':['data/work/prepare_confidence_augmentation.py','build'],'verify_data':['data/work/verify_confidence_aug_data.py'],
+    'preflight':['data/work/train_confidence_augmentation.py','preflight'],'clean_extra':['data/work/train_confidence_augmentation.py','clean_extra'],
+    'weak_hit':['data/work/train_confidence_augmentation.py','weak_hit'],'evaluate':['data/work/evaluate_confidence_augmentation.py'],
+    'windows':['data/work/check_confidence_aug_windows.py'],'verify_training':['data/work/verify_confidence_aug_training.py'],
+    'mp4_cli':['data/work/check_confidence_aug_cli.py'],'intervals':['data/work/check_confidence_aug_intervals.py'],
+    'verify_outputs':['data/work/verify_confidence_aug_outputs.py'],
+    'regression':['-m','unittest','discover','-s','scripts','-p','validate_hit*.py']}
+cmd=[sys.executable,'-u',*commands[label]];started=time.perf_counter();when=datetime.datetime.now(datetime.timezone.utc).isoformat()
+env=dict(os.environ,OMP_NUM_THREADS='2',MKL_NUM_THREADS='2',CUBLAS_WORKSPACE_CONFIG=':4096:8')
+with (WORK/(label+'.stdout.bin')).open('xb') as out,(WORK/(label+'.stderr.bin')).open('xb') as err:
+    child=subprocess.Popen(cmd,cwd=ROOT,stdout=subprocess.PIPE,stderr=err,env=env,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+    for line in iter(child.stdout.readline,b''):
+        out.write(line);out.flush();print(line.decode(errors='replace').rstrip(),flush=True)
+    code=child.wait()
+write(WORK/(label+'-process.json'),dict(command=cmd,started_utc=when,elapsed_s=time.perf_counter()-started,native_returncode=code,
+    plan_sha256=digest(WORK/'plan.json'),stdout_sha256=digest(WORK/(label+'.stdout.bin')),stderr_sha256=digest(WORK/(label+'.stderr.bin'))))
+if code:print((WORK/(label+'.stderr.bin')).read_bytes().decode(errors='replace'))
+print(label,'native return',code,flush=True);sys.exit(code)

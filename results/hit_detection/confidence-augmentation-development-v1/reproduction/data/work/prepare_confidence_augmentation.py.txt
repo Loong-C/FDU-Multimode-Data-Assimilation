@@ -1,0 +1,68 @@
+"""Freeze paired clean/weak-hit event training and assemble only synthetic inputs."""
+from pathlib import Path
+import sys,datetime,subprocess,time
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from confidence_aug_common import *
+import numpy as np
+from scripts.hit_confidence_augmentation import weakened_fusion_inputs
+from badminton.hit_temporal_calibration import base_logits
+
+def freeze():
+    assert not WORK.exists();parent=read(PARENT/'plan.json');data=read(PARENT/BASE_MODE/'data.json')
+    archive=ROOT/'results/hit_detection/fusion-rebase-development-v1'
+    ledger=read(archive/'integrity.json')['files_sha256']
+    assert all(digest(archive/name)==h for name,h in ledger.items())
+    old_selection=read(archive/'compression.json')[BASE_MODE+'/selection.json.gz']
+    assert old_selection['uncompressed_sha256']==digest(PARENT/BASE_MODE/'selection.json')
+    files=set(parent['files_sha256'])
+    files.update(('scripts/hit_confidence_augmentation.py','scripts/validate_hit_confidence_augmentation.py',
+        'results/hit_detection/common-miss-audit-v1/results.json.gz','results/hit_detection/common-miss-audit-v1/verification.json',
+        'results/hit_detection/common-miss-audit-v1/integrity.json','results/hit_detection/fusion-rebase-development-v1/integrity.json'))
+    files.update('data/work/'+s for s in ('confidence_aug_common.py','prepare_confidence_augmentation.py','verify_confidence_aug_data.py',
+        'train_confidence_augmentation.py','run_confidence_augmentation.py','evaluate_confidence_augmentation.py',
+        'check_confidence_aug_windows.py','verify_confidence_aug_training.py','create_confidence_followups.py',
+        'check_confidence_aug_cli.py','check_confidence_aug_intervals.py','verify_confidence_aug_outputs.py'))
+    files.update(('results/hit_detection/fuzhou-reference-sensitivity/score_model_sensitivity.py',
+        'results/hit_detection/fuzhou-reference-review/proposal.json','results/hit_detection/fuzhou-reference-review/sources.json',
+        'data/work/hit_fusion_rebase_v1/windows.json','data/work/hit_fusion_rebase_v1/intervals.json'))
+    files.update(p.relative_to(ROOT).as_posix() for p in (PARENT/'plan.json',PARENT/'dataset.json',PARENT/'data-verification.json',
+        PARENT/BASE_MODE/'data.json',PARENT/BASE_MODE/'selection.json',PARENT/'evaluation.json'))
+    prior=read(PARENT/BASE_MODE/'selection.json')
+    for row in prior['history']:
+        assert digest(ROOT/row['path'])==row['sha256'];files.add(row['path'])
+    for group in ('training','validation','raw_evaluation'):
+        for row in data[group]:files.add(row['path'])
+    config={k:parent[k] for k in ('epochs','seeds','batch_size','bags_per_class_per_step','background_per_step','rank_pairs_per_step',
+        'rank_rng_seed_offset','learning_rate','weight_decay','residual_square_penalty','background_penalty','cutoffs','threads','device')}
+    config.update(frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),git_head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+        base=BASE,base_mode=BASE_MODE,modes=list(MODES),logit_shift=2.,extra_event_coefficient=.5,
+        warm_start=dict(path=START.relative_to(ROOT).as_posix(),sha256=START_SHA),
+        hypothesis='Common development misses have low hit confidence before fusion. Train a label-preserving weak-hit input condition to test greater use of trajectory/pose. Fixed2 log-odds shift maps approximately.69 to.23; chosen from the already exposed diagnostic, not a blind claim.',
+        augmentation='For every training source, attenuate p_hit only where original base eligible, p/(p+(1-p)*exp(2)). Keep exact0/1 endpoints, all other heads/offsets/observations/masks/references/group memberships unchanged. Recompute all nine hit-context samples at original anchors and recompute the full composite prior including serve interaction. Same shift across each full source; no reference determines the perturbation.',
+        objective='Original clean event mean loss plus.5 extra event mean loss on exactly the same sampled positive/negative bags. clean_extra uses clean logits; weak_hit uses coherent synthetic head inputs and base margins. Original clean residual regularizer.005 and clean unknown-background teacher prior.05 remain. Synthetic inputs receive no invented background labels and no extra regularizer.',
+        comparison='Reuse original hit_offset_anchor fusion epoch0..40 as no-extra control. New two modes both start at background33, same2member seeds, sampling draws,40epochs and13cutoffs as control. Replay entire control epoch1 exactly before new training. Extra loss strength is matched between clean_extra and weak_hit; their only difference is the synthetic hit input.',
+        selection='Same two full-clock BFMD development matches, unperturbed inputs only. F1@100,F1@50,cutoff nearest.65,earlier epoch,smaller cutoff. Keep all41checkpoints and13cutoffs. No raw/window/interval selection.',
+        downstream='All15training MP4 API,selected-model CLI,original102raw/enhanced windows,pixel interval sensitivity, independent assignments. New packages bind unchanged selected hit_offset_anchor base; old tree packages cannot be reused with new fusion. No independent first test reopened; no default change from development fit alone.',
+        files_sha256={p:digest(ROOT/p) for p in sorted(files)})
+    WORK.mkdir();write(WORK/'plan.json',config);print('Frozen confidence augmentation',digest(WORK/'plan.json'),flush=True)
+
+def build():
+    plan=checked_plan();started=time.perf_counter();data=read(PARENT/BASE_MODE/'data.json');parts=[];extras=[];checks=[];clean_hit=[];weak_hit=[];extra_hit=[];extra_weak=[]
+    for row in data['training']:
+        assert row['split']=='train';z=cached(row);out=weakened_fusion_inputs(z,policy(),logit_shift=plan['logit_shift'])
+        ids=np.flatnonzero(z['candidates']&z['loss_mask']);more=np.asarray(row['revised_supervision']['added_supervised_candidate_frames'],int)
+        def piece(index):return dict(x=out['features'][index],base=out['base_logits'][index].astype(np.float32))
+        parts.append(piece(ids));clean_hit.append(z['p_hit'][ids]);weak_hit.append(out['p_hit'][ids])
+        if len(more):extras.append(piece(more));extra_hit.append(z['p_hit'][more]);extra_weak.append(out['p_hit'][more])
+        checks.append(dict(id=row['id'],source_sha256=row['sha256'],original_frames=ids.tolist(),extra_frames=more.tolist(),
+            context_changed_values=int((out['features'][:,:36]!=z['context']).sum()),prior_changed_frames=int((out['base_logits']!=base_logits(z,policy())[0]).sum())))
+    tensors={k:np.concatenate([part[k] for part in parts+extras]) for k in ('x','base')}
+    tensors.update(clean_p_hit=np.concatenate(clean_hit+extra_hit),weak_p_hit=np.concatenate(weak_hit+extra_weak))
+    assert tensors['x'].shape==(165924,244) and tensors['base'].shape==(165924,)
+    target=WORK/'synthetic-inputs.npz';assert not target.exists();np.savez_compressed(target,**tensors)
+    checked_plan();write(WORK/'dataset.json',dict(training_source_sha256=digest(PARENT/BASE_MODE/'data.json'),synthetic_sha256=digest(target),
+        rows=165924,original_regularized_rows=165901,positive_only_extra_rows=23,records=checks,
+        arrays={k:dict(shape=list(v.shape),dtype=str(v.dtype),sha256=sha256(v.tobytes()).hexdigest()) for k,v in tensors.items()},elapsed_s=time.perf_counter()-started))
+    print('Built synthetic training inputs',tensors['x'].shape,flush=True)
+
+if __name__=='__main__':{'freeze':freeze,'build':build}[sys.argv[1]]()

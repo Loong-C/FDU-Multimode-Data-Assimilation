@@ -1,0 +1,136 @@
+"""Regenerate only base-derived fusion inputs and projection-dependent amendments."""
+from pathlib import Path
+import sys,datetime,subprocess,time,copy
+ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT),str(Path(__file__).parent)]
+from fusion_rebase_common import *
+import numpy as np
+import torch
+from badminton import hit_rally_model as rally,hit_trajectory_fusion as fusion
+from scripts.hit_fusion_rebase import replace_base_outputs,REPLACED_KEYS
+from scripts.hit_event_projection import isolated_contact_frames
+from scripts.hit_supervision_revision import revise_contact_groups
+from scripts.hit_training_data import iter_matches
+from scripts.train_hit_raw_adaptation import load_raw_training
+from scripts.hit_exposed_training import load_exposed_raw_training
+from prepare_arm_fusion_v1 import raw_case,score_camera_runs
+
+def freeze():
+    assert not WORK.exists()
+    prior=read(SOURCE/'plan.json');data=read(SOURCE/'data.json')
+    files=set(prior['source_files_sha256'])
+    files.update(p.relative_to(ROOT).as_posix() for p in (SOURCE/'data.json',SOURCE/'selection.json',SOURCE/'evaluation.json',OBSERVATIONS,START,CASEFILE))
+    control_hashes=read(ROOT/'results/hit_detection/confirmed-supervision-development-v1/all-checkpoint-hashes.json')
+    files.add('results/hit_detection/confirmed-supervision-development-v1/all-checkpoint-hashes.json')
+    for epoch in range(41):
+        relative=f'models/revised_control-epoch-{epoch:02d}.npz';path=SOURCE/relative
+        assert digest(path)==control_hashes[relative]
+        files.add(path.relative_to(ROOT).as_posix())
+    files.update(item['path'] for item in BASES.values())
+    for group in ('training','validation','raw_evaluation'):
+        for row in data[group]:
+            files.add(row['path'])
+            if 'projection' in row:files.add(row['projection']['path'])
+            if 'background' in row:files.add((BACKGROUND/row['background']['path']).relative_to(ROOT).as_posix())
+    files.update(p.relative_to(ROOT).as_posix() for p in (ROOT/'badminton').glob('*.py'))
+    files.update(('scripts/hit_fusion_rebase.py','scripts/validate_hit_fusion_rebase.py',
+        'data/work/fusion_rebase_common.py','data/work/prepare_fusion_rebase.py','data/work/train_fusion_rebase.py',
+        'data/work/evaluate_fusion_rebase.py','data/work/verify_fusion_rebase_data.py','data/work/run_fusion_rebase.py'))
+    plan=dict(frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),git_head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+        bases=BASES,modes=['full_teacher','hit_offset_anchor'],epochs=40,seeds=[8649,18649],batch_size=2048,
+        bags_per_class_per_step=64,background_per_step=512,rank_pairs_per_step=64,rank_rng_seed_offset=700000,
+        learning_rate=.0003,weight_decay=.0001,residual_square_penalty=.005,background_penalty=.05,
+        cutoffs=[round(float(x),2) for x in np.arange(.35,.951,.05)],threads=2,device='cuda',
+        warm_start=dict(path=START.relative_to(ROOT).as_posix(),sha256=START_SHA),
+        hypothesis='Test whether improvements in selected new base networks survive task training of the existing trajectory/arm fusion. Both new bases are prior development selections, not new blind choices. No old bound fusion/tree package is silently loaded against a new base.',
+        inputs='Recompute full-clock base probabilities/offset and36head-context features on all39original training,2development and15raw records. Reproduce every old-base cache exactly first. Keep original clocks, raw/enhanced observations, normalized trajectory, pose/motion/gate, context anchors, candidates, targets and masks unchanged. Verify base normalization and decoder parameters identical.',
+        supervision='Reuse original5715source-clock positive groups and21486legacy negative groups. Replay the existing four raw-reference amendments against the new isolated decoder projections; their memberships and positive-only extra row count may change. Keep all references and original165901regularized rows; record every revised membership delta. Do not regenerate point Gaussian targets or add labels. The old source-clock positives intentionally remain unchanged, matching the previous revised_control objective.',
+        background='Use the same23089BFMDtraining unknown-background rows and original frozen member residual targets from the earlier guarded-event experiment. They are a residual consistency prior, not negative labels; retain them exactly to match the reused control recipe. New base margins may change overall background scores.',
+        training='Warm-start both members from old background epoch33 parameters with newly initialized AdamW. Identical original row orders and uniform bag/background/rank RNG draws to previous revised_control; consume unused rank draws but no ranking term. Mean positive/negative maximum-logit BCE plus original residual/background penalties. GPUFP32 deterministic; nativeCPU2 inference. Save every ensemble epoch0..40 with explicit new base binding.',
+        control='Reuse original revised_control41checkpoints and all13cutoff scores from confirmed-supervision experiment. The original base cached arrays, amended groups and training tensors must be exactly reproduced; independently replay the entire first GPU epoch, requiring exact parameter arrays, all13cutoff entries, losses and RNG hashes before training the new bases.',
+        selection='Same two full-clock BFMD development matches: F1@100,F1@50,cutoff nearest.65,earlier epoch,smaller cutoff. Choose separately for each new base over41epochs*13cutoffs. All15raw clips,102fixedwindows,pixelintervals remain diagnostics; no independent test reopened. Follow-up tree training requires a newly bound tree and is not represented by this fusion-only result.',
+        files_sha256={p:digest(ROOT/p) for p in sorted(files)})
+    for mode,item in BASES.items():assert digest(ROOT/item['path'])==item['sha256'],mode
+    WORK.mkdir();write(WORK/'plan.json',plan);print('Frozen fusion rebase',digest(WORK/'plan.json'),flush=True)
+
+def source_inputs(data):
+    matches={m['match']:m for split in ('train','validation') for m in iter_matches(split)}
+    original,_=load_raw_training();exposed,_=load_exposed_raw_training();records={r['id']:r for r in original+exposed}
+    observations=read(OBSERVATIONS);full={}
+    for case in read(CASEFILE)['rows']:
+        t,raw,enhanced,filtered,cues,pose,source=raw_case(case)
+        assert source==observations['sources'][case['tag']]
+        full[case['tag']]=(t,enhanced,cues['image_size'])
+    result={}
+    for group in ('training','validation','raw_evaluation'):
+        for row in data[group]:
+            if row['kind']=='bfmd':
+                m=matches[row['id']];assert m['source_start_frame']==0
+                result[group,row['id']]=(np.arange(len(m['xy_px']))/m['fps'],m['xy_px'],m['image_size'])
+            elif group=='training':
+                r=records[row['id']];result[group,row['id']]=(r['times_s'],r['xy_px'],r['image_size'])
+            else:result[group,row['id']]=full[row['id']]
+    return result
+
+def amended(row,z,projection):
+    revisions=row['revised_supervision']['applied_revisions']
+    value=revise_contact_groups(z['times'],z['candidates'],z['loss_mask'],projection,
+        row['positive_bags'],row['negative_bags']['legacy'],row['local_ranking']['pairs'],revisions,
+        positive_radius_s=.05,negative_guard_s=.1)
+    effective=value.pop('effective_loss_mask')
+    value['effective_loss_mask_sha256']=sha256(effective.tobytes()).hexdigest();value['applied_revisions']=copy.deepcopy(revisions)
+    return value
+
+def build():
+    plan=checked_plan();started=time.perf_counter();assert not (WORK/'dataset.json').exists();torch.set_num_threads(2)
+    original=read(SOURCE/'data.json');inputs=source_inputs(original);models={name:rally.load_model(ROOT/item['path'],device='cpu') for name,item in BASES.items()}
+    for name,model in models.items():
+        for key in ('center','scale','pre_serve_window_s','norm_scope','version','score_cutoff','separation_s','bounce_weight','live_weight','serve_boost','offset_gain'):
+            np.testing.assert_array_equal(model[key],models['parent'][key])
+    ledger={};old_checks=[]
+    for name,model in models.items():
+        destination=WORK/name;destination.mkdir();(destination/'cache').mkdir();(destination/'projections').mkdir()
+        data=copy.deepcopy(original);rows_changed=[];totals=dict(positive_groups=0,negative_groups=0,ranking_pairs=0,added_supervised_candidate_frames=0,touched_records=0)
+        for group in ('training','validation','raw_evaluation'):
+            data[group]=[]
+            for i,row in enumerate(original[group]):
+                assert digest(ROOT/row['path'])==row['sha256']
+                with np.load(ROOT/row['path'],allow_pickle=False) as src:z={k:src[k].copy() for k in src.files}
+                clock,xy,size=inputs[group,row['id']];np.testing.assert_allclose(clock,z['times'],rtol=0,atol=1e-8)
+                trajectory,_=fusion.trajectory_features(z['times'],xy,size,models['parent'],z.get('main_view',np.ones(len(clock),bool)))
+                np.testing.assert_array_equal(trajectory,z['trajectory'])
+                preds=score_camera_runs(z['times'],xy,size,z['main_view'],model) if row['kind']=='raw' else rally.score_track(z['times'],xy,size,model)
+                updated=replace_base_outputs(z,preds)
+                if name=='parent':
+                    for key in z:np.testing.assert_array_equal(updated[key],z[key],err_msg=row['id']+'/'+key)
+                    old_checks.append(dict(group=group,id=row['id'],arrays_exact=list(z)))
+                for key in set(z)-set(REPLACED_KEYS):np.testing.assert_array_equal(updated[key],z[key])
+                info=copy.deepcopy(row)
+                if name!='parent':
+                    path=destination/'cache'/f'{group}-{i:02d}.npz';np.savez_compressed(path,**updated)
+                    info.update(path=path.relative_to(ROOT).as_posix(),sha256=digest(path),original_cache_sha256=row['sha256'])
+                if group=='training':
+                    kwargs=dict(main_view=updated['main_view'],clean_seen=updated['clean_seen']) if row['kind']=='raw' else {}
+                    projection=isolated_contact_frames(updated['times'],updated['candidates'],updated['offset_s'],**kwargs)
+                    revision=amended(row,updated,projection)
+                    if name=='parent':
+                        assert digest(ROOT/row['projection']['path'])==row['projection']['sha256']
+                        with np.load(ROOT/row['projection']['path'],allow_pickle=False) as src:np.testing.assert_array_equal(projection,src['frames'])
+                        assert revision==row['revised_supervision'],row['id']
+                    else:
+                        path=destination/'projections'/f'{i:02d}.npz';np.savez_compressed(path,frames=projection)
+                        info['projection']=dict(path=path.relative_to(ROOT).as_posix(),sha256=digest(path));info['revised_supervision']=revision
+                    for key in ('positive_groups','negative_groups','ranking_pairs','added_supervised_candidate_frames'):totals[key]+=len(revision[key])
+                    totals['touched_records']+=int(bool(revision['applied_revisions']))
+                    if revision!=row['revised_supervision']:rows_changed.append(dict(id=row['id'],before=row['revised_supervision'],after=revision))
+                data[group].append(info)
+            print(name,group,len(data[group]),'records',flush=True)
+        if name=='parent':
+            assert data==original and totals==original['revision_totals']
+        else:data.update(plan_sha256=digest(WORK/'plan.json'),original_data_sha256=digest(SOURCE/'data.json'),base_model=BASES[name],revision_totals=totals)
+        write(destination/'data.json',data)
+        ledger[name]=dict(data_sha256=digest(destination/'data.json'),counts={g:len(data[g]) for g in ('training','validation','raw_evaluation')},revision_totals=totals,membership_changes=rows_changed)
+    checked_plan();write(WORK/'dataset.json',dict(plan_sha256=digest(WORK/'plan.json'),models=ledger,old_base_exact_cache_checks=old_checks,
+        elapsed_s=time.perf_counter()-started))
+    print('Built fusion rebase data',time.perf_counter()-started,flush=True)
+
+if __name__=='__main__':{'freeze':freeze,'build':build}[sys.argv[1]]()

@@ -1,0 +1,65 @@
+{
+  "all_checks_passed": true,
+  "models": {
+    "clean_extra": {
+      "checkpoints": 41,
+      "finite_parameter_arrays": 984,
+      "selected": {
+        "epoch": 36,
+        "score_cutoff": 0.7,
+        "strength": 1.0,
+        "scores": {
+          "50ms": {
+            "tp": 1212,
+            "fp": 151,
+            "fn": 186,
+            "precision": 0.8892149669845928,
+            "recall": 0.8669527896995708,
+            "f1": 0.877942774357117
+          },
+          "100ms": {
+            "tp": 1299,
+            "fp": 64,
+            "fn": 99,
+            "precision": 0.9530447542186353,
+            "recall": 0.9291845493562232,
+            "f1": 0.9409634190510685
+          }
+        },
+        "path": "data/work/hit_confidence_aug_v1/clean_extra/models/epoch-36.npz",
+        "sha256": "595d88c833f683bbb24545736ff8fd115a80c8fa7d40476e687e6294575c67f9"
+      }
+    },
+    "weak_hit": {
+      "checkpoints": 41,
+      "finite_parameter_arrays": 984,
+      "selected": {
+        "epoch": 33,
+        "score_cutoff": 0.65,
+        "strength": 1.0,
+        "scores": {
+          "50ms": {
+            "tp": 1216,
+            "fp": 156,
+            "fn": 182,
+            "precision": 0.8862973760932945,
+            "recall": 0.8698140200286123,
+            "f1": 0.8779783393501805
+          },
+          "100ms": {
+            "tp": 1303,
+            "fp": 69,
+            "fn": 95,
+            "precision": 0.9497084548104956,
+            "recall": 0.9320457796852647,
+            "f1": 0.9407942238267148
+          }
+        },
+        "path": "data/work/hit_confidence_aug_v1/weak_hit/models/epoch-33.npz",
+        "sha256": "423cc0ff98f2c05c63134260d0f5bee9d52c75971b9b3f2b83bc2d130531f299"
+      }
+    }
+  },
+  "independent_match_conditions": 4264,
+  "elapsed_s": 51.97082009993028
+}

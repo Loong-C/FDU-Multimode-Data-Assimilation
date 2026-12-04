@@ -1,0 +1,32 @@
+"""Adapt existing full evaluation without changing its scoring protocol."""
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2];SCRIPTS=ROOT/'data/work'
+text=(SCRIPTS/'evaluate_fusion_rebase.py').read_text(encoding='utf-8')
+text=text.replace('from fusion_rebase_common import *','from confidence_aug_common import *')
+a=text.index('def selected_models():');b=text.index('\ndef run():',a)
+text=text[:a]+'''def selected_models():
+    models={}
+    old=read(PARENT/BASE_MODE/'selection.json')
+    models['control']=dict(base=BASE,selected=old['selected'],path=old['portable_path'],sha256=old['portable_sha256'])
+    for mode in MODES:
+        result=read(WORK/mode/'selection.json')
+        models[mode]=dict(base=BASE,selected=result['selected'],path=result['portable_path'],sha256=result['portable_sha256'])
+    return models
+
+'''+text[b:]
+a=text.index("    old=read(SOURCE/");b=text.index('    for mode,config in configs.items():',a)
+text=text[:a]+"    configs=selected_models();prior=read(PARENT/'evaluation.json')['models'][BASE_MODE];report={};cases={r['tag']:r for r in read(CASEFILE)['rows']}\n"+text[b:]
+text=text.replace("data=read(WORK/mode/'data.json')","data=read(PARENT/BASE_MODE/'data.json')")
+text=text.replace("if mode=='parent':assert events==prior['bfmd_events'][row['id']]","if mode=='control':assert events==next(v['events'] for v in prior['bfmd'] if v['match']==row['id'])")
+text=text.replace("if mode=='parent':assert expected==prior['raw_clips'][row['id']]['events']","if mode=='control':assert expected==next(v['events'] for v in prior['raw'] if v['clip']==row['id'])")
+path=SCRIPTS/'evaluate_confidence_augmentation.py';assert not path.exists();path.write_text(text,encoding='utf-8',newline='\n')
+text=(SCRIPTS/'check_fusion_rebase_windows.py').read_text(encoding='utf-8')
+text=text.replace('from fusion_rebase_common import *','from confidence_aug_common import *').replace('from evaluate_fusion_rebase import selected_models','from evaluate_confidence_augmentation import selected_models')
+text=text.replace("if mode=='parent':","if mode=='control':").replace("read(ROOT/'data/work/hit_supervision_revision_windows/results.json')['models']['supervision_revision/revised_control']","read(PARENT/'windows.json')['models'][BASE_MODE]['variants']")
+path=SCRIPTS/'check_confidence_aug_windows.py';assert not path.exists();path.write_text(text,encoding='utf-8',newline='\n')
+print('Prepared evaluation and fixed-window scripts.')
+for old,new in (('check_fusion_rebase_cli.py','check_confidence_aug_cli.py'),
+                ('check_fusion_rebase_intervals.py','check_confidence_aug_intervals.py'),
+                ('verify_fusion_rebase_outputs.py','verify_confidence_aug_outputs.py')):
+    text=(SCRIPTS/old).read_text(encoding='utf-8').replace('from fusion_rebase_common import *','from confidence_aug_common import *').replace('from evaluate_fusion_rebase import selected_models','from evaluate_confidence_augmentation import selected_models')
+    path=SCRIPTS/new;assert not path.exists();path.write_text(text,encoding='utf-8',newline='\n')
